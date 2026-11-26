@@ -274,9 +274,9 @@ function calIso_(d) { return Utilities.formatDate(d, &#x27;Asia/Taipei&#x27;, &q
    calendar list (subscribed / shared calendars show up automatically once added to the list) */
 function calList_() {
   var seen = {}, list = [];
-  function add(cal, def) {
+  function add(cal, def, force) {
     var id = cal.getId();
-    if (seen[id] || cal.isHidden &amp;&amp; cal.isHidden()) return;
+    if (seen[id] || (!force &amp;&amp; cal.isHidden &amp;&amp; cal.isHidden())) return;
     seen[id] = 1;
     var col = &#x27;&#x27;;
     try { col = cal.getColor() || &#x27;&#x27;; } catch (e) { col = &#x27;&#x27;; }
@@ -294,7 +294,29 @@ function calList_() {
   var all = [];
   try { all = CalendarApp.getAllCalendars(); } catch (e) { all = []; }
   all.forEach(function (cal) { add(cal, null); });
+  try { calShare_(list, seen, add); } catch (e) {} // never let this break the calendar
   return list;
+}
+/* both accounts should see the same calendars. When the owner opens the desk, remember the ids of
+   every calendar it shows; when the other account opens it, any calendar it lacks is fetched by id,
+   and if that fails it is subscribed to quietly (hidden, so it does not clutter that Google Calendar) */
+function calShare_(list, seen, add) {
+  var props = PropertiesService.getDocumentProperties(), me = &#x27;&#x27;;
+  try { me = Session.getEffectiveUser().getEmail(); } catch (e) { me = &#x27;&#x27;; }
+  if (!me || me === OWNER) {
+    var ids = JSON.stringify(list.map(function (c) { return c.id; }));
+    if (props.getProperty(&#x27;ownerCals&#x27;) !== ids) props.setProperty(&#x27;ownerCals&#x27;, ids);
+    return;
+  }
+  var want = [];
+  try { want = JSON.parse(props.getProperty(&#x27;ownerCals&#x27;) || &#x27;[]&#x27;); } catch (e) { want = []; }
+  want.forEach(function (id) {
+    if (seen[id]) return;
+    var cal = null;
+    try { cal = CalendarApp.getCalendarById(id); } catch (e) { cal = null; }
+    if (!cal) { try { cal = CalendarApp.subscribeToCalendar(id, {hidden: true, selected: false}); } catch (e) { cal = null; } }
+    if (cal) add(cal, null, true);
+  });
 }
 function calUrl_(e) {
   var t = &#x27;&#x27;;
