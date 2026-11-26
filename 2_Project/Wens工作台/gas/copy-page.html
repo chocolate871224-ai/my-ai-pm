@@ -30,14 +30,13 @@ textarea{width:100%;height:180px;border:1px solid var(--line);border-radius:10px
 <main>
   <header><h1>🥯 貝果資料庫安裝</h1><p class="lede">把工作台接上你的 Google 試算表。裝一次就好，之後打開網址就能用，所有改動都存進試算表。</p></header>
   <section class="card" style="border-color:var(--em)">
-    <h2 style="font-size:17px;line-height:24px;margin:0 0 12px">👥 11/26 更新：讓 chocolate871224 也能開＋日曆重複的行程只留一個（6 步）</h2>
+    <h2 style="font-size:17px;line-height:24px;margin:0 0 12px">📬 11/27 更新：訂單信自動接到貝果訂單＋酸種可選顆／片（5 步）</h2>
     <ol class="steps">
-      <li><div><b>先共用「進貨單」資料夾</b><small>到 <a href="https://drive.google.com/drive/folders/13fRiGq8MRm2tnmcSjGt-71CwhlUBR45O">Wen's 工作台 · 進貨單</a> › 右上「共用」› 加 chocolate871224@gmail.com，權限選「編輯者」。試算表和網頁資料夾已經共用好了</small></div></li>
       <li><div><b>打開 Apps Script 編輯器</b><small><a href="https://script.google.com/home/projects/1Aa4KQGoqLPyQm8NDsovoOyNBB15WpHl00LNiV_fLnojhOe9pwgVSsD0j/edit">點這裡</a>（用 iamsyuanyu.chen 帳號）</small></div></li>
       <li><div><b>按下面的「複製 Code.gs」，到「程式碼.gs」全選刪掉、貼上，按 <span class="kbd">💾 儲存</span></b><small>Index.html 不用動，網頁已經自動更新了</small></div></li>
-      <li><div><b>右上 <span class="kbd">部署</span> › <span class="kbd">管理部署作業</span> › ✏️ 編輯</b><small>「執行身分」改成 <span class="kbd">存取網頁應用程式的使用者</span>；「誰可以存取」改成 <span class="kbd">所有擁有 Google 帳戶的使用者</span>；版本選 <span class="kbd">新版本</span> › <span class="kbd">部署</span>。網址不會變</small></div></li>
+      <li><div><b>右上 <span class="kbd">部署</span> › <span class="kbd">管理部署作業</span> › ✏️ 編輯 › 版本選 <span class="kbd">新版本</span> › <span class="kbd">部署</span></b><small>現在線上還是 11/26 的第 15 版，這一步會把上次的日曆修正一起上線。其他設定不用動，網址不會變</small></div></li>
       <li><div><b>用 iamsyuanyu.chen 打開工作台，跳出授權就按「允許」</b><small>出現「Google 尚未驗證」就按「進階」›「前往…」</small></div></li>
-      <li><div><b>換 chocolate871224 打開同一個網址，一樣按「允許」</b><small>兩個帳號同時登入同一個瀏覽器時，Google 有時會開不起來，用無痕視窗或另一個瀏覽器設定檔開就好。沒被共用的人就算拿到網址也讀不到資料</small></div></li>
+      <li><div><b>換 chocolate871224：打開<a href="https://docs.google.com/spreadsheets/d/1OQIZFtB58dPozx_AaMIydJBx4pOnnD3rz9lbucIpdB4/edit">貝果資料庫試算表</a> › <span class="kbd">擴充功能</span> › <span class="kbd">Apps Script</span>，上方函式選單選 <span class="kbd">setupOrderMail</span> › <span class="kbd">▶ 執行</span> › 允許</b><small>訂單信是寄到 chocolate 的信箱，所以要用這個帳號裝一次。裝好後每 30 分鐘看一次賣貨便／店家訂單信（只讀，不會標已讀或回信），新訂單會出現在貝果頁「製作中」最上面</small></div></li>
     </ol>
   </section>
   <section class="card">
@@ -59,8 +58,8 @@ textarea{width:100%;height:180px;border:1px solid var(--line);border-radius:10px
  */
 var SHEETS = {items: &#x27;品項&#x27;, orders: &#x27;訂單&#x27;, eaten: &#x27;吃掉紀錄&#x27;, cats: &#x27;分類&#x27;, sources: &#x27;來源&#x27;, brands: &#x27;品牌&#x27;};
 var COLS = {
-  items:   [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;name&#x27;,&#x27;品名&#x27;],[&#x27;brand&#x27;,&#x27;店家&#x27;],[&#x27;qty&#x27;,&#x27;剩幾顆&#x27;],[&#x27;cat&#x27;,&#x27;分類&#x27;],[&#x27;guess&#x27;,&#x27;分類是猜的&#x27;],[&#x27;status&#x27;,&#x27;階段&#x27;],[&#x27;order&#x27;,&#x27;訂單&#x27;],[&#x27;home&#x27;,&#x27;放哪個冷凍庫&#x27;],[&#x27;price&#x27;,&#x27;單價&#x27;],[&#x27;added&#x27;,&#x27;放進冷凍庫日&#x27;]],
-  orders:  [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;source&#x27;,&#x27;來源&#x27;],[&#x27;seller&#x27;,&#x27;賣家&#x27;],[&#x27;date&#x27;,&#x27;出貨日&#x27;],[&#x27;pickup&#x27;,&#x27;取貨方式&#x27;],[&#x27;plan&#x27;,&#x27;預計放&#x27;],[&#x27;arrived&#x27;,&#x27;已到店&#x27;],[&#x27;arrivedOn&#x27;,&#x27;到店日&#x27;],[&#x27;platform&#x27;,&#x27;平台&#x27;],[&#x27;fee&#x27;,&#x27;運費&#x27;]],
+  items:   [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;name&#x27;,&#x27;品名&#x27;],[&#x27;brand&#x27;,&#x27;店家&#x27;],[&#x27;qty&#x27;,&#x27;剩幾顆&#x27;],[&#x27;cat&#x27;,&#x27;分類&#x27;],[&#x27;guess&#x27;,&#x27;分類是猜的&#x27;],[&#x27;status&#x27;,&#x27;階段&#x27;],[&#x27;order&#x27;,&#x27;訂單&#x27;],[&#x27;home&#x27;,&#x27;放哪個冷凍庫&#x27;],[&#x27;price&#x27;,&#x27;單價&#x27;],[&#x27;added&#x27;,&#x27;放進冷凍庫日&#x27;],[&#x27;unit&#x27;,&#x27;單位&#x27;]],
+  orders:  [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;source&#x27;,&#x27;來源&#x27;],[&#x27;seller&#x27;,&#x27;賣家&#x27;],[&#x27;date&#x27;,&#x27;出貨日&#x27;],[&#x27;pickup&#x27;,&#x27;取貨方式&#x27;],[&#x27;plan&#x27;,&#x27;預計放&#x27;],[&#x27;arrived&#x27;,&#x27;已到店&#x27;],[&#x27;arrivedOn&#x27;,&#x27;到店日&#x27;],[&#x27;platform&#x27;,&#x27;平台&#x27;],[&#x27;fee&#x27;,&#x27;運費&#x27;],[&#x27;ono&#x27;,&#x27;訂單編號&#x27;],[&#x27;track&#x27;,&#x27;交貨便單號&#x27;],[&#x27;sentOn&#x27;,&#x27;寄出日&#x27;],[&#x27;total&#x27;,&#x27;總額&#x27;],[&#x27;store&#x27;,&#x27;取貨門市&#x27;],[&#x27;mail&#x27;,&#x27;原信&#x27;],[&#x27;url&#x27;,&#x27;訂單連結&#x27;]],
   eaten:   [[&#x27;d&#x27;,&#x27;日期&#x27;],[&#x27;n&#x27;,&#x27;品名&#x27;],[&#x27;b&#x27;,&#x27;店家&#x27;],[&#x27;per&#x27;,&#x27;吃了多少&#x27;],[&#x27;id&#x27;,&#x27;品項id&#x27;],[&#x27;r&#x27;,&#x27;星等&#x27;],[&#x27;note&#x27;,&#x27;心得&#x27;],[&#x27;gift&#x27;,&#x27;送出&#x27;],[&#x27;rebuy&#x27;,&#x27;回購&#x27;],[&#x27;cat&#x27;,&#x27;分類&#x27;],[&#x27;photo&#x27;,&#x27;照片&#x27;]],
   cats:    [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;label&#x27;,&#x27;名稱&#x27;],[&#x27;emoji&#x27;,&#x27;emoji&#x27;],[&#x27;color&#x27;,&#x27;顏色&#x27;],[&#x27;per&#x27;,&#x27;一天的量&#x27;],[&#x27;unit&#x27;,&#x27;單位&#x27;]],
   sources: [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;label&#x27;,&#x27;名稱&#x27;],[&#x27;emoji&#x27;,&#x27;emoji&#x27;]],
@@ -242,7 +241,7 @@ function allowStatus_() {
 }
 
 /* checking every tab and header costs a few seconds, so it runs at most once every 6 hours per schema version */
-var SCHEMA_V = &#x27;v12&#x27;;
+var SCHEMA_V = &#x27;v13&#x27;;
 function ensureSheets_(force) {
   var cache = CacheService.getScriptCache();
   if (!force &amp;&amp; cache.get(&#x27;sheetsOk&#x27;) === SCHEMA_V) return;
@@ -602,6 +601,109 @@ function setupDesk() {
   ScriptApp.newTrigger(&#x27;nightlyWorklog&#x27;).timeBased().atHour(23).everyDays(1).inTimezone(TZ).create();
   var r = scanMail();
   Logger.log(&#x27;好了：信件建議 &#x27; + r.mails.length + &#x27; 封，之後每 30 分鐘看一次信、每晚 23:00 彙整工作日誌&#x27;);
+}
+
+/* =====================================================================
+ * 訂單信（2026-11-27）
+ * Bread orders mail (7-11 賣貨便, shop sites) goes to the chocolate871224 inbox, so this part runs as
+ * whoever installs it: open the editor as chocolate871224 and run setupOrderMail once. A trigger then
+ * reads only order mail every 30 minutes and writes it to the 訂單信 tab; the page shows new orders
+ * as suggestions and links them to bagel orders. Nothing here marks mail read, labels or replies.
+ * ===================================================================== */
+SHEETS.omails = &#x27;訂單信&#x27;;
+COLS.omails = [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;kind&#x27;,&#x27;類型&#x27;],[&#x27;d&#x27;,&#x27;日期&#x27;],[&#x27;shop&#x27;,&#x27;賣場&#x27;],[&#x27;ono&#x27;,&#x27;訂單編號&#x27;],[&#x27;items&#x27;,&#x27;品項&#x27;],[&#x27;fee&#x27;,&#x27;運費&#x27;],[&#x27;total&#x27;,&#x27;總額&#x27;],
+  [&#x27;store&#x27;,&#x27;取貨門市&#x27;],[&#x27;pay&#x27;,&#x27;付款&#x27;],[&#x27;track&#x27;,&#x27;交貨便單號&#x27;],[&#x27;sent&#x27;,&#x27;寄出日&#x27;],[&#x27;link&#x27;,&#x27;原信&#x27;],[&#x27;url&#x27;,&#x27;訂單連結&#x27;],[&#x27;st&#x27;,&#x27;狀態&#x27;]];
+NUM.total = 1;
+
+var OM_KEEP = 80;
+
+function omNum_(s) { return +(String(s || &#x27;&#x27;).replace(/[^\d.]/g, &#x27;&#x27;)) || 0; }
+function omIso_(s) { var m = /(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/.exec(s || &#x27;&#x27;); return m ? m[1] + &#x27;-&#x27; + (&#x27;0&#x27; + m[2]).slice(-2) + &#x27;-&#x27; + (&#x27;0&#x27; + m[3]).slice(-2) : &#x27;&#x27;; }
+
+/* one 7-11 賣貨便 mail -&gt; a row, or null when it is not an order mail */
+function omParseMyship_(subj, text, html) {
+  var kind = /訂單成立/.test(subj) ? &#x27;order&#x27; : /寄貨|出貨/.test(subj) ? &#x27;ship&#x27; : /取消/.test(subj) ? &#x27;cancel&#x27; : /到店|取貨/.test(subj) ? &#x27;arrive&#x27; : &#x27;&#x27;;
+  if (!kind) return null;
+  var g = function (re) { var m = re.exec(text); return m ? m[1].trim() : &#x27;&#x27;; };
+  var r = {kind: kind, shop: g(/《([^》]+)》/) || g(/在\s*(.+?)\s*購物/) || g(/賣場名稱[:：]\s*(.+)/) || g(/[:：]\s*(\S+)\s*取消訂單詳情/),
+    ono: g(/訂單編號[:：]\s*([A-Z]{2}\d{6,})/), d: omIso_(g(/訂單日期[:：]\s*(\S+)/)), items: &#x27;&#x27;, fee: 0, total: 0, store: &#x27;&#x27;, pay: &#x27;&#x27;, track: &#x27;&#x27;, sent: &#x27;&#x27;, url: &#x27;&#x27;};
+  if (kind === &#x27;order&#x27;) {
+    /* the item table may come as one row per line or one cell per line: flatten it, then read name $price qty $subtotal */
+    var list = [], a = text.indexOf(&#x27;商品名稱&#x27;), b = text.indexOf(&#x27;商品總額&#x27;), m, re = /\s*(.+?)\s+\$\s*([\d,]+)\s+(\d+)\s+\$\s*([\d,]+)/g;
+    var region = a &gt;= 0 &amp;&amp; b &gt; a ? text.slice(a + 4, b).replace(/^\s*單價\s*數量\s*小計/, &#x27;&#x27;).replace(/\s+/g, &#x27; &#x27;) : &#x27;&#x27;;
+    while ((m = re.exec(region))) list.push({n: m[1].trim(), p: omNum_(m[2]), q: +m[3]});
+    r.items = JSON.stringify(list);
+    r.fee = omNum_(g(/運費[:：]\s*NT\$\s*([\d,]+)/));
+    r.total = omNum_(g(/訂單總額[:：]\s*NT\$\s*([\d,]+)/));
+    r.store = g(/(\S+門市)/);
+    r.pay = g(/付款方式[:：]\s*(\S+)/);
+  }
+  if (kind === &#x27;ship&#x27;) { r.track = g(/交貨便單號[:：]\s*([A-Z0-9]+)/); r.sent = omIso_(g(/已於\s*(\d{4}\/\d{1,2}\/\d{1,2})\s*安排出貨/)); }
+  if (kind === &#x27;cancel&#x27;) r.ono = r.ono || g(/取消單號[:：]\s*([A-Z]{2}\d+)/);
+  var u = /href=&quot;(https?:\/\/[^&quot;]*myship[^&quot;]*)&quot;/i.exec(html || &#x27;&#x27;);
+  if (u) r.url = u[1].replace(/&amp;amp;/g, &#x27;&amp;&#x27;);
+  return r;
+}
+
+/* known bread brands: names in the 品牌 tab and on items */
+function omBrands_() {
+  var b = {};
+  readTable_(&#x27;brands&#x27;).forEach(function (x) { if (x.name) b[x.name] = 1; });
+  readTable_(&#x27;items&#x27;).forEach(function (x) { if (x.brand &amp;&amp; x.brand !== &#x27;未填&#x27;) b[x.brand] = 1; });
+  return Object.keys(b).filter(function (n) { return n.length &gt;= 2; });
+}
+
+function scanOrders() {
+  var lock = LockService.getDocumentLock();
+  lock.waitLock(20000);
+  try {
+    ensureSheets_();
+    var old = readTable_(&#x27;omails&#x27;), byId = {}, out = [];
+    old.forEach(function (m) { byId[m.id] = m; out.push(m); });
+    function add(msg, th, r) {
+      if (!r || byId[msg.getId()]) return;
+      r.id = msg.getId(); r.d = r.d || Utilities.formatDate(msg.getDate(), TZ, &#x27;yyyy-MM-dd&#x27;);
+      r.link = th.getPermalink(); r.st = r.kind === &#x27;order&#x27; || r.kind === &#x27;cancel&#x27; ? &#x27;new&#x27; : &#x27;auto&#x27;;
+      byId[r.id] = r; out.push(r);
+    }
+    GmailApp.search(&#x27;from:sp88.com newer_than:45d&#x27;, 0, 40).forEach(function (th) {
+      th.getMessages().forEach(function (msg) { add(msg, th, omParseMyship_(msg.getSubject(), msg.getPlainBody(), msg.getBody())); });
+    });
+    /* shop sites: an order mail whose sender or subject names a known brand; only shop + date at first */
+    var brands = omBrands_();
+    if (brands.length) GmailApp.search(&#x27;newer_than:45d -from:sp88.com subject:(訂單 OR 訂購 OR order)&#x27;, 0, 30).forEach(function (th) {
+      th.getMessages().forEach(function (msg) {
+        var who = msg.getFrom() + &#x27; &#x27; + msg.getSubject(), b = brands.filter(function (n) { return who.indexOf(n) &gt;= 0; })[0];
+        if (b) add(msg, th, {kind: &#x27;order&#x27;, shop: b, ono: &#x27;&#x27;, items: &#x27;&#x27;, fee: 0, total: 0, store: &#x27;&#x27;, pay: &#x27;&#x27;, track: &#x27;&#x27;, sent: &#x27;&#x27;, url: &#x27;&#x27;});
+      });
+    });
+    out.sort(function (a, b) { return a.d &lt; b.d ? 1 : a.d &gt; b.d ? -1 : 0; });
+    writeTable_(&#x27;omails&#x27;, out.slice(0, OM_KEEP));
+    PropertiesService.getDocumentProperties().setProperty(&#x27;omScan&#x27;, Utilities.formatDate(new Date(), TZ, &#x27;M/d HH:mm&#x27;));
+    return {ok: true, n: out.length};
+  } finally { lock.releaseLock(); }
+}
+
+/* page: 接到這筆 / 另建新訂單 -&gt; &#x27;linked&#x27;, 不是貝果 -&gt; &#x27;skip&#x27; */
+function setOrderMail(id, st) {
+  if (st === undefined &amp;&amp; String(id).indexOf(&#x27;|&#x27;) &gt; 0) { var q = String(id).split(&#x27;|&#x27;); id = q[0]; st = q[1]; }
+  var lock = LockService.getDocumentLock();
+  lock.waitLock(20000);
+  try {
+    var list = readTable_(&#x27;omails&#x27;);
+    list.forEach(function (m) { if (m.id === id) m.st = st; });
+    writeTable_(&#x27;omails&#x27;, list);
+    return {ok: true};
+  } finally { lock.releaseLock(); }
+}
+
+/* run once from the editor while signed in as chocolate871224 (the inbox the orders go to) */
+function setupOrderMail() {
+  ensureSheets_(true);
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === &#x27;scanOrders&#x27;) ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger(&#x27;scanOrders&#x27;).timeBased().everyMinutes(30).create();
+  var r = scanOrders();
+  Logger.log(&#x27;好了：&#x27; + Session.getEffectiveUser().getEmail() + &#x27; 的訂單信每 30 分鐘看一次，現在有 &#x27; + r.n + &#x27; 封&#x27;);
 }
 </textarea></section>
   <section class="card"><div class="file-h"><h2>Index.html</h2><span class="note">網頁畫面</span><button class="btn" data-copy="c2">複製 Index.html</button></div><textarea id="c2" readonly>&lt;title&gt;Wen&#x27;s 工作台&lt;/title&gt;
@@ -2046,7 +2148,7 @@ var NAV2=[[&#x27;spending&#x27;,&#x27;我的消費&#x27;,&#x27;i-spend&#x27;],[&
 var CATS=[
  {id:&#x27;plain&#x27;,label:&#x27;空貝&#x27;,emoji:&#x27;🥯&#x27;,color:&#x27;#b7791f&#x27;,per:1,unit:&#x27;顆&#x27;},
  {id:&#x27;filled&#x27;,label:&#x27;夾餡&#x27;,emoji:&#x27;🧀&#x27;,color:&#x27;#d9468f&#x27;,per:.5,unit:&#x27;顆&#x27;},
- {id:&#x27;slice&#x27;,label:&#x27;酸種片&#x27;,emoji:&#x27;🍞&#x27;,color:&#x27;#5f8a1e&#x27;,per:2.5,unit:&#x27;片&#x27;},
+ {id:&#x27;slice&#x27;,label:&#x27;酸種片&#x27;,emoji:&#x27;🍞&#x27;,color:&#x27;#5f8a1e&#x27;,per:2,unit:&#x27;片&#x27;},
  {id:&#x27;other&#x27;,label:&#x27;其他&#x27;,emoji:&#x27;🥐&#x27;,color:&#x27;#7d8590&#x27;,per:1,unit:&#x27;個&#x27;}];
 var SHEET_URL=&#x27;https://docs.google.com/spreadsheets/d/1OQIZFtB58dPozx_AaMIydJBx4pOnnD3rz9lbucIpdB4/edit&#x27;;
 var CATIMG={&quot;plain&quot;: &quot;data:image/webp;base64,UklGRlISAABXRUJQVlA4WAoAAAAQAAAAbwAAbwAAQUxQSGkFAAABsIVtkyHZ1h8RuWxs21x49r7y3se2bdu2bdu2bdvGrKdn2V6dkfFfjLqzsu4jYgLQRRHRaUXQfLFkitmKJdNmiSXBVFl+woZ169atv2TlUkyVZNIeMQWA469/+Bu+/rvJnYwI+pZNP/3oU25zKgCYNEXMAKy6yat+vJ2j3Puj512tgEkzJAE48d6fniTJ8OwlZi7uuZDkrx53EmDSBDFg/i3et5NkyR4cZXgOcusLTgKse2LAcY/7A0n34DiLk1uftxQm3RIDjnvWgCweHHs4+ZdbAtolA4571oD0wjojky9fCO2MGOY/YUB6sN4S/MnZsI4YcONfkB6sO/OfZ8O6IIbj3k16sPrMf54Nq0+B2/6XUdhF5z/PhtZmWPhaMrOjmb9dplJXwoU/YRR2dsgPwGoSw623MbPLmfeF1SOKpxQ6O11i24mitajIOxmFHXe+CVaJQt9PD3Y94sDZolUoVn2NmQ10vhlWg8qqHzGzhRE7j4OMT0S/yyHb6Hwk0tjE5P3MbEV8HzIuMbyHma0M7jsVOqaEZzCznYV3gY3HcHt6NCTztUhjUVyyKwob6vwOZBxiC35BZ0uDE0sgYzC8kpmN2Xf6OAzXuEdbSG40G5nokj+zsLHBq6A6KsPz6WxO/P+RBpORqJx1oERzpv7kSsBGgo/S2eBwDl+/AmluhstyiRaRTv7lGpjMRfFJOhsdmUcfBtHZGS4fRtRSvFRGFvJNCp3DB+isMjzYxXB+fAV0FoqT9zCqKCT/8ZYPHaqOzPzZGuhMCY+ls869777Z9a8bRNTHzJ+tgs6g+H5UEcPP3+ZenznGjg75uWQyHc49wqgguPt7O0h6dIOZb0aa4TF01uoe7Gzmg2HTfaqaEuxylIMXQacs/Q9LJV13ft9UAFzt7EnnE2AAHsrSExF7ThIF3knvCTrfDAW+w9IXUY5dAsW/GX3BzNfDsK1HgtuPg2zpETofitQv8U1orwQPnoGtfULn/TDomQ/jxyw9UvjPJR/vleCxjU/oFRY+8Apn9Ijz5cv/w9IjhZ/A2yL3yg9wc5YeCU5g0b+i9MnWhKfS+2SLyKrJKH0Cw0PpPbIVoukH9P7YBCgu2MPSE4XfB6C43dBLX3wJABIewyi94HzZFCQ8fMjcB8G7TwPDbSbppXnBQxdNh4TTvkR6NK7wH4tmgAEPnCC9bTneiVmq4LgXDdj2wjvNBjDguKcfi2hXcPfxs4Mk4Of0dnl8BjY7YJ69irldhXdDmovhpizNKvH/pZC5CFZMsrTK+VIY5mx4A3OjIvacKjqKyzyiTc5XwjBCkR/SmxSx91TRURjuzNIk5zNgGKmk39AbVPjnRSqjMdwyGhTOm8AwYsWX6M3JfCUMI5Nz95dojPOXC1RGBsPj6G0p3HEBFKMXw5fpLQnPt4JhnConbmJpRzgfi4TxKq45FKUV4XwaEsZtuB9LtCGcT4Nh/AkPYYkWlODTYFIBEh7CKN1zDu8HE1SZ8OBM71g4J24KQ60JNxkwd8rJ75yKhHoNZ/+AUToTzuFTDYaaDfNfFfToRGTy51dBFHUrcJPfkzmqi0xuf/w8mKB2MSx66nbSo6ri5N5XnAYoumjAGa/bS7pHJeGF3Pn2CwETdFMMOPu1kyRzibGFO8k/P+sMwATdVQOOe+RPMkn3EqOK4jlI7v7onRcApui2GoD1L/vtkCRLzu4lZi7FPefCqVs++5DTAJii+2IA5NKHfOiPRzjio//4/HNuuBqAmaCRagBg593+8W//9s8Gk0NGRPDwYOJHX3/z429+/gIAUFO0VDQZpl+2/ML169atW7fh3GVLML0mEzRY1JIpZi+akqmg7SI6owjqBgBWUDggwgwAAPA4AJ0BKnAAcAA+PRiKQ6IhoRY6joggA8S2AGPP8f3L1T8hPxu+SKpP2P8RcOSV/tq/q+gT/Yf2n3b/oL/oe4R+m/TO/bD1Lfz//d/sZ7xXpn/xHqM/zzqIfQd82T/nfup8Gf7Vfux8BH7Mf//rAOFL+Sv43+Rf6T8b/129c/OF8klpk6+OHhjte43H/h6ZzjPfFv8B9wH2AfzH+gf8z7gPpF/v/149Cv5Z/h/+9/i/gA/kH9D/3/9s9nf2ZfsZ7Ef66uEbANQET9A2217gT3kCn1AWuSCx3U+B1z+HwSivGDfI/7hYNq3/DL7a6p7L3xReH1A/txwfpKnCWEap1jEvufIgVHncdiCtKCXt9xdkERAQbBdrJ3xp3pG545asb5BD43j1S4lWSCjSGmapytOfL6NzHzsnqFGb5K4oVeiKSAAU/oq6pL3j5FKklrHT0Inex/ukP4GyoelPaxf44UEXr34xAz59njr+aUv+gmoXUYGXR4Z4G4ENHV37oMbWheMkDWCIX0yP4Tj2w/hgDWTLDxHH3+eTrKw0Ph4HSuj2Shs0azT4T3rtP/ZwOVG7EQeD3p98S452JiQTp/BL/6RL5t1j2g/HRiYtIz+9kYdgAP7/YBon4IQcjcjuoLdz/9ABXczGqdQJf5A0iXNPBf/KQ3wFB6qJjc5fnHjFgX8/pj8eWsMH5IW8iZADZwNG7TXkOQD90fCX/iwqn1DeyVDv2nN9/3eND49r4fPMZfG365l+IN9tu7ciLSCEtHq/aVY/oC89+EIyGv/rMJ+vgNnd/lCUkTC4nDNXkiBnbpnmySxXgkbMcy+f8WTv5s0zyKyGRHlm395FiBuI5KKHqZE0jAtzOK2HXu6rRPOtpwnazD29cISIu6+SO6ZrR0pZArcAEirMc1FHnjUP8TDaRK93OI48NSLc7ed4fb9PTKP9F4TcAKYObyMpJnQte1uIKVfFQaXGzZGnz+ye6MrYFzk3wr13n529wmbNwq3t54IS4szmqUZ5urABm6GUyj8d7zXXlw3ruOcF8mpoFzNREz3Ud0XehoCh8D+QpKaIdqKO24Kf8cQyoTEHTfB+sWNpjoSGhlvekt9zmoErd8F3F+HvRY0AtboJ2AEePzg5MGID1snLVVVqL4y3TiyiWneqAv40WiTG+2WJbeW+lIOi6XEnIEsfhG8fjI1TrnQ1n5BcltmkATv/nkBCWAulc5RqR5OMcm2+/574hb+zUBj6/xYt/FrOE3VXJetXHkynmrjRYFoQozXgaQswpICfPueyqGPhiwTA7/f8kQMNc4e1z97eTMi0cuA5gnjY8kJjY+cstf4iWEzszNl9COMLS98230mLvIM0iviQxU8zjsMgQ+kbB4EgMI91hdQ7Em6LIYXitnXVkYwyH/PQ32W5q8+agpT/NNWs1CaVsdDyYv8rUt+UTeDlcKYmKW37WPGEdZou3yoPhg3paT+Wl2zXs3jc9x82uzSqemRZhHALhEV3n5RATmAcPQkIMmPjeiRxg2idpjx2l2MhCTdv/0GP647M0r1kWHcpwzZxrPXWTnPEmVuGONPBWUP4TjMI1k3tZiArJfGRN5m/rR26OqPFU0X69d+vKRSNWvDxjtKS1k1ZaJJ/A/x3rLc8IlnYOX7UcjiDVm1g4pNrukc/2yCXE0hTFf40d378hl6ECiF2rasP/zzpjRfQX+3CDTgmzllvrodPTS9V//4qF/pUrPd5345WehMtBfCf+0a0kvHm+D/wps4QXUIcb9AKpOEfKSi93TBq/NlFB4nFrNSO58IoYnOlaBDCb+rBuZWiULVMdWK5V9seS+hLm0vTPXd+c9P3vo+/2AZfbJ7+fH5j3MEO920QCWklrZsljB6+2HNRDSdwgsBtfiYPGB7yHamnZn8bkfulwMP6493uvTsGHH0Hz2b0KF2bsJnrtUnM+1PH4dvli2s6dLkrEHNFyNdplgThrSDHGdrxVGItVK/kl2HvjqyXtqMJ/JPrL2exgidZx/80XSrRpIoIN9/wR8S1hO32SuoFhE282H3j92ar+O5XCdpP0zdFP8rlq/1K8MAKnBmg0b5TVQ13SIgB2PuSkHeIXPI7e2N/CiU9eZouoM3a9V4qMIoxvqyu+fWE8ArGoO0OJIeO+hMHOySsY3MlFDi1WzPt8tee2NW8qhvIxOiNXMMm5tSFUQ0vCvqn42PtRVWqHGYlKEWo+msolSNaxxQ44m/HhYztY/+t7qoXSP/zCkv8WPLKaLhqjxrLBObTe1GfXEGaRcJT7taWKashh864mr4Tl4CzerRmDlU+oiVyxF9Gc84Qc93Vy13BPGVRzUwQUvXynLBp+FAb//dsKFylLDqjsmxH6/ReQ/CKBKbZS2OO7OyH3AZ2nXhxCWKRXoYLEiiioMvtZMrxD/5Y+fSABBNQCEJRfJKKITQmiXjZbEvN0p0vZn5vhl79zma+0wveqvtrQdo37u6WfhDrYoyPrkuDGb2tsy6WgRMEHBTvwFdD/m2kR2+MWY6bXAmD0HtO5d5hjmnjrzNr9UzZECeSqMSFJ8ZyfvuUpdZphPRAfqShZ3Ei+JYS2Ll8gc2tRY/Vbawnqat1B++wnBSiJliFg6s1B7RFR8JkKqdjvFTSBQej64Y/ZX0nd5dY3qquWeMkN40ob2+VkYyFRzLXaKhIFN7QEb57MZ7AC8uYzHRit+GgnuttW4MrnphqPgXGiml//jjl1F/ij4r3xGc54yaJlnCw71cE66TGIKJW176V1KHBwM8YlVyYMz6FH2i9BrtOHF+og4SMGN2NsbJF+qppDH+NQ88aNDlkIJCoZFPV2SeUUqow7PVeTXuGMOMKc+fKZQvMKYo4r+UZux4kecd8eDapDIgyW3eTvNT6bdoXO7kgRsNzgMks9oEMSzRA+qDBUuHyT4TwBz2J0+P/x1o7aMiTxO0PVx6bJXoJxfT+QFZXTtwtmRimJU9BAs4HBpXNSEYXSsIKwN4tq7h3z68K8y5JSvN3IDT7VWhnf7DRPxWejH0SHq6GHlMiwVFlRkTIOcudvpud8PuCkVn3xNkmrfHg1gOJJaybnHI9n6fBf/t03yNTE7m1mTYbKtqjCRtcFa92iaKymzsPOgL84JWTELxB4TlqCcx9hgUdKn1a7s//QcjTYwjiBzexUqIQBuI/QnB5WzImuytcjN3Fn27gK8T7+q337NLw5cTCcP8AVZ/7tza7L+ZbgRli+Ae14tOjVnrOU6XnkEkAj2k+UdDJDc58Q0LrdtOSFBC5o/MXoPrG5pcxof7sy9iLztLgFeJm41FflWuFCP+2LfAXEQ33x+j76SBustcSBceE0F0xUbhgVraigT9cF5OI6UypomD/ydQvQS8nx1gDQ0ntVEBmsAAGNTVet/ZPjS+Wm6u8EFm7089vtE+MfZwlxlOKZs9E08nAPV2fegHv62/MeT4+i2yxcb08+xcgg69uw78bycnjyHUllogBGiocku9fmlLL6Sks6TmwE5RjAKtg8V4a5hzEcNOqnBE94DNY+2kRzq8eObCoTSLad3Q1ABAu03LHkVG945b+Tt2AUwzsR53iaA5IaNYc2XZg8sP4mBCBiNXfebwGf3z9JieVrjoqV5qXZ78BS7Y5IIQTUOuCU7N120wp27tnwbSeq4M0dORwOpy13DBwcQz6tuZrYp9QOzry+yd6SClcLL/KViNuGmj1cSgNnIjwIWReGvNQXb0D56u4G5JwGvUbtS0a1GuG9MkBNV4lZB/VnPy6CYhr0X966S1SGcuRqiEMP1M6mg1Cn73qyMaNFH87z8eaRBIgDYzC3BmBTPmduV/95CkN0xOEQ3/VBniefDJD5Fe4LcocVo7dqOKw22dYb8tfjpwdMlwpwlB7as8yagREke+gjMkzC1FWZmZIhOKH68LmO4pYJ/gSMV0inBdfBnuAC+Z9KDBzPVTw5CLu/Q5Qxjk+9fw375CV8nr9QeLQQD+d1avlTSyDK2zxq+/03ZLBR/MTqRqWZ2vUuAax0Ks2MQOrmxt69nVl2/LbiPz2MztDMl3IC7NMds+MB1wSUKaHJ7VHTXjFeImWELEvPY2meH/sGXrR0jj8TBKLu7DTx9ttNwntCef/FzB/ZpFCpmu4rNdkYt1amV0c5qgq7d+sXDxRI22h4fg1UFzVUHR0gGM5G8UurMHAn4yTteWyyEmFU0KtnQBJqM8m+Y9DbXwVHpo1KkPKrW5Ja925x8BAzhCOntklWc/WpL7fu2BovTE4RkosBuI5Hq2L/Q5Vd2eoZgspF/QNwahcR0PzxicJSdrtkJxqTwtwzOjRT6N3yU80rNYS0s5IOaOLrqj7/q/oDmeKvKuYrjVycbbs0dBuOn6p7mZaywCRAAAA&quot;, &quot;filled&quot;: &quot;data:image/webp;base64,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&quot;, &quot;slice&quot;: &quot;data:image/webp;base64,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&quot;};
@@ -2113,19 +2215,26 @@ function toast(msg,canUndo,extra){
   toastEl.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){toastEl.hidden=true},6000);
 }
 
-function srv(it){return it.qty/cat(it.cat).per}
+var LOAF=8; // a whole sourdough loaf is guessed as 8 slices until you set the real count
+function iu(it){return (it.cat===&#x27;slice&#x27;&amp;&amp;it.unit)||cat(it.cat).unit}
+function isLoaf(it){return it.cat===&#x27;slice&#x27;&amp;&amp;iu(it)===&#x27;顆&#x27;}
+function cq(it){return isLoaf(it)?it.qty*LOAF:it.qty}
+function srv(it){return cq(it)/cat(it.cat).per}
 function fmt(n){return (Math.round(n*10)/10).toString()}
 function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
 function md(d){return (d.getMonth()+1)+&#x27;/&#x27;+d.getDate()}
 function parseD(s){var p=s.split(&#x27;-&#x27;);return new Date(+p[0],+p[1]-1,+p[2])}
-function qtyTxt(it){var u=cat(it.cat).unit;return it.qty===.5?&#x27;半&#x27;+u:fmt(it.qty)+&#x27; &#x27;+u}
+function qtyTxt(it){var u=iu(it);return it.qty===.5?&#x27;半&#x27;+u:fmt(it.qty)+&#x27; &#x27;+u}
 function esc(s){return String(s).replace(/[&amp;&lt;&gt;&quot;]/g,function(c){return {&#x27;&amp;&#x27;:&#x27;&amp;amp;&#x27;,&#x27;&lt;&#x27;:&#x27;&amp;lt;&#x27;,&#x27;&gt;&#x27;:&#x27;&amp;gt;&#x27;,&#x27;&quot;&#x27;:&#x27;&amp;quot;&#x27;}[c]})}
 function money(n){return &#x27;NT$&#x27;+Math.round(n).toLocaleString()}
 function byId(id){for(var i=0;i&lt;items.length;i++)if(items[i].id===id)return items[i]}
 function sum(list){return list.reduce(function(a,it){return a+srv(it)},0)}
 function inStage(s){return items.filter(function(it){return it.status===s})}
 
-function shipped(o){return !!(o&amp;&amp;o.date&amp;&amp;parseD(o.date)&lt;=TODAY)}
+function meetup(o){return !!o&amp;&amp;/面交|自取/.test(o.pickup||&#x27;&#x27;)}
+/* 面交／自取 has no 運送中: the order goes straight from 製作中 to 待取貨 on the meet-up day */
+function shipped(o){return !!(o&amp;&amp;o.date&amp;&amp;!meetup(o)&amp;&amp;parseD(o.date)&lt;=TODAY)}
+function meetLabel(o){var d=parseD(o.date),t=isoD(d)===isoD(TODAY);return &#x27;🤝 &#x27;+(t?&#x27;今天面交&#x27;:md(d)+&#x27; 面交&#x27;)}
 function cloneOrder(o,arrived){return addOrder({source:o.source||&#x27;&#x27;,platform:o.platform||&#x27;&#x27;,seller:o.seller||&#x27;&#x27;,date:o.date||null,pickup:o.pickup||&#x27;超商&#x27;,plan:o.plan||&#x27;台北&#x27;,arrived:!!arrived,arrivedOn:arrived?(o.arrivedOn||isoD(TODAY)):null})}
 /* one order = one stage: 待取貨 items mark the order arrived; if an order has items in both columns, the minority side moves to a copy of the order */
 function syncOrders(){
@@ -2168,11 +2277,11 @@ function card(it,isNext){
 function orderGroup(o,list,st){
   var key=o.id+st.id,fold=(key in folded)?folded[key]:st.id===&#x27;making&#x27;,s=SOURCE[o.source]||SOURCE[&#x27;&#x27;],brands={};list.forEach(function(it){brands[it.brand]=1});
   var bkeys=Object.keys(brands),who=o.source===&#x27;shop&#x27;?esc(o.seller||bkeys.join(&#x27;、&#x27;)||&#x27;店家購買&#x27;):(o.source?esc(srcLabel(o.source))+(whoHTML(o)?&#x27; · &#x27;+whoHTML(o):&#x27;&#x27;):&#x27;來源未填&#x27;);
-  var meta=(st.id===&#x27;making&#x27;?(o.date?(shipped(o)?&#x27;&lt;b class=&quot;intransit&quot;&gt;🚚 已出貨・運送中&lt;/b&gt; &#x27;+md(parseD(o.date))+&#x27; 出貨&#x27;:md(parseD(o.date))+&#x27; 出貨&#x27;):&#x27;出貨日未填&#x27;):PICKUP[o.pickup]+&#x27; &#x27;+o.pickup+(o.arrivedOn?&#x27; · &#x27;+md(parseD(o.arrivedOn))+&#x27; 到店&#x27;:&#x27;&#x27;));
+  var meta=(st.id===&#x27;making&#x27;?(o.date?(meetup(o)?meetLabel(o):shipped(o)?&#x27;&lt;b class=&quot;intransit&quot;&gt;🚚 已出貨・運送中&lt;/b&gt; &#x27;+md(parseD(o.date))+&#x27; 出貨&#x27;:md(parseD(o.date))+&#x27; 出貨&#x27;):&#x27;出貨日未填&#x27;):PICKUP[o.pickup]+&#x27; &#x27;+o.pickup+(o.arrivedOn?&#x27; · &#x27;+md(parseD(o.arrivedOn))+&#x27; 到店&#x27;:&#x27;&#x27;));
   var h=&#x27;&lt;div class=&quot;grp&quot; data-order=&quot;&#x27;+o.id+&#x27;&quot;&gt;&lt;div class=&quot;grp-h one&quot;&gt;&#x27;+
     &#x27;&lt;button type=&quot;button&quot; class=&quot;fold&quot; data-fold=&quot;&#x27;+key+&#x27;&quot; aria-expanded=&quot;&#x27;+!fold+&#x27;&quot; aria-label=&quot;收合&quot;&gt;&#x27;+(fold?&#x27;▸&#x27;:&#x27;▾&#x27;)+&#x27;&lt;/button&gt;&#x27;+
     &#x27;&lt;button type=&quot;button&quot; class=&quot;src&#x27;+(o.source?&#x27;&#x27;:&#x27; unset&#x27;)+&#x27;&quot; data-src=&quot;&#x27;+o.id+&#x27;&quot;&gt;&lt;span class=&quot;e&quot; aria-hidden=&quot;true&quot;&gt;&#x27;+s.emoji+&#x27;&lt;/span&gt;&#x27;+who+&#x27;&lt;/button&gt;&#x27;+
-    &#x27;&lt;span class=&quot;gcnt&quot;&gt;&#x27;+(st.id===&#x27;making&#x27;&amp;&amp;o.date?(shipped(o)?&#x27;🚚 運送中 · &#x27;:md(parseD(o.date))+&#x27; · &#x27;):&#x27;&#x27;)+list.length+&#x27; 項&lt;/span&gt;&lt;/div&gt;&#x27;+
+    &#x27;&lt;span class=&quot;gcnt&quot;&gt;&#x27;+(st.id===&#x27;making&#x27;&amp;&amp;o.date?(meetup(o)?meetLabel(o)+&#x27; · &#x27;:shipped(o)?&#x27;🚚 運送中 · &#x27;:md(parseD(o.date))+&#x27; · &#x27;):&#x27;&#x27;)+list.length+&#x27; 項&lt;/span&gt;&lt;/div&gt;&#x27;+
     (fold?&#x27;&#x27;:&#x27;&lt;div class=&quot;grp-sub&quot;&gt;&lt;span&gt;&lt;span class=&quot;ocode&quot; title=&quot;試算表裡的訂單編號&quot;&gt;&#x27;+o.id+&#x27;&lt;/span&gt; &#x27;+meta+&#x27;&lt;/span&gt;&#x27;+(list.length&gt;1&amp;&amp;o.id!==&#x27;none&#x27;?&#x27;&lt;button type=&quot;button&quot; class=&quot;mini&quot; data-pick=&quot;&#x27;+key+&#x27;&quot;&gt;✂️ 拆單&lt;/button&gt;&#x27;:&#x27;&#x27;)+&#x27;&#x27;+&#x27;&#x27;+&#x27;&lt;/div&gt;&#x27;);
   if(!fold&amp;&amp;!list.length)h+=&#x27;&lt;div class=&quot;empty-ord&quot;&gt;&lt;span&gt;這筆還是空的&lt;br&gt;把卡片拖進來，或在別筆訂單按「✂️ 拆單」移過來&lt;/span&gt;&lt;button type=&quot;button&quot; class=&quot;mini&quot; data-delord=&quot;&#x27;+o.id+&#x27;&quot;&gt;刪掉這筆&lt;/button&gt;&lt;/div&gt;&#x27;;
   if(!fold&amp;&amp;pickKey===key){var np=list.filter(function(it){return picked[it.id]}).length;
@@ -2208,12 +2317,12 @@ var ANI={making:&#x27;&lt;svg class=&quot;ic ani ani-oven&quot; viewBox=&quot;0 
 var LOW_DAYS=4, FULL_LEFT=2;
 function isoD(d){return d.getFullYear()+&#x27;-&#x27;+pad(d.getMonth()+1)+&#x27;-&#x27;+pad(d.getDate())}
 function sf(it){return it.cat===&#x27;slice&#x27;?.25:1}
-function spaceSum(list){return list.reduce(function(a,it){return a+(it?it.qty*sf(it):0)},0)}
+function spaceSum(list){return list.reduce(function(a,it){return a+(it?cq(it)*sf(it):0)},0)}
 function qtySum(list){return list.reduce(function(a,it){return a+it.qty},0)}
 function ordersOf(list){var o={};list.forEach(function(it){o[it.order||&#x27;none&#x27;]=1});return Object.keys(o)}
 function liveItems(oid){return items.filter(function(it){return it.order===oid&amp;&amp;(it.status===&#x27;making&#x27;||it.status===&#x27;shipping&#x27;)})}
 function arrivalOf(o){if(o.arrived)return TODAY;if(o.date){var d=addDays(parseD(o.date),2);return d&lt;TODAY?TODAY:d}return addDays(TODAY,1)}
-function freedBy(list,d,m){var b=d*m,f=0;for(var i=0;i&lt;list.length&amp;&amp;b&gt;0;i++){var it=list[i],c=cat(it.cat),dd=it.qty/c.per,tk=Math.min(dd,b);b-=tk;f+=tk*c.per*sf(it)}return f}
+function freedBy(list,d,m){var b=d*m,f=0;for(var i=0;i&lt;list.length&amp;&amp;b&gt;0;i++){var it=list[i],c=cat(it.cat),dd=cq(it)/c.per,tk=Math.min(dd,b);b-=tk;f+=tk*c.per*sf(it)}return f}
 function homeOf(o){return o.plan||&#x27;台北&#x27;}
 function fitOf(o){
   var h=homeOf(o),list=inStage(&#x27;fridge&#x27;).filter(function(it){return it.home===h}),need=spaceSum(liveItems(o.id)),d=Math.round((arrivalOf(o)-TODAY)/864e5);
@@ -2243,6 +2352,7 @@ function alertsHTML(){
     if(f.k===&#x27;rush&#x27;)out.push({c:&#x27;&#x27;,t:&#x27;&lt;b&gt;&#x27;+when+&#x27; &#x27;+esc(oname(o))+&#x27; 到貨，要先清出 &#x27;+fmt(f.short)+&#x27; 顆的位置&lt;/b&gt;&lt;small&gt;到貨前每天吃 1.5 顆就來得及&lt;/small&gt;&#x27;});
     if(f.k===&#x27;over&#x27;)out.push({c:&#x27;&#x27;,t:&#x27;&lt;b&gt;&#x27;+when+&#x27; &#x27;+esc(oname(o))+&#x27; 到貨，差 &#x27;+fmt(f.short)+&#x27; 顆的位置&lt;/b&gt;&lt;small&gt;每天吃 1.5 顆也來不及，建議先釋出或送親友（先挑吃過的口味）&lt;/small&gt;&#x27;});
     if(o.arrived)out.push({c:&#x27;blue&#x27;,t:&#x27;&lt;b&gt;&#x27;+esc(oname(o))+&#x27; 已到店，等取件第 &#x27;+waitDays(o)+&#x27; 天&lt;/b&gt;&lt;small&gt;&#x27;+liveItems(k).length+&#x27; 項&lt;/small&gt;&#x27;});
+    else if(meetup(o)&amp;&amp;o.date&amp;&amp;parseD(o.date)&lt;=TODAY)out.push({c:&#x27;blue&#x27;,t:&#x27;&lt;b&gt;&#x27;+(isoD(parseD(o.date))===isoD(TODAY)?&#x27;今天&#x27;:md(parseD(o.date))+&#x27; &#x27;)+&#x27;跟 &#x27;+esc(oname(o))+&#x27; 面交&lt;/b&gt;&lt;small&gt;拿到後按「放進冷凍庫」&lt;/small&gt;&#x27;});
     else if(shipped(o))out.push({c:&#x27;blue&#x27;,t:&#x27;&lt;b&gt;&#x27;+esc(oname(o))+&#x27; 已出貨，運送中&lt;/b&gt;&lt;small&gt;&#x27;+md(parseD(o.date))+&#x27; 出貨 · 到店後把訂單卡拖到「待取貨」&lt;/small&gt;&#x27;});
   });
   if(!out.length)return &#x27;&#x27;;
@@ -2273,6 +2383,8 @@ function normalize(){
   if(SOURCE.resale&amp;&amp;SOURCE.resale.emoji===&#x27;🤝&#x27;)SOURCE.resale.emoji=&#x27;👥&#x27;;
   if(!SOURCE.group)SOURCE.group={label:&#x27;社團團購&#x27;,emoji:&#x27;📣&#x27;};
   if(SOURCE.shop&amp;&amp;SOURCE.shop.label===&#x27;店家直購&#x27;)SOURCE.shop.label=&#x27;店家購買&#x27;;
+  CATS.forEach(function(c){if(c.id===&#x27;slice&#x27;&amp;&amp;+c.per===2.5)c.per=2});
+  items.forEach(function(it){if(it.cat===&#x27;slice&#x27;&amp;&amp;!it.unit&amp;&amp;+it.qty===8&amp;&amp;/蘭姆無花果可可/.test(it.name)){it.unit=&#x27;顆&#x27;;it.qty=1}});
   var ago=isoD(addDays(TODAY,-2));
   items.forEach(function(it){if(it.status===&#x27;arrived&#x27;){it.status=&#x27;shipping&#x27;;var o=ORDERS[it.order];if(o){o.arrived=true;o.arrivedOn=o.arrivedOn||ago}}});
   items.forEach(function(it){if(it.status===&#x27;shipping&#x27;){var o=ORDERS[it.order];if(!o||!o.arrived)it.status=&#x27;making&#x27;}});
@@ -2328,7 +2440,7 @@ function crumbFx(x,y){for(var i=0;i&lt;14;i++){var c=document.createElement(&#x2
 function adjBtns(id){return &#x27;&lt;span class=&quot;adj&quot;&gt;&lt;button type=&quot;button&quot; data-adj data-id=&quot;&#x27;+id+&#x27;&quot; data-v=&quot;-0.5&quot; aria-label=&quot;少吃半個&quot;&gt;−&lt;/button&gt;&lt;button type=&quot;button&quot; data-adj data-id=&quot;&#x27;+id+&#x27;&quot; data-v=&quot;0.5&quot; aria-label=&quot;多吃半個&quot;&gt;＋&lt;/button&gt;&lt;/span&gt;&#x27;}
 /* after eating: a toast you can adjust, or — when it is the last one — the finish moment and a rating */
 function afterEat(it){
-  if(it.status!==&#x27;done&#x27;){var e0=eaten[0];toast(&#x27;吃了 &#x27;+it.name+&#x27; &#x27;+(e0.per===.5?&#x27;半顆&#x27;:fmt(e0.per)+&#x27; &#x27;+cat(it.cat).unit),true,adjBtns(it.id));return}
+  if(it.status!==&#x27;done&#x27;){var e0=eaten[0];toast(&#x27;吃了 &#x27;+it.name+&#x27; &#x27;+(e0.per===.5?&#x27;半顆&#x27;:fmt(e0.per)+&#x27; &#x27;+iu(it)),true,adjBtns(it.id));return}
   var y=fxOpen(&#x27;&lt;div class=&quot;yum&quot;&gt;&lt;span class=&quot;big&quot;&gt;😋&lt;/span&gt;&lt;span class=&quot;cap&quot;&gt;&#x27;+esc(it.name)+&#x27; 吃完了&lt;/span&gt;&lt;/div&gt;&#x27;);crumbFx(innerWidth/2,innerHeight*.42);
   setTimeout(function(){var b=y.querySelector(&#x27;.big&#x27;);if(b){b.textContent=&#x27;🍽️&#x27;;b.style.animation=&#x27;none&#x27;;void b.offsetWidth;b.style.animation=&#x27;&#x27;}},650);
   setTimeout(function(){rateSheet(it)},1400);
@@ -2338,7 +2450,7 @@ function adjEat(id,v){
   var nq=Math.max(0,Math.round((it.qty-v)*10)/10);e0.per=Math.max(0,Math.round((e0.per+(it.qty-nq))*10)/10);it.qty=nq;
   if(nq&lt;=0){it.status=&#x27;done&#x27;;render();afterEat(it);return}
   if(it.status===&#x27;done&#x27;)it.status=&#x27;fridge&#x27;;
-  render();toast(&#x27;這次吃 &#x27;+fmt(e0.per)+&#x27; &#x27;+cat(it.cat).unit+&#x27;，還剩 &#x27;+fmt(it.qty),true,adjBtns(id));
+  render();toast(&#x27;這次吃 &#x27;+fmt(e0.per)+&#x27; &#x27;+iu(it)+&#x27;，還剩 &#x27;+fmt(it.qty),true,adjBtns(id));
 }
 function rateSheet(it){var i=0;for(;i&lt;eaten.length;i++)if(eaten[i].id===it.id)break;if(i&lt;eaten.length)reviewSheet(i)}
 var STAR=&#x27;M22 3.5l5.6 11.4 12.6 1.8-9.1 8.9 2.1 12.5L22 32.2l-11.2 5.9 2.1-12.5-9.1-8.9 12.6-1.8z&#x27;;
@@ -2405,6 +2517,7 @@ function breadPage(){
         body+=&#x27;&lt;div class=&quot;grp&quot; data-home=&quot;&#x27;+hm+&#x27;&quot;&gt;&#x27;+(hf?&#x27;&#x27;:
           (g.length?g.map(function(it){var nx=hm===here&amp;&amp;first&amp;&amp;(!catFilter||it.cat===catFilter);var c=card(it,nx);if(c)first=false;return c}).join(&#x27;&#x27;):&#x27;&lt;div class=&quot;empty&quot;&gt;&#x27;+hm+&#x27;的冰箱空空的&lt;/div&gt;&#x27;))+&#x27;&lt;/div&gt;&#x27;});}
     } else {
+      if(st.id===&#x27;making&#x27;)body+=omStrip();
       var seen={};list.forEach(function(it){var k=it.order||&#x27;none&#x27;;if(!seen[k])seen[k]=[];seen[k].push(it)});
       Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(!o.stage)return;if(items.some(function(x){return x.order===k&amp;&amp;(x.status===&#x27;making&#x27;||x.status===&#x27;shipping&#x27;)})){delete o.stage;return}if(o.stage===st.id&amp;&amp;!seen[k])seen[k]=[]});
       Object.keys(seen).sort(function(a,b){var ea=seen[a].length?1:0,eb=seen[b].length?1:0;if(ea!==eb)return ea-eb;var da=(ORDERS[a]&amp;&amp;ORDERS[a].date)||&#x27;&#x27;,db=(ORDERS[b]&amp;&amp;ORDERS[b].date)||&#x27;&#x27;;return da&lt;db?-1:da&gt;db?1:0}).forEach(function(k){
@@ -2444,7 +2557,7 @@ function formHTML(){
   form.rows.forEach(function(r,i){
     h+=&#x27;&lt;div class=&quot;frow&quot;&gt;&lt;input class=&quot;full&quot; data-r=&quot;&#x27;+i+&#x27;&quot; data-rk=&quot;brand&quot; list=&quot;brandList&quot; placeholder=&quot;品牌，例如：派不賴&quot; value=&quot;&#x27;+esc(r.brand)+&#x27;&quot; aria-label=&quot;品牌&quot;&gt;&#x27;+
        &#x27;&lt;input class=&quot;full&quot; data-r=&quot;&#x27;+i+&#x27;&quot; data-rk=&quot;name&quot; placeholder=&quot;品名，例如：伯爵藍莓乳酪&quot; value=&quot;&#x27;+esc(r.name)+&#x27;&quot; aria-label=&quot;品名&quot;&gt;&#x27;+
-       &#x27;&lt;label&gt;&lt;span class=&quot;flabel&quot;&gt;數量&lt;/span&gt;&lt;span class=&quot;uwrap&quot;&gt;&lt;input type=&quot;number&quot; step=&quot;0.5&quot; min=&quot;0.5&quot; data-r=&quot;&#x27;+i+&#x27;&quot; data-rk=&quot;qty&quot; value=&quot;&#x27;+r.qty+&#x27;&quot; placeholder=&quot;幾顆，半顆填 0.5&quot;&gt;&lt;span class=&quot;u&quot;&gt;&#x27;+cat(r.cat).unit+&#x27;&lt;/span&gt;&lt;/span&gt;&lt;/label&gt;&#x27;+
+       &#x27;&lt;label&gt;&lt;span class=&quot;flabel&quot;&gt;數量&lt;/span&gt;&lt;span class=&quot;uwrap&quot;&gt;&lt;input type=&quot;number&quot; step=&quot;0.5&quot; min=&quot;0.5&quot; data-r=&quot;&#x27;+i+&#x27;&quot; data-rk=&quot;qty&quot; value=&quot;&#x27;+r.qty+&#x27;&quot; placeholder=&quot;&#x27;+(r.cat===&#x27;slice&#x27;?&#x27;幾&#x27;+(r.unit||&#x27;顆&#x27;):&#x27;幾顆，半顆填 0.5&#x27;)+&#x27;&quot;&gt;&#x27;+(r.cat===&#x27;slice&#x27;?&#x27;&lt;button type=&quot;button&quot; class=&quot;u ub&quot; data-runit=&quot;&#x27;+i+&#x27;&quot; title=&quot;換單位&quot;&gt;&#x27;+(r.unit||&#x27;顆&#x27;)+&#x27; ⇄&lt;/button&gt;&#x27;:&#x27;&lt;span class=&quot;u&quot;&gt;&#x27;+cat(r.cat).unit+&#x27;&lt;/span&gt;&#x27;)+&#x27;&lt;/span&gt;&lt;/label&gt;&#x27;+
        &#x27;&lt;label&gt;&lt;span class=&quot;flabel&quot;&gt;單價&lt;/span&gt;&lt;input type=&quot;number&quot; min=&quot;0&quot; data-r=&quot;&#x27;+i+&#x27;&quot; data-rk=&quot;price&quot; placeholder=&quot;一顆多少錢&quot; value=&quot;&#x27;+r.price+&#x27;&quot;&gt;&lt;/label&gt;&#x27;+
        &#x27;&lt;div class=&quot;full&quot;&gt;&lt;span class=&quot;flabel&quot;&gt;分類&lt;/span&gt;&lt;div class=&quot;catseg&quot; role=&quot;group&quot; aria-label=&quot;分類&quot;&gt;&#x27;+CATS.map(function(c){return &#x27;&lt;button type=&quot;button&quot; data-rcat=&quot;&#x27;+i+&#x27;:&#x27;+c.id+&#x27;&quot; aria-pressed=&quot;&#x27;+(c.id===r.cat)+&#x27;&quot;&gt;&lt;span class=&quot;e&quot; aria-hidden=&quot;true&quot;&gt;&#x27;+catIco(c)+&#x27;&lt;/span&gt;&#x27;+esc(c.label)+&#x27;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;+
        (form.rows.length&gt;1?&#x27;&lt;button type=&quot;button&quot; class=&quot;linkbtn drop&quot; data-dropr=&quot;&#x27;+i+&#x27;&quot;&gt;移除這項&lt;/button&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;;
@@ -2463,7 +2576,7 @@ function submitForm(){
   if(form.status===&#x27;making&#x27;&amp;&amp;!form.date){flash=&#x27;&lt;span class=&quot;err&quot;&gt;製作中要填出貨日。&lt;/span&gt;&#x27;;render();return}
   snap(&#x27;進冷凍 &#x27;+rows.length+&#x27; 項&#x27;);
   var o=addOrder({source:form.source,platform:form.source===&#x27;shop&#x27;||form.platform===&#x27;其他&#x27;?&#x27;&#x27;:(form.platform||&#x27;&#x27;).trim(),seller:form.seller.trim(),date:form.status===&#x27;making&#x27;||(form.status===&#x27;shipping&#x27;&amp;&amp;form.pickup===&#x27;面交&#x27;)?(form.date||null):null,pickup:form.pickup,plan:form.home,fee:+form.fee||0});
-  rows.forEach(function(r){items.push({id:nid(&#x27;i&#x27;),name:r.name.trim(),qty:+r.qty,cat:r.cat,guess:false,brand:r.brand.trim()||form.seller.trim()||&#x27;未填&#x27;,status:form.status,order:o,home:form.status===&#x27;fridge&#x27;?form.home:null,price:r.price?+r.price:0})});
+  rows.forEach(function(r){items.push({id:nid(&#x27;i&#x27;),name:r.name.trim(),qty:+r.qty,cat:r.cat,unit:r.cat===&#x27;slice&#x27;?(r.unit||&#x27;顆&#x27;):&#x27;&#x27;,guess:false,brand:r.brand.trim()||form.seller.trim()||&#x27;未填&#x27;,status:form.status,order:o,home:form.status===&#x27;fridge&#x27;?form.home:null,price:r.price?+r.price:0})});
   var who=form.source!==&#x27;shop&#x27;?(form.seller.trim()||srcLabel(form.source)):(form.seller.trim()||rows[0].brand.trim());
   flash=&#x27;🧊 &#x27;+esc(who)+&#x27; &#x27;+rows.length+&#x27; 項進冷凍了！&#x27;;
   form={source:form.source,seller:&#x27;&#x27;,status:form.status,date:form.date,pickup:form.pickup,home:form.home,rows:[newRow()]};
@@ -2584,7 +2697,7 @@ function applyParsed(replace){
   var n=0,pst=&#x27;making&#x27;,po=null,feeLeft=+pasteSrc.fee||0;
   parsed.forEach(function(sec){if(sec.status!==&#x27;fridge&#x27;)pst=sec.status;
     var o=sec.status===&#x27;fridge&#x27;?null:addOrder({source:pasteSrc.source,platform:pasteSrc.source===&#x27;shop&#x27;||pasteSrc.platform===&#x27;其他&#x27;?&#x27;&#x27;:(pasteSrc.platform||&#x27;&#x27;).trim(),seller:pasteSrc.seller.trim(),date:sec.date,pickup:sec.pickup||pickOpts(pasteSrc.source)[0],plan:&#x27;台北&#x27;,arrived:!!sec.arrived,arrivedOn:sec.arrived?isoD(TODAY):null,fee:0});if(o&amp;&amp;!po){po=o;ORDERS[o].fee=feeLeft;feeLeft=0}
-    sec.rows.forEach(function(r){n++;if(sec.status!==&#x27;fridge&#x27;)printed.push(r);items.push({id:nid(&#x27;i&#x27;),name:r.name,qty:r.qty,cat:r.cat,guess:r.guess,brand:r.brand,status:sec.status,order:o,home:sec.status===&#x27;fridge&#x27;?(sec.home||here):null,price:+r.price||0})});
+    sec.rows.forEach(function(r){n++;if(sec.status!==&#x27;fridge&#x27;)printed.push(r);items.push({id:nid(&#x27;i&#x27;),name:r.name,qty:r.qty,cat:r.cat,unit:r.cat===&#x27;slice&#x27;?(r.unit||&#x27;顆&#x27;):&#x27;&#x27;,guess:r.guess,brand:r.brand,status:sec.status,order:o,home:sec.status===&#x27;fridge&#x27;?(sec.home||here):null,price:+r.price||0})});
   });
   showPaste=false;parsed=null;pasteText=&#x27;&#x27;;render();if(printed.length){pasteSrc.fee=&#x27;&#x27;;printReceipt(printed.map(function(r){return {brand:r.brand,name:r.name,qty:r.qty,price:+r.price||0}}),po?ORDERS[po]:null,pst)}else toast((replace?&#x27;🔄 已更新全部狀態，&#x27;:&#x27;🧊 新增了 &#x27;)+n+&#x27; 項&#x27;,true);
 }
@@ -2595,7 +2708,7 @@ function editHTML(it){
   var h=&#x27;&lt;div class=&quot;drawer-scrim&quot; data-act=&quot;editclose&quot;&gt;&lt;/div&gt;&lt;aside class=&quot;drawer&quot; aria-label=&quot;編輯貝果&quot;&gt;&lt;div class=&quot;panel&quot;&gt;&#x27;;
   h+=&#x27;&lt;div class=&quot;drawer-h&quot;&gt;&lt;h2&gt;✎ 編輯&lt;/h2&gt;&lt;button type=&quot;button&quot; class=&quot;icon-x&quot; data-act=&quot;editclose&quot; aria-label=&quot;關閉&quot;&gt;✕&lt;/button&gt;&lt;/div&gt;&#x27;;
   h+=&#x27;&lt;div class=&quot;ed-top&quot;&gt;&lt;span class=&quot;cemo big&quot; style=&quot;background:&#x27;+c.color+&#x27;26&quot; aria-hidden=&quot;true&quot;&gt;&#x27;+catIco(c)+&#x27;&lt;/span&gt;&lt;div&gt;&lt;b&gt;&#x27;+esc(it.name)+&#x27;&lt;/b&gt;&lt;div class=&quot;note&quot;&gt;&#x27;+esc(it.brand)+&#x27; · 還有 &#x27;+qtyTxt(it).replace(&#x27;×&#x27;,&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
-  h+=&#x27;&lt;div&gt;&lt;span class=&quot;flabel&quot;&gt;剩餘數量（&#x27;+esc(c.unit)+&#x27;）&lt;/span&gt;&lt;div class=&quot;stepper&quot;&gt;&lt;button type=&quot;button&quot; data-step=&quot;-0.5&quot; aria-label=&quot;少半&#x27;+esc(c.unit)+&#x27;&quot;&gt;−&lt;/button&gt;&lt;input type=&quot;number&quot; step=&quot;0.5&quot; min=&quot;0&quot; data-ef=&quot;qty&quot; value=&quot;&#x27;+it.qty+&#x27;&quot; aria-label=&quot;剩餘數量&quot;&gt;&lt;button type=&quot;button&quot; data-step=&quot;0.5&quot; aria-label=&quot;多半&#x27;+esc(c.unit)+&#x27;&quot;&gt;＋&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+  h+=&#x27;&lt;div&gt;&lt;span class=&quot;flabel&quot;&gt;剩餘數量（&#x27;+esc(iu(it))+&#x27;）&lt;/span&gt;&#x27;+(it.cat===&#x27;slice&#x27;?&#x27;&lt;div class=&quot;useg&quot; role=&quot;group&quot; aria-label=&quot;單位&quot;&gt;&lt;button type=&quot;button&quot; data-eunit=&quot;顆&quot; aria-pressed=&quot;&#x27;+(iu(it)===&#x27;顆&#x27;)+&#x27;&quot;&gt;顆&lt;/button&gt;&lt;button type=&quot;button&quot; data-eunit=&quot;片&quot; aria-pressed=&quot;&#x27;+(iu(it)===&#x27;片&#x27;)+&#x27;&quot;&gt;片&lt;/button&gt;&lt;/div&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;div class=&quot;stepper&quot;&gt;&lt;button type=&quot;button&quot; data-step=&quot;-0.5&quot; aria-label=&quot;少半&#x27;+esc(c.unit)+&#x27;&quot;&gt;−&lt;/button&gt;&lt;input type=&quot;number&quot; step=&quot;0.5&quot; min=&quot;0&quot; data-ef=&quot;qty&quot; value=&quot;&#x27;+it.qty+&#x27;&quot; aria-label=&quot;剩餘數量&quot;&gt;&lt;button type=&quot;button&quot; data-step=&quot;0.5&quot; aria-label=&quot;多半&#x27;+esc(c.unit)+&#x27;&quot;&gt;＋&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
   h+=&#x27;&lt;label&gt;&lt;span class=&quot;flabel&quot;&gt;品名&lt;/span&gt;&lt;input data-ef=&quot;name&quot; value=&quot;&#x27;+esc(it.name)+&#x27;&quot;&gt;&lt;/label&gt;&#x27;;
   h+=&#x27;&lt;label&gt;&lt;span class=&quot;flabel&quot;&gt;品牌&lt;/span&gt;&lt;input data-ef=&quot;brand&quot; list=&quot;brandList2&quot; value=&quot;&#x27;+esc(it.brand)+&#x27;&quot;&gt;&lt;datalist id=&quot;brandList2&quot;&gt;&#x27;+Object.keys(brands).map(function(x){return &#x27;&lt;option value=&quot;&#x27;+esc(x)+&#x27;&quot;&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/datalist&gt;&lt;/label&gt;&#x27;;
   h+=&#x27;&lt;div&gt;&lt;span class=&quot;flabel&quot;&gt;分類&lt;/span&gt;&lt;div class=&quot;catseg&quot; role=&quot;group&quot; aria-label=&quot;分類&quot;&gt;&#x27;+CATS.map(function(x){return &#x27;&lt;button type=&quot;button&quot; data-efcat=&quot;&#x27;+x.id+&#x27;&quot; aria-pressed=&quot;&#x27;+(x.id===it.cat)+&#x27;&quot;&gt;&lt;span class=&quot;e&quot; aria-hidden=&quot;true&quot;&gt;&#x27;+catIco(x)+&#x27;&lt;/span&gt;&#x27;+esc(x.label)+&#x27;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;;
@@ -2611,7 +2724,7 @@ function editHTML(it){
 /* ---------- data: the artifact&#x27;s db (one document), or bagel-sample.json in local preview ---------- */
 var mode=&#x27;loading&#x27;, ref=null, lastJSON=null, saving=false, again=false, saveT=null, saveState=&#x27;&#x27;, loadTimer=null;
 function exportState(){var src={};for(var k in SOURCE)if(k)src[k]=SOURCE[k];return {v:1,items:items,orders:ORDERS,eaten:eaten.slice(0,300),cats:CATS,sources:src}}
-function importState(s){s=s||{};items=s.items||[];ORDERS=s.orders||{};eaten=s.eaten||[];if(s.cats&amp;&amp;s.cats.length)CATS=s.cats;if(s.sources)for(var sk in s.sources)SOURCE[sk]=s.sources[sk];normalize()}
+function importState(s){s=s||{};items=s.items||[];ORDERS=s.orders||{};eaten=s.eaten||[];if(s.cats&amp;&amp;s.cats.length)CATS=s.cats;if(s.sources)for(var sk in s.sources)SOURCE[sk]=s.sources[sk];if(s.omails)OM=s.omails;normalize()}
 function scheduleSave(){if(mode!==&#x27;db&#x27;)return;clearTimeout(saveT);saveT=setTimeout(flushSave,400)}
 function flushSave(){
   if(saving){again=true;return}
@@ -2855,6 +2968,8 @@ page.addEventListener(&#x27;click&#x27;,function(e){
   if(t=e.target.closest(&#x27;[data-platpick]&#x27;)){var pv=t.dataset.platpick,sc=t.dataset.scope;setPlat(sc,pv);if(pv===&#x27;其他&#x27;)setTimeout(function(){var x=document.querySelector(&#x27;[data-platother][data-scope=&quot;&#x27;+sc+&#x27;&quot;]&#x27;);if(x)x.focus()},0);return}
   if(t=e.target.closest(&#x27;[data-arrive]&#x27;)){var oa=ORDERS[t.dataset.arrive];if(oa){snap(&#x27;到店&#x27;);oa.arrived=!oa.arrived;oa.arrivedOn=oa.arrived?isoD(TODAY):null;var ka=t.dataset.arrive;items.forEach(function(x){if(x.order===ka&amp;&amp;(x.status===&#x27;making&#x27;||x.status===&#x27;shipping&#x27;))x.status=oa.arrived?&#x27;shipping&#x27;:&#x27;making&#x27;})}render();return}
   if(t=e.target.closest(&#x27;[data-psrc]&#x27;)){pasteSrc.source=t.dataset.psrc;render();return}
+  if(t=e.target.closest(&#x27;[data-eunit]&#x27;)){it=byId(editId);if(it){snap(&#x27;改單位 &#x27;+it.name);it.unit=t.dataset.eunit;render()}return}
+  if(t=e.target.closest(&#x27;[data-runit]&#x27;)){var rr=form.rows[+t.dataset.runit];if(rr){rr.unit=(rr.unit||&#x27;顆&#x27;)===&#x27;顆&#x27;?&#x27;片&#x27;:&#x27;顆&#x27;;render()}return}
   if(t=e.target.closest(&#x27;[data-step]&#x27;)){it=byId(editId);if(it){snap(&#x27;改數量 &#x27;+it.name);it.qty=Math.max(0,Math.round((it.qty+(+t.dataset.step))*10)/10);render()}return}
   if(t=e.target.closest(&#x27;[data-homefold]&#x27;)){homeOpen[t.dataset.homefold]=!homeOpen[t.dataset.homefold];render();return}
   if(t=e.target.closest(&#x27;[data-calnav]&#x27;)){var cn=t.dataset.calnav;if(cn===&#x27;r&#x27;){calErr=&#x27;&#x27;;delete calCache[calKey()];gigErr=&#x27;&#x27;;gigData=null}else if(cn===&#x27;0&#x27;){calY=TODAY.getFullYear();calM=TODAY.getMonth()+1}else{calM+=+cn;if(calM&lt;1){calM=12;calY--}if(calM&gt;12){calM=1;calY++}}render();return}
@@ -2884,7 +2999,7 @@ page.addEventListener(&#x27;click&#x27;,function(e){
   if(t=e.target.closest(&#x27;[data-dropr]&#x27;)){form.rows.splice(+t.dataset.dropr,1);render();return}
   if(t=e.target.closest(&#x27;[data-fold]&#x27;)){var fk=t.dataset.fold;folded[fk]=!((fk in folded)?folded[fk]:/making$/.test(fk));render();return}
   if(t=e.target.closest(&#x27;[data-src]&#x27;)){editSrc=editSrc===t.dataset.src?null:t.dataset.src;render();return}
-  if(t=e.target.closest(&#x27;[data-eat]&#x27;)){it=byId(t.dataset.eat);var er=t.getBoundingClientRect();snap(&#x27;吃掉 &#x27;+it.name);eatOne(it);render();if(it.status!==&#x27;done&#x27;)crumbs(er.left+er.width/2,er.top);afterEat(it);return}
+  if(t=e.target.closest(&#x27;[data-eat]&#x27;)){it=byId(t.dataset.eat);if(it&amp;&amp;it.cat===&#x27;slice&#x27;){eatPanel(it);return}var er=t.getBoundingClientRect();snap(&#x27;吃掉 &#x27;+it.name);eatOne(it);render();if(it.status!==&#x27;done&#x27;)crumbs(er.left+er.width/2,er.top);afterEat(it);return}
   if(t=e.target.closest(&#x27;.row .box&#x27;)){var on=t.classList.toggle(&#x27;on&#x27;),rw=t.closest(&#x27;.row&#x27;);rw.classList.toggle(&#x27;done&#x27;,on);t.classList.remove(&#x27;bpop&#x27;);void t.offsetWidth;t.classList.add(&#x27;bpop&#x27;);
     if(on){var xr=t.getBoundingClientRect();sparks(xr.left+xr.width/2,xr.top+xr.height/2)}return}
   if(t=e.target.closest(&#x27;[data-adv]&#x27;)){it=byId(t.dataset.adv);if(it.status===&#x27;shipping&#x27;){pendingPick={ids:[it.id]};render();return}
@@ -2988,6 +3103,7 @@ function chomp(ghost,it){
   setTimeout(function(){ghost.classList.add(&#x27;bite2&#x27;)},300);
   setTimeout(function(){ghost.classList.add(&#x27;gone&#x27;);crumbs(cx,cy-10);try{navigator.vibrate&amp;&amp;navigator.vibrate(25)}catch(e){}},420);
   setTimeout(function(){ghost.remove();mouth.classList.remove(&#x27;yum&#x27;);mouthState(&#x27;hide&#x27;)},900);
+  if(it.cat===&#x27;slice&#x27;){setTimeout(function(){eatPanel(it)},450);return}
   snap(&#x27;吃掉 &#x27;+it.name);eatOne(it);render();setTimeout(function(){afterEat(it)},450);
 }
 
@@ -3058,7 +3174,7 @@ var SRCS={shop:&#x27;店家&#x27;,resale:&#x27;收購&#x27;,group:&#x27;團購&#
 /* each source has its own colour: shop purple, resale teal, group-buy orange, custom ones get a stable hue */
 var SRC_COL={shop:&#x27;#7A3FC4&#x27;,resale:&#x27;#16968a&#x27;,group:&#x27;#e0761a&#x27;};
 function srcColor(k){if(!k)return &#x27;var(--line)&#x27;;if(SRC_COL[k])return SRC_COL[k];var l=(SOURCE[k]&amp;&amp;SOURCE[k].label)||k,h=0;for(var i=0;i&lt;l.length;i++)h=(h*31+l.charCodeAt(i))%360;return &#x27;hsl(&#x27;+h+&#x27; 55% 45%)&#x27;}
-function unitKind(it){return (it.cat===&#x27;slice&#x27;||cat(it.cat).unit===&#x27;片&#x27;)?&#x27;slice&#x27;:it.cat===&#x27;other&#x27;?&#x27;other&#x27;:&#x27;whole&#x27;}
+function unitKind(it){return isLoaf(it)?&#x27;whole&#x27;:(it.cat===&#x27;slice&#x27;||cat(it.cat).unit===&#x27;片&#x27;)?&#x27;slice&#x27;:it.cat===&#x27;other&#x27;?&#x27;other&#x27;:&#x27;whole&#x27;}
 function unitsOf(it){var u=[],k=unitKind(it);if(k===&#x27;slice&#x27;){for(var i=0;i&lt;Math.round(it.qty);i++)u.push(&#x27;slice&#x27;);return u}
   var w=Math.floor(it.qty+1e-9);for(var j=0;j&lt;w;j++)u.push(k);if(it.qty-w&gt;=0.49)u.push(&#x27;half&#x27;);return u}
 var UQ={whole:1,other:1,half:.5,slice:1};
@@ -3155,6 +3271,7 @@ function bkClean(){if(bd){bd.g.remove();bd.dock.remove()}bd=null}
 function bkPutBack(bs){bs.forEach(function(b,i){Matter.Body.setPosition(b,{x:BK.R+Math.random()*(BK.W-2*BK.R),y:-BK.R*2-i*BK.R});Matter.Body.setVelocity(b,{x:0,y:0});Matter.Composite.add(BK.eng.world,b)})}
 function bkFx(x,y,emo){var f=document.createElement(&#x27;div&#x27;);f.className=&#x27;bk-pop e&#x27;;f.textContent=emo;f.style.left=x+&#x27;px&#x27;;f.style.top=y+&#x27;px&#x27;;document.body.appendChild(f);setTimeout(function(){f.remove()},800);if(!reduceMotion)crumbs(x,y)}
 function bkDo(a,bs,x,y){var it0=byId(bs[0].iid);
+    if(a===&#x27;eat&#x27;&amp;&amp;it0.cat===&#x27;slice&#x27;){bkPutBack(bs);eatPanel(it0);return}
     if(a===&#x27;eat&#x27;){if(bs.length&gt;1)bkPutBack(bs.slice(1));var q=UQ[bs[0].kind];snap(&#x27;吃掉 &#x27;+it0.name);it0.qty=Math.max(0,Math.round((it0.qty-q)*10)/10);
       eaten.unshift({d:md(TODAY),n:it0.name,b:it0.brand,per:q,id:it0.id});if(it0.qty&lt;=0)it0.status=&#x27;done&#x27;;render();bkFx(x,y,&#x27;😋&#x27;);
       if(it0.status===&#x27;done&#x27;)afterEat(it0);else{toast(&#x27;😋 吃了 &#x27;+it0.name+&#x27;，順手記一下心得&#x27;,true);setTimeout(function(){reviewSheet(0)},700)}return}
@@ -3180,10 +3297,10 @@ function ocardHTML(o,list,st){
   var bl=o.source===&#x27;shop&#x27;&amp;&amp;brandLogoSrc(o.seller||Object.keys(bs)[0]||&#x27;&#x27;);var logo=bl?&#x27;&lt;span class=&quot;oc-logo&quot;&gt;&lt;img class=&quot;oc-blogo&quot; src=&quot;&#x27;+esc(bl)+&#x27;&quot; alt=&quot;&quot;&gt;&lt;/span&gt;&#x27;:o.platform&amp;&amp;PLAT[o.platform]?&#x27;&lt;span class=&quot;oc-logo&quot; title=&quot;&#x27;+o.platform+&#x27;&quot;&gt;&#x27;+PLAT[o.platform].svg+&#x27;&lt;/span&gt;&#x27;:&#x27;&lt;span class=&quot;oc-logo e&quot;&gt;&#x27;+(SOURCE[o.source]||SOURCE[&#x27;&#x27;]).emoji+&#x27;&lt;/span&gt;&#x27;;
   var name=esc(o.seller||Object.keys(bs).join(&#x27;、&#x27;)||&#x27;未命名訂單&#x27;);
   var tag=o.source?&#x27;&lt;span class=&quot;oc-tag&quot; style=&quot;--sc:&#x27;+srcColor(o.source)+&#x27;&quot;&gt;&lt;span class=&quot;l&quot;&gt;&#x27;+esc(srcLabel(o.source))+&#x27;&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;&#x27;+esc(SRCS[o.source]||srcLabel(o.source))+&#x27;&lt;/span&gt;&lt;/span&gt;&#x27;:&#x27;&lt;span class=&quot;oc-tag unset&quot;&gt;未填來源&lt;/span&gt;&#x27;;
-  var meta=st.id===&#x27;making&#x27;?(o.date?(shipped(o)?&#x27;&lt;span class=&quot;oc-meta go&quot;&gt;🚚 運送中&lt;/span&gt;&#x27;:&#x27;&lt;span class=&quot;oc-meta&quot;&gt;&#x27;+md(parseD(o.date))+&#x27; 出貨&lt;/span&gt;&#x27;):&#x27;&lt;span class=&quot;oc-meta&quot;&gt;出貨日未填&lt;/span&gt;&#x27;):o.pickup===&#x27;面交&#x27;?&#x27;&lt;span class=&quot;oc-meta go&quot;&gt;🤝 &#x27;+(o.date?md(parseD(o.date))+&#x27; 面交&#x27;:&#x27;面交日未填&#x27;)+&#x27;&lt;/span&gt;&#x27;:&#x27;&lt;span class=&quot;oc-meta go&quot;&gt;&#x27;+(PICKUP[o.pickup]||&#x27;&#x27;)+&#x27; &#x27;+esc(o.pickup||&#x27;&#x27;)+&#x27;取件&lt;/span&gt;&#x27;;
+  var meta=st.id===&#x27;making&#x27;&amp;&amp;o.sentOn&amp;&amp;!meetup(o)?&#x27;&lt;span class=&quot;oc-meta go&quot;&gt;🚚 &#x27;+md(parseD(o.sentOn))+&#x27; 已寄出&lt;/span&gt;&#x27;:st.id===&#x27;making&#x27;?(o.date?(meetup(o)?&#x27;&lt;span class=&quot;oc-meta&#x27;+(parseD(o.date)&lt;=TODAY?&#x27; go&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+meetLabel(o)+&#x27;&lt;/span&gt;&#x27;:shipped(o)?&#x27;&lt;span class=&quot;oc-meta go&quot;&gt;🚚 運送中&lt;/span&gt;&#x27;:&#x27;&lt;span class=&quot;oc-meta&quot;&gt;&#x27;+md(parseD(o.date))+&#x27; 出貨&lt;/span&gt;&#x27;):&#x27;&lt;span class=&quot;oc-meta&quot;&gt;出貨日未填&lt;/span&gt;&#x27;):o.pickup===&#x27;面交&#x27;?&#x27;&lt;span class=&quot;oc-meta go&quot;&gt;🤝 &#x27;+(o.date?md(parseD(o.date))+&#x27; 面交&#x27;:&#x27;面交日未填&#x27;)+&#x27;&lt;/span&gt;&#x27;:&#x27;&lt;span class=&quot;oc-meta go&quot;&gt;&#x27;+(PICKUP[o.pickup]||&#x27;&#x27;)+&#x27; &#x27;+esc(o.pickup||&#x27;&#x27;)+&#x27;取件&lt;/span&gt;&#x27;;
   if(oedit===o.id)return oeditHTML(o,list,st);
-  var open=oexp[o.id],acts=open?&#x27;&lt;div class=&quot;oc-acts&quot;&gt;&#x27;+oValid(st.id).map(function(to){return &#x27;&lt;button type=&quot;button&quot; class=&quot;mini&quot; data-omv=&quot;&#x27;+o.id+&#x27;|&#x27;+st.id+&#x27;|&#x27;+to+&#x27;&quot;&gt;&#x27;+(to===&#x27;shipping&#x27;?&#x27;📦 到店了&#x27;:to===&#x27;fridge&#x27;?&#x27;🧊 放進&#x27;+here+&#x27;冷凍庫&#x27;:&#x27;↩ 移回製作中&#x27;)+&#x27;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;,rows=open?&#x27;&lt;div class=&quot;oc-items&quot;&gt;&#x27;+list.map(function(it){var c=cat(it.cat);return &#x27;&lt;button type=&quot;button&quot; class=&quot;oc-it&quot; data-oit=&quot;&#x27;+it.id+&#x27;&quot;&gt;&lt;img src=&quot;&#x27;+catImg(it.cat)+&#x27;&quot; alt=&quot;&quot;&gt;&lt;span class=&quot;nm&quot;&gt;&#x27;+esc(it.name)+&#x27;&lt;/span&gt;&lt;span class=&quot;q&quot;&gt;&#x27;+fmt(it.qty)+&#x27; &#x27;+c.unit+&#x27;&lt;/span&gt;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;;rows+=acts;
-  return &#x27;&lt;div class=&quot;ocard&#x27;+(open?&#x27; open&#x27;:&#x27;&#x27;)+&#x27;&quot; style=&quot;--sc:&#x27;+srcColor(o.source)+&#x27;&quot; data-oc=&quot;&#x27;+o.id+&#x27;&quot; data-ost=&quot;&#x27;+st.id+&#x27;&quot; tabindex=&quot;0&quot; role=&quot;button&quot; aria-expanded=&quot;&#x27;+!!open+&#x27;&quot; aria-label=&quot;&#x27;+name+&#x27;，拖到下一欄，點一下看品項&quot;&gt;&lt;div class=&quot;oc-top&quot;&gt;&#x27;+logo+&#x27;&lt;span class=&quot;oc-name&quot;&gt;&#x27;+name+&#x27;&lt;/span&gt;&#x27;+tag+&#x27;&lt;button type=&quot;button&quot; class=&quot;oc-edit&quot; data-oedit=&quot;&#x27;+o.id+&#x27;&quot; aria-label=&quot;修改這筆訂單&quot; title=&quot;修改&quot;&gt;✎&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;oc-bot&quot;&gt;&lt;span class=&quot;oc-minis&quot;&gt;&#x27;+minis+&#x27;&lt;/span&gt;&#x27;+meta+&#x27;&lt;/div&gt;&#x27;+rows+&#x27;&lt;/div&gt;&#x27;;
+  var open=oexp[o.id],acts=open?&#x27;&lt;div class=&quot;oc-acts&quot;&gt;&#x27;+oValid(st.id).map(function(to){return &#x27;&lt;button type=&quot;button&quot; class=&quot;mini&quot; data-omv=&quot;&#x27;+o.id+&#x27;|&#x27;+st.id+&#x27;|&#x27;+to+&#x27;&quot;&gt;&#x27;+(to===&#x27;shipping&#x27;?&#x27;📦 到店了&#x27;:to===&#x27;fridge&#x27;?&#x27;🧊 放進&#x27;+here+&#x27;冷凍庫&#x27;:&#x27;↩ 移回製作中&#x27;)+&#x27;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;,rows=open?&#x27;&lt;div class=&quot;oc-items&quot;&gt;&#x27;+list.map(function(it){var c=cat(it.cat);return &#x27;&lt;button type=&quot;button&quot; class=&quot;oc-it&quot; data-oit=&quot;&#x27;+it.id+&#x27;&quot;&gt;&lt;img src=&quot;&#x27;+catImg(it.cat)+&#x27;&quot; alt=&quot;&quot;&gt;&lt;span class=&quot;nm&quot;&gt;&#x27;+esc(it.name)+&#x27;&lt;/span&gt;&lt;span class=&quot;q&quot;&gt;&#x27;+fmt(it.qty)+&#x27; &#x27;+iu(it)+&#x27;&lt;/span&gt;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;;rows=(open?omDetail(o):&#x27;&#x27;)+rows+acts;
+  return &#x27;&lt;div class=&quot;ocard&#x27;+(open?&#x27; open&#x27;:&#x27;&#x27;)+&#x27;&quot; style=&quot;--sc:&#x27;+srcColor(o.source)+&#x27;&quot; data-oc=&quot;&#x27;+o.id+&#x27;&quot; data-ost=&quot;&#x27;+st.id+&#x27;&quot; tabindex=&quot;0&quot; role=&quot;button&quot; aria-expanded=&quot;&#x27;+!!open+&#x27;&quot; aria-label=&quot;&#x27;+name+&#x27;，拖到下一欄，點一下看品項&quot;&gt;&lt;div class=&quot;oc-top&quot;&gt;&#x27;+logo+&#x27;&lt;span class=&quot;oc-name&quot;&gt;&#x27;+name+&#x27;&lt;/span&gt;&#x27;+(o.ono||o.mail?&#x27;&lt;span class=&quot;om-chip&quot;&gt;✉ 已連信&lt;/span&gt;&#x27;:&#x27;&#x27;)+tag+&#x27;&lt;button type=&quot;button&quot; class=&quot;oc-edit&quot; data-oedit=&quot;&#x27;+o.id+&#x27;&quot; aria-label=&quot;修改這筆訂單&quot; title=&quot;修改&quot;&gt;✎&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;oc-bot&quot;&gt;&lt;span class=&quot;oc-minis&quot;&gt;&#x27;+minis+&#x27;&lt;/span&gt;&#x27;+meta+&#x27;&lt;/div&gt;&#x27;+rows+&#x27;&lt;/div&gt;&#x27;;
 }
 /* edit in place: the card&#x27;s own fields turn into inputs */
 function oeditHTML(o,list,st){
@@ -3195,7 +3312,7 @@ function oeditHTML(o,list,st){
     &#x27;&lt;div class=&quot;oce-r&quot;&gt;&#x27;+(shop?logo:plat)+&#x27;&lt;input class=&quot;oce-name&quot; data-oid=&quot;&#x27;+id+&#x27;&quot; data-ok=&quot;seller&quot; value=&quot;&#x27;+esc(o.seller||&#x27;&#x27;)+&#x27;&quot; placeholder=&quot;&#x27;+(shop?&#x27;店家名稱&#x27;:o.source===&#x27;group&#x27;?&#x27;團主名稱&#x27;:&#x27;對方帳號&#x27;)+&#x27;&quot; aria-label=&quot;名稱&quot;&gt;&#x27;+
       sel(&#x27;source&#x27;,Object.keys(SOURCE).filter(function(k){return k}).map(function(k){return [k,SOURCE[k].label]}).concat([[&#x27;&#x27;,&#x27;未填來源&#x27;]]),o.source,&#x27;來源&#x27;)+&#x27;&lt;/div&gt;&#x27;+
     &#x27;&lt;div class=&quot;oce-r sm&quot;&gt;&lt;span class=&quot;lb&quot;&gt;取件&lt;/span&gt;&#x27;+sel(&#x27;pickup&#x27;,pickOpts(o.source).map(function(k){return [k,PICKUP[k]+&#x27; &#x27;+k]}),o.pickup,&#x27;取件方式&#x27;)+&#x27;&lt;span class=&quot;lb&quot;&gt;&#x27;+(o.pickup===&#x27;面交&#x27;?&#x27;面交日&#x27;:&#x27;出貨日&#x27;)+&#x27;&lt;/span&gt;&#x27;+dateBox(&#x27;data-oid=&quot;&#x27;+id+&#x27;&quot; data-ok=&quot;date&quot;&#x27;,o.date,o.pickup===&#x27;面交&#x27;?&#x27;面交日期&#x27;:&#x27;出貨日&#x27;)+&#x27;&lt;/div&gt;&#x27;+
-    &#x27;&lt;div class=&quot;oce-items&quot;&gt;&#x27;+list.map(function(it){var c=cat(it.cat);return &#x27;&lt;div class=&quot;oce-it&quot;&gt;&lt;input type=&quot;checkbox&quot; data-osel=&quot;&#x27;+it.id+&#x27;&quot;&#x27;+(oSel[it.id]?&#x27; checked&#x27;:&#x27;&#x27;)+&#x27; aria-label=&quot;選 &#x27;+esc(it.name)+&#x27;&quot;&gt;&lt;img src=&quot;&#x27;+catImg(it.cat)+&#x27;&quot; alt=&quot;&quot;&gt;&lt;span class=&quot;nm&quot;&gt;&#x27;+esc(it.name)+&#x27;&lt;/span&gt;&lt;input type=&quot;number&quot; min=&quot;0&quot; step=&quot;0.5&quot; inputmode=&quot;decimal&quot; data-oq=&quot;&#x27;+it.id+&#x27;&quot; value=&quot;&#x27;+it.qty+&#x27;&quot; aria-label=&quot;&#x27;+esc(it.name)+&#x27; 數量&quot;&gt;&lt;span class=&quot;u&quot;&gt;&#x27;+c.unit+&#x27;&lt;/span&gt;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;+
+    &#x27;&lt;div class=&quot;oce-items&quot;&gt;&#x27;+list.map(function(it){var c=cat(it.cat);return &#x27;&lt;div class=&quot;oce-it&quot;&gt;&lt;input type=&quot;checkbox&quot; data-osel=&quot;&#x27;+it.id+&#x27;&quot;&#x27;+(oSel[it.id]?&#x27; checked&#x27;:&#x27;&#x27;)+&#x27; aria-label=&quot;選 &#x27;+esc(it.name)+&#x27;&quot;&gt;&lt;img src=&quot;&#x27;+catImg(it.cat)+&#x27;&quot; alt=&quot;&quot;&gt;&lt;span class=&quot;nm&quot;&gt;&#x27;+esc(it.name)+&#x27;&lt;/span&gt;&lt;input type=&quot;number&quot; min=&quot;0&quot; step=&quot;0.5&quot; inputmode=&quot;decimal&quot; data-oq=&quot;&#x27;+it.id+&#x27;&quot; value=&quot;&#x27;+it.qty+&#x27;&quot; aria-label=&quot;&#x27;+esc(it.name)+&#x27; 數量&quot;&gt;&lt;span class=&quot;u&quot;&gt;&#x27;+iu(it)+&#x27;&lt;/span&gt;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;+
     &#x27;&lt;div class=&quot;oce-foot&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;mini&quot; data-osplit=&quot;&#x27;+id+&#x27;&quot;&#x27;+(n&amp;&amp;n&lt;list.length?&#x27;&#x27;:&#x27; disabled&#x27;)+&#x27;&gt;✂️ 勾選的拆成新訂單&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;mini oce-del&#x27;+(odelArm===id?&#x27; danger&#x27;:&#x27;&#x27;)+&#x27;&quot; data-odel=&quot;&#x27;+id+&#x27;&quot;&gt;&#x27;+(odelArm===id?&#x27;確定刪？連同 &#x27;+list.length+&#x27; 項&#x27;:&#x27;🗑 刪掉這筆&#x27;)+&#x27;&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;btn sm primary&quot; data-oedone&gt;完成&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
 }
 var op=null,od=null;
@@ -3321,7 +3438,7 @@ function bkSheet(b){
   var el=document.createElement(&#x27;div&#x27;);el.className=&#x27;bk-sheet-wrap&#x27;;
   function draw(){var n=all?grp.length:1;
     el.innerHTML=&#x27;&lt;div class=&quot;bk-scrim&quot; data-bks=&quot;x&quot;&gt;&lt;/div&gt;&lt;div class=&quot;bk-sheet&quot; role=&quot;dialog&quot; aria-label=&quot;&#x27;+esc(it.name)+&#x27;&quot;&gt;&lt;div class=&quot;bk-grab&quot;&gt;&lt;/div&gt;&#x27;+
-      &#x27;&lt;div class=&quot;bk-sh-h&quot;&gt;&lt;img src=&quot;&#x27;+catImg(it.cat)+&#x27;&quot; alt=&quot;&quot;&gt;&lt;div&gt;&lt;b&gt;&#x27;+esc(it.name)+&#x27;&lt;/b&gt;&lt;small&gt;&#x27;+esc(it.brand)+&#x27; · 剩 &#x27;+fmt(it.qty)+&#x27; &#x27;+c.unit+&#x27;&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;&#x27;+
+      &#x27;&lt;div class=&quot;bk-sh-h&quot;&gt;&lt;img src=&quot;&#x27;+catImg(it.cat)+&#x27;&quot; alt=&quot;&quot;&gt;&lt;div&gt;&lt;b&gt;&#x27;+esc(it.name)+&#x27;&lt;/b&gt;&lt;small&gt;&#x27;+esc(it.brand)+&#x27; · 剩 &#x27;+fmt(it.qty)+&#x27; &#x27;+iu(it)+&#x27;&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;&#x27;+
       (grp.length&gt;1?&#x27;&lt;div class=&quot;homeseg bk-sh-seg&quot; role=&quot;group&quot;&gt;&lt;button type=&quot;button&quot; data-bks=&quot;one&quot; aria-pressed=&quot;&#x27;+!all+&#x27;&quot;&gt;只這個&lt;/button&gt;&lt;button type=&quot;button&quot; data-bks=&quot;all&quot; aria-pressed=&quot;&#x27;+all+&#x27;&quot;&gt;整個 &#x27;+esc(it.brand)+&#x27;（&#x27;+grp.length+&#x27;）&lt;/button&gt;&lt;/div&gt;&#x27;:&#x27;&#x27;)+
       &#x27;&lt;div class=&quot;bk-sh-acts&quot;&gt;&#x27;+(all?&#x27;&#x27;:&#x27;&lt;button type=&quot;button&quot; class=&quot;eat&quot; data-bks=&quot;eat&quot;&gt;&lt;span class=&quot;e&quot;&gt;😋&lt;/span&gt;吃掉&lt;/button&gt;&#x27;)+
       &#x27;&lt;button type=&quot;button&quot; data-bks=&quot;gift&quot;&gt;&lt;span class=&quot;e&quot;&gt;🎁&lt;/span&gt;送親友&#x27;+(n&gt;1?&#x27; ×&#x27;+n:&#x27;&#x27;)+&#x27;&lt;/button&gt;&lt;button type=&quot;button&quot; data-bks=&quot;move&quot;&gt;&lt;span class=&quot;e&quot;&gt;🏠&lt;/span&gt;移到&#x27;+other+(n&gt;1?&#x27; ×&#x27;+n:&#x27;&#x27;)+&#x27;&lt;/button&gt;&lt;/div&gt;&#x27;+
@@ -3339,6 +3456,115 @@ function bkSheet(b){
 function isPhone(){return document.documentElement.classList.contains(&#x27;phone&#x27;)}
 (function(){function f(){var w=window.innerWidth,c=window.matchMedia&amp;&amp;matchMedia(&#x27;(pointer:coarse)&#x27;).matches;document.documentElement.classList.toggle(&#x27;phone&#x27;,w&lt;=720||(c&amp;&amp;w&lt;=1100))}f();window.addEventListener(&#x27;resize&#x27;,f)})();
 document.addEventListener(&#x27;click&#x27;,function(e){var t=e.target.closest&amp;&amp;e.target.closest(&#x27;[data-omv]&#x27;);if(!t)return;e.stopPropagation();var p=t.dataset.omv.split(&#x27;|&#x27;),r=t.getBoundingClientRect();delete oexp[p[0]];oMove(p[0],p[1],p[2],r.left+r.width/2,r.top)},true);
+
+/* --- sourdough eat panel (11/27): you say how much you ate and how much is left --- */
+(function(){var st=document.createElement(&#x27;style&#x27;);st.textContent=
+&#x27;.ep-wrap{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}&#x27;+
+&#x27;.ep-scrim{position:absolute;inset:0;background:var(--scrim)}&#x27;+
+&#x27;.ep{position:relative;background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:16px;width:min(380px,100%);display:flex;flex-direction:column;gap:12px}&#x27;+
+&#x27;.ep h3{margin:0;font-size:16px;line-height:22px}.ep h3 small{display:block;font-size:12px;font-weight:400;color:var(--muted)}&#x27;+
+&#x27;.ep-l{font-size:12px;line-height:1;color:var(--muted)}.ep-r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}&#x27;+
+&#x27;.ep-c{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}&#x27;+
+&#x27;.ep-c[aria-pressed=&quot;true&quot;]{background:var(--em);border-color:var(--em);color:var(--em-ink);font-weight:700}&#x27;+
+&#x27;.ep-st{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}&#x27;+
+&#x27;.ep-st button{width:36px;height:36px;border:0;background:var(--sheet);color:var(--ink);font-size:16px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}&#x27;+
+&#x27;.ep-st input{width:56px;height:36px;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;font-size:15px;font-weight:700;text-align:center}&#x27;+
+&#x27;.useg{display:inline-flex;gap:2px;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--sheet)}&#x27;+
+&#x27;.useg button{height:28px;min-width:40px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:var(--muted);font:inherit;font-size:13px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}&#x27;+
+&#x27;.useg button[aria-pressed=&quot;true&quot;]{background:var(--em);color:var(--em-ink);font-weight:700}&#x27;+
+&#x27;.drawer .useg{margin:0 0 8px}&#x27;+
+&#x27;.ep-h{font-size:12px;line-height:18px;color:var(--muted)}.ep-b{display:flex;gap:8px;justify-content:flex-end}&#x27;+
+&#x27;.uwrap .ub{pointer-events:auto;border:0;background:var(--nav-active);color:var(--ink);height:26px;padding:0 8px;border-radius:7px;font:inherit;font-size:12px;line-height:1;cursor:pointer;display:inline-flex;align-items:center}&#x27;;
+document.head.appendChild(st)})();
+var EP_AMT=[[&#x27;1&#x27;,&#x27;1 片&#x27;],[&#x27;2&#x27;,&#x27;2 片&#x27;],[&#x27;3&#x27;,&#x27;3 片&#x27;],[&#x27;half&#x27;,&#x27;半顆&#x27;],[&#x27;whole&#x27;,&#x27;整顆&#x27;]];
+function eatPanel(it){
+  var old=document.querySelector(&#x27;.ep-wrap&#x27;);if(old)old.remove();
+  var u=iu(it),amt=&#x27;2&#x27;,rem=u===&#x27;片&#x27;?Math.max(0,it.qty-2):it.qty,el=document.createElement(&#x27;div&#x27;);el.className=&#x27;ep-wrap&#x27;;
+  function remFor(a){var n=+a;if(n&amp;&amp;u===&#x27;片&#x27;)return Math.max(0,it.qty-n);if(a===&#x27;half&#x27;&amp;&amp;u===&#x27;顆&#x27;)return Math.max(0,it.qty-.5);if(a===&#x27;whole&#x27;&amp;&amp;u===&#x27;顆&#x27;)return Math.max(0,it.qty-1);return rem}
+  function draw(){
+    el.innerHTML=&#x27;&lt;div class=&quot;ep-scrim&quot; data-ep=&quot;x&quot;&gt;&lt;/div&gt;&lt;div class=&quot;ep&quot; role=&quot;dialog&quot; aria-label=&quot;吃了多少&quot;&gt;&lt;h3&gt;😋 &#x27;+esc(it.name)+&#x27;&lt;small&gt;&#x27;+esc(it.brand)+&#x27; · 現在記 &#x27;+fmt(it.qty)+&#x27; &#x27;+u+&#x27;&lt;/small&gt;&lt;/h3&gt;&#x27;+
+      &#x27;&lt;div class=&quot;ep-l&quot;&gt;這次吃了&lt;/div&gt;&lt;div class=&quot;ep-r&quot;&gt;&#x27;+EP_AMT.map(function(a){return &#x27;&lt;button type=&quot;button&quot; class=&quot;ep-c&quot; data-epa=&quot;&#x27;+a[0]+&#x27;&quot; aria-pressed=&quot;&#x27;+(amt===a[0])+&#x27;&quot;&gt;&#x27;+a[1]+&#x27;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;+
+      &#x27;&lt;div class=&quot;ep-l&quot;&gt;剩下&lt;/div&gt;&lt;div class=&quot;ep-r&quot;&gt;&lt;span class=&quot;ep-st&quot;&gt;&lt;button type=&quot;button&quot; data-ep=&quot;-&quot; aria-label=&quot;少一點&quot;&gt;−&lt;/button&gt;&lt;input type=&quot;number&quot; min=&quot;0&quot; step=&quot;&#x27;+(u===&#x27;片&#x27;?1:.5)+&#x27;&quot; value=&quot;&#x27;+fmt(rem)+&#x27;&quot; data-epv aria-label=&quot;剩下多少&quot;&gt;&lt;button type=&quot;button&quot; data-ep=&quot;+&quot; aria-label=&quot;多一點&quot;&gt;＋&lt;/button&gt;&lt;/span&gt;&#x27;+
+      &#x27;&lt;span class=&quot;useg&quot; role=&quot;group&quot; aria-label=&quot;單位&quot;&gt;&lt;button type=&quot;button&quot; data-epu=&quot;顆&quot; aria-pressed=&quot;&#x27;+(u===&#x27;顆&#x27;)+&#x27;&quot;&gt;顆&lt;/button&gt;&lt;button type=&quot;button&quot; data-epu=&quot;片&quot; aria-pressed=&quot;&#x27;+(u===&#x27;片&#x27;)+&#x27;&quot;&gt;片&lt;/button&gt;&lt;/span&gt;&lt;/div&gt;&#x27;+
+      &#x27;&lt;div class=&quot;ep-h&quot;&gt;&#x27;+(u===&#x27;顆&#x27;?&#x27;還不知道切幾片就先不改；切開後把單位換成「片」，填剩下幾片。&#x27;:&#x27;之後再吃就從這個數字往下扣。&#x27;)+&#x27;&lt;/div&gt;&#x27;+
+      &#x27;&lt;div class=&quot;ep-b&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;btn&quot; data-ep=&quot;x&quot;&gt;取消&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;btn primary&quot; data-ep=&quot;ok&quot;&gt;記下來&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&#x27;}
+  draw();document.body.appendChild(el);
+  el.addEventListener(&#x27;input&#x27;,function(e){if(&#x27;epv&#x27; in e.target.dataset)rem=Math.max(0,+e.target.value||0)});
+  el.addEventListener(&#x27;click&#x27;,function(e){var t=e.target.closest(&#x27;[data-ep],[data-epa],[data-epu]&#x27;);if(!t)return;
+    if(t.dataset.epa){amt=t.dataset.epa;rem=remFor(amt);draw();return}
+    if(t.dataset.epu){u=t.dataset.epu;draw();return}
+    var k=t.dataset.ep;if(k===&#x27;x&#x27;){el.remove();return}
+    if(k===&#x27;-&#x27;||k===&#x27;+&#x27;){var step=u===&#x27;片&#x27;?1:.5;rem=Math.max(0,Math.round((rem+(k===&#x27;+&#x27;?step:-step))*10)/10);draw();return}
+    if(k===&#x27;ok&#x27;){var per=+amt||(amt===&#x27;half&#x27;?LOAF/2:LOAF);snap(&#x27;吃掉 &#x27;+it.name);
+      eaten.unshift({d:md(TODAY),n:it.name,b:it.brand,per:per,id:it.id});it.unit=u;it.qty=Math.round(rem*10)/10;if(it.qty&lt;=0)it.status=&#x27;done&#x27;;
+      el.remove();render();if(it.status===&#x27;done&#x27;)afterEat(it);else{toast(&#x27;😋 吃了 &#x27;+it.name+&#x27; &#x27;+EP_AMT.filter(function(a){return a[0]===amt})[0][1]+&#x27;，剩 &#x27;+fmt(it.qty)+&#x27; &#x27;+u,true);setTimeout(function(){reviewSheet(0)},700)}}
+  });
+}
+
+/* --- 訂單信 (11/27): order mail from the chocolate871224 inbox, read by scanOrders in Code.gs --- */
+var OM=window.OM||[];
+var TRACK_URL=&#x27;https://eservice.7-11.com.tw/e-tracking/search.aspx&#x27;;
+if(!(window.google&amp;&amp;google.script&amp;&amp;google.script.run))OM=[ /* preview only: the real 11/26 派不賴 mails */
+  {id:&#x27;demo1&#x27;,kind:&#x27;order&#x27;,d:&#x27;2026-11-26&#x27;,shop:&#x27;PIPELINE派不賴野生酵母酸種麵包&#x27;,ono:&#x27;CM2611264919527&#x27;,items:&#x27;[{&quot;n&quot;:&quot;紙箱 小紙箱1~2顆&quot;,&quot;p&quot;:16,&quot;q&quot;:1},{&quot;n&quot;:&quot;11/27出貨口味 4_蘭姆無花果可可＊切片&quot;,&quot;p&quot;:340,&quot;q&quot;:1},{&quot;n&quot;:&quot;11/27出貨口味 7_薰衣草桑椹魔杖&quot;,&quot;p&quot;:115,&quot;q&quot;:1}]&#x27;,fee:129,total:600,store:&#x27;保健門市&#x27;,pay:&#x27;取貨付款&#x27;,track:&#x27;&#x27;,sent:&#x27;&#x27;,link:&#x27;&#x27;,url:&#x27;&#x27;,st:&#x27;new&#x27;},
+  {id:&#x27;demo2&#x27;,kind:&#x27;ship&#x27;,d:&#x27;2026-11-26&#x27;,shop:&#x27;PIPELINE派不賴野生酵母酸種麵包&#x27;,ono:&#x27;CM2611264919527&#x27;,items:&#x27;&#x27;,fee:0,total:0,store:&#x27;&#x27;,pay:&#x27;&#x27;,track:&#x27;J0265158&#x27;,sent:&#x27;2026-11-26&#x27;,link:&#x27;&#x27;,url:&#x27;&#x27;,st:&#x27;auto&#x27;}];
+(function(){var st=document.createElement(&#x27;style&#x27;);st.textContent=
+&#x27;.om-chip{flex:none;height:20px;padding:0 7px;border-radius:999px;font-size:11px;line-height:1;font-weight:700;display:inline-flex;align-items:center;background:color-mix(in srgb,var(--em) 12%,var(--sheet));color:var(--em);white-space:nowrap}&#x27;+
+&#x27;.om-sug{background:var(--sheet);border:1.5px solid var(--em2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 0 0 3px color-mix(in srgb,var(--em2) 30%,transparent)}&#x27;+
+&#x27;.om-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:700;line-height:20px}.om-h small{margin-left:auto;font-weight:400;color:var(--muted);font-size:12px}&#x27;+
+&#x27;.om-sug p{margin:0;font-size:13px;line-height:20px;color:var(--muted)}.om-sug p b{color:var(--ink)}&#x27;+
+&#x27;.om-b{display:flex;flex-wrap:wrap;gap:6px}.om-b .mini{height:30px}.om-b .mini.pri{background:var(--hl);border-color:var(--hl);color:var(--hl-ink)}&#x27;+
+&#x27;.om-det{display:flex;flex-direction:column;gap:10px;padding:10px;border-top:1px solid var(--line);margin:0 -10px}&#x27;+
+&#x27;.om-tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.om-tr div{display:flex;flex-direction:column;gap:5px;min-width:0}&#x27;+
+&#x27;.om-tr i{height:6px;border-radius:3px;background:var(--line)}.om-tr .on i{background:var(--em)}&#x27;+
+&#x27;.om-tr .now i{background:repeating-linear-gradient(90deg,var(--em) 0 6px,transparent 6px 10px);outline:1px solid var(--em);outline-offset:-1px}&#x27;+
+&#x27;.om-tr span{font-size:11px;line-height:15px;color:var(--muted)}.om-tr .on span,.om-tr .now span{color:var(--ink);font-weight:600}&#x27;+
+&#x27;.om-kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:0;font-size:13px;line-height:20px}.om-kv dt{color:var(--muted)}.om-kv dd{margin:0;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}&#x27;+
+&#x27;.om-l{display:flex;flex-wrap:wrap;gap:6px}.om-l a{height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--em);color:var(--em);font-size:12px;line-height:1;font-weight:600;display:inline-flex;align-items:center;gap:4px;text-decoration:none;white-space:nowrap}&#x27;;
+document.head.appendChild(st)})();
+function omItems(m){try{return JSON.parse(m.items||&#x27;[]&#x27;)||[]}catch(e){return []}}
+function omKnownBrands(){var b={};items.forEach(function(it){if(it.brand&amp;&amp;it.brand!==&#x27;未填&#x27;)b[it.brand]=1});return Object.keys(b).filter(function(k){return k.length&gt;=2})}
+function omBrand(m){var s=m.shop||&#x27;&#x27;,hit=omKnownBrands().filter(function(b){return s.indexOf(b)&gt;=0}).sort(function(a,b){return b.length-a.length})[0];return hit||s}
+function orderBrand(o){if(o.seller)return o.seller;var b=items.filter(function(it){return it.order===o.id})[0];return b?b.brand:&#x27;&#x27;}
+/* existing orders that look like this mail: same brand, no mail linked yet, not finished */
+function omMatches(m){var b=omBrand(m);return Object.keys(ORDERS).map(function(k){return ORDERS[k]}).filter(function(o){return !o.ono&amp;&amp;orderBrand(o)===b&amp;&amp;items.some(function(it){return it.order===o.id&amp;&amp;it.status!==&#x27;done&#x27;})})}
+function omShipDate(m){var d=&#x27;&#x27;;omItems(m).some(function(x){var r=/(\d{1,2})\/(\d{1,2})出貨/.exec(x.n);if(r){d=TODAY.getFullYear()+&#x27;-&#x27;+pad(+r[1])+&#x27;-&#x27;+pad(+r[2]);return true}});return d}
+function omCleanName(n){return n.replace(/^\d{1,2}\/\d{1,2}出貨\S*\s*/,&#x27;&#x27;).replace(/^\d+[_．.、]\s*/,&#x27;&#x27;).replace(/[＊*]\s*切片/,&#x27;（切片）&#x27;).trim()}
+function omIsBread(n){return !/紙箱|提袋|包裝|運費|保冷|袋子|加購/.test(n)}
+/* shipping mails fill in 寄出日 and 交貨便單號 on the order they belong to */
+var omDone=null;
+function omApply(){if(omDone===OM)return;omDone=OM;OM.forEach(function(m){if(m.kind!==&#x27;ship&#x27;||!m.ono)return;Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(o.ono===m.ono&amp;&amp;!o.track){o.track=m.track;o.sentOn=m.sent}})})}
+function omSet(m,st){m.st=st;if(window.google&amp;&amp;google.script&amp;&amp;google.script.run)google.script.run.withFailureHandler(function(){toast(&#x27;訂單信狀態沒存到，等一下再試&#x27;)}).setOrderMail(m.id+&#x27;|&#x27;+st)}
+function omLink(o,m){o.ono=m.ono;o.mail=m.link;o.url=m.url;o.total=m.total;o.store=m.store;if(!(+o.fee)&amp;&amp;m.fee)o.fee=m.fee;if(!o.source)o.source=&#x27;shop&#x27;;if(!o.seller)o.seller=omBrand(m);omDone=null;omApply()}
+function omStrip(){omApply();
+  var list=OM.filter(function(m){return m.st===&#x27;new&#x27;&amp;&amp;(m.kind===&#x27;order&#x27;||m.kind===&#x27;cancel&#x27;)});if(!list.length)return &#x27;&#x27;;
+  return list.map(function(m){var b=omBrand(m);
+    if(m.kind===&#x27;cancel&#x27;)return &#x27;&lt;div class=&quot;om-sug&quot;&gt;&lt;div class=&quot;om-h&quot;&gt;&lt;span class=&quot;e&quot;&gt;📭&lt;/span&gt;&#x27;+esc(b)+&#x27; 有一筆訂單取消了&lt;small&gt;&#x27;+esc(m.d)+&#x27;&lt;/small&gt;&lt;/div&gt;&lt;p&gt;取消單號 &#x27;+esc(m.ono)+&#x27;。如果貝果頁有這筆訂單，記得刪掉。&lt;/p&gt;&lt;div class=&quot;om-b&quot;&gt;&#x27;+(m.link?&#x27;&lt;a class=&quot;mini&quot; href=&quot;&#x27;+esc(m.link)+&#x27;&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;✉ 看原信&lt;/a&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;button type=&quot;button&quot; class=&quot;mini&quot; data-oml=&quot;&#x27;+m.id+&#x27;|skip&quot;&gt;知道了&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+    var its=omItems(m).filter(function(x){return omIsBread(x.n)}),mt=omMatches(m)[0];
+    return &#x27;&lt;div class=&quot;om-sug&quot;&gt;&lt;div class=&quot;om-h&quot;&gt;&lt;span class=&quot;e&quot;&gt;📬&lt;/span&gt;信箱找到 1 筆訂單&lt;small&gt;&#x27;+(/myship|sp88/.test(m.link+m.url)||m.ono?&#x27;賣貨便 · &#x27;:&#x27;&#x27;)+esc(m.d)+&#x27;&lt;/small&gt;&lt;/div&gt;&#x27;+
+      &#x27;&lt;p&gt;&lt;b&gt;&#x27;+esc(b)+&#x27;&lt;/b&gt;&#x27;+(its.length?&#x27; · &#x27;+its.map(function(x){return esc(omCleanName(x.n))+&#x27; ×&#x27;+x.q+&#x27; $&#x27;+x.p}).join(&#x27;、&#x27;):&#x27; · 品項要自己補&#x27;)+(m.fee?&#x27; · 運費 $&#x27;+m.fee:&#x27;&#x27;)+(m.store?&#x27; · 7-11 &#x27;+esc(m.store)+(m.pay?&#x27; · &#x27;+esc(m.pay):&#x27;&#x27;):&#x27;&#x27;)+&#x27;&lt;/p&gt;&#x27;+
+      (mt?&#x27;&lt;p&gt;看起來是你已經建好的「&#x27;+esc(orderBrand(mt))+(mt.date?&#x27; &#x27;+md(parseD(mt.date))+&#x27; 出貨&#x27;:&#x27;&#x27;)+&#x27;」那筆。&lt;/p&gt;&#x27;:&#x27;&#x27;)+
+      &#x27;&lt;div class=&quot;om-b&quot;&gt;&#x27;+(mt?&#x27;&lt;button type=&quot;button&quot; class=&quot;mini pri&quot; data-oml=&quot;&#x27;+m.id+&#x27;|link|&#x27;+mt.id+&#x27;&quot;&gt;🔗 接到這筆訂單&lt;/button&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;button type=&quot;button&quot; class=&quot;mini&#x27;+(mt?&#x27;&#x27;:&#x27; pri&#x27;)+&#x27;&quot; data-oml=&quot;&#x27;+m.id+&#x27;|new&quot;&gt;＋ &#x27;+(mt?&#x27;另外建新訂單&#x27;:&#x27;建成訂單&#x27;)+&#x27;&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;mini&quot; data-oml=&quot;&#x27;+m.id+&#x27;|skip&quot;&gt;不是貝果&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;);
+}
+function omNew(m){var b=omBrand(m),d=omShipDate(m),oid=addOrder({source:&#x27;shop&#x27;,platform:&#x27;&#x27;,seller:b,date:d||null,pickup:&#x27;超商&#x27;,plan:here,arrived:false});
+  omItems(m).filter(function(x){return omIsBread(x.n)}).forEach(function(x){var nm=omCleanName(x.n),sl=/切片|酸種/.test(x.n),g=sl?{cat:&#x27;slice&#x27;,guess:false}:guessCat(nm,&#x27;&#x27;,null);
+    items.push({id:nid(&#x27;i&#x27;),name:nm,qty:x.q,cat:g.cat,unit:g.cat===&#x27;slice&#x27;?&#x27;顆&#x27;:&#x27;&#x27;,guess:g.guess,brand:b,status:&#x27;making&#x27;,order:oid,home:null,price:x.p})});
+  omLink(ORDERS[oid],m);return oid}
+function omDetail(o){if(!(o.ono||o.mail||o.url))return &#x27;&#x27;;
+  var src=OM.filter(function(m){return m.kind===&#x27;order&#x27;&amp;&amp;m.ono&amp;&amp;m.ono===o.ono})[0],od=src&amp;&amp;src.d,sent=o.sentOn,arr=o.arrived;
+  function step(on,now,t){return &#x27;&lt;div class=&quot;&#x27;+(on?&#x27;on&#x27;:now?&#x27;now&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;span&gt;&#x27;+t+&#x27;&lt;/span&gt;&lt;/div&gt;&#x27;}
+  var eta=sent?md(addDays(parseD(sent),2))+&#x27;–&#x27;+md(addDays(parseD(sent),4)):&#x27;寄出後 2–3 天&#x27;;
+  var tr=meetup(o)?&#x27;&#x27;:&#x27;&lt;div class=&quot;om-tr&quot;&gt;&#x27;+step(!!od||!!o.ono,false,&#x27;訂單成立&lt;br&gt;&#x27;+(od?md(parseD(od)):&#x27;—&#x27;))+step(!!sent,!sent,&#x27;賣家寄出&lt;br&gt;&#x27;+(sent?md(parseD(sent)):&#x27;等寄出&#x27;))+step(!!arr,!!sent&amp;&amp;!arr,arr?&#x27;已到店&lt;br&gt;&#x27;+(o.arrivedOn?md(parseD(o.arrivedOn)):&#x27;&#x27;):&#x27;預計到店&lt;br&gt;&#x27;+eta)+step(false,!!arr,&#x27;取件&lt;br&gt;到店 4 天內&#x27;)+&#x27;&lt;/div&gt;&#x27;;
+  var kv=&#x27;&lt;dl class=&quot;om-kv&quot;&gt;&#x27;+(o.ono?&#x27;&lt;dt&gt;訂單編號&lt;/dt&gt;&lt;dd&gt;&#x27;+esc(o.ono)+&#x27;&lt;/dd&gt;&#x27;:&#x27;&#x27;)+(o.track?&#x27;&lt;dt&gt;交貨便單號&lt;/dt&gt;&lt;dd&gt;&#x27;+esc(o.track)+&#x27;&lt;/dd&gt;&#x27;:&#x27;&#x27;)+(o.store?&#x27;&lt;dt&gt;取貨&lt;/dt&gt;&lt;dd&gt;7-11 &#x27;+esc(o.store)+&#x27;&lt;/dd&gt;&#x27;:&#x27;&#x27;)+(+o.total?&#x27;&lt;dt&gt;&#x27;+(src&amp;&amp;/取貨付款/.test(src.pay)?&#x27;到店要付&#x27;:&#x27;總額&#x27;)+&#x27;&lt;/dt&gt;&lt;dd&gt;$&#x27;+o.total+&#x27;&lt;/dd&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/dl&gt;&#x27;;
+  var ln=&#x27;&lt;div class=&quot;om-l&quot;&gt;&#x27;+(o.mail?&#x27;&lt;a href=&quot;&#x27;+esc(o.mail)+&#x27;&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;✉ 看原信 ↗&lt;/a&gt;&#x27;:&#x27;&#x27;)+(o.url?&#x27;&lt;a href=&quot;&#x27;+esc(o.url)+&#x27;&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;🛒 賣貨便訂單 ↗&lt;/a&gt;&#x27;:&#x27;&#x27;)+(o.track?&#x27;&lt;a href=&quot;&#x27;+TRACK_URL+&#x27;&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; data-cp=&quot;&#x27;+esc(o.track)+&#x27;&quot;&gt;🔍 查貨態（複製單號）&lt;/a&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;;
+  return &#x27;&lt;div class=&quot;om-det&quot;&gt;&#x27;+tr+kv+ln+&#x27;&lt;/div&gt;&#x27;}
+document.addEventListener(&#x27;click&#x27;,function(e){var t=e.target.closest&amp;&amp;e.target.closest(&#x27;[data-cp]&#x27;);if(!t)return;var v=t.dataset.cp;
+  try{navigator.clipboard.writeText(v).then(function(){toast(&#x27;已複製單號 &#x27;+v+&#x27;，貼到查詢頁&#x27;)},function(){toast(&#x27;單號 &#x27;+v+&#x27;（自己複製一下）&#x27;)})}catch(x){toast(&#x27;單號 &#x27;+v)}},true);
+document.addEventListener(&#x27;click&#x27;,function(e){var t=e.target.closest&amp;&amp;e.target.closest(&#x27;[data-oml]&#x27;);if(!t)return;e.stopPropagation();
+  var p=t.dataset.oml.split(&#x27;|&#x27;),m=OM.filter(function(x){return x.id===p[0]})[0];if(!m)return;
+  if(p[1]===&#x27;skip&#x27;){omSet(m,&#x27;skip&#x27;);render();return}
+  if(p[1]===&#x27;link&#x27;){var o=ORDERS[p[2]];if(!o)return;snap(&#x27;連信 &#x27;+omBrand(m));omLink(o,m);omSet(m,&#x27;linked&#x27;);render();toast(&#x27;🔗 &#x27;+omBrand(m)+&#x27; 這筆訂單連上信件了&#x27;);return}
+  if(p[1]===&#x27;new&#x27;){snap(&#x27;從信建訂單 &#x27;+omBrand(m));omNew(m);omSet(m,&#x27;linked&#x27;);render();toast(&#x27;📬 &#x27;+omBrand(m)+&#x27; 的訂單建好了&#x27;);return}
+},true);
 
 /* ===== v3: delete order, custom sources, priced receipt + image, brand logos, hover info ===== */
 var odelArm=null, srcEdit=null, srcDelArm=null, showBrands=false, BRANDS={}, BLOGO={};
@@ -3562,6 +3788,10 @@ function deskInit(){if(deskSt&amp;&amp;deskSt!==&#x27;err&#x27;)return;
   var c=null;try{c=JSON.parse(localStorage.getItem(&#x27;wd_desk&#x27;)||&#x27;null&#x27;)}catch(e){c=null}
   if(c&amp;&amp;c.todos){TD=c.todos;MAILS=c.mails||[];WL=wlGroup(c.worklog||[]);deskMeta=c.meta||{};deskSt=&#x27;cache&#x27;}else deskSt=&#x27;loading&#x27;;
   google.script.run.withSuccessHandler(deskGot).withFailureHandler(function(e){if(deskSt===&#x27;cache&#x27;)return;deskSt=&#x27;err&#x27;;deskErr=String(e&amp;&amp;e.message||e);render()}).getDesk()}
+/* hover-card note: drop web links (long map / ticket URLs) and a line that only repeats the 📍 place */
+function ctNote(e){var place=String(e.loc||&#x27;&#x27;).split(/[,，|｜]/)[0].trim();
+  return String(e.note||&#x27;&#x27;).split(&#x27;\n&#x27;).map(function(l){return l.replace(/(https?:\/\/|www\.)\S+/g,&#x27;&#x27;).trim()})
+    .filter(function(l){if(!/[A-Za-z0-9㐀-鿿]/.test(l))return false;return !(place.length&gt;=2&amp;&amp;l.indexOf(place)&gt;=0)}).join(&#x27;\n&#x27;).trim()}
 function deskCall(fn,arg,ok){google.script.run.withSuccessHandler(function(r){if(r&amp;&amp;r.todos)deskGot(r);if(ok)ok(r)}).withFailureHandler(function(e){var m=String(e&amp;&amp;e.message||e),w=m.indexOf(&#x27;⚠&#x27;);toast(w&gt;=0?m.slice(w):&#x27;沒存到試算表：&#x27;+m)})[fn](arg)}
 function deskSave(){if(deskSt!==&#x27;ok&#x27;)return;clearTimeout(deskT);deskT=setTimeout(function(){deskCall(&#x27;saveDesk&#x27;,JSON.stringify({todos:TD,worklog:wlFlat()}))},500)}
 function deskWait(title,emo,eb){return &#x27;&lt;header class=&quot;ph&quot;&gt;&lt;div class=&quot;eyebrow&quot;&gt;&#x27;+eb+&#x27;&lt;/div&gt;&lt;div class=&quot;head&quot;&gt;&lt;div&gt;&lt;h1 class=&quot;title&quot;&gt;&lt;span class=&quot;emo&quot; aria-hidden=&quot;true&quot;&gt;&#x27;+emo+&#x27;&lt;/span&gt;&#x27;+title+&#x27;&lt;/h1&gt;&lt;/div&gt;&lt;/div&gt;&lt;/header&gt;&#x27;+
@@ -3687,7 +3917,7 @@ function calTip(el,list){if(!calTipEl){calTipEl=document.createElement(&#x27;div
   calTipEl.innerHTML=list.map(function(e){var c=lab[e.k]||{label:&#x27;🥯 貝果&#x27;,color:&#x27;#b7791f&#x27;},tm=e.all?&#x27;整天&#x27;:e.s.slice(11,16)+(e.e&amp;&amp;e.e.slice(11,16)!==e.s.slice(11,16)?&#x27;–&#x27;+e.e.slice(11,16):&#x27;&#x27;),
     d=parseD(e.s.slice(0,10));
     return &#x27;&lt;div class=&quot;ct-ev&quot;&gt;&lt;div class=&quot;ct-t&quot;&gt;&#x27;+esc(e.t)+&#x27;&lt;/div&gt;&lt;div class=&quot;ct-r&quot;&gt;&lt;span&gt;🕒&lt;/span&gt;&#x27;+(d.getMonth()+1)+&#x27;/&#x27;+d.getDate()+&#x27;（&#x27;+&#x27;日一二三四五六&#x27;[d.getDay()]+&#x27;）&#x27;+tm+&#x27;&lt;/div&gt;&#x27;+
-      (e.loc?&#x27;&lt;div class=&quot;ct-r&quot;&gt;&lt;span&gt;📍&lt;/span&gt;&#x27;+esc(e.loc)+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;)+(e.note?&#x27;&lt;div class=&quot;ct-r ct-n&quot;&gt;&lt;span&gt;📝&lt;/span&gt;&#x27;+esc(e.note)+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;)+
+      (e.loc?&#x27;&lt;div class=&quot;ct-r&quot;&gt;&lt;span&gt;📍&lt;/span&gt;&#x27;+esc(e.loc)+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;)+(ctNote(e)?&#x27;&lt;div class=&quot;ct-r ct-n&quot;&gt;&lt;span&gt;📝&lt;/span&gt;&#x27;+esc(ctNote(e))+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;)+
       &#x27;&lt;div class=&quot;ct-cal&quot;&gt;&lt;i style=&quot;background:&#x27;+esc(c.color||&#x27;var(--em)&#x27;)+&#x27;&quot;&gt;&lt;/i&gt;&#x27;+esc(c.label)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;);
   calTipEl.hidden=false;var r=el.getBoundingClientRect(),w=calTipEl.offsetWidth,h=calTipEl.offsetHeight,x=Math.min(Math.max(8,r.left),innerWidth-w-8),y=r.bottom+6;
   if(y+h&gt;innerHeight-8)y=Math.max(8,r.top-h-6);calTipEl.style.left=x+&#x27;px&#x27;;calTipEl.style.top=y+&#x27;px&#x27;}

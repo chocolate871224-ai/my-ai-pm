@@ -1,0 +1,301 @@
+<title>行程日曆更新</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap">
+<style>
+:root{--bg:#f2f2f2;--sheet:#ffffff;--ink:#1f2421;--muted:#66706a;--line:#dde3de;--em:#7a3fc4;--em-ink:#ffffff;--hl:#d4f53c;--hl-ink:#1f2a00;--code:#f6f4fb;
+  --sans:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei","Noto Color Emoji",sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#111211;--sheet:#1a1b1a;--ink:#e7ece8;--muted:#9aa59e;--line:#2e3632;--em:#c9a6f7;--em-ink:#241040;--hl:#c8ec2e;--hl-ink:#1a2300;--code:#201c28;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111211;--sheet:#1a1b1a;--ink:#e7ece8;--muted:#9aa59e;--line:#2e3632;--em:#c9a6f7;--em-ink:#241040;--hl:#c8ec2e;--hl-ink:#1a2300;--code:#201c28;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/24px var(--sans);margin:0}
+main{max-width:860px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+h1{font-size:26px;line-height:34px;margin:0}
+.lede{color:var(--muted);margin:4px 0 0}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:20px}
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start;counter-increment:s}
+ol.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--em);color:var(--em-ink);font-weight:700;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+ol.steps b{font-weight:600}
+ol.steps small{display:block;color:var(--muted);font-size:13px;line-height:20px}
+a{color:var(--em);font-weight:600}
+.kbd{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;border:1px solid var(--line);background:var(--code);font-size:13px;line-height:1;white-space:nowrap}
+.file-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.file-h h2{font-size:17px;line-height:24px;margin:0}
+.file-h .note{color:var(--muted);font-size:13px}
+.btn{margin-left:auto;height:40px;padding:0 18px;border-radius:10px;border:0;background:var(--hl);color:var(--hl-ink);font:inherit;font-size:15px;font-weight:700;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.done{background:var(--em);color:var(--em-ink)}
+textarea{width:100%;height:180px;border:1px solid var(--line);border-radius:10px;background:var(--code);color:var(--ink);font:12px/18px ui-monospace,"SF Mono",Menlo,monospace;padding:10px 12px;resize:vertical}
+.warn{font-size:14px;line-height:22px;padding:12px 14px;border-radius:10px;background:var(--code);border-left:0}
+</style>
+<main>
+  <header><h1>📅 工作台接上行程日曆</h1><p class="lede">網頁已經更新好了，只差後台：照下面 4 步做一次就好，大約 2 分鐘。</p></header>
+  <section class="card" style="border-color:var(--em)">
+    <h2 style="font-size:17px;line-height:24px;margin:0 0 12px">📅 11/23 更新：接上行程日曆（只要做這 4 步）</h2>
+    <ol class="steps">
+      <li><div><b>打開 Apps Script 編輯器</b><small><a href="https://script.google.com/home/projects/1Aa4KQGoqLPyQm8NDsovoOyNBB15WpHl00LNiV_fLnojhOe9pwgVSsD0j/edit">點這裡</a>（用 iamsyuanyu.chen 帳號）</small></div></li>
+      <li><div><b>按下面的「複製 Code.gs」，到「程式碼.gs」全選刪掉、貼上，按 <span class="kbd">💾 儲存</span></b><small>Index.html 不用動，網頁已經自動更新了</small></div></li>
+      <li><div><b>上方函式選單選 <span class="kbd">authorizeCalendar</span>，按 <span class="kbd">▷ 執行</span>，跳出授權就按「允許」</b><small>這一步讓工作台可以讀寫你的 Google 日曆。出現「Google 尚未驗證」就按「進階」›「前往…」</small></div></li>
+      <li><div><b>右上 <span class="kbd">部署</span> › <span class="kbd">管理部署作業</span> › ✏️ 編輯 › 版本選 <span class="kbd">新版本</span> › <span class="kbd">部署</span></b><small>網址不會變。打開工作台的「行程日曆」重新整理，就會看到你的行程</small></div></li>
+    </ol>
+  </section>
+  <section class="card"><div class="file-h"><h2>Code.gs</h2><span class="note">後台：試算表＋Google 日曆</span><button class="btn" data-copy="c1">複製 Code.gs</button></div><textarea id="c1" readonly>/**
+ * Wen&#x27;s 工作台 · 貝果資料庫
+ * Bound to the spreadsheet「Wen&#x27;s 工作台 · 貝果資料庫」. The spreadsheet is the database:
+ * each tab is one table, row 1 is the header. The web page (Index.html) calls getState / saveState.
+ */
+var SHEETS = {items: &#x27;品項&#x27;, orders: &#x27;訂單&#x27;, eaten: &#x27;吃掉紀錄&#x27;, cats: &#x27;分類&#x27;, sources: &#x27;來源&#x27;};
+var COLS = {
+  items:   [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;name&#x27;,&#x27;品名&#x27;],[&#x27;brand&#x27;,&#x27;店家&#x27;],[&#x27;qty&#x27;,&#x27;剩幾顆&#x27;],[&#x27;cat&#x27;,&#x27;分類&#x27;],[&#x27;guess&#x27;,&#x27;分類是猜的&#x27;],[&#x27;status&#x27;,&#x27;階段&#x27;],[&#x27;order&#x27;,&#x27;訂單&#x27;],[&#x27;home&#x27;,&#x27;放哪個冷凍庫&#x27;],[&#x27;price&#x27;,&#x27;價格&#x27;]],
+  orders:  [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;source&#x27;,&#x27;來源&#x27;],[&#x27;seller&#x27;,&#x27;賣家&#x27;],[&#x27;date&#x27;,&#x27;出貨日&#x27;],[&#x27;pickup&#x27;,&#x27;取貨方式&#x27;],[&#x27;plan&#x27;,&#x27;預計放&#x27;],[&#x27;arrived&#x27;,&#x27;已到店&#x27;],[&#x27;arrivedOn&#x27;,&#x27;到店日&#x27;],[&#x27;platform&#x27;,&#x27;平台&#x27;]],
+  eaten:   [[&#x27;d&#x27;,&#x27;日期&#x27;],[&#x27;n&#x27;,&#x27;品名&#x27;],[&#x27;b&#x27;,&#x27;店家&#x27;],[&#x27;per&#x27;,&#x27;吃了多少&#x27;],[&#x27;id&#x27;,&#x27;品項id&#x27;],[&#x27;r&#x27;,&#x27;星等&#x27;],[&#x27;note&#x27;,&#x27;心得&#x27;],[&#x27;gift&#x27;,&#x27;送出&#x27;]],
+  cats:    [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;label&#x27;,&#x27;名稱&#x27;],[&#x27;emoji&#x27;,&#x27;emoji&#x27;],[&#x27;color&#x27;,&#x27;顏色&#x27;],[&#x27;per&#x27;,&#x27;一天的量&#x27;],[&#x27;unit&#x27;,&#x27;單位&#x27;]],
+  sources: [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;label&#x27;,&#x27;名稱&#x27;],[&#x27;emoji&#x27;,&#x27;emoji&#x27;]]
+};
+var NUM = {qty: 1, price: 1, per: 1, r: 1};
+var BOOL = {guess: 1, arrived: 1, gift: 1};
+var STATUS_ZH = {making: &#x27;製作中&#x27;, shipping: &#x27;已抵達&#x27;, arrived: &#x27;已抵達&#x27;, fridge: &#x27;冷凍庫&#x27;, done: &#x27;吃完&#x27;};
+var STATUS_ID = {&#x27;製作中&#x27;: &#x27;making&#x27;, &#x27;運送中&#x27;: &#x27;shipping&#x27;, &#x27;已抵達&#x27;: &#x27;shipping&#x27;, &#x27;冷凍庫&#x27;: &#x27;fridge&#x27;, &#x27;吃完&#x27;: &#x27;done&#x27;};
+
+/* The page and the first-run data live as files in Google Drive, so Claude can update the page
+   without anyone pasting code or redeploying: to ship a new page, upload a new file with PAGE_TITLE;
+   the newest one wins. seed.json = data copied from the old workspace, used once. */
+var PAGE_TITLE = &quot;Wen&#x27;s 工作台 · 網頁（Index.html）&quot;;
+var PAGE_FILE_ID = &#x27;1I7bRz-WRPyn9V5brmXII2vDFECXXseYM&#x27;; // fallback if no file with PAGE_TITLE is found
+function pageHtml_() {
+  var it = DriveApp.getFilesByName(PAGE_TITLE), best = null;
+  while (it.hasNext()) {
+    var f = it.next();
+    if (f.isTrashed()) continue;
+    if (!best || f.getDateCreated() &gt; best.getDateCreated()) best = f;
+  }
+  return (best || DriveApp.getFileById(PAGE_FILE_ID)).getBlob().getDataAsString(&#x27;UTF-8&#x27;);
+}
+var SEED_FILE_ID = &#x27;1_aAi5_aFdY7Lf6YqULnJlj2p66zqSb4N&#x27;;
+function seed_() { return JSON.parse(DriveApp.getFileById(SEED_FILE_ID).getBlob().getDataAsString(&#x27;UTF-8&#x27;)); }
+
+function doGet() {
+  ensureSheets_();
+  return HtmlService.createHtmlOutput(pageHtml_())
+    .setTitle(&quot;Wen&#x27;s 工作台&quot;)
+    .addMetaTag(&#x27;viewport&#x27;, &#x27;width=device-width, initial-scale=1, viewport-fit=cover&#x27;);
+}
+
+/* ---------- read ---------- */
+function getState() {
+  ensureSheets_();
+  var s = {v: 1};
+  Object.keys(SHEETS).forEach(function (k) { s[k] = readTable_(k); });
+  var orders = {};
+  s.orders.forEach(function (o) { orders[o.id] = o; });
+  s.orders = orders;
+  var sources = {};
+  s.sources.forEach(function (x) { sources[x.id] = {label: x.label, emoji: x.emoji}; });
+  s.sources = sources;
+  return s;
+}
+
+function readTable_(key) {
+  var sh = sheet_(key), cols = COLS[key], n = sh.getLastRow() - 1;
+  if (n &lt; 1) return [];
+  var rows = sh.getRange(2, 1, n, cols.length).getDisplayValues();
+  return rows.filter(function (r) { return r.join(&#x27;&#x27;) !== &#x27;&#x27;; }).map(function (r) {
+    var o = {};
+    cols.forEach(function (c, i) {
+      var f = c[0], v = r[i];
+      if (NUM[f]) v = v === &#x27;&#x27; ? 0 : Number(v);
+      else if (BOOL[f]) v = v === &#x27;TRUE&#x27; || v === &#x27;是&#x27; || v === &#x27;true&#x27;;
+      else if (f === &#x27;status&#x27;) v = STATUS_ID[v] || v;
+      else if ((f === &#x27;date&#x27; || f === &#x27;home&#x27; || f === &#x27;order&#x27; || f === &#x27;arrivedOn&#x27;) &amp;&amp; v === &#x27;&#x27;) v = null;
+      o[f] = v;
+    });
+    return o;
+  });
+}
+
+/* ---------- write ---------- */
+function saveState(state) {
+  var lock = LockService.getDocumentLock();
+  lock.waitLock(20000);
+  try {
+    if (typeof state === &#x27;string&#x27;) state = JSON.parse(state);
+    // a page that loaded nothing must never blank a tab that still has bagels in it
+    if (!(state.items || []).length &amp;&amp; sheet_(&#x27;items&#x27;).getLastRow() &gt; 1) throw new Error(&#x27;refused: page sent 0 items but the sheet still has items&#x27;);
+    var orders = Object.keys(state.orders || {}).map(function (k) { var o = state.orders[k]; o.id = o.id || k; return o; });
+    var sources = Object.keys(state.sources || {}).filter(function (k) { return k; })
+      .map(function (k) { return {id: k, label: state.sources[k].label, emoji: state.sources[k].emoji}; });
+    writeTable_(&#x27;items&#x27;, state.items || []);
+    writeTable_(&#x27;orders&#x27;, orders);
+    writeTable_(&#x27;eaten&#x27;, state.eaten || []);
+    writeTable_(&#x27;cats&#x27;, state.cats || []);
+    writeTable_(&#x27;sources&#x27;, sources);
+    return {ok: true, at: new Date().toISOString()};
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* Safe write: never clear first. Keep a copy of the old rows, write the new rows over them,
+   then blank only the leftover rows. If anything fails, put the old rows back and rethrow,
+   so a failed save can never leave a tab empty. */
+function writeTable_(key, list) {
+  var sh = sheet_(key), cols = COLS[key], old = Math.max(0, sh.getLastRow() - 1);
+  var backup = old ? sh.getRange(2, 1, old, cols.length).getValues() : [];
+  var rows = list.map(function (o) {
+    return cols.map(function (c) {
+      var f = c[0], v = o[f];
+      if (v === null || v === undefined) return &#x27;&#x27;;
+      if (BOOL[f]) return v ? &#x27;是&#x27; : &#x27;&#x27;;
+      if (f === &#x27;status&#x27;) return STATUS_ZH[v] || v;
+      return String(v);
+    });
+  });
+  try {
+    if (rows.length) {
+      var rg = sh.getRange(2, 1, rows.length, cols.length);
+      try { rg.setNumberFormat(&#x27;@&#x27;); SpreadsheetApp.flush(); } catch (e) {} // typed columns (Sheets tables) refuse number formats; Sheets defers the error, so flush here to catch it and keep going
+      rg.setValues(rows);
+    }
+    if (old &gt; rows.length) sh.getRange(2 + rows.length, 1, old - rows.length, cols.length).clearContent();
+  } catch (err) {
+    if (backup.length) sh.getRange(2, 1, backup.length, cols.length).setValues(backup);
+    throw err;
+  }
+}
+
+/* ---------- tabs ---------- */
+function sheet_(key) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  return ss.getSheetByName(SHEETS[key]) || makeSheet_(ss, key);
+}
+
+function makeSheet_(ss, key) {
+  var sh = ss.insertSheet(SHEETS[key]);
+  sh.getRange(1, 1, 1, COLS[key].length).setValues([COLS[key].map(function (c) { return c[1]; })]).setFontWeight(&#x27;bold&#x27;);
+  sh.setFrozenRows(1);
+  return sh;
+}
+
+/* columns added later (e.g. 訂單 → 平台) get their header written into row 1 */
+function fillHeaders_(key) {
+  try {
+    var sh = sheet_(key), cols = COLS[key], head = sh.getRange(1, 1, 1, cols.length).getDisplayValues()[0];
+    cols.forEach(function (c, i) { if (head[i] === &#x27;&#x27;) sh.getRange(1, i + 1).setValue(c[1]); });
+    SpreadsheetApp.flush();
+  } catch (e) {}
+}
+
+/* if 品項 → 階段 is a dropdown, make sure it accepts 已抵達 */
+function allowStatus_() {
+  try {
+    var sh = sheet_(&#x27;items&#x27;), col = 1 + COLS.items.map(function (c) { return c[0]; }).indexOf(&#x27;status&#x27;);
+    var rg = sh.getRange(2, col, Math.max(sh.getMaxRows() - 1, 1), 1), rule = rg.getDataValidation();
+    if (!rule || rule.getCriteriaType() !== SpreadsheetApp.DataValidationCriteria.VALUE_IN_LIST) return;
+    var v = rule.getCriteriaValues(), list = v[0];
+    if (list.indexOf(&#x27;已抵達&#x27;) &lt; 0) { rg.setDataValidation(rule.copy().requireValueInList(list.concat([&#x27;已抵達&#x27;]), v[1]).build()); SpreadsheetApp.flush(); }
+  } catch (e) {}
+}
+
+function ensureSheets_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var fresh = !ss.getSheetByName(SHEETS.items);
+  Object.keys(SHEETS).forEach(function (k) { sheet_(k); fillHeaders_(k); });
+  allowStatus_();
+  ss.getSheets().forEach(function (sh) {
+    var n = sh.getName();
+    if ((n === &#x27;工作表1&#x27; || n === &#x27;Sheet1&#x27;) &amp;&amp; sh.getLastRow() === 0 &amp;&amp; ss.getSheets().length &gt; 1) ss.deleteSheet(sh);
+  });
+  var props = PropertiesService.getDocumentProperties();
+  if (fresh &amp;&amp; !props.getProperty(&#x27;seeded&#x27;)) {
+    saveState(seed_());
+    props.setProperty(&#x27;seeded&#x27;, new Date().toISOString());
+  }
+}
+
+/* ---------- 行程日曆 (Google Calendar) ---------- */
+// k = key the page uses for colour; w = the page may add events to it
+var CALS = [
+  {id: &#x27;iamsyuanyu.chen@gmail.com&#x27;, k: &#x27;work&#x27;, label: &#x27;💼 Work&#x27;, w: 1},
+  {id: &#x27;chocolate871224@gmail.com&#x27;, k: &#x27;me&#x27;, label: &#x27;個人&#x27;, w: 1},
+  {id: &#x27;zh.taiwan#holiday@group.v.calendar.google.com&#x27;, k: &#x27;holiday&#x27;, label: &#x27;節假日&#x27;, w: 0}
+];
+function calIso_(d) { return Utilities.formatDate(d, &#x27;Asia/Taipei&#x27;, &quot;yyyy-MM-dd&#x27;T&#x27;HH:mm&quot;); }
+/* every calendar this account can see: the named ones in CALS first, then everything else in its
+   calendar list (subscribed / shared calendars show up automatically once added to the list) */
+function calList_() {
+  var seen = {}, list = [];
+  function add(cal, def) {
+    var id = cal.getId();
+    if (seen[id] || cal.isHidden &amp;&amp; cal.isHidden()) return;
+    seen[id] = 1;
+    var col = &#x27;&#x27;;
+    try { col = cal.getColor() || &#x27;&#x27;; } catch (e) { col = &#x27;&#x27;; }
+    var own = false;
+    try { own = cal.isOwnedByMe(); } catch (e) { own = false; }
+    list.push({cal: cal, id: id, k: def ? def.k : &#x27;x&#x27; + list.length, label: def ? def.label : cal.getName(), w: def ? def.w : (own ? 1 : 0), color: col});
+  }
+  CALS.forEach(function (c) {
+    var cal = null;
+    try { cal = CalendarApp.getCalendarById(c.id); } catch (e) { cal = null; }
+    if (cal) add(cal, c);
+  });
+  var all = [];
+  try { all = CalendarApp.getAllCalendars(); } catch (e) { all = []; }
+  all.forEach(function (cal) { add(cal, null); });
+  return list;
+}
+/* events of one month (y, m = 1-12), plus a week either side so the grid edges fill in */
+function getEvents(y, m) {
+  var start = new Date(y, m - 1, 1), end = new Date(y, m, 1);
+  start.setDate(start.getDate() - 7); end.setDate(end.getDate() + 7);
+  var out = [], cals = [];
+  calList_().forEach(function (c) {
+    var evs = [];
+    try { evs = c.cal.getEvents(start, end); } catch (e) { return; }
+    cals.push({k: c.k, label: c.label, id: c.id, w: c.w, color: c.color});
+    evs.forEach(function (e) {
+      out.push({t: e.getTitle(), s: calIso_(e.getStartTime()), e: calIso_(e.getEndTime()), all: e.isAllDayEvent(), k: c.k, loc: e.getLocation() || &#x27;&#x27;});
+    });
+  });
+  return {events: out, cals: cals};
+}
+/* o = {title, date: &#x27;yyyy-MM-dd&#x27;, time: &#x27;HH:mm&#x27; or &#x27;&#x27;, mins, cal} */
+function addEvent(o) {
+  var title = String(o &amp;&amp; o.title || &#x27;&#x27;).trim();
+  if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(o.date || &#x27;&#x27;)) throw new Error(&#x27;需要標題和日期&#x27;);
+  var c = calList_().filter(function (x) { return x.id === o.cal &amp;&amp; x.w; })[0];
+  var cal = c ? c.cal : CalendarApp.getCalendarById(CALS[0].id);
+  if (!cal) throw new Error(&#x27;找不到這個日曆&#x27;);
+  var p = o.date.split(&#x27;-&#x27;), ev;
+  if (o.time &amp;&amp; /^\d{2}:\d{2}$/.test(o.time)) {
+    var t = o.time.split(&#x27;:&#x27;), st = new Date(+p[0], +p[1] - 1, +p[2], +t[0], +t[1]);
+    ev = cal.createEvent(title, st, new Date(st.getTime() + (+o.mins || 60) * 60000));
+  } else {
+    ev = cal.createAllDayEvent(title, new Date(+p[0], +p[1] - 1, +p[2]));
+  }
+  return {ok: true, id: ev.getId()};
+}
+/* run once from the editor to approve calendar access */
+function authorizeCalendar() { var d = new Date(); return getEvents(d.getFullYear(), d.getMonth() + 1).events.length; }
+
+/* run from the editor: shows why each calendar in CALS can or cannot be read */
+function checkCalendars() {
+  try { var d = CalendarApp.getDefaultCalendar(); Logger.log(&#x27;預設日曆：&#x27; + d.getId() + &#x27;（&#x27; + d.getName() + &#x27;）&#x27;); } catch (e) { Logger.log(&#x27;預設日曆錯誤：&#x27; + e.message); }
+  CALS.forEach(function (c) {
+    try {
+      var cal = CalendarApp.getCalendarById(c.id);
+      if (!cal) { Logger.log(c.label + &#x27;（&#x27; + c.id + &#x27;）：找不到（沒有分享給這個帳號，或沒有加進日曆清單）&#x27;); return; }
+      var n = cal.getEvents(new Date(2026, 10, 1), new Date(2026, 11, 1)).length;
+      Logger.log(c.label + &#x27;（&#x27; + c.id + &#x27;）：讀得到，11 月有 &#x27; + n + &#x27; 個行程&#x27;);
+    } catch (e) { Logger.log(c.label + &#x27;（&#x27; + c.id + &#x27;）錯誤：&#x27; + e.message); }
+  });
+  try { Logger.log(&#x27;這個帳號看得到的日曆：&#x27; + CalendarApp.getAllCalendars().map(function (x) { return x.getName() + &#x27; = &#x27; + x.getId(); }).join(&#x27;；&#x27;)); } catch (e) { Logger.log(&#x27;列日曆錯誤：&#x27; + e.message); }
+  var r = getEvents(2026, 11);
+  Logger.log(&#x27;getEvents(2026, 11)：&#x27; + r.cals.length + &#x27; 個日曆、&#x27; + r.events.length + &#x27; 個行程&#x27;);
+}
+</textarea></section>
+  <p class="warn">會讀 iamsyuanyu.chen 日曆清單裡的全部日曆（包含分享、訂閱進來的）；從工作台新增的行程可以選加到 Work 或個人日曆。只有你自己能打開工作台。</p>
+</main>
+<script>
+document.addEventListener('click',function(e){var b=e.target.closest('[data-copy]');if(!b)return;var t=document.getElementById(b.dataset.copy),label=b.textContent;
+  function done(){b.textContent='已複製 ✓';b.classList.add('done');setTimeout(function(){b.textContent=label;b.classList.remove('done')},2000)}
+  try{navigator.clipboard.writeText(t.value).then(done,function(){t.focus();t.select();document.execCommand('copy');done()})}catch(_){t.focus();t.select();document.execCommand('copy');done()}});
+</script>

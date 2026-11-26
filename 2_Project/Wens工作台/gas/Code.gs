@@ -5,8 +5,8 @@
  */
 var SHEETS = {items: '品項', orders: '訂單', eaten: '吃掉紀錄', cats: '分類', sources: '來源', brands: '品牌'};
 var COLS = {
-  items:   [['id','id'],['name','品名'],['brand','店家'],['qty','剩幾顆'],['cat','分類'],['guess','分類是猜的'],['status','階段'],['order','訂單'],['home','放哪個冷凍庫'],['price','單價'],['added','放進冷凍庫日']],
-  orders:  [['id','id'],['source','來源'],['seller','賣家'],['date','出貨日'],['pickup','取貨方式'],['plan','預計放'],['arrived','已到店'],['arrivedOn','到店日'],['platform','平台'],['fee','運費']],
+  items:   [['id','id'],['name','品名'],['brand','店家'],['qty','剩幾顆'],['cat','分類'],['guess','分類是猜的'],['status','階段'],['order','訂單'],['home','放哪個冷凍庫'],['price','單價'],['added','放進冷凍庫日'],['unit','單位']],
+  orders:  [['id','id'],['source','來源'],['seller','賣家'],['date','出貨日'],['pickup','取貨方式'],['plan','預計放'],['arrived','已到店'],['arrivedOn','到店日'],['platform','平台'],['fee','運費'],['ono','訂單編號'],['track','交貨便單號'],['sentOn','寄出日'],['total','總額'],['store','取貨門市'],['mail','原信'],['url','訂單連結']],
   eaten:   [['d','日期'],['n','品名'],['b','店家'],['per','吃了多少'],['id','品項id'],['r','星等'],['note','心得'],['gift','送出'],['rebuy','回購'],['cat','分類'],['photo','照片']],
   cats:    [['id','id'],['label','名稱'],['emoji','emoji'],['color','顏色'],['per','一天的量'],['unit','單位']],
   sources: [['id','id'],['label','名稱'],['emoji','emoji']],
@@ -188,7 +188,7 @@ function allowStatus_() {
 }
 
 /* checking every tab and header costs a few seconds, so it runs at most once every 6 hours per schema version */
-var SCHEMA_V = 'v12';
+var SCHEMA_V = 'v13';
 function ensureSheets_(force) {
   var cache = CacheService.getScriptCache();
   if (!force && cache.get('sheetsOk') === SCHEMA_V) return;
@@ -548,4 +548,107 @@ function setupDesk() {
   ScriptApp.newTrigger('nightlyWorklog').timeBased().atHour(23).everyDays(1).inTimezone(TZ).create();
   var r = scanMail();
   Logger.log('好了：信件建議 ' + r.mails.length + ' 封，之後每 30 分鐘看一次信、每晚 23:00 彙整工作日誌');
+}
+
+/* =====================================================================
+ * 訂單信（2026-11-27）
+ * Bread orders mail (7-11 賣貨便, shop sites) goes to the chocolate871224 inbox, so this part runs as
+ * whoever installs it: open the editor as chocolate871224 and run setupOrderMail once. A trigger then
+ * reads only order mail every 30 minutes and writes it to the 訂單信 tab; the page shows new orders
+ * as suggestions and links them to bagel orders. Nothing here marks mail read, labels or replies.
+ * ===================================================================== */
+SHEETS.omails = '訂單信';
+COLS.omails = [['id','id'],['kind','類型'],['d','日期'],['shop','賣場'],['ono','訂單編號'],['items','品項'],['fee','運費'],['total','總額'],
+  ['store','取貨門市'],['pay','付款'],['track','交貨便單號'],['sent','寄出日'],['link','原信'],['url','訂單連結'],['st','狀態']];
+NUM.total = 1;
+
+var OM_KEEP = 80;
+
+function omNum_(s) { return +(String(s || '').replace(/[^\d.]/g, '')) || 0; }
+function omIso_(s) { var m = /(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/.exec(s || ''); return m ? m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2) : ''; }
+
+/* one 7-11 賣貨便 mail -> a row, or null when it is not an order mail */
+function omParseMyship_(subj, text, html) {
+  var kind = /訂單成立/.test(subj) ? 'order' : /寄貨|出貨/.test(subj) ? 'ship' : /取消/.test(subj) ? 'cancel' : /到店|取貨/.test(subj) ? 'arrive' : '';
+  if (!kind) return null;
+  var g = function (re) { var m = re.exec(text); return m ? m[1].trim() : ''; };
+  var r = {kind: kind, shop: g(/《([^》]+)》/) || g(/在\s*(.+?)\s*購物/) || g(/賣場名稱[:：]\s*(.+)/) || g(/[:：]\s*(\S+)\s*取消訂單詳情/),
+    ono: g(/訂單編號[:：]\s*([A-Z]{2}\d{6,})/), d: omIso_(g(/訂單日期[:：]\s*(\S+)/)), items: '', fee: 0, total: 0, store: '', pay: '', track: '', sent: '', url: ''};
+  if (kind === 'order') {
+    /* the item table may come as one row per line or one cell per line: flatten it, then read name $price qty $subtotal */
+    var list = [], a = text.indexOf('商品名稱'), b = text.indexOf('商品總額'), m, re = /\s*(.+?)\s+\$\s*([\d,]+)\s+(\d+)\s+\$\s*([\d,]+)/g;
+    var region = a >= 0 && b > a ? text.slice(a + 4, b).replace(/^\s*單價\s*數量\s*小計/, '').replace(/\s+/g, ' ') : '';
+    while ((m = re.exec(region))) list.push({n: m[1].trim(), p: omNum_(m[2]), q: +m[3]});
+    r.items = JSON.stringify(list);
+    r.fee = omNum_(g(/運費[:：]\s*NT\$\s*([\d,]+)/));
+    r.total = omNum_(g(/訂單總額[:：]\s*NT\$\s*([\d,]+)/));
+    r.store = g(/(\S+門市)/);
+    r.pay = g(/付款方式[:：]\s*(\S+)/);
+  }
+  if (kind === 'ship') { r.track = g(/交貨便單號[:：]\s*([A-Z0-9]+)/); r.sent = omIso_(g(/已於\s*(\d{4}\/\d{1,2}\/\d{1,2})\s*安排出貨/)); }
+  if (kind === 'cancel') r.ono = r.ono || g(/取消單號[:：]\s*([A-Z]{2}\d+)/);
+  var u = /href="(https?:\/\/[^"]*myship[^"]*)"/i.exec(html || '');
+  if (u) r.url = u[1].replace(/&amp;/g, '&');
+  return r;
+}
+
+/* known bread brands: names in the 品牌 tab and on items */
+function omBrands_() {
+  var b = {};
+  readTable_('brands').forEach(function (x) { if (x.name) b[x.name] = 1; });
+  readTable_('items').forEach(function (x) { if (x.brand && x.brand !== '未填') b[x.brand] = 1; });
+  return Object.keys(b).filter(function (n) { return n.length >= 2; });
+}
+
+function scanOrders() {
+  var lock = LockService.getDocumentLock();
+  lock.waitLock(20000);
+  try {
+    ensureSheets_();
+    var old = readTable_('omails'), byId = {}, out = [];
+    old.forEach(function (m) { byId[m.id] = m; out.push(m); });
+    function add(msg, th, r) {
+      if (!r || byId[msg.getId()]) return;
+      r.id = msg.getId(); r.d = r.d || Utilities.formatDate(msg.getDate(), TZ, 'yyyy-MM-dd');
+      r.link = th.getPermalink(); r.st = r.kind === 'order' || r.kind === 'cancel' ? 'new' : 'auto';
+      byId[r.id] = r; out.push(r);
+    }
+    GmailApp.search('from:sp88.com newer_than:45d', 0, 40).forEach(function (th) {
+      th.getMessages().forEach(function (msg) { add(msg, th, omParseMyship_(msg.getSubject(), msg.getPlainBody(), msg.getBody())); });
+    });
+    /* shop sites: an order mail whose sender or subject names a known brand; only shop + date at first */
+    var brands = omBrands_();
+    if (brands.length) GmailApp.search('newer_than:45d -from:sp88.com subject:(訂單 OR 訂購 OR order)', 0, 30).forEach(function (th) {
+      th.getMessages().forEach(function (msg) {
+        var who = msg.getFrom() + ' ' + msg.getSubject(), b = brands.filter(function (n) { return who.indexOf(n) >= 0; })[0];
+        if (b) add(msg, th, {kind: 'order', shop: b, ono: '', items: '', fee: 0, total: 0, store: '', pay: '', track: '', sent: '', url: ''});
+      });
+    });
+    out.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+    writeTable_('omails', out.slice(0, OM_KEEP));
+    PropertiesService.getDocumentProperties().setProperty('omScan', Utilities.formatDate(new Date(), TZ, 'M/d HH:mm'));
+    return {ok: true, n: out.length};
+  } finally { lock.releaseLock(); }
+}
+
+/* page: 接到這筆 / 另建新訂單 -> 'linked', 不是貝果 -> 'skip' */
+function setOrderMail(id, st) {
+  if (st === undefined && String(id).indexOf('|') > 0) { var q = String(id).split('|'); id = q[0]; st = q[1]; }
+  var lock = LockService.getDocumentLock();
+  lock.waitLock(20000);
+  try {
+    var list = readTable_('omails');
+    list.forEach(function (m) { if (m.id === id) m.st = st; });
+    writeTable_('omails', list);
+    return {ok: true};
+  } finally { lock.releaseLock(); }
+}
+
+/* run once from the editor while signed in as chocolate871224 (the inbox the orders go to) */
+function setupOrderMail() {
+  ensureSheets_(true);
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'scanOrders') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('scanOrders').timeBased().everyMinutes(30).create();
+  var r = scanOrders();
+  Logger.log('好了：' + Session.getEffectiveUser().getEmail() + ' 的訂單信每 30 分鐘看一次，現在有 ' + r.n + ' 封');
 }
