@@ -30,7 +30,7 @@ textarea{width:100%;height:180px;border:1px solid var(--line);border-radius:10px
 <main>
   <header><h1>🥯 貝果資料庫安裝</h1><p class="lede">把工作台接上你的 Google 試算表。裝一次就好，之後打開網址就能用，所有改動都存進試算表。</p></header>
   <section class="card" style="border-color:var(--em)">
-    <h2 style="font-size:17px;line-height:24px;margin:0 0 12px">👥 11/26 更新：讓 chocolate871224 也能開（6 步）</h2>
+    <h2 style="font-size:17px;line-height:24px;margin:0 0 12px">👥 11/26 更新：讓 chocolate871224 也能開＋日曆重複的行程只留一個（6 步）</h2>
     <ol class="steps">
       <li><div><b>先共用「進貨單」資料夾</b><small>到 <a href="https://drive.google.com/drive/folders/13fRiGq8MRm2tnmcSjGt-71CwhlUBR45O">Wen's 工作台 · 進貨單</a> › 右上「共用」› 加 chocolate871224@gmail.com，權限選「編輯者」。試算表和網頁資料夾已經共用好了</small></div></li>
       <li><div><b>打開 Apps Script 編輯器</b><small><a href="https://script.google.com/home/projects/1Aa4KQGoqLPyQm8NDsovoOyNBB15WpHl00LNiV_fLnojhOe9pwgVSsD0j/edit">點這裡</a>（用 iamsyuanyu.chen 帳號）</small></div></li>
@@ -312,16 +312,31 @@ function calNote_(e) {
   return d.replace(/&lt;br\s*\/?&gt;/gi, &#x27;\n&#x27;).replace(/&lt;[^&gt;]+&gt;/g, &#x27;&#x27;).replace(/&amp;nbsp;/g, &#x27; &#x27;).replace(/&amp;amp;/g, &#x27;&amp;&#x27;).replace(/\n{3,}/g, &#x27;\n\n&#x27;).trim().slice(0, 300);
 }
 function calInfo_(c) { return {k: c.k, label: c.label, id: c.id, w: c.w, color: c.color, live: c.live}; }
+/* the two accounts subscribe to each other&#x27;s calendars, so one event can show up twice:
+   keep the first copy (CALS order = Work, then 個人, then the rest) and drop any later one
+   with the same event id + start, or the same title + start + end */
+function calDedupe_() {
+  var seen = {};
+  return function (e) {
+    var a = &#x27;&#x27;, b = &#x27;&#x27;;
+    try { a = &#x27;id:&#x27; + e.getId() + &#x27;|&#x27; + e.getStartTime().getTime(); } catch (x) { a = &#x27;&#x27;; } // a repeating event shares one id, so add the start
+    try { b = &#x27;t:&#x27; + String(e.getTitle() || &#x27;&#x27;).replace(/\s+/g, &#x27;&#x27;).toLowerCase() + &#x27;|&#x27; + e.getStartTime().getTime() + &#x27;|&#x27; + e.getEndTime().getTime(); } catch (x) { b = &#x27;&#x27;; }
+    if ((a &amp;&amp; seen[a]) || (b &amp;&amp; seen[b])) return false;
+    if (a) seen[a] = 1;
+    if (b) seen[b] = 1;
+    return true;
+  };
+}
 /* events of one month (y, m = 1-12), plus a week either side so the grid edges fill in */
 function getEvents(y, m) {
   var start = new Date(y, m - 1, 1), end = new Date(y, m, 1);
   start.setDate(start.getDate() - 7); end.setDate(end.getDate() + 7);
-  var out = [], cals = [];
+  var out = [], cals = [], keep = calDedupe_();
   calList_().forEach(function (c) {
     var evs = [];
     try { evs = c.cal.getEvents(start, end); } catch (e) { return; }
     cals.push(calInfo_(c));
-    evs.forEach(function (e) { out.push(calEv_(e, c)); });
+    evs.forEach(function (e) { if (keep(e)) out.push(calEv_(e, c)); });
   });
   return {events: out, cals: cals};
 }
@@ -329,12 +344,12 @@ function getEvents(y, m) {
 function getUpcoming(days) {
   var start = new Date(); start.setHours(0, 0, 0, 0);
   var end = new Date(start); end.setDate(end.getDate() + (+days || 90));
-  var out = [];
+  var out = [], keep = calDedupe_();
   calList_().forEach(function (c) {
     if (!c.live) return;
     var evs = [];
     try { evs = c.cal.getEvents(start, end); } catch (e) { return; }
-    evs.forEach(function (e) { var o = calEv_(e, c); o.g = c.live; out.push(o); });
+    evs.forEach(function (e) { if (!keep(e)) return; var o = calEv_(e, c); o.g = c.live; out.push(o); });
   });
   out.sort(function (a, b) { return a.s &lt; b.s ? -1 : a.s &gt; b.s ? 1 : 0; });
   return {events: out};

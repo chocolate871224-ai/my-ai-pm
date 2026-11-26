@@ -258,16 +258,31 @@ function calNote_(e) {
   return d.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\n{3,}/g, '\n\n').trim().slice(0, 300);
 }
 function calInfo_(c) { return {k: c.k, label: c.label, id: c.id, w: c.w, color: c.color, live: c.live}; }
+/* the two accounts subscribe to each other's calendars, so one event can show up twice:
+   keep the first copy (CALS order = Work, then 個人, then the rest) and drop any later one
+   with the same event id + start, or the same title + start + end */
+function calDedupe_() {
+  var seen = {};
+  return function (e) {
+    var a = '', b = '';
+    try { a = 'id:' + e.getId() + '|' + e.getStartTime().getTime(); } catch (x) { a = ''; } // a repeating event shares one id, so add the start
+    try { b = 't:' + String(e.getTitle() || '').replace(/\s+/g, '').toLowerCase() + '|' + e.getStartTime().getTime() + '|' + e.getEndTime().getTime(); } catch (x) { b = ''; }
+    if ((a && seen[a]) || (b && seen[b])) return false;
+    if (a) seen[a] = 1;
+    if (b) seen[b] = 1;
+    return true;
+  };
+}
 /* events of one month (y, m = 1-12), plus a week either side so the grid edges fill in */
 function getEvents(y, m) {
   var start = new Date(y, m - 1, 1), end = new Date(y, m, 1);
   start.setDate(start.getDate() - 7); end.setDate(end.getDate() + 7);
-  var out = [], cals = [];
+  var out = [], cals = [], keep = calDedupe_();
   calList_().forEach(function (c) {
     var evs = [];
     try { evs = c.cal.getEvents(start, end); } catch (e) { return; }
     cals.push(calInfo_(c));
-    evs.forEach(function (e) { out.push(calEv_(e, c)); });
+    evs.forEach(function (e) { if (keep(e)) out.push(calEv_(e, c)); });
   });
   return {events: out, cals: cals};
 }
@@ -275,12 +290,12 @@ function getEvents(y, m) {
 function getUpcoming(days) {
   var start = new Date(); start.setHours(0, 0, 0, 0);
   var end = new Date(start); end.setDate(end.getDate() + (+days || 90));
-  var out = [];
+  var out = [], keep = calDedupe_();
   calList_().forEach(function (c) {
     if (!c.live) return;
     var evs = [];
     try { evs = c.cal.getEvents(start, end); } catch (e) { return; }
-    evs.forEach(function (e) { var o = calEv_(e, c); o.g = c.live; out.push(o); });
+    evs.forEach(function (e) { if (!keep(e)) return; var o = calEv_(e, c); o.g = c.live; out.push(o); });
   });
   out.sort(function (a, b) { return a.s < b.s ? -1 : a.s > b.s ? 1 : 0; });
   return {events: out};
