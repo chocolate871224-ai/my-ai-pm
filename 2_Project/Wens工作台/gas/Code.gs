@@ -21,12 +21,16 @@ var STATUS_ID = {'製作中': 'making', '運送中': 'shipping', '已抵達': 's
    without anyone pasting code or redeploying: to ship a new page, upload a new file with PAGE_TITLE;
    the newest one wins. seed.json = data copied from the old workspace, used once. */
 var PAGE_TITLE = "Wen's 工作台 · 網頁（Index.html）";
+var PAGE_FOLDER_ID = '1xMaBz9hOCJMaqRAQeR33ke5v8s7Q2p7D'; // 「Wen's 工作台 · 網頁」, shared with chocolate871224
 var PAGE_FILE_ID = '1I7bRz-WRPyn9V5brmXII2vDFECXXseYM'; // fallback if no file with PAGE_TITLE is found
 /* the newest page file id is remembered for 5 minutes, so opening the page skips the Drive search; ?fresh=1 skips the memory */
 function pageHtml_(fresh) {
   var cache = CacheService.getScriptCache(), id = fresh ? null : cache.get('pageId');
   if (id) { try { return DriveApp.getFileById(id).getBlob().getDataAsString('UTF-8'); } catch (e) {} }
-  var it = DriveApp.getFilesByName(PAGE_TITLE), best = null;
+  var it, best = null;
+  /* the page files sit in a folder shared with the second account, so both accounts can read it */
+  try { it = DriveApp.getFolderById(PAGE_FOLDER_ID).getFilesByName(PAGE_TITLE); if (!it.hasNext()) it = null; } catch (e) { it = null; }
+  it = it || DriveApp.getFilesByName(PAGE_TITLE);
   while (it.hasNext()) {
     var f = it.next();
     if (f.isTrashed()) continue;
@@ -138,10 +142,13 @@ function writeTable_(key, list) {
 
 /* ---------- 進貨單圖片 → 雲端硬碟 ---------- */
 var RECEIPT_FOLDER = "Wen's 工作台 · 進貨單";
+var RECEIPT_FOLDER_ID = '13fRiGq8MRm2tnmcSjGt-71CwhlUBR45O'; // shared with chocolate871224 as editor
 function saveReceipt(dataUrl, name) {
   var m = /^data:image\/png;base64,(.+)$/.exec(dataUrl || '');
   if (!m) throw new Error('不是 PNG 圖片');
-  var it = DriveApp.getFoldersByName(RECEIPT_FOLDER), folder = it.hasNext() ? it.next() : DriveApp.createFolder(RECEIPT_FOLDER);
+  var folder = null;
+  try { folder = DriveApp.getFolderById(RECEIPT_FOLDER_ID); } catch (e) { folder = null; }
+  if (!folder) { var it = DriveApp.getFoldersByName(RECEIPT_FOLDER); folder = it.hasNext() ? it.next() : DriveApp.createFolder(RECEIPT_FOLDER); }
   var safe = String(name || 'receipt.png').replace(/[\\\/:*?"<>|]+/g, '');
   var f = folder.createFile(Utilities.newBlob(Utilities.base64Decode(m[1]), 'image/png', safe));
   return {id: f.getId(), url: f.getUrl(), name: safe};
@@ -284,6 +291,7 @@ function addEvent(o) {
   if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(o.date || '')) throw new Error('需要標題和日期');
   var c = calList_().filter(function (x) { return x.id === o.cal && x.w; })[0];
   var cal = c ? c.cal : CalendarApp.getCalendarById(CALS[0].id);
+  if (!cal) { try { cal = CalendarApp.getDefaultCalendar(); } catch (e) { cal = null; } } // second account: its own calendar
   if (!cal) throw new Error('找不到這個日曆');
   var p = o.date.split('-'), ev;
   if (o.time && /^\d{2}:\d{2}$/.test(o.time)) {
@@ -327,6 +335,13 @@ COLS.worklog = [['d','日期'],['s','狀態'],['t','內容'],['src','來源'],['
 BOOL.unread = 1; BOOL.cc = 1; BOOL.edited = 1; BOOL.hide = 1;
 var DESK_SEED = {"todos":[{"id":"t1","t":"貼上工作台新版後台（Code.gs）＋部署新版本","due":"2026-11-25","cat":"專案","src":"me","mail":"","done":""},{"id":"t2","t":"取崧鹿家麵包（蛋黃酥 ×10，11:00–19:00 自取）","due":"2026-11-26","cat":"生活","src":"cal","mail":"","done":""},{"id":"t3","t":"自取來口貝果（已付款，按門鈴報姓名）","due":"2026-11-27","cat":"生活","src":"cal","mail":"","done":""},{"id":"t4","t":"準備穩立企業二面（12/4 14:30・南港）","due":"2026-12-03","cat":"求職","src":"mail","mail":"","done":""},{"id":"t5","t":"CAPSULE 業務夥伴職缺投遞（研究報告已做好）","due":"","cat":"求職","src":"me","mail":"","done":""},{"id":"t6","t":"LINE 小助理貼上 forecast patch","due":"","cat":"專案","src":"me","mail":"","done":""},{"id":"d1","t":"回覆子皿：確認入帳 3,648 元","due":"2026-11-24","cat":"工作","src":"mail","mail":"","done":"2026-11-24"},{"id":"d2","t":"回傳穩立「人員資料表」Excel","due":"2026-11-16","cat":"求職","src":"mail","mail":"","done":"2026-11-13"}],"worklog":[{"d":"2026-11-25","s":"完成","t":"貝果頁 v5 上線：物理冷凍庫、心得筆記本、品牌 logo、進貨單存雲端","src":"desk","key":"","edited":false,"hide":false},{"d":"2026-11-25","s":"完成","t":"修好提示框不會消失、YOLON 改 Yolan","src":"desk","key":"","edited":false,"hide":false},{"d":"2026-11-24","s":"完成","t":"CAPSULE 面試功課（公司研究＋面試準備報告）","src":"me","key":"","edited":false,"hide":false},{"d":"2026-11-24","s":"完成","t":"回覆子皿：確認入帳 3,648 元","src":"mail","key":"","edited":false,"hide":false},{"d":"2026-11-24","s":"完成","t":"貝果頁新互動示意（冷凍庫、訂單卡、筆記本）","src":"desk","key":"","edited":false,"hide":false},{"d":"2026-11-24","s":"完成","t":"打給雞老二改時間","src":"cal","key":"","edited":false,"hide":false},{"d":"2026-11-23","s":"完成","t":"工作台改用 Google 試算表當資料庫（部署第 7 版）","src":"desk","key":"","edited":false,"hide":false},{"d":"2026-11-23","s":"完成","t":"行程日曆接上 Google 日曆","src":"desk","key":"","edited":false,"hide":false},{"d":"2026-11-19","s":"完成","t":"Ticket & Seat 系統（Apps Script 第 29 版）","src":"desk","key":"","edited":false,"hide":false},{"d":"2026-11-19","s":"完成","t":"NTSO 交響派對結案封存","src":"me","key":"","edited":false,"hide":false},{"d":"2026-11-18","s":"完成","t":"LINE 小助理雙向版安裝","src":"me","key":"","edited":false,"hide":false},{"d":"2026-11-18","s":"延後","t":"LINE 小助理貼 forecast patch","src":"me","key":"","edited":false,"hide":false},{"d":"2026-11-17","s":"完成","t":"穩立企業面試（演唱會／展演活動專案執行）","src":"cal","key":"","edited":false,"hide":false},{"d":"2026-11-13","s":"完成","t":"回傳穩立「人員資料表」","src":"mail","key":"","edited":false,"hide":false},{"d":"2026-11-13","s":"完成","t":"應徵 FREES「專案行政助理」","src":"mail","key":"","edited":false,"hide":false},{"d":"2026-11-12","s":"完成","t":"三創生活面試（展演空間場務人員）","src":"cal","key":"","edited":false,"hide":false},{"d":"2026-11-09","s":"完成","t":"寄出三創「應徵資料表」Word 檔","src":"mail","key":"","edited":false,"hide":false},{"d":"2026-11-07","s":"完成","t":"NTSO 交響派對 演出日進場・跳彩・正式演出","src":"cal","key":"","edited":false,"hide":false},{"d":"2026-11-06","s":"完成","t":"NTSO 交響派對 總彩排","src":"cal","key":"","edited":false,"hide":false},{"d":"2026-11-06","s":"完成","t":"回覆三創面試邀約","src":"cal","key":"","edited":false,"hide":false},{"d":"2026-11-05","s":"完成","t":"NTSO 交響派對 團練 Day2（台中霧峰）","src":"cal","key":"","edited":false,"hide":false},{"d":"2026-11-04","s":"完成","t":"NTSO 交響派對 團練 Day1（台中霧峰）","src":"cal","key":"","edited":false,"hide":false},{"d":"2026-11-03","s":"完成","t":"回覆子皿：金音獎報價與建檔資料","src":"mail","key":"","edited":false,"hide":false}]};
 var TZ = 'Asia/Taipei';
+/* the web app runs as whoever opens it; only the owner's mailbox feeds 信件建議／工作日誌 */
+var OWNER = 'iamsyuanyu.chen@gmail.com';
+function ownerOnly_() {
+  var me = '';
+  try { me = Session.getEffectiveUser().getEmail(); } catch (e) { me = ''; }
+  if (me && me !== OWNER) throw new Error('⚠ 看信只看 iamsyuanyu.chen 的信箱，請用那個帳號按');
+}
 
 function getDesk() {
   ensureSheets_();
@@ -340,7 +355,10 @@ function getDesk() {
     meta: {lastScan: p.getProperty('lastScan') || '', auto: deskAuto_()}};
 }
 function deskAuto_() {
-  try { return ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'scanMail'; }); } catch (e) { return false; }
+  try { if (ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'scanMail'; })) return true; } catch (e) {}
+  /* the second account cannot see the owner's triggers: a scan in the last 2 hours means auto-check is on */
+  var at = +PropertiesService.getDocumentProperties().getProperty('lastScanAt') || 0;
+  return Date.now() - at < 2 * 3600 * 1000;
 }
 
 function saveDesk(json) {
@@ -415,6 +433,7 @@ function calMatch_(subj, name, ups) {
   return '';
 }
 function scanMail() {
+  ownerOnly_();
   var lock = LockService.getDocumentLock();
   lock.waitLock(20000);
   try {
@@ -442,6 +461,7 @@ function scanMail() {
     var list = Object.keys(byId).map(function (k) { return byId[k]; }).sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; }).slice(0, 80);
     writeTable_('mails', list);
     PropertiesService.getDocumentProperties().setProperty('lastScan', Utilities.formatDate(new Date(), TZ, 'M/d HH:mm'));
+    PropertiesService.getDocumentProperties().setProperty('lastScanAt', String(Date.now()));
   } finally { lock.releaseLock(); }
   return getDesk();
 }
@@ -449,6 +469,7 @@ function scanMail() {
 /* ---------- 工作日誌：從行事曆＋寄出的信彙整（改過或刪掉的不會被蓋回來） ---------- */
 var WL_SKIP = /健身|晚餐|午餐|早餐|cafe|咖啡|聚餐|直播|迷信|Reservation|鍋物|鼎泰豐|高鐵|飯店|check ?(in|out)|🚗|🚄|🏨/i;
 function compileWorklog(days) {
+  ownerOnly_();
   days = Math.max(1, Math.min(31, +days || 1));
   var lock = LockService.getDocumentLock();
   lock.waitLock(20000);

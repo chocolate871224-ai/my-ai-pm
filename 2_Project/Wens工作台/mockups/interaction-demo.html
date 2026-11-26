@@ -2953,7 +2953,7 @@ function deskInit(){if(deskSt&&deskSt!=='err')return;
   var c=null;try{c=JSON.parse(localStorage.getItem('wd_desk')||'null')}catch(e){c=null}
   if(c&&c.todos){TD=c.todos;MAILS=c.mails||[];WL=wlGroup(c.worklog||[]);deskMeta=c.meta||{};deskSt='cache'}else deskSt='loading';
   google.script.run.withSuccessHandler(deskGot).withFailureHandler(function(e){if(deskSt==='cache')return;deskSt='err';deskErr=String(e&&e.message||e);render()}).getDesk()}
-function deskCall(fn,arg,ok){google.script.run.withSuccessHandler(function(r){if(r&&r.todos)deskGot(r);if(ok)ok(r)}).withFailureHandler(function(e){toast('沒存到試算表：'+String(e&&e.message||e))})[fn](arg)}
+function deskCall(fn,arg,ok){google.script.run.withSuccessHandler(function(r){if(r&&r.todos)deskGot(r);if(ok)ok(r)}).withFailureHandler(function(e){var m=String(e&&e.message||e),w=m.indexOf('⚠');toast(w>=0?m.slice(w):'沒存到試算表：'+m)})[fn](arg)}
 function deskSave(){if(deskSt!=='ok')return;clearTimeout(deskT);deskT=setTimeout(function(){deskCall('saveDesk',JSON.stringify({todos:TD,worklog:wlFlat()}))},500)}
 function deskWait(title,emo,eb){return '<header class="ph"><div class="eyebrow">'+eb+'</div><div class="head"><div><h1 class="title"><span class="emo" aria-hidden="true">'+emo+'</span>'+title+'</h1></div></div></header>'+
   (deskSt==='err'?'<div class="card note">讀不到試算表：'+esc(deskErr)+'<br>如果剛更新後台，要先在 Apps Script 執行一次 setupDesk 並按「允許」。</div>':'<div class="card note">讀取試算表中…</div>')}
