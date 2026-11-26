@@ -313,7 +313,8 @@ function calNote_(e) {
 }
 function calInfo_(c) { return {k: c.k, label: c.label, id: c.id, w: c.w, color: c.color, live: c.live}; }
 /* the two accounts subscribe to each other&#x27;s calendars, so one event can show up twice:
-   keep the first copy (CALS order = Work, then 個人, then the rest) and drop any later one
+   keep the first copy (CALS order = Work, then 個人, then the rest) and drop any later one;
+   LIVE王 演出／售票 calendars are left out of this, so a show you also copied into your own calendar still shows 🎤
    with the same event id + start, or the same title + start + end */
 function calDedupe_() {
   var seen = {};
@@ -336,7 +337,7 @@ function getEvents(y, m) {
     var evs = [];
     try { evs = c.cal.getEvents(start, end); } catch (e) { return; }
     cals.push(calInfo_(c));
-    evs.forEach(function (e) { if (keep(e)) out.push(calEv_(e, c)); });
+    evs.forEach(function (e) { if (c.live || keep(e)) out.push(calEv_(e, c)); }); // LIVE王 (演出／售票) is never filtered
   });
   return {events: out, cals: cals};
 }
@@ -344,12 +345,12 @@ function getEvents(y, m) {
 function getUpcoming(days) {
   var start = new Date(); start.setHours(0, 0, 0, 0);
   var end = new Date(start); end.setDate(end.getDate() + (+days || 90));
-  var out = [], keep = calDedupe_();
+  var out = [];
   calList_().forEach(function (c) {
     if (!c.live) return;
     var evs = [];
     try { evs = c.cal.getEvents(start, end); } catch (e) { return; }
-    evs.forEach(function (e) { if (!keep(e)) return; var o = calEv_(e, c); o.g = c.live; out.push(o); });
+    evs.forEach(function (e) { var o = calEv_(e, c); o.g = c.live; out.push(o); });
   });
   out.sort(function (a, b) { return a.s &lt; b.s ? -1 : a.s &gt; b.s ? 1 : 0; });
   return {events: out};
