@@ -1,0 +1,208 @@
+<title>訂單連信箱示意</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap">
+<style>
+/* Layout: grey canvas, one white sheet; each change shown as 改前 / 改後 on the real order cards of the 貝果 page */
+:root{
+  --canvas:#f2f2f2; --sheet:#ffffff; --ink:#1f2421; --muted:#66706a; --line:#dde3de; --soft:#f3f5f2;
+  --em:#7a3fc4; --em-ink:#ffffff; --em2:#a7a9f7; --hl:#d4f53c; --hl-ink:#1f2a00;
+  --t-making:#fde6cf; --t-ship:#d9e8f6; --t-pick:#e9e1fb; --t-fridge:#d6f1f4;
+  --ok:#1a7a50; --warn:#9c5414; --shop:#2f6db3; --old:#b4232f;
+  --e:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji";
+  /* emoji font goes after a Latin font: it also has 0-9 # * (keycap bases), so listed first it would draw every digit */
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,var(--e),"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --canvas:#111211; --sheet:#1a1b1a; --ink:#e7ece8; --muted:#9aa59e; --line:#2e3632; --soft:#202421;
+  --em:#c9a6f7; --em-ink:#241040; --em2:#8f92e8; --hl:#c8ec2e; --hl-ink:#1a2300;
+  --t-making:#4a3220; --t-ship:#1e3448; --t-pick:#32285a; --t-fridge:#153e44;
+  --ok:#5fcf98; --warn:#e3a061; --shop:#7fb0ea; --old:#f08a92; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --canvas:#111211; --sheet:#1a1b1a; --ink:#e7ece8; --muted:#9aa59e; --line:#2e3632; --soft:#202421;
+  --em:#c9a6f7; --em-ink:#241040; --em2:#8f92e8; --hl:#c8ec2e; --hl-ink:#1a2300;
+  --t-making:#4a3220; --t-ship:#1e3448; --t-pick:#32285a; --t-fridge:#153e44;
+  --ok:#5fcf98; --warn:#e3a061; --shop:#7fb0ea; --old:#f08a92; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--canvas);color:var(--ink);font:15px/24px var(--sans);margin:0}
+.e{font-family:var(--e);font-weight:400}
+main{max-width:980px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:28px clamp(16px,4vw,36px) 40px;display:flex;flex-direction:column;gap:36px}
+.eyebrow{font-size:12px;line-height:1;color:var(--em);font-weight:700;letter-spacing:.12em}
+h1{font-size:26px;line-height:34px;margin:8px 0 0;text-wrap:balance}
+.lede{color:var(--muted);margin:6px 0 0;max-width:62ch}
+h2{font-size:18px;line-height:26px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+h2 .n{width:26px;height:26px;border-radius:50%;background:var(--em);color:var(--em-ink);font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px;max-width:64ch}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+@media (max-width:760px){.pair{grid-template-columns:minmax(0,1fr)}}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.lab{height:24px;align-self:flex-start;padding:0 10px;border-radius:999px;font-size:12px;line-height:1;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.lab.before{background:var(--soft);color:var(--muted)}
+.lab.after{background:var(--hl);color:var(--hl-ink)}
+.col{background:var(--canvas);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.col-h{display:flex;align-items:center;gap:10px;padding:2px 2px 4px}
+.st{width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:20px;line-height:1;flex:none;background:var(--t-making)}
+.col-h b{font-size:15px;line-height:1}
+/* order card, same build as the live page */
+.oc{background:var(--sheet);border:1px solid var(--line);border-left:3px solid var(--sc,var(--line));border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.oc-top{display:flex;align-items:center;gap:8px;min-width:0}
+.logo{width:22px;height:22px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:12px;line-height:1;font-weight:700;color:#fff}
+.nm{font-size:14px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{flex:none;height:20px;padding:0 8px;border-radius:999px;font-size:11px;line-height:1;font-weight:700;display:inline-flex;align-items:center;background:color-mix(in srgb,var(--sc) 14%,var(--sheet));color:color-mix(in srgb,var(--sc) 82%,var(--ink))}
+.oc-bot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.minis{flex:1;min-width:0;font-size:15px;letter-spacing:1px}
+.meta{height:24px;padding:0 8px;border-radius:8px;font-size:12px;line-height:1;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;color:var(--muted);background:var(--soft)}
+.meta.go{color:var(--ink);background:var(--t-ship)}
+.meta.meet{color:var(--ink);background:var(--t-pick)}
+.meta.bad{color:var(--old);background:color-mix(in srgb,var(--old) 12%,var(--sheet));text-decoration:line-through}
+.mailchip{height:20px;padding:0 7px;border-radius:999px;font-size:11px;line-height:1;font-weight:700;display:inline-flex;align-items:center;gap:3px;background:color-mix(in srgb,var(--em) 12%,var(--sheet));color:var(--em);flex:none}
+/* expanded detail */
+.det{border-top:1px solid var(--line);margin:0 -10px -9px;padding:10px;display:flex;flex-direction:column;gap:10px}
+.track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.track div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.track i{height:6px;border-radius:3px;background:var(--line)}
+.track .on i{background:var(--em)}
+.track .now i{background:repeating-linear-gradient(90deg,var(--em) 0 6px,transparent 6px 10px);outline:1px solid var(--em);outline-offset:-1px}
+.track span{font-size:11px;line-height:15px;color:var(--muted)}
+.track .on span,.track .now span{color:var(--ink);font-weight:600}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;font-size:13px;line-height:20px}
+.kv dt{color:var(--muted)} .kv dd{margin:0;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.rows{display:flex;flex-direction:column;font-size:13px}
+.rows div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;padding:4px 0;border-bottom:1px dashed var(--line);font-variant-numeric:tabular-nums}
+.rows div:last-child{border-bottom:0}
+.rows .x{color:var(--muted)}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.b{height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;font-size:12px;line-height:1;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.b.pri{background:var(--hl);border-color:var(--hl);color:var(--hl-ink)}
+.b.em{border-color:var(--em);color:var(--em)}
+/* mail suggestion strip */
+.sug{background:var(--sheet);border:1.5px solid var(--em2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 0 0 3px color-mix(in srgb,var(--em2) 30%,transparent)}
+.sug-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:700}
+.sug-h .when{margin-left:auto;color:var(--muted);font-weight:400;font-size:12px}
+.sug p{margin:0;font-size:13px;line-height:20px;color:var(--muted)}
+.sug p b{color:var(--ink)}
+.empty{font-size:13px;color:var(--muted);padding:6px 4px}
+/* rule diagram */
+.flow{display:flex;flex-direction:column;gap:12px}
+.fl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center}
+@media (max-width:560px){.fl{grid-template-columns:minmax(0,1fr)}}
+.fl-k{font-size:14px;font-weight:700}
+.fl-k small{display:block;font-weight:400;color:var(--muted);font-size:12px;line-height:16px}
+.steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.stp{height:30px;padding:0 10px;border-radius:999px;font-size:13px;line-height:1;font-weight:600;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.s1{background:var(--t-making)} .s2{background:var(--t-ship)} .s3{background:var(--t-pick)} .s4{background:var(--t-fridge)}
+.arr{color:var(--muted);font-size:13px}
+.no{background:transparent;border:1px dashed var(--old);color:var(--old);text-decoration:line-through}
+/* notes */
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.notes{grid-template-columns:minmax(0,1fr)}}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px;line-height:22px;min-width:0}
+.note b{display:block;margin-bottom:4px}
+.note ul{margin:0;padding-left:18px}
+.note.warn{background:color-mix(in srgb,var(--warn) 10%,var(--sheet))}
+</style>
+<main><div class="sheet">
+  <header>
+    <div class="eyebrow">示意圖 · 還沒動手</div>
+    <h1><span class="e">🥯</span> 貝果訂單接上信箱</h1>
+    <p class="lede">用你 11/26 派不賴在 7-11 賣貨便下的那張單當例子（訂單 CM2611264919527）。下面三個改動，你看過說 OK 我才開始做。</p>
+  </header>
+
+  <section>
+    <h2><span class="n">1</span>信箱自動找訂單，接到貝果頁</h2>
+    <p class="sub">每 30 分鐘看一次 chocolate871224 的信箱，只看賣貨便和品牌分頁裡店家寄的信。找到訂單會出現在「製作中」最上面，品項、單價、運費、取貨門市都已經填好；對得上的舊訂單會直接建議合併。</p>
+    <div class="pair">
+      <div class="side"><span class="lab before">改前</span>
+        <div class="col"><div class="col-h"><span class="st e">👩‍🍳</span><b>製作中</b></div>
+          <div class="empty">信箱的訂單信不會進來，要自己手動輸入。</div>
+          <div class="oc" style="--sc:var(--shop)"><div class="oc-top"><span class="logo" style="background:#8a5a2b">派</span><span class="nm">派不賴</span><span class="tag">店家購買</span></div>
+            <div class="oc-bot"><span class="minis e">🍞🍞🍞🥖</span><span class="meta">11/27 出貨</span></div></div>
+        </div>
+      </div>
+      <div class="side"><span class="lab after">改後</span>
+        <div class="col"><div class="col-h"><span class="st e">👩‍🍳</span><b>製作中</b></div>
+          <div class="sug">
+            <div class="sug-h"><span class="e">📬</span>信箱找到 1 筆訂單<span class="when">賣貨便 · 11/26 12:32</span></div>
+            <p><b>派不賴</b> · 蘭姆無花果可可（切片）×1 $340、薰衣草桑椹魔杖 ×1 $115 · 運費 $129 · 7-11 保健門市取貨付款</p>
+            <p>看起來是你已經建好的「派不賴 11/27 出貨」那筆。</p>
+            <div class="btns"><span class="b pri">🔗 接到這筆訂單</span><span class="b">＋ 另外建新訂單</span><span class="b">不是貝果</span></div>
+          </div>
+          <div class="oc" style="--sc:var(--shop)"><div class="oc-top"><span class="logo" style="background:#8a5a2b">派</span><span class="nm">派不賴</span><span class="mailchip">✉ 已連信</span><span class="tag">店家購買</span></div>
+            <div class="oc-bot"><span class="minis e">🍞🍞🍞🥖</span><span class="meta go">🚚 11/26 已寄出</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span>點開訂單：進度、原信、官網訂單</h2>
+    <p class="sub">連信之後，訂單卡點開會看到進度條和訂單資料。進度依信件自動往前走：訂單成立 → 賣家寄出（附交貨便單號）→ 到店 → 取件。官網或賣貨便的訂單頁也可以貼連結存著。</p>
+    <div class="pair">
+      <div class="side"><span class="lab before">改前</span>
+        <div class="oc" style="--sc:var(--shop)"><div class="oc-top"><span class="logo" style="background:#8a5a2b">派</span><span class="nm">派不賴</span><span class="tag">店家購買</span></div>
+          <div class="oc-bot"><span class="minis e">🍞🍞🍞🥖</span><span class="meta go">🚚 運送中</span></div>
+          <div class="det"><div class="rows"><div><span>蘭姆無花果可可酸種</span><span class="x">8 片</span><span></span></div><div><span>薰衣草桑椹魔杖</span><span class="x">1 個</span><span></span></div></div>
+            <div class="btns"><span class="b">📦 到店了</span><span class="b">🧊 放進台北冷凍庫</span></div></div>
+        </div>
+      </div>
+      <div class="side"><span class="lab after">改後</span>
+        <div class="oc" style="--sc:var(--shop)"><div class="oc-top"><span class="logo" style="background:#8a5a2b">派</span><span class="nm">派不賴</span><span class="mailchip">✉ 已連信</span><span class="tag">店家購買</span></div>
+          <div class="oc-bot"><span class="minis e">🍞🍞🍞🥖</span><span class="meta go">🚚 11/26 已寄出</span></div>
+          <div class="det">
+            <div class="track">
+              <div class="on"><i></i><span>訂單成立<br>11/26</span></div>
+              <div class="on"><i></i><span>賣家寄出<br>11/26</span></div>
+              <div class="now"><i></i><span>預計到店<br>11/28–12/1</span></div>
+              <div><i></i><span>取件<br>到店 4 天內</span></div>
+            </div>
+            <dl class="kv">
+              <dt>訂單編號</dt><dd>CM2611264919527</dd>
+              <dt>交貨便單號</dt><dd>J0265158</dd>
+              <dt>取貨</dt><dd>7-11 保健門市 · 取貨付款</dd>
+            </dl>
+            <div class="rows">
+              <div><span>蘭姆無花果可可（切片）</span><span class="x">×1</span><span>$340</span></div>
+              <div><span>薰衣草桑椹魔杖</span><span class="x">×1</span><span>$115</span></div>
+              <div><span class="x">紙箱（不算麵包）</span><span class="x">×1</span><span class="x">$16</span></div>
+              <div><span class="x">運費</span><span></span><span>$129</span></div>
+              <div><b>到店要付</b><span></span><b>$600</b></div>
+            </div>
+            <div class="btns"><span class="b em">✉ 看原信 ↗</span><span class="b em">🛒 賣貨便訂單 ↗</span><span class="b em">🔍 查貨態（複製單號）</span></div>
+            <div class="btns"><span class="b">📦 到店了</span><span class="b">🧊 放進台北冷凍庫</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span>面交不會再顯示「運送中」</h2>
+    <p class="sub">取貨方式決定會經過哪些階段。現在只要過了出貨日就一律顯示運送中，連面交也是；改成照取貨方式判斷。</p>
+    <div class="pair">
+      <div class="side"><span class="lab before">改前</span>
+        <div class="oc" style="--sc:var(--shop)"><div class="oc-top"><span class="logo" style="background:#3d6b2c">來</span><span class="nm">來口</span><span class="tag">店家購買</span></div>
+          <div class="oc-bot"><span class="minis e">🥯🥯🥯🥯</span><span class="meta bad">🚚 運送中</span></div></div>
+      </div>
+      <div class="side"><span class="lab after">改後</span>
+        <div class="oc" style="--sc:var(--shop)"><div class="oc-top"><span class="logo" style="background:#3d6b2c">來</span><span class="nm">來口</span><span class="tag">店家購買</span></div>
+          <div class="oc-bot"><span class="minis e">🥯🥯🥯🥯</span><span class="meta meet">🤝 今天面交 11/27</span></div></div>
+      </div>
+    </div>
+    <div class="flow" style="margin-top:16px">
+      <div class="fl"><div class="fl-k">超商・宅配<small>賣貨便、官網寄送</small></div>
+        <div class="steps"><span class="stp s1">👩‍🍳 製作中</span><span class="arr">→</span><span class="stp s2">🚚 運送中</span><span class="arr">→</span><span class="stp s3">📦 待取貨</span><span class="arr">→</span><span class="stp s4">🧊 冷凍庫</span></div></div>
+      <div class="fl"><div class="fl-k">面交・自取<small>約好日期當面拿</small></div>
+        <div class="steps"><span class="stp s1">👩‍🍳 製作中</span><span class="arr">→</span><span class="stp no">🚚 運送中</span><span class="arr">→</span><span class="stp s3">🤝 面交當天：待取貨</span><span class="arr">→</span><span class="stp s4">🧊 冷凍庫</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">4</span>先跟你說清楚的幾件事</h2>
+    <div class="notes">
+      <div class="note warn"><b>貨態網站沒辦法自動查</b>7-11 的貨態查詢頁要輸入驗證碼，系統不能自動幫你查，賣貨便訂單頁也要登入。所以進度靠信件推進，查貨態按鈕會幫你複製單號並開查詢頁，由你自己輸入驗證碼。</div>
+      <div class="note warn"><b>到店通知是簡訊，不是信</b>賣貨便的「已到店」是傳簡訊。所以寄出後會顯示預計到店日（物流 2–3 個工作天），到了那天提醒你看簡訊，你按「到店了」就移到待取貨。</div>
+      <div class="note"><b>訂單信在 chocolate 信箱</b>這幾封賣貨便信都寄到 chocolate871224，不是 iamsyuanyu.chen。做好後要用 chocolate 帳號在 Apps Script 按一次「執行」開啟自動看信，只看訂單信，不會看其他信。</div>
+      <div class="note"><b>其他店家的官網</b>品牌分頁裡的店家（來口、林氏、一碗…）寄的訂單確認信也會被抓。第一次遇到新格式時，可能只抓得到店名和日期，品項要你補；之後我照實際的信補規則。</div>
+    </div>
+  </section>
+</div></main>

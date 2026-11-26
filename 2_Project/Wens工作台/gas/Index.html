@@ -1519,7 +1519,10 @@ function byId(id){for(var i=0;i<items.length;i++)if(items[i].id===id)return item
 function sum(list){return list.reduce(function(a,it){return a+srv(it)},0)}
 function inStage(s){return items.filter(function(it){return it.status===s})}
 
-function shipped(o){return !!(o&&o.date&&parseD(o.date)<=TODAY)}
+function meetup(o){return !!o&&/面交|自取/.test(o.pickup||'')}
+/* 面交／自取 has no 運送中: the order goes straight from 製作中 to 待取貨 on the meet-up day */
+function shipped(o){return !!(o&&o.date&&!meetup(o)&&parseD(o.date)<=TODAY)}
+function meetLabel(o){var d=parseD(o.date),t=isoD(d)===isoD(TODAY);return '🤝 '+(t?'今天面交':md(d)+' 面交')}
 function cloneOrder(o,arrived){return addOrder({source:o.source||'',platform:o.platform||'',seller:o.seller||'',date:o.date||null,pickup:o.pickup||'超商',plan:o.plan||'台北',arrived:!!arrived,arrivedOn:arrived?(o.arrivedOn||isoD(TODAY)):null})}
 /* one order = one stage: 待取貨 items mark the order arrived; if an order has items in both columns, the minority side moves to a copy of the order */
 function syncOrders(){
@@ -1562,11 +1565,11 @@ function card(it,isNext){
 function orderGroup(o,list,st){
   var key=o.id+st.id,fold=(key in folded)?folded[key]:st.id==='making',s=SOURCE[o.source]||SOURCE[''],brands={};list.forEach(function(it){brands[it.brand]=1});
   var bkeys=Object.keys(brands),who=o.source==='shop'?esc(o.seller||bkeys.join('、')||'店家購買'):(o.source?esc(srcLabel(o.source))+(whoHTML(o)?' · '+whoHTML(o):''):'來源未填');
-  var meta=(st.id==='making'?(o.date?(shipped(o)?'<b class="intransit">🚚 已出貨・運送中</b> '+md(parseD(o.date))+' 出貨':md(parseD(o.date))+' 出貨'):'出貨日未填'):PICKUP[o.pickup]+' '+o.pickup+(o.arrivedOn?' · '+md(parseD(o.arrivedOn))+' 到店':''));
+  var meta=(st.id==='making'?(o.date?(meetup(o)?meetLabel(o):shipped(o)?'<b class="intransit">🚚 已出貨・運送中</b> '+md(parseD(o.date))+' 出貨':md(parseD(o.date))+' 出貨'):'出貨日未填'):PICKUP[o.pickup]+' '+o.pickup+(o.arrivedOn?' · '+md(parseD(o.arrivedOn))+' 到店':''));
   var h='<div class="grp" data-order="'+o.id+'"><div class="grp-h one">'+
     '<button type="button" class="fold" data-fold="'+key+'" aria-expanded="'+!fold+'" aria-label="收合">'+(fold?'▸':'▾')+'</button>'+
     '<button type="button" class="src'+(o.source?'':' unset')+'" data-src="'+o.id+'"><span class="e" aria-hidden="true">'+s.emoji+'</span>'+who+'</button>'+
-    '<span class="gcnt">'+(st.id==='making'&&o.date?(shipped(o)?'🚚 運送中 · ':md(parseD(o.date))+' · '):'')+list.length+' 項</span></div>'+
+    '<span class="gcnt">'+(st.id==='making'&&o.date?(meetup(o)?meetLabel(o)+' · ':shipped(o)?'🚚 運送中 · ':md(parseD(o.date))+' · '):'')+list.length+' 項</span></div>'+
     (fold?'':'<div class="grp-sub"><span><span class="ocode" title="試算表裡的訂單編號">'+o.id+'</span> '+meta+'</span>'+(list.length>1&&o.id!=='none'?'<button type="button" class="mini" data-pick="'+key+'">✂️ 拆單</button>':'')+''+''+'</div>');
   if(!fold&&!list.length)h+='<div class="empty-ord"><span>這筆還是空的<br>把卡片拖進來，或在別筆訂單按「✂️ 拆單」移過來</span><button type="button" class="mini" data-delord="'+o.id+'">刪掉這筆</button></div>';
   if(!fold&&pickKey===key){var np=list.filter(function(it){return picked[it.id]}).length;
@@ -1637,6 +1640,7 @@ function alertsHTML(){
     if(f.k==='rush')out.push({c:'',t:'<b>'+when+' '+esc(oname(o))+' 到貨，要先清出 '+fmt(f.short)+' 顆的位置</b><small>到貨前每天吃 1.5 顆就來得及</small>'});
     if(f.k==='over')out.push({c:'',t:'<b>'+when+' '+esc(oname(o))+' 到貨，差 '+fmt(f.short)+' 顆的位置</b><small>每天吃 1.5 顆也來不及，建議先釋出或送親友（先挑吃過的口味）</small>'});
     if(o.arrived)out.push({c:'blue',t:'<b>'+esc(oname(o))+' 已到店，等取件第 '+waitDays(o)+' 天</b><small>'+liveItems(k).length+' 項</small>'});
+    else if(meetup(o)&&o.date&&parseD(o.date)<=TODAY)out.push({c:'blue',t:'<b>'+(isoD(parseD(o.date))===isoD(TODAY)?'今天':md(parseD(o.date))+' ')+'跟 '+esc(oname(o))+' 面交</b><small>拿到後按「放進冷凍庫」</small>'});
     else if(shipped(o))out.push({c:'blue',t:'<b>'+esc(oname(o))+' 已出貨，運送中</b><small>'+md(parseD(o.date))+' 出貨 · 到店後把訂單卡拖到「待取貨」</small>'});
   });
   if(!out.length)return '';
@@ -2574,7 +2578,7 @@ function ocardHTML(o,list,st){
   var bl=o.source==='shop'&&brandLogoSrc(o.seller||Object.keys(bs)[0]||'');var logo=bl?'<span class="oc-logo"><img class="oc-blogo" src="'+esc(bl)+'" alt=""></span>':o.platform&&PLAT[o.platform]?'<span class="oc-logo" title="'+o.platform+'">'+PLAT[o.platform].svg+'</span>':'<span class="oc-logo e">'+(SOURCE[o.source]||SOURCE['']).emoji+'</span>';
   var name=esc(o.seller||Object.keys(bs).join('、')||'未命名訂單');
   var tag=o.source?'<span class="oc-tag" style="--sc:'+srcColor(o.source)+'"><span class="l">'+esc(srcLabel(o.source))+'</span><span class="s">'+esc(SRCS[o.source]||srcLabel(o.source))+'</span></span>':'<span class="oc-tag unset">未填來源</span>';
-  var meta=st.id==='making'?(o.date?(shipped(o)?'<span class="oc-meta go">🚚 運送中</span>':'<span class="oc-meta">'+md(parseD(o.date))+' 出貨</span>'):'<span class="oc-meta">出貨日未填</span>'):o.pickup==='面交'?'<span class="oc-meta go">🤝 '+(o.date?md(parseD(o.date))+' 面交':'面交日未填')+'</span>':'<span class="oc-meta go">'+(PICKUP[o.pickup]||'')+' '+esc(o.pickup||'')+'取件</span>';
+  var meta=st.id==='making'?(o.date?(meetup(o)?'<span class="oc-meta'+(parseD(o.date)<=TODAY?' go':'')+'">'+meetLabel(o)+'</span>':shipped(o)?'<span class="oc-meta go">🚚 運送中</span>':'<span class="oc-meta">'+md(parseD(o.date))+' 出貨</span>'):'<span class="oc-meta">出貨日未填</span>'):o.pickup==='面交'?'<span class="oc-meta go">🤝 '+(o.date?md(parseD(o.date))+' 面交':'面交日未填')+'</span>':'<span class="oc-meta go">'+(PICKUP[o.pickup]||'')+' '+esc(o.pickup||'')+'取件</span>';
   if(oedit===o.id)return oeditHTML(o,list,st);
   var open=oexp[o.id],acts=open?'<div class="oc-acts">'+oValid(st.id).map(function(to){return '<button type="button" class="mini" data-omv="'+o.id+'|'+st.id+'|'+to+'">'+(to==='shipping'?'📦 到店了':to==='fridge'?'🧊 放進'+here+'冷凍庫':'↩ 移回製作中')+'</button>'}).join('')+'</div>':'',rows=open?'<div class="oc-items">'+list.map(function(it){var c=cat(it.cat);return '<button type="button" class="oc-it" data-oit="'+it.id+'"><img src="'+catImg(it.cat)+'" alt=""><span class="nm">'+esc(it.name)+'</span><span class="q">'+fmt(it.qty)+' '+c.unit+'</span></button>'}).join('')+'</div>':'';rows+=acts;
   return '<div class="ocard'+(open?' open':'')+'" style="--sc:'+srcColor(o.source)+'" data-oc="'+o.id+'" data-ost="'+st.id+'" tabindex="0" role="button" aria-expanded="'+!!open+'" aria-label="'+name+'，拖到下一欄，點一下看品項"><div class="oc-top">'+logo+'<span class="oc-name">'+name+'</span>'+tag+'<button type="button" class="oc-edit" data-oedit="'+o.id+'" aria-label="修改這筆訂單" title="修改">✎</button></div><div class="oc-bot"><span class="oc-minis">'+minis+'</span>'+meta+'</div>'+rows+'</div>';
