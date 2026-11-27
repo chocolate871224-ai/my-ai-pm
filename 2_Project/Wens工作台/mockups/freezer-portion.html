@@ -1,0 +1,141 @@
+<title>冷凍庫份量示意</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap">
+<style>
+/* Layout: grey canvas, one white sheet; 改前／改後 pairs on the real 貝果 page pieces (進貨單, 冷凍庫, 吃掉) */
+:root{
+  --canvas:#f2f2f2; --sheet:#ffffff; --ink:#1f2421; --muted:#66706a; --line:#dde3de; --soft:#f3f5f2;
+  --em:#7a3fc4; --em-ink:#ffffff; --hl:#d4f53c; --hl-ink:#1f2a00; --slice:#5f8a1e; --fridge:#d6f1f4; --old:#b4232f;
+  --e:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji";
+  /* emoji font after a Latin font, so digits stay normal */
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,var(--e),"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --canvas:#111211; --sheet:#1a1b1a; --ink:#e7ece8; --muted:#9aa59e; --line:#2e3632; --soft:#202421;
+  --em:#c9a6f7; --em-ink:#241040; --hl:#c8ec2e; --hl-ink:#1a2300; --slice:#9fcf5a; --fridge:#153e44; --old:#f08a92; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --canvas:#111211; --sheet:#1a1b1a; --ink:#e7ece8; --muted:#9aa59e; --line:#2e3632; --soft:#202421;
+  --em:#c9a6f7; --em-ink:#241040; --hl:#c8ec2e; --hl-ink:#1a2300; --slice:#9fcf5a; --fridge:#153e44; --old:#f08a92; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--canvas);color:var(--ink);font:15px/24px var(--sans);margin:0}
+.e{font-family:var(--e);font-weight:400}
+main{max-width:980px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:28px clamp(16px,4vw,36px) 40px;display:flex;flex-direction:column;gap:36px}
+.eyebrow{font-size:12px;line-height:1;color:var(--em);font-weight:700;letter-spacing:.12em}
+h1{font-size:26px;line-height:34px;margin:8px 0 0;text-wrap:balance}
+.lede{color:var(--muted);margin:6px 0 0;max-width:62ch}
+h2{font-size:18px;line-height:26px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+h2 .n{width:26px;height:26px;border-radius:50%;background:var(--em);color:var(--em-ink);font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px;max-width:64ch}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+@media (max-width:760px){.pair{grid-template-columns:minmax(0,1fr)}}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.lab{height:24px;align-self:flex-start;padding:0 10px;border-radius:999px;font-size:12px;line-height:1;font-weight:700;display:inline-flex;align-items:center}
+.lab.before{background:var(--soft);color:var(--muted)} .lab.after{background:var(--hl);color:var(--hl-ink)}
+.box{background:var(--canvas);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.row{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.top{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.nm{font-size:14px;font-weight:700;flex:1 1 150px;min-width:0}
+.nm small{display:block;font-weight:400;color:var(--muted);font-size:12px;line-height:16px}
+.qty{height:26px;padding:0 10px;border-radius:999px;background:var(--fridge);font-size:13px;line-height:1;font-weight:700;display:inline-flex;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.qty.bad{background:color-mix(in srgb,var(--old) 12%,var(--sheet));color:var(--old)}
+.balls{font-size:20px;letter-spacing:2px;line-height:1}
+.bad-note{font-size:12px;color:var(--old)}
+.f{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.f label{font-size:12px;color:var(--muted);width:100%}
+.in{height:36px;min-width:56px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--sheet);font-size:14px;line-height:1;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.in.wide{flex:1;justify-content:flex-start;min-width:0}
+.seg{display:inline-flex;gap:2px;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg span{height:28px;min-width:44px;padding:0 10px;border-radius:7px;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
+.seg .on{background:var(--em);color:var(--em-ink);font-weight:700}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--sheet)}
+.step span{height:34px;min-width:36px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;line-height:1;font-variant-numeric:tabular-nums}
+.step .v{min-width:48px;font-weight:700;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.b{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);font-size:13px;line-height:1;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.b.pri{background:var(--hl);border-color:var(--hl);color:var(--hl-ink)}
+.b.eat{border-color:var(--em);color:var(--em)}
+.chip{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--sheet);font-size:13px;line-height:1;display:inline-flex;align-items:center;font-variant-numeric:tabular-nums}
+.chip.on{background:var(--em);border-color:var(--em);color:var(--em-ink);font-weight:700}
+.panel{border-top:1px solid var(--line);margin:0 -12px -10px;padding:10px 12px;display:flex;flex-direction:column;gap:10px;background:var(--soft);border-radius:0 0 12px 12px}
+.hint{font-size:12px;line-height:18px;color:var(--muted)}
+.log{font-size:13px;display:flex;gap:10px;align-items:center;color:var(--muted)}
+.log b{color:var(--ink);font-weight:600}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.notes{grid-template-columns:minmax(0,1fr)}}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px;line-height:22px;min-width:0}
+.note b{display:block;margin-bottom:4px}
+
+.fz{background:var(--fridge);border-radius:12px;min-height:120px;padding:12px;display:flex;flex-wrap:wrap;align-items:flex-end;align-content:flex-end;gap:6px}
+.u{position:relative;display:inline-flex;align-items:center;justify-content:center;font-family:var(--e);line-height:1;flex:none}
+.u.big{width:52px;height:52px;font-size:42px}.u.sm{width:38px;height:38px;font-size:28px}.u.tiny{width:34px;height:26px;font-size:20px}
+.u i{position:absolute;top:-4px;left:-4px;height:18px;min-width:18px;padding:0 4px;border-radius:9px;background:var(--em);color:var(--em-ink);font:700 10px/1 var(--sans);font-style:normal;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--sheet)}
+.cap{font-size:12px;line-height:16px;color:var(--muted)}
+.pop{display:flex;flex-direction:column;gap:8px;background:var(--sheet);border:1.5px solid var(--em);border-radius:12px;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.pop .t{font-size:13px;font-weight:700;line-height:20px}
+.arrow{font-size:12px;color:var(--muted);line-height:18px;text-align:center}
+
+</style>
+<main><div class="sheet">
+  <header>
+    <div class="eyebrow">示意圖 · 第 2 版 · 還沒動手</div>
+    <h1><span class="e">🧊</span> 冷凍庫的圖案跟著剩下的量縮放</h1>
+    <p class="lede">一律用「顆」來畫：酸種 8 片累計成 1 顆。剩下不滿一顆的部分，圖案就照比例縮小。吃了多少不用另外按，你自己改剩餘數量就好。</p>
+  </header>
+
+  <section>
+    <h2><span class="n">1</span>酸種：8 片累計成 1 顆麵包</h2>
+    <p class="sub">滿 8 片畫一個整顆。不滿 8 片的部分每 2 片算一級（¼、½、¾ 顆），圖案照比例縮小；剩不到 2 片時用最小那一級，不會整個消失。</p>
+    <div class="pair">
+      <div class="side"><span class="lab before">改前</span>
+        <div class="box"><div class="row">
+          <div class="top"><span class="nm">蘭姆無花果可可酸種<small>派不賴</small></span><span class="qty">14 片</span></div>
+          <div class="fz"><span class="u tiny">🍞</span><span class="u tiny">🍞</span><span class="u tiny">🍞</span><span class="u tiny">🍞</span><span class="u tiny">🍞</span><span class="u tiny">🍞</span><span class="u tiny">🍞</span><span class="u tiny">🍞</span><span class="u tiny">🍞</span><span class="u tiny">🍞</span><span class="u tiny">🍞</span><span class="u tiny">🍞</span><span class="u tiny">🍞</span><span class="u tiny">🍞</span></div>
+          <div class="cap">14 個小方塊塞滿整格</div>
+        </div></div>
+      </div>
+      <div class="side"><span class="lab after">改後</span>
+        <div class="box"><div class="row">
+          <div class="top"><span class="nm">蘭姆無花果可可酸種<small>派不賴</small></span><span class="qty">14 片</span></div>
+          <div class="fz"><span class="u" style="width:58px;height:58px;font-size:48px">🥖</span><span class="u" style="width:52px;height:52px;font-size:42px">🥖<i>¾</i></span></div>
+          <div class="cap">8 片＝1 顆整顆，剩 6 片＝¾ 顆</div>
+        </div></div>
+      </div>
+    </div>
+    <div class="box" style="margin-top:12px"><div class="row">
+      <div class="top"><span class="nm">剩下多少，圖案就多大</span></div>
+      <div class="fz" style="min-height:0;align-items:center;gap:18px">
+        <span style="display:inline-flex;flex-direction:column;align-items:center;gap:4px"><span class="u" style="width:58px;height:58px;font-size:48px">🥖</span><span class="cap">8 片</span></span>
+        <span style="display:inline-flex;flex-direction:column;align-items:center;gap:4px"><span class="u" style="width:52px;height:52px;font-size:42px">🥖<i>¾</i></span><span class="cap">6 片</span></span>
+        <span style="display:inline-flex;flex-direction:column;align-items:center;gap:4px"><span class="u" style="width:45px;height:45px;font-size:36px">🥖<i>½</i></span><span class="cap">4 片</span></span>
+        <span style="display:inline-flex;flex-direction:column;align-items:center;gap:4px"><span class="u" style="width:38px;height:38px;font-size:30px">🥖<i>¼</i></span><span class="cap">2 片以下</span></span>
+      </div>
+    </div></div>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span>貝果：改成 2.5 顆，那一顆就縮成一半大</h2>
+    <p class="sub">不跳選單、不用按「吃半顆」。你在卡片上把剩餘數量改成 2.5，冷凍庫就自動變成 2 顆整顆＋1 顆半顆大小的。剩餘數量可以用 0.5 為單位加減，夾餡、空貝都一樣。</p>
+    <div class="pair">
+      <div class="side"><span class="lab before">改前</span>
+        <div class="box"><div class="row">
+          <div class="top"><span class="nm">黑莓球夾心貝果<small>詹胖</small></span><span class="qty">3 顆</span></div>
+          <div class="fz"><span class="u big">🥯</span><span class="u big">🥯</span><span class="u big">🥯</span></div>
+          <div class="f"><label>剩餘數量</label><span class="step"><span>−</span><span class="v">3</span><span>＋</span></span><span class="hint">一次加減 1 顆</span></div>
+        </div></div>
+      </div>
+      <div class="side"><span class="lab after">改後</span>
+        <div class="box"><div class="row">
+          <div class="top"><span class="nm">黑莓球夾心貝果<small>詹胖</small></span><span class="qty">2.5 顆</span></div>
+          <div class="fz"><span class="u big">🥯</span><span class="u big">🥯</span><span class="u" style="width:40px;height:40px;font-size:32px">🥯<i>½</i></span></div>
+          <div class="f"><label>剩餘數量</label><span class="step"><span>−</span><span class="v">2.5</span><span>＋</span></span><span class="hint">一次加減 0.5 顆</span></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="notes">
+    <div class="note"><b>空間也照實際算</b>冷凍庫「12 顆滿」那條線用剩下的量算，2.5 顆就佔 2.5 顆的位置。</div>
+    <div class="note"><b>上一版的「吃半顆」選單拿掉</b>「吃掉」按鈕照舊扣一份；想記半顆就直接改剩餘數量。</div>
+  </div>
+</div></main>
