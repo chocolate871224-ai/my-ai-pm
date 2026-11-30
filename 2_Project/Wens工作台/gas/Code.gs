@@ -550,6 +550,25 @@ function setupDesk() {
   Logger.log('好了：信件建議 ' + r.mails.length + ' 封，之後每 30 分鐘看一次信、每晚 23:00 彙整工作日誌');
 }
 
+
+/* ---------- 名片 (12/1): each Google account keeps its own name and photo ----------
+ * The web app runs as whoever opens it, so user properties are per account. The photo is a small
+ * 96px JPEG (data URL, a few KB), well under the 9 KB per-property limit. */
+function getProfile() {
+  var p = PropertiesService.getUserProperties();
+  return {name: p.getProperty('pfName') || '', photo: p.getProperty('pfPhoto') || '', email: Session.getEffectiveUser().getEmail() || ''};
+}
+function saveProfile(json) {
+  var o = JSON.parse(json || '{}'), p = PropertiesService.getUserProperties();
+  if (o.name != null) p.setProperty('pfName', String(o.name).trim().slice(0, 40));
+  if (o.photo != null) {
+    if (o.photo && !/^data:image\/(jpeg|png|webp);base64,/.test(o.photo)) throw new Error('照片格式不對');
+    if (o.photo.length > 8500) throw new Error('照片太大，換一張試試');
+    if (o.photo) p.setProperty('pfPhoto', o.photo); else p.deleteProperty('pfPhoto');
+  }
+  return getProfile();
+}
+
 /* =====================================================================
  * 訂單信（2026-11-27）
  * Bread orders mail (7-11 賣貨便, shop sites) goes to the chocolate871224 inbox, so this part runs as

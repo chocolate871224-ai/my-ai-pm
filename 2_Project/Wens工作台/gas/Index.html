@@ -479,6 +479,55 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
   .ev{font-size:10px;padding:1px 3px}
 }
 @media (prefers-reduced-motion:reduce){.side{transition:none}}
+/* ---- side panel (12/1): round icon chips, selected row lifts, numbers on the right, name card at the bottom ---- */
+.nav{gap:1px}
+.nav-item{height:34px;gap:9px;padding:0 5px;border-radius:17px;font-size:14px}
+.nav-item .ic{width:26px;height:26px;padding:6px;border-radius:50%;background:color-mix(in srgb,var(--ink) 5%,transparent);flex:none}
+.nav-item .nav-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-n{height:18px;min-width:18px;padding:0 6px;border-radius:9px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--muted);font-size:11px;line-height:1;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;flex:none}
+.nav-n[hidden]{display:none}
+.nav-item[aria-current="page"]{background:var(--sheet);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.nav-item[aria-current="page"] .ic{background:var(--ink);color:var(--sheet)}
+.app .side .pick{border:0;padding:2px 0;gap:4px;margin:0}
+.app .side .pick button{height:24px;min-height:0;border-radius:12px;padding:0}
+.app .side .pick button i{width:22px;height:10px}
+.me{margin-top:auto;height:44px;width:100%;border:0;border-radius:22px;background:var(--sheet);box-shadow:0 2px 8px rgba(0,0,0,.07);display:flex;align-items:center;gap:9px;padding:0 10px 0 6px;font:inherit;color:var(--ink);text-align:left;cursor:pointer;flex:none}
+.me-av,.me-big,.top .avatar{overflow:hidden}
+.me-av{width:32px;height:32px;border-radius:50%;flex:none;background:linear-gradient(135deg,#f6d7b8,#e9b7c9);color:#6a3d4f;font-size:12px;line-height:1;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.me-av img,.me-big img,.top .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.me-nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.me-nm b{font-size:13px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me-nm small{font-size:11px;line-height:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me .ic{width:14px;height:14px;color:var(--muted);flex:none;fill:none;stroke:currentColor;stroke-width:1.5}
+.me-sheet{position:fixed;inset:0;z-index:90}
+.me-veil{position:absolute;inset:0;background:rgba(20,20,20,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.me-box{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(360px,calc(100vw - 24px));border-radius:22px;background:var(--sheet);box-shadow:0 -6px 30px rgba(0,0,0,.2);padding:16px 14px 14px;display:flex;flex-direction:column;gap:12px}
+.me-top{display:flex;align-items:center;gap:12px}
+.me-big{width:56px;height:56px;border-radius:50%;flex:none;background:linear-gradient(135deg,#f6d7b8,#e9b7c9);color:#6a3d4f;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.me-f{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.me-f span{font-size:11px;line-height:14px;color:var(--muted)}
+.me-f input{height:36px;border-radius:10px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;font-size:16px;padding:0 10px;min-width:0}
+.me-btns{display:flex;gap:8px;flex-wrap:wrap}
+.me-b{flex:1;height:36px;min-width:88px;border-radius:18px;border:0;background:var(--nav-active);color:var(--ink);font:inherit;font-size:13px;line-height:1;font-weight:600;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;white-space:nowrap}
+.me-b.pri{background:var(--ink);color:var(--sheet)}
+@media (max-width:720px){
+  .app .side{top:8px;bottom:8px;left:8px;width:max(176px,46vw);height:auto;border:0;border-radius:22px;gap:8px;
+    padding:10px 8px 8px;padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));
+    background:color-mix(in srgb,var(--shell) 72%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);
+    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--shell) 75%,transparent),0 18px 40px rgba(0,0,0,.18);transform:translateX(calc(-100% - 16px))}
+  .app.open .scrim{background:rgba(30,30,30,.18);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .side .search{height:30px;border-radius:15px;padding:0 10px;gap:7px;background:var(--sheet)}
+  .side .search .ic{width:14px;height:14px}
+  .side .search input{font-size:16px;transform:scale(.78);transform-origin:left center;width:128%}
+  .nav-item{height:30px;gap:7px;padding:0 4px;border-radius:15px;font-size:12.5px}
+  .nav-item .ic{width:22px;height:22px;padding:5px}
+  .nav-n{height:16px;min-width:16px;padding:0 5px;font-size:10px;border-radius:8px}
+  .app .side .pick button{height:20px;border-radius:10px}
+  .app .side .pick button i{width:18px;height:8px}
+  .me{height:40px;border-radius:20px;gap:8px;padding:0 9px 0 5px}
+  .me-av{width:30px;height:30px;font-size:11px}
+  .me-nm b{font-size:12px;line-height:14px}.me-nm small{font-size:10px;line-height:12px}
+}
 .tabbar{display:none}
 @media (max-width:720px){
   .tabbar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:25;height:48px;padding:4px;border-radius:24px;display:flex;align-items:center;gap:4px;
@@ -1436,6 +1485,7 @@ html.phone .wrap:has(.btabs) .toolbar{display:none!important}
     <div class="divider"></div>
     <nav class="nav" id="nav2"></nav>
     <div class="pick" role="group" aria-label="重點色比較"><button type="button" data-hl="plime" aria-pressed="true" title="紫＋螢光綠" aria-label="紫＋螢光綠"><i><b style="background:#7a3fc4"></b><b style="background:#d4f53c"></b></i></button><button type="button" data-hl="glime" aria-pressed="false" title="森林綠＋螢光綠" aria-label="森林綠＋螢光綠"><i><b style="background:#2f7a4f"></b><b style="background:#c6f432"></b></i></button><button type="button" data-hl="ppink" aria-pressed="false" title="藍紫＋螢光粉" aria-label="藍紫＋螢光粉"><i><b style="background:#4b4fc7"></b><b style="background:#ff9de2"></b></i></button><button type="button" data-hl="gpink" aria-pressed="false" title="森林綠＋螢光粉" aria-label="森林綠＋螢光粉"><i><b style="background:#2f7a4f"></b><b style="background:#ff9de2"></b></i></button></div>
+    <button type="button" class="me" id="meCard" aria-label="我的名片，點一下改名字和大頭貼"><span class="me-av" id="meAv">W</span><span class="me-nm"><b id="meName">Wendy</b><small id="meMail"></small></span><svg class="ic" viewBox="0 0 20 20"><path d="m8 5.5 4.5 4.5L8 14.5"/></svg></button>
   </aside>
   <main class="canvas"><div class="sheet"><div class="wrap" id="page"></div></div></main>
 </div>
@@ -2216,7 +2266,7 @@ var PAGES={
  }
 };
 
-function navHTML(list){return list.map(function(n){return '<a class="nav-item" href="#'+n[0]+'" data-p="'+n[0]+'"><svg class="ic"><use href="#'+n[2]+'"/></svg>'+n[1]+'</a>'}).join('')}
+function navHTML(list){return list.map(function(n){return '<a class="nav-item" href="#'+n[0]+'" data-p="'+n[0]+'"><svg class="ic"><use href="#'+n[2]+'"/></svg><span class="nav-t">'+n[1]+'</span><span class="nav-n" data-n="'+n[0]+'"></span></a>'}).join('')}
 document.getElementById('nav1').innerHTML=navHTML(NAV1);
 document.getElementById('nav2').innerHTML=navHTML(NAV2);
 /* phone: small frosted tab bar at the bottom, icons only (12/1); the ☰ drawer keeps every page, settings and colours */
@@ -2232,11 +2282,41 @@ function gasNav(){return !!(window.google&&google.script&&google.script.history&
 function go(p,quiet){if(!PAGES[p])return;curPage=p;if(!quiet){try{if(gasNav())google.script.history.push(null,null,p);else if(location.hash.slice(1)!==p)history.pushState(null,'','#'+p)}catch(_){}}render();toggle(false);window.scrollTo(0,0)}
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;var p=a.getAttribute('href').slice(1);if(!PAGES[p])return;e.preventDefault();go(p)},true);
 if(gasNav()){try{google.script.url.getLocation(function(l){if(l&&l.hash&&PAGES[l.hash]&&l.hash!==current())go(l.hash,true)});google.script.history.setChangeHandler(function(ev){var h=ev&&ev.location&&ev.location.hash;go(PAGES[h]?h:'bread',true)})}catch(_){}}
+/* side panel numbers: only what the desk already knows; blank when unknown */
+function navCounts(){var n={};
+  try{if(typeof TD!=='undefined'&&TD.length){var k=TD.filter(function(t){return !t.done}).length;if(k)n.todo=k}}catch(_){}
+  try{var r=calCache[TODAY.getFullYear()+'-'+(TODAY.getMonth()+1)],ev=r&&(Array.isArray(r)?r:r.events),d=isoD(TODAY);if(ev){var c=ev.filter(function(e){return e&&String(e.s).slice(0,10)===d}).length;if(c)n.calendar=c}}catch(_){}
+  try{var u=spaceSum(items.filter(function(i){return i.status==='fridge'&&i.home===here}));if(u)n.bread=fmt(u)}catch(_){}
+  document.querySelectorAll('.nav-n').forEach(function(el){var v=n[el.dataset.n];el.textContent=v==null?'':v;el.hidden=v==null})}
+/* 名片: name + photo per Google account (getProfile/saveProfile in Code.gs); shown at once from this browser's copy */
+var ME={name:'',photo:'',email:''};
+try{ME=Object.assign(ME,JSON.parse(localStorage.getItem('wd_profile')||'{}'))}catch(_){}
+function meShow(){var nm=ME.name||(ME.email?ME.email.split('@')[0]:'Wendy'),ini=Array.from(nm)[0]||'W';
+  ['meAv'].concat([]).forEach(function(id){var el=document.getElementById(id);if(!el)return;el.innerHTML=ME.photo?'<img src="'+ME.photo+'" alt="">':esc(ini.toUpperCase())});
+  var top=document.querySelector('.top .avatar');if(top){top.innerHTML=ME.photo?'<img src="'+ME.photo+'" alt="">':esc(ini.toUpperCase());top.setAttribute('aria-label',nm)}
+  var a=document.getElementById('meName');if(a)a.textContent=nm;var b=document.getElementById('meMail');if(b)b.textContent=ME.email?ME.email.split('@')[0]:''}
+function meKeep(){try{localStorage.setItem('wd_profile',JSON.stringify(ME))}catch(_){}}
+function meLoad(){meShow();if(window.google&&google.script&&google.script.run)google.script.run.withSuccessHandler(function(r){if(r){ME=r;meKeep();meShow()}}).getProfile()}
+function meShrink(file,cb){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var S=96,c=document.createElement('canvas');c.width=S;c.height=S;var x=c.getContext('2d'),m=Math.min(im.width,im.height);
+  x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);var q=.85,u=c.toDataURL('image/jpeg',q);while(u.length>8000&&q>.4){q-=.1;u=c.toDataURL('image/jpeg',q)}cb(u)};im.onerror=function(){toast('這張照片讀不了，換一張試試')};im.src=fr.result};fr.readAsDataURL(file)}
+function meSheet(){var d=document.createElement('div');d.className='me-sheet';var photo=ME.photo,nm=ME.name||'';
+  function draw(){d.innerHTML='<div class="me-veil" data-mx></div><div class="me-box" role="dialog" aria-label="我的名片"><div class="me-top"><span class="me-big">'+(photo?'<img src="'+photo+'" alt="">':esc((Array.from(nm||'W')[0]||'W').toUpperCase()))+'</span><label class="me-f"><span>名稱</span><input id="meIn" maxlength="40" value="'+esc(nm)+'" placeholder="你的名字"></label></div>'+
+    '<div class="me-btns"><label class="me-b">📷 換大頭貼<input type="file" accept="image/*" id="meFile" hidden></label>'+(photo?'<button type="button" class="me-b" data-mrm>拿掉照片</button>':'')+'<button type="button" class="me-b pri" data-msave>儲存</button></div></div>';
+    d.querySelector('#meIn').addEventListener('input',function(e){nm=e.target.value});
+    d.querySelector('#meFile').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(f)meShrink(f,function(u){photo=u;draw()})})}
+  draw();document.body.appendChild(d);
+  d.addEventListener('click',function(e){if(e.target.closest('[data-mx]')){d.remove();return}
+    if(e.target.closest('[data-mrm]')){photo='';draw();return}
+    if(e.target.closest('[data-msave]')){ME.name=nm.trim();ME.photo=photo;meKeep();meShow();d.remove();toast('名片存好了');
+      if(window.google&&google.script&&google.script.run)google.script.run.withSuccessHandler(function(r){if(r){ME=r;meKeep();meShow()}}).withFailureHandler(function(er){toast('⚠ '+((er&&er.message)||'沒存到雲端，等一下再試'))}).saveProfile(JSON.stringify({name:ME.name,photo:ME.photo}))}})}
+document.getElementById('meCard').addEventListener('click',function(){toggle(false);meSheet()});
+meLoad();
 function rsKey(el){return el.tagName+'.'+el.className+'|'+(el.getAttribute('aria-label')||'')+'|'+(el.parentElement&&el.parentElement.className||'')}
 function render(){if(mode==='db'){if(typeof omApply==='function')omApply();setTimeout(scheduleSave,0)}syncOrders();
   var rsWin=window.scrollY,rsKeep={};page.querySelectorAll('.drawer,.col-body,.modal,.panel').forEach(function(el){if(el.scrollTop)rsKeep[rsKey(el)]=el.scrollTop});
   var p=current();page.innerHTML=PAGES[p]();page.classList.toggle('wide',p==='bread'||p==='calendar');
   document.querySelectorAll('.nav-item,.tabbar a').forEach(function(a){if(a.dataset.p===p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  try{navCounts()}catch(_){}
   page.querySelectorAll('.drawer,.col-body,.modal,.panel').forEach(function(el){var k=rsKey(el);if(rsKeep[k])el.scrollTop=rsKeep[k]});
   if(Math.abs(window.scrollY-rsWin)>1)window.scrollTo(0,rsWin);
   popChanged(p);
