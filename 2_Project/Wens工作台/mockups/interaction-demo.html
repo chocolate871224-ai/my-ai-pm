@@ -481,6 +481,18 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
   .ev{font-size:10px;padding:1px 3px}
 }
 @media (prefers-reduced-motion:reduce){.side{transition:none}}
+.tabbar{display:none}
+@media (max-width:720px){
+  .tabbar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:25;height:48px;padding:4px;border-radius:24px;display:flex;align-items:center;gap:4px;
+    background:color-mix(in srgb,var(--sheet) 55%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sheet) 70%,transparent),0 8px 24px rgba(0,0,0,.14)}
+  .tabbar a{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);flex:none;-webkit-tap-highlight-color:transparent}
+  .tabbar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .tabbar a[aria-current="page"]{background:var(--ink);color:var(--sheet)}
+  .app.open~.tabbar{visibility:hidden}
+  .sheet{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+}
 
 /* ---- freezer-first demo additions ---- */
 .col{position:relative}
@@ -2204,6 +2216,10 @@ var PAGES={
 function navHTML(list){return list.map(function(n){return '<a class="nav-item" href="#'+n[0]+'" data-p="'+n[0]+'"><svg class="ic"><use href="#'+n[2]+'"/></svg>'+n[1]+'</a>'}).join('')}
 document.getElementById('nav1').innerHTML=navHTML(NAV1);
 document.getElementById('nav2').innerHTML=navHTML(NAV2);
+/* phone: small frosted tab bar at the bottom, icons only (12/1); the ☰ drawer keeps every page, settings and colours */
+(function(){var nav=document.createElement('nav');nav.className='tabbar';nav.setAttribute('aria-label','常用頁面');
+  nav.innerHTML=[['todo','待辦清單','i-todo'],['calendar','行程日曆','i-cal'],['worklog','工作日誌','i-log'],['bread','麵包貝果','i-bread'],['spending','我的消費','i-spend']].map(function(n){return '<a href="#'+n[0]+'" data-p="'+n[0]+'" aria-label="'+n[1]+'"><svg viewBox="0 0 20 20"><use href="#'+n[2]+'"/></svg></a>'}).join('');
+  document.body.appendChild(nav)})();
 var page=document.getElementById('page'),app=document.getElementById('app'),mb=document.getElementById('menuBtn');
 /* pages switch inside the page: inside Apps Script the page sits in a frame whose links go to the top window,
    so a plain #link never reaches us. Keep the page in a variable and mirror it to the address bar when we can. */
@@ -2217,7 +2233,7 @@ function rsKey(el){return el.tagName+'.'+el.className+'|'+(el.getAttribute('aria
 function render(){syncOrders();
   var rsWin=window.scrollY,rsKeep={};page.querySelectorAll('.drawer,.col-body,.modal,.panel').forEach(function(el){if(el.scrollTop)rsKeep[rsKey(el)]=el.scrollTop});
   var p=current();page.innerHTML=PAGES[p]();page.classList.toggle('wide',p==='bread'||p==='calendar');
-  document.querySelectorAll('.nav-item').forEach(function(a){if(a.dataset.p===p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  document.querySelectorAll('.nav-item,.tabbar a').forEach(function(a){if(a.dataset.p===p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   page.querySelectorAll('.drawer,.col-body,.modal,.panel').forEach(function(el){var k=rsKey(el);if(rsKeep[k])el.scrollTop=rsKeep[k]});
   if(Math.abs(window.scrollY-rsWin)>1)window.scrollTo(0,rsWin);
   popChanged(p);
@@ -2591,7 +2607,7 @@ function ocardHTML(o,list,st){
   var bl=o.source==='shop'&&brandLogoSrc(o.seller||Object.keys(bs)[0]||'');var logo=bl?'<span class="oc-logo"><img class="oc-blogo" src="'+esc(bl)+'" alt=""></span>':o.platform&&PLAT[o.platform]?'<span class="oc-logo" title="'+o.platform+'">'+PLAT[o.platform].svg+'</span>':'<span class="oc-logo e">'+(SOURCE[o.source]||SOURCE['']).emoji+'</span>';
   var name=esc(o.seller||Object.keys(bs).join('、')||'未命名訂單');
   var tag=o.source?'<span class="oc-tag" style="--sc:'+srcColor(o.source)+'"><span class="l">'+esc(srcLabel(o.source))+'</span><span class="s">'+esc(SRCS[o.source]||srcLabel(o.source))+'</span></span>':'<span class="oc-tag unset">未填來源</span>';
-  var meta=st.id==='making'&&o.sentOn&&!meetup(o)?'<span class="oc-meta go">🚚 '+md(parseD(o.sentOn))+' 已寄出</span>':st.id==='making'?(o.date?(meetup(o)?'<span class="oc-meta'+(parseD(o.date)<=TODAY?' go':'')+'">'+meetLabel(o)+'</span>':shipped(o)?'<span class="oc-meta go">🚚 運送中</span>':'<span class="oc-meta">'+md(parseD(o.date))+' 出貨</span>'):'<span class="oc-meta">出貨日未填</span>'):o.pickup==='面交'?'<span class="oc-meta go">🤝 '+(o.date?md(parseD(o.date))+' 面交':'面交日未填')+'</span>':'<span class="oc-meta go">'+(PICKUP[o.pickup]||'')+' '+esc(o.pickup||'')+'取件</span>';
+  var meta=st.id==='making'&&o.sentOn&&!meetup(o)?'<span class="oc-meta go">🚚 '+md(parseD(o.sentOn))+' 已寄出</span>':st.id==='making'?(o.date?(meetup(o)?'<span class="oc-meta'+(parseD(o.date)<=TODAY?' go':'')+'">'+meetLabel(o)+'</span>':shipped(o)?'<span class="oc-meta go">🚚 運送中</span>':'<span class="oc-meta">'+md(parseD(o.date))+' 出貨</span>'):'<span class="oc-meta">出貨日未填</span>'):o.due?'<span class="oc-meta go">⏰ '+md(parseD(o.due))+' 前取件</span>':o.pickup==='面交'?'<span class="oc-meta go">🤝 '+(o.date?md(parseD(o.date))+' 面交':'面交日未填')+'</span>':'<span class="oc-meta go">'+(PICKUP[o.pickup]||'')+' '+esc(o.pickup||'')+'取件</span>';
   if(oedit===o.id)return oeditHTML(o,list,st);
   var open=oexp[o.id],acts=open?'<div class="oc-acts">'+oValid(st.id).map(function(to){return '<button type="button" class="mini" data-omv="'+o.id+'|'+st.id+'|'+to+'">'+(to==='shipping'?'📦 到店了':to==='fridge'?'🧊 放進'+here+'冷凍庫':'↩ 移回製作中')+'</button>'}).join('')+'</div>':'',rows=open?'<div class="oc-items">'+list.map(function(it){var c=cat(it.cat);return '<button type="button" class="oc-it" data-oit="'+it.id+'"><img src="'+catImg(it.cat)+'" alt=""><span class="nm">'+esc(it.name)+'</span><span class="q">'+fmt(it.qty)+' '+iu(it)+'</span></button>'}).join('')+'</div>':'';rows=(open?omDetail(o):'')+rows+acts;
   return '<div class="ocard'+(open?' open':'')+'" style="--sc:'+srcColor(o.source)+'" data-oc="'+o.id+'" data-ost="'+st.id+'" tabindex="0" role="button" aria-expanded="'+!!open+'" aria-label="'+name+'，拖到下一欄，點一下看品項"><div class="oc-top">'+logo+'<span class="oc-name">'+name+'</span>'+(o.ono||o.mail?'<span class="om-chip">✉ 已連信</span>':'')+tag+'<button type="button" class="oc-edit" data-oedit="'+o.id+'" aria-label="修改這筆訂單" title="修改">✎</button></div><div class="oc-bot"><span class="oc-minis">'+minis+'</span>'+meta+'</div>'+rows+'</div>';
@@ -2826,7 +2842,10 @@ function omCleanName(n){return n.replace(/^\d{1,2}\/\d{1,2}出貨\S*\s*/,'').rep
 function omIsBread(n){return !/紙箱|提袋|包裝|運費|保冷|袋子|加購/.test(n)}
 /* shipping mails fill in 寄出日 and 交貨便單號 on the order they belong to */
 var omDone=null;
-function omApply(){if(omDone===OM)return;omDone=OM;OM.forEach(function(m){if(m.kind!=='ship'||!m.ono)return;Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(o.ono===m.ono&&!o.track){o.track=m.track;o.sentOn=m.sent}})})}
+/* shipping mails fill in 寄出日 / 交貨便單號; 已送達 mails move the order to 待取貨 with the pick-up deadline */
+function omApply(){if(omDone===OM)return;omDone=OM;OM.forEach(function(m){if(!m.ono||(m.kind!=='ship'&&m.kind!=='arrive'))return;Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(o.ono!==m.ono)return;
+  if(m.kind==='ship'&&!o.track){o.track=m.track;o.sentOn=m.sent}
+  if(m.kind==='arrive'&&!o.code){o.code=m.code;o.due=m.due;if(!o.arrived){o.arrived=true;o.arrivedOn=m.arr||isoD(TODAY);items.forEach(function(it){if(it.order===o.id&&it.status==='making')it.status='shipping'})}}})})}
 function omSet(m,st){m.st=st;if(window.google&&google.script&&google.script.run)google.script.run.withFailureHandler(function(){toast('訂單信狀態沒存到，等一下再試')}).setOrderMail(m.id+'|'+st)}
 function omLink(o,m){o.ono=m.ono;o.mail=m.link;o.url=m.url;o.total=m.total;o.store=m.store;if(!(+o.fee)&&m.fee)o.fee=m.fee;if(!o.source)o.source='shop';if(!o.seller)o.seller=omBrand(m);omDone=null;omApply()}
 function omStrip(){omApply();
@@ -2848,7 +2867,7 @@ function omDetail(o){if(!(o.ono||o.mail||o.url))return '';
   function step(on,now,t){return '<div class="'+(on?'on':now?'now':'')+'"><i></i><span>'+t+'</span></div>'}
   var eta=sent?md(addDays(parseD(sent),2))+'–'+md(addDays(parseD(sent),4)):'寄出後 2–3 天';
   var tr=meetup(o)?'':'<div class="om-tr">'+step(!!od||!!o.ono,false,'訂單成立<br>'+(od?md(parseD(od)):'—'))+step(!!sent,!sent,'賣家寄出<br>'+(sent?md(parseD(sent)):'等寄出'))+step(!!arr,!!sent&&!arr,arr?'已到店<br>'+(o.arrivedOn?md(parseD(o.arrivedOn)):''):'預計到店<br>'+eta)+step(false,!!arr,'取件<br>到店 4 天內')+'</div>';
-  var kv='<dl class="om-kv">'+(o.ono?'<dt>訂單編號</dt><dd>'+esc(o.ono)+'</dd>':'')+(o.track?'<dt>交貨便單號</dt><dd>'+esc(o.track)+'</dd>':'')+(o.store?'<dt>取貨</dt><dd>7-11 '+esc(o.store)+'</dd>':'')+(+o.total?'<dt>'+(src&&/取貨付款/.test(src.pay)?'到店要付':'總額')+'</dt><dd>$'+o.total+'</dd>':'')+'</dl>';
+  var kv='<dl class="om-kv">'+(o.ono?'<dt>訂單編號</dt><dd>'+esc(o.ono)+'</dd>':'')+(o.track?'<dt>交貨便單號</dt><dd>'+esc(o.track)+'</dd>':'')+(o.due?'<dt>取件期限</dt><dd>'+md(parseD(o.due))+' 前</dd>':'')+(o.code?'<dt>取貨代碼</dt><dd>'+esc(o.code)+'</dd>':'')+(o.store?'<dt>取貨</dt><dd>7-11 '+esc(o.store)+'</dd>':'')+(+o.total?'<dt>'+(src&&/取貨付款/.test(src.pay)?'到店要付':'總額')+'</dt><dd>$'+o.total+'</dd>':'')+'</dl>';
   var ln='<div class="om-l">'+(o.mail?'<a href="'+esc(o.mail)+'" target="_blank" rel="noopener">✉ 看原信 ↗</a>':'')+(o.url?'<a href="'+esc(o.url)+'" target="_blank" rel="noopener">🛒 賣貨便訂單 ↗</a>':'')+(o.track?'<a href="'+TRACK_URL+'" target="_blank" rel="noopener" data-cp="'+esc(o.track)+'">🔍 查貨態（複製單號）</a>':'')+'</div>';
   return '<div class="om-det">'+tr+kv+ln+'</div>'}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-cp]');if(!t)return;var v=t.dataset.cp;

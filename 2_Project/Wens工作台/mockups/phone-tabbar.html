@@ -1,0 +1,108 @@
+<title>手機底部選單示意</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{
+  --canvas:#f2f2f2; --sheet:#ffffff; --ink:#1f2421; --muted:#66706a; --line:#dde3de; --em:#7a3fc4;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--canvas:#111211; --sheet:#1a1b1a; --ink:#e7ece8; --muted:#9aa59e; --line:#2e3632; --em:#c9a6f7; color-scheme:dark}}
+:root[data-theme="dark"]{--canvas:#111211; --sheet:#1a1b1a; --ink:#e7ece8; --muted:#9aa59e; --line:#2e3632; --em:#c9a6f7; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--canvas);color:var(--ink);font:15px/24px var(--sans);margin:0}
+main{max-width:900px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:28px clamp(16px,4vw,36px) 40px;display:flex;flex-direction:column;gap:32px}
+.eyebrow{font-size:12px;line-height:1;color:var(--em);font-weight:700;letter-spacing:.12em}
+h1{font-size:24px;line-height:32px;margin:8px 0 0;text-wrap:balance}
+.lede{color:var(--muted);margin:6px 0 0;max-width:62ch}
+h2{font-size:17px;line-height:24px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px;max-width:62ch}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:720px){.wrap{grid-template-columns:minmax(0,1fr)}}
+svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== the component (the only thing that changes) ===== */
+.bar{height:48px;padding:4px;border-radius:24px;display:inline-flex;align-items:center;gap:4px;
+  background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 8px 24px rgba(0,0,0,.14)}
+.bar i{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#5f6763;flex:none}
+.bar i svg{width:20px;height:20px}
+.bar i.on{background:#141614;color:#fff}
+.bar.dark{background:rgba(36,38,36,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 8px 24px rgba(0,0,0,.3)}
+.bar.dark i{color:#b8bfba}.bar.dark i.on{background:#f1f3f1;color:#141614}
+
+/* component sheet */
+.specs{display:flex;flex-direction:column;gap:14px}
+.spec{border-radius:14px;padding:22px 16px;display:flex;justify-content:center;align-items:center;min-height:96px}
+.spec.light{background:linear-gradient(120deg,#f6e7d4,#e3e0f6 50%,#d9eef0)}
+.spec.dark{background:linear-gradient(120deg,#3b2f22,#2e2b42 50%,#203638)}
+.lab{font-size:12px;line-height:16px;color:var(--muted);margin-top:6px;text-align:center}
+
+/* real page */
+.phone{width:min(100%,390px);margin:0 auto;border-radius:28px;border:6px solid #1c1c1c;overflow:hidden;position:relative;background:#fff}
+.phone img{display:block;width:100%;height:auto}
+.phone .bar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%)}
+.phone .tag{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);height:22px;padding:0 8px;border-radius:11px;background:var(--em);color:#fff;font-size:11px;line-height:1;font-weight:700;display:inline-flex;align-items:center;white-space:nowrap}
+.list{margin:0;padding-left:18px;font-size:14px;line-height:22px;color:var(--muted)}
+.list b{color:var(--ink)}
+</style>
+<main><div class="sheet">
+  <header>
+    <div class="eyebrow">示意圖 · 第 3 版 · 還沒動手</div>
+    <h1>手機版底部選單</h1>
+    <p class="lede">只新增這一個元件，其他畫面完全不動。右邊是你現在的手機版畫面（截圖），只多疊了底部這條。</p>
+  </header>
+
+  <div class="wrap">
+    <section>
+      <h2>元件本身</h2>
+      <p class="sub">只有圖示、沒有字。毛玻璃半透明，在的頁面是實心圓。</p>
+      <div class="specs">
+        <div>
+          <div class="spec light">
+            <nav class="bar">
+              <i><svg viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="13" height="13" rx="3"/><path d="m7 10 2 2 4-4.5"/></svg></i>
+              <i><svg viewBox="0 0 20 20"><rect x="3.5" y="4.5" width="13" height="12" rx="2"/><path d="M3.5 8.5h13M7 3v3M13 3v3"/></svg></i>
+              <i><svg viewBox="0 0 20 20"><path d="M5.5 3.5h7l3 3v10h-10zM12.5 3.5v3h3M8 10h5M8 13h3.5"/></svg></i>
+              <i class="on"><svg viewBox="0 0 20 20"><ellipse cx="10" cy="10" rx="6.8" ry="5.3"/><ellipse cx="10" cy="10" rx="2.2" ry="1.5"/></svg></i>
+              <i><svg viewBox="0 0 20 20"><path d="M5 3.5h10v13l-2-1.3-1.7 1.3L10 15.2l-1.3 1.3L7 15.2l-2 1.3z"/><path d="M7.5 7.5h5M7.5 10.5h5"/></svg></i>
+            </nav>
+          </div>
+          <div class="lab">淺色</div>
+        </div>
+        <div>
+          <div class="spec dark">
+            <nav class="bar dark">
+              <i><svg viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="13" height="13" rx="3"/><path d="m7 10 2 2 4-4.5"/></svg></i>
+              <i><svg viewBox="0 0 20 20"><rect x="3.5" y="4.5" width="13" height="12" rx="2"/><path d="M3.5 8.5h13M7 3v3M13 3v3"/></svg></i>
+              <i><svg viewBox="0 0 20 20"><path d="M5.5 3.5h7l3 3v10h-10zM12.5 3.5v3h3M8 10h5M8 13h3.5"/></svg></i>
+              <i class="on"><svg viewBox="0 0 20 20"><ellipse cx="10" cy="10" rx="6.8" ry="5.3"/><ellipse cx="10" cy="10" rx="2.2" ry="1.5"/></svg></i>
+              <i><svg viewBox="0 0 20 20"><path d="M5 3.5h10v13l-2-1.3-1.7 1.3L10 15.2l-1.3 1.3L7 15.2l-2 1.3z"/><path d="M7.5 7.5h5M7.5 10.5h5"/></svg></i>
+            </nav>
+          </div>
+          <div class="lab">深色模式</div>
+        </div>
+        <ul class="list">
+          <li><b>5 個圖示</b>：待辦、日曆、工作日誌、貝果、消費（用側欄原本的圖示）</li>
+          <li><b>大小</b>：高 48，每顆 40 的圓，置中浮在最下面</li>
+          <li><b>其他頁面、設定、換顏色</b>：照舊從左上 ☰ 進去</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>放在你現在的手機版上</h2>
+      <p class="sub">上面的畫面是現在的樣子，沒改。</p>
+      <div class="phone">
+        <img src="phone-now.png" alt="現在的手機版貝果頁截圖" width="780" height="1400">
+        <span class="tag">新增的只有這條</span>
+        <nav class="bar">
+          <i><svg viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="13" height="13" rx="3"/><path d="m7 10 2 2 4-4.5"/></svg></i>
+          <i><svg viewBox="0 0 20 20"><rect x="3.5" y="4.5" width="13" height="12" rx="2"/><path d="M3.5 8.5h13M7 3v3M13 3v3"/></svg></i>
+          <i><svg viewBox="0 0 20 20"><path d="M5.5 3.5h7l3 3v10h-10zM12.5 3.5v3h3M8 10h5M8 13h3.5"/></svg></i>
+          <i class="on"><svg viewBox="0 0 20 20"><ellipse cx="10" cy="10" rx="6.8" ry="5.3"/><ellipse cx="10" cy="10" rx="2.2" ry="1.5"/></svg></i>
+          <i><svg viewBox="0 0 20 20"><path d="M5 3.5h10v13l-2-1.3-1.7 1.3L10 15.2l-1.3 1.3L7 15.2l-2 1.3z"/><path d="M7.5 7.5h5M7.5 10.5h5"/></svg></i>
+        </nav>
+      </div>
+    </section>
+  </div>
+</div></main>

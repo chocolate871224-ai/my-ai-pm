@@ -30,13 +30,11 @@ textarea{width:100%;height:180px;border:1px solid var(--line);border-radius:10px
 <main>
   <header><h1>🥯 貝果資料庫安裝</h1><p class="lede">把工作台接上你的 Google 試算表。裝一次就好，之後打開網址就能用，所有改動都存進試算表。</p></header>
   <section class="card" style="border-color:var(--em)">
-    <h2 style="font-size:17px;line-height:24px;margin:0 0 12px">📬 11/27 更新：訂單信自動接到貝果訂單＋酸種可選顆／片（5 步）</h2>
+    <h2 style="font-size:17px;line-height:24px;margin:0 0 12px">📦 12/1 更新：「已送達」的信也會自動接到訂單（3 步）</h2>
     <ol class="steps">
-      <li><div><b>打開 Apps Script 編輯器</b><small><a href="https://script.google.com/home/projects/1Aa4KQGoqLPyQm8NDsovoOyNBB15WpHl00LNiV_fLnojhOe9pwgVSsD0j/edit">點這裡</a>（用 iamsyuanyu.chen 帳號）</small></div></li>
-      <li><div><b>按下面的「複製 Code.gs」，到「程式碼.gs」全選刪掉、貼上，按 <span class="kbd">💾 儲存</span></b><small>Index.html 不用動，網頁已經自動更新了</small></div></li>
-      <li><div><b>右上 <span class="kbd">部署</span> › <span class="kbd">管理部署作業</span> › ✏️ 編輯 › 版本選 <span class="kbd">新版本</span> › <span class="kbd">部署</span></b><small>現在線上還是 11/26 的第 15 版，這一步會把上次的日曆修正一起上線。其他設定不用動，網址不會變</small></div></li>
-      <li><div><b>用 iamsyuanyu.chen 打開工作台，跳出授權就按「允許」</b><small>出現「Google 尚未驗證」就按「進階」›「前往…」</small></div></li>
-      <li><div><b>換 chocolate871224：打開<a href="https://docs.google.com/spreadsheets/d/1OQIZFtB58dPozx_AaMIydJBx4pOnnD3rz9lbucIpdB4/edit">貝果資料庫試算表</a> › <span class="kbd">擴充功能</span> › <span class="kbd">Apps Script</span>，上方函式選單選 <span class="kbd">setupOrderMail</span> › <span class="kbd">▶ 執行</span> › 允許</b><small>訂單信是寄到 chocolate 的信箱，所以要用這個帳號裝一次。裝好後每 30 分鐘看一次賣貨便／店家訂單信（只讀，不會標已讀或回信），新訂單會出現在貝果頁「製作中」最上面</small></div></li>
+      <li><div><b>用 iamsyuanyu.chen 打開 <a href="https://script.google.com/home/projects/1Aa4KQGoqLPyQm8NDsovoOyNBB15WpHl00LNiV_fLnojhOe9pwgVSsD0j/edit">Apps Script 編輯器</a>，按下面的「複製 Code.gs」，到「程式碼.gs」全選刪掉、貼上，按 <span class="kbd">💾 儲存</span></b><small>Index.html 不用動，網頁已經自動更新了</small></div></li>
+      <li><div><b>右上 <span class="kbd">部署</span> › <span class="kbd">管理部署作業</span> › ✏️ 編輯 › 版本選 <span class="kbd">新版本</span> › <span class="kbd">部署</span></b><small>其他設定不用動，網址不會變</small></div></li>
+      <li><div><b>打開工作台的貝果頁</b><small>chocolate 的排程不用重裝，30 分鐘內會自己抓到 11/30 那封「已送達」；那筆訂單會移到「待取貨」，卡片寫「⏰ 12/2 前取件」，展開看得到取貨代碼</small></div></li>
     </ol>
   </section>
   <section class="card">
@@ -59,7 +57,7 @@ textarea{width:100%;height:180px;border:1px solid var(--line);border-radius:10px
 var SHEETS = {items: &#x27;品項&#x27;, orders: &#x27;訂單&#x27;, eaten: &#x27;吃掉紀錄&#x27;, cats: &#x27;分類&#x27;, sources: &#x27;來源&#x27;, brands: &#x27;品牌&#x27;};
 var COLS = {
   items:   [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;name&#x27;,&#x27;品名&#x27;],[&#x27;brand&#x27;,&#x27;店家&#x27;],[&#x27;qty&#x27;,&#x27;剩幾顆&#x27;],[&#x27;cat&#x27;,&#x27;分類&#x27;],[&#x27;guess&#x27;,&#x27;分類是猜的&#x27;],[&#x27;status&#x27;,&#x27;階段&#x27;],[&#x27;order&#x27;,&#x27;訂單&#x27;],[&#x27;home&#x27;,&#x27;放哪個冷凍庫&#x27;],[&#x27;price&#x27;,&#x27;單價&#x27;],[&#x27;added&#x27;,&#x27;放進冷凍庫日&#x27;],[&#x27;unit&#x27;,&#x27;單位&#x27;]],
-  orders:  [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;source&#x27;,&#x27;來源&#x27;],[&#x27;seller&#x27;,&#x27;賣家&#x27;],[&#x27;date&#x27;,&#x27;出貨日&#x27;],[&#x27;pickup&#x27;,&#x27;取貨方式&#x27;],[&#x27;plan&#x27;,&#x27;預計放&#x27;],[&#x27;arrived&#x27;,&#x27;已到店&#x27;],[&#x27;arrivedOn&#x27;,&#x27;到店日&#x27;],[&#x27;platform&#x27;,&#x27;平台&#x27;],[&#x27;fee&#x27;,&#x27;運費&#x27;],[&#x27;ono&#x27;,&#x27;訂單編號&#x27;],[&#x27;track&#x27;,&#x27;交貨便單號&#x27;],[&#x27;sentOn&#x27;,&#x27;寄出日&#x27;],[&#x27;total&#x27;,&#x27;總額&#x27;],[&#x27;store&#x27;,&#x27;取貨門市&#x27;],[&#x27;mail&#x27;,&#x27;原信&#x27;],[&#x27;url&#x27;,&#x27;訂單連結&#x27;]],
+  orders:  [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;source&#x27;,&#x27;來源&#x27;],[&#x27;seller&#x27;,&#x27;賣家&#x27;],[&#x27;date&#x27;,&#x27;出貨日&#x27;],[&#x27;pickup&#x27;,&#x27;取貨方式&#x27;],[&#x27;plan&#x27;,&#x27;預計放&#x27;],[&#x27;arrived&#x27;,&#x27;已到店&#x27;],[&#x27;arrivedOn&#x27;,&#x27;到店日&#x27;],[&#x27;platform&#x27;,&#x27;平台&#x27;],[&#x27;fee&#x27;,&#x27;運費&#x27;],[&#x27;ono&#x27;,&#x27;訂單編號&#x27;],[&#x27;track&#x27;,&#x27;交貨便單號&#x27;],[&#x27;sentOn&#x27;,&#x27;寄出日&#x27;],[&#x27;total&#x27;,&#x27;總額&#x27;],[&#x27;store&#x27;,&#x27;取貨門市&#x27;],[&#x27;mail&#x27;,&#x27;原信&#x27;],[&#x27;url&#x27;,&#x27;訂單連結&#x27;],[&#x27;due&#x27;,&#x27;取件期限&#x27;],[&#x27;code&#x27;,&#x27;取貨代碼&#x27;]],
   eaten:   [[&#x27;d&#x27;,&#x27;日期&#x27;],[&#x27;n&#x27;,&#x27;品名&#x27;],[&#x27;b&#x27;,&#x27;店家&#x27;],[&#x27;per&#x27;,&#x27;吃了多少&#x27;],[&#x27;id&#x27;,&#x27;品項id&#x27;],[&#x27;r&#x27;,&#x27;星等&#x27;],[&#x27;note&#x27;,&#x27;心得&#x27;],[&#x27;gift&#x27;,&#x27;送出&#x27;],[&#x27;rebuy&#x27;,&#x27;回購&#x27;],[&#x27;cat&#x27;,&#x27;分類&#x27;],[&#x27;photo&#x27;,&#x27;照片&#x27;]],
   cats:    [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;label&#x27;,&#x27;名稱&#x27;],[&#x27;emoji&#x27;,&#x27;emoji&#x27;],[&#x27;color&#x27;,&#x27;顏色&#x27;],[&#x27;per&#x27;,&#x27;一天的量&#x27;],[&#x27;unit&#x27;,&#x27;單位&#x27;]],
   sources: [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;label&#x27;,&#x27;名稱&#x27;],[&#x27;emoji&#x27;,&#x27;emoji&#x27;]],
@@ -241,7 +239,7 @@ function allowStatus_() {
 }
 
 /* checking every tab and header costs a few seconds, so it runs at most once every 6 hours per schema version */
-var SCHEMA_V = &#x27;v13&#x27;;
+var SCHEMA_V = &#x27;v14&#x27;;
 function ensureSheets_(force) {
   var cache = CacheService.getScriptCache();
   if (!force &amp;&amp; cache.get(&#x27;sheetsOk&#x27;) === SCHEMA_V) return;
@@ -612,7 +610,8 @@ function setupDesk() {
  * ===================================================================== */
 SHEETS.omails = &#x27;訂單信&#x27;;
 COLS.omails = [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;kind&#x27;,&#x27;類型&#x27;],[&#x27;d&#x27;,&#x27;日期&#x27;],[&#x27;shop&#x27;,&#x27;賣場&#x27;],[&#x27;ono&#x27;,&#x27;訂單編號&#x27;],[&#x27;items&#x27;,&#x27;品項&#x27;],[&#x27;fee&#x27;,&#x27;運費&#x27;],[&#x27;total&#x27;,&#x27;總額&#x27;],
-  [&#x27;store&#x27;,&#x27;取貨門市&#x27;],[&#x27;pay&#x27;,&#x27;付款&#x27;],[&#x27;track&#x27;,&#x27;交貨便單號&#x27;],[&#x27;sent&#x27;,&#x27;寄出日&#x27;],[&#x27;link&#x27;,&#x27;原信&#x27;],[&#x27;url&#x27;,&#x27;訂單連結&#x27;],[&#x27;st&#x27;,&#x27;狀態&#x27;]];
+  [&#x27;store&#x27;,&#x27;取貨門市&#x27;],[&#x27;pay&#x27;,&#x27;付款&#x27;],[&#x27;track&#x27;,&#x27;交貨便單號&#x27;],[&#x27;sent&#x27;,&#x27;寄出日&#x27;],[&#x27;link&#x27;,&#x27;原信&#x27;],[&#x27;url&#x27;,&#x27;訂單連結&#x27;],[&#x27;st&#x27;,&#x27;狀態&#x27;],
+  [&#x27;arr&#x27;,&#x27;到店日&#x27;],[&#x27;due&#x27;,&#x27;取件期限&#x27;],[&#x27;code&#x27;,&#x27;取貨代碼&#x27;]];
 NUM.total = 1;
 
 var OM_KEEP = 80;
@@ -622,11 +621,11 @@ function omIso_(s) { var m = /(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/.exec(s || &#x
 
 /* one 7-11 賣貨便 mail -&gt; a row, or null when it is not an order mail */
 function omParseMyship_(subj, text, html) {
-  var kind = /訂單成立/.test(subj) ? &#x27;order&#x27; : /寄貨|出貨/.test(subj) ? &#x27;ship&#x27; : /取消/.test(subj) ? &#x27;cancel&#x27; : /到店|取貨/.test(subj) ? &#x27;arrive&#x27; : &#x27;&#x27;;
+  var kind = /訂單成立/.test(subj) ? &#x27;order&#x27; : /寄貨|出貨/.test(subj) ? &#x27;ship&#x27; : /取消/.test(subj) ? &#x27;cancel&#x27; : /送達|到店|取貨/.test(subj) ? &#x27;arrive&#x27; : &#x27;&#x27;;
   if (!kind) return null;
   var g = function (re) { var m = re.exec(text); return m ? m[1].trim() : &#x27;&#x27;; };
   var r = {kind: kind, shop: g(/《([^》]+)》/) || g(/在\s*(.+?)\s*購物/) || g(/賣場名稱[:：]\s*(.+)/) || g(/[:：]\s*(\S+)\s*取消訂單詳情/),
-    ono: g(/訂單編號[:：]\s*([A-Z]{2}\d{6,})/), d: omIso_(g(/訂單日期[:：]\s*(\S+)/)), items: &#x27;&#x27;, fee: 0, total: 0, store: &#x27;&#x27;, pay: &#x27;&#x27;, track: &#x27;&#x27;, sent: &#x27;&#x27;, url: &#x27;&#x27;};
+    ono: g(/訂單編號[:：]\s*([A-Z]{2}\d{6,})/) || ((/([A-Z]{2}\d{10,})/.exec(subj + &#x27; &#x27; + text) || [])[1] || &#x27;&#x27;), d: omIso_(g(/訂單日期[:：]\s*(\S+)/)), items: &#x27;&#x27;, fee: 0, total: 0, store: &#x27;&#x27;, pay: &#x27;&#x27;, track: &#x27;&#x27;, sent: &#x27;&#x27;, url: &#x27;&#x27;, arr: &#x27;&#x27;, due: &#x27;&#x27;, code: &#x27;&#x27;};
   if (kind === &#x27;order&#x27;) {
     /* the item table may come as one row per line or one cell per line: flatten it, then read name $price qty $subtotal */
     var list = [], a = text.indexOf(&#x27;商品名稱&#x27;), b = text.indexOf(&#x27;商品總額&#x27;), m, re = /\s*(.+?)\s+\$\s*([\d,]+)\s+(\d+)\s+\$\s*([\d,]+)/g;
@@ -639,6 +638,13 @@ function omParseMyship_(subj, text, html) {
     r.pay = g(/付款方式[:：]\s*(\S+)/);
   }
   if (kind === &#x27;ship&#x27;) { r.track = g(/交貨便單號[:：]\s*([A-Z0-9]+)/); r.sent = omIso_(g(/已於\s*(\d{4}\/\d{1,2}\/\d{1,2})\s*安排出貨/)); }
+  /* 已送達: 11/30 mail says 已在2026-11-30 送達。(取貨代碼：J02651589942) … 請您於2026-12-02 前至7-ELEVEN 保健完成取件 */
+  if (kind === &#x27;arrive&#x27;) {
+    r.arr = omIso_(g(/已在\s*(\d{4}[\/-]\d{1,2}[\/-]\d{1,2})\s*送達/)) || omIso_(g(/(\d{4}[\/-]\d{1,2}[\/-]\d{1,2})\s*(?:送達|到店)/));
+    r.due = omIso_(g(/於\s*(\d{4}[\/-]\d{1,2}[\/-]\d{1,2})\s*前/));
+    r.code = g(/取貨代碼[:：]\s*([A-Z0-9]+)/);
+    r.store = g(/7-ELEVEN\s*(\S+?)\s*完成取件/) || g(/(\S+門市)/);
+  }
   if (kind === &#x27;cancel&#x27;) r.ono = r.ono || g(/取消單號[:：]\s*([A-Z]{2}\d+)/);
   var u = /href=&quot;(https?:\/\/[^&quot;]*myship[^&quot;]*)&quot;/i.exec(html || &#x27;&#x27;);
   if (u) r.url = u[1].replace(/&amp;amp;/g, &#x27;&amp;&#x27;);
@@ -674,7 +680,7 @@ function scanOrders() {
     if (brands.length) GmailApp.search(&#x27;newer_than:45d -from:sp88.com subject:(訂單 OR 訂購 OR order)&#x27;, 0, 30).forEach(function (th) {
       th.getMessages().forEach(function (msg) {
         var who = msg.getFrom() + &#x27; &#x27; + msg.getSubject(), b = brands.filter(function (n) { return who.indexOf(n) &gt;= 0; })[0];
-        if (b) add(msg, th, {kind: &#x27;order&#x27;, shop: b, ono: &#x27;&#x27;, items: &#x27;&#x27;, fee: 0, total: 0, store: &#x27;&#x27;, pay: &#x27;&#x27;, track: &#x27;&#x27;, sent: &#x27;&#x27;, url: &#x27;&#x27;});
+        if (b) add(msg, th, {kind: &#x27;order&#x27;, shop: b, ono: &#x27;&#x27;, items: &#x27;&#x27;, fee: 0, total: 0, store: &#x27;&#x27;, pay: &#x27;&#x27;, track: &#x27;&#x27;, sent: &#x27;&#x27;, url: &#x27;&#x27;, arr: &#x27;&#x27;, due: &#x27;&#x27;, code: &#x27;&#x27;});
       });
     });
     out.sort(function (a, b) { return a.d &lt; b.d ? 1 : a.d &gt; b.d ? -1 : 0; });
@@ -1187,6 +1193,18 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
   .ev{font-size:10px;padding:1px 3px}
 }
 @media (prefers-reduced-motion:reduce){.side{transition:none}}
+.tabbar{display:none}
+@media (max-width:720px){
+  .tabbar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:25;height:48px;padding:4px;border-radius:24px;display:flex;align-items:center;gap:4px;
+    background:color-mix(in srgb,var(--sheet) 55%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sheet) 70%,transparent),0 8px 24px rgba(0,0,0,.14)}
+  .tabbar a{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);flex:none;-webkit-tap-highlight-color:transparent}
+  .tabbar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .tabbar a[aria-current=&quot;page&quot;]{background:var(--ink);color:var(--sheet)}
+  .app.open~.tabbar{visibility:hidden}
+  .sheet{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+}
 
 /* ---- freezer-first demo additions ---- */
 .col{position:relative}
@@ -2915,6 +2933,10 @@ var PAGES={
 function navHTML(list){return list.map(function(n){return &#x27;&lt;a class=&quot;nav-item&quot; href=&quot;#&#x27;+n[0]+&#x27;&quot; data-p=&quot;&#x27;+n[0]+&#x27;&quot;&gt;&lt;svg class=&quot;ic&quot;&gt;&lt;use href=&quot;#&#x27;+n[2]+&#x27;&quot;/&gt;&lt;/svg&gt;&#x27;+n[1]+&#x27;&lt;/a&gt;&#x27;}).join(&#x27;&#x27;)}
 document.getElementById(&#x27;nav1&#x27;).innerHTML=navHTML(NAV1);
 document.getElementById(&#x27;nav2&#x27;).innerHTML=navHTML(NAV2);
+/* phone: small frosted tab bar at the bottom, icons only (12/1); the ☰ drawer keeps every page, settings and colours */
+(function(){var nav=document.createElement(&#x27;nav&#x27;);nav.className=&#x27;tabbar&#x27;;nav.setAttribute(&#x27;aria-label&#x27;,&#x27;常用頁面&#x27;);
+  nav.innerHTML=[[&#x27;todo&#x27;,&#x27;待辦清單&#x27;,&#x27;i-todo&#x27;],[&#x27;calendar&#x27;,&#x27;行程日曆&#x27;,&#x27;i-cal&#x27;],[&#x27;worklog&#x27;,&#x27;工作日誌&#x27;,&#x27;i-log&#x27;],[&#x27;bread&#x27;,&#x27;麵包貝果&#x27;,&#x27;i-bread&#x27;],[&#x27;spending&#x27;,&#x27;我的消費&#x27;,&#x27;i-spend&#x27;]].map(function(n){return &#x27;&lt;a href=&quot;#&#x27;+n[0]+&#x27;&quot; data-p=&quot;&#x27;+n[0]+&#x27;&quot; aria-label=&quot;&#x27;+n[1]+&#x27;&quot;&gt;&lt;svg viewBox=&quot;0 0 20 20&quot;&gt;&lt;use href=&quot;#&#x27;+n[2]+&#x27;&quot;/&gt;&lt;/svg&gt;&lt;/a&gt;&#x27;}).join(&#x27;&#x27;);
+  document.body.appendChild(nav)})();
 var page=document.getElementById(&#x27;page&#x27;),app=document.getElementById(&#x27;app&#x27;),mb=document.getElementById(&#x27;menuBtn&#x27;);
 /* pages switch inside the page: inside Apps Script the page sits in a frame whose links go to the top window,
    so a plain #link never reaches us. Keep the page in a variable and mirror it to the address bar when we can. */
@@ -2925,10 +2947,10 @@ function go(p,quiet){if(!PAGES[p])return;curPage=p;if(!quiet){try{if(gasNav())go
 document.addEventListener(&#x27;click&#x27;,function(e){var a=e.target.closest&amp;&amp;e.target.closest(&#x27;a[href^=&quot;#&quot;]&#x27;);if(!a)return;var p=a.getAttribute(&#x27;href&#x27;).slice(1);if(!PAGES[p])return;e.preventDefault();go(p)},true);
 if(gasNav()){try{google.script.url.getLocation(function(l){if(l&amp;&amp;l.hash&amp;&amp;PAGES[l.hash]&amp;&amp;l.hash!==current())go(l.hash,true)});google.script.history.setChangeHandler(function(ev){var h=ev&amp;&amp;ev.location&amp;&amp;ev.location.hash;go(PAGES[h]?h:&#x27;bread&#x27;,true)})}catch(_){}}
 function rsKey(el){return el.tagName+&#x27;.&#x27;+el.className+&#x27;|&#x27;+(el.getAttribute(&#x27;aria-label&#x27;)||&#x27;&#x27;)+&#x27;|&#x27;+(el.parentElement&amp;&amp;el.parentElement.className||&#x27;&#x27;)}
-function render(){if(mode===&#x27;db&#x27;)setTimeout(scheduleSave,0);syncOrders();
+function render(){if(mode===&#x27;db&#x27;){if(typeof omApply===&#x27;function&#x27;)omApply();setTimeout(scheduleSave,0)}syncOrders();
   var rsWin=window.scrollY,rsKeep={};page.querySelectorAll(&#x27;.drawer,.col-body,.modal,.panel&#x27;).forEach(function(el){if(el.scrollTop)rsKeep[rsKey(el)]=el.scrollTop});
   var p=current();page.innerHTML=PAGES[p]();page.classList.toggle(&#x27;wide&#x27;,p===&#x27;bread&#x27;||p===&#x27;calendar&#x27;);
-  document.querySelectorAll(&#x27;.nav-item&#x27;).forEach(function(a){if(a.dataset.p===p)a.setAttribute(&#x27;aria-current&#x27;,&#x27;page&#x27;);else a.removeAttribute(&#x27;aria-current&#x27;)});
+  document.querySelectorAll(&#x27;.nav-item,.tabbar a&#x27;).forEach(function(a){if(a.dataset.p===p)a.setAttribute(&#x27;aria-current&#x27;,&#x27;page&#x27;);else a.removeAttribute(&#x27;aria-current&#x27;)});
   page.querySelectorAll(&#x27;.drawer,.col-body,.modal,.panel&#x27;).forEach(function(el){var k=rsKey(el);if(rsKeep[k])el.scrollTop=rsKeep[k]});
   if(Math.abs(window.scrollY-rsWin)&gt;1)window.scrollTo(0,rsWin);
   popChanged(p);
@@ -3174,10 +3196,16 @@ var SRCS={shop:&#x27;店家&#x27;,resale:&#x27;收購&#x27;,group:&#x27;團購&#
 /* each source has its own colour: shop purple, resale teal, group-buy orange, custom ones get a stable hue */
 var SRC_COL={shop:&#x27;#7A3FC4&#x27;,resale:&#x27;#16968a&#x27;,group:&#x27;#e0761a&#x27;};
 function srcColor(k){if(!k)return &#x27;var(--line)&#x27;;if(SRC_COL[k])return SRC_COL[k];var l=(SOURCE[k]&amp;&amp;SOURCE[k].label)||k,h=0;for(var i=0;i&lt;l.length;i++)h=(h*31+l.charCodeAt(i))%360;return &#x27;hsl(&#x27;+h+&#x27; 55% 45%)&#x27;}
-function unitKind(it){return isLoaf(it)?&#x27;whole&#x27;:(it.cat===&#x27;slice&#x27;||cat(it.cat).unit===&#x27;片&#x27;)?&#x27;slice&#x27;:it.cat===&#x27;other&#x27;?&#x27;other&#x27;:&#x27;whole&#x27;}
-function unitsOf(it){var u=[],k=unitKind(it);if(k===&#x27;slice&#x27;){for(var i=0;i&lt;Math.round(it.qty);i++)u.push(&#x27;slice&#x27;);return u}
-  var w=Math.floor(it.qty+1e-9);for(var j=0;j&lt;w;j++)u.push(k);if(it.qty-w&gt;=0.49)u.push(&#x27;half&#x27;);return u}
-var UQ={whole:1,other:1,half:.5,slice:1};
+/* freezer icons follow the amount left (11/27): one icon per 顆 (sourdough: 8 片 = 1 顆); what is left of the last one
+   is drawn smaller — ¼ ½ ¾ (sourdough in steps of 2 片, never less than ¼ so it never disappears) */
+function unitKind(it){return it.cat===&#x27;other&#x27;?&#x27;other&#x27;:&#x27;whole&#x27;}
+function perUnit(it){return !isLoaf(it)&amp;&amp;(it.cat===&#x27;slice&#x27;||cat(it.cat).unit===&#x27;片&#x27;)?LOAF:1}
+function unitsOf(it){var k=unitKind(it),pu=perUnit(it),q=+it.qty||0,w=Math.floor(q/pu+1e-9),r=q-w*pu,u=[];
+  for(var j=0;j&lt;w;j++)u.push(k);
+  if(r&gt;1e-6){var f=pu===LOAF?Math.floor(r/2+1e-9)/4:Math.round(r*4)/4;if(f&lt;=0)f=.25;u.push(f&gt;=1?k:k+&#x27;:&#x27;+f)}
+  return u}
+function uq(it,kind){var pu=perUnit(it);if(String(kind).indexOf(&#x27;:&#x27;)&lt;0)return pu;var q=+it.qty||0;return Math.round((q-Math.floor(q/pu+1e-9)*pu)*100)/100}
+var FRAC_TXT={&#x27;0.25&#x27;:&#x27;¼&#x27;,&#x27;0.5&#x27;:&#x27;½&#x27;,&#x27;0.75&#x27;:&#x27;¾&#x27;};
 function catImg(c){return CATIMG[c]||CATIMG.plain}
 var BK={eng:null,cv:null,ctx:null,W:0,H:0,R:0,walls:[],home:null,img:{},col:{},colAt:0};
 function bkInit(){if(BK.eng||!window.Matter)return;var M=Matter;BK.eng=M.Engine.create();BK.eng.gravity.y=1.1;M.Runner.run(M.Runner.create(),BK.eng);
@@ -3193,8 +3221,7 @@ function bkSize(){var cv=BK.cv;if(!cv)return;var w=cv.parentElement.clientWidth;
     M.Composite.add(BK.eng.world,BK.walls);BK.W=w;BK.H=h;
     bkBodies().forEach(function(b){if(b.position.x&gt;w-BK.R)M.Body.setPosition(b,{x:w-BK.R,y:b.position.y-BK.R})})}}
 function bkMake(it,kind,x,y){var M=Matter,R=BK.R,o={restitution:.3,friction:.4,frictionAir:.012,density:.002},b;
-  if(kind===&#x27;whole&#x27;)b=M.Bodies.circle(x,y,R,o);else if(kind===&#x27;other&#x27;)b=M.Bodies.circle(x,y,R*.82,o);else if(kind===&#x27;half&#x27;)b=M.Bodies.circle(x,y,R*.74,o);
-  else b=M.Bodies.rectangle(x,y,R*2.1,R*1.35,Object.assign({},o,{chamfer:{radius:R*.4}}));
+  var kp=String(kind).split(&#x27;:&#x27;),fr=+kp[1]||1;b=M.Bodies.circle(x,y,(kp[0]===&#x27;other&#x27;?R*.82:R)*(fr&lt;1?.55+.45*fr:1),o);b.frac=fr;
   M.Body.setInertia(b,Infinity);b.iid=it.id;b.kind=kind;return b}
 function bkSpawn(it,kind,delay){setTimeout(function(){if(!BK.eng)return;var b=bkMake(it,kind,BK.R+Math.random()*Math.max(1,BK.W-2*BK.R),-BK.R*2-Math.random()*60);Matter.Composite.add(BK.eng.world,b)},delay||0)}
 function bkSync(){
@@ -3211,11 +3238,11 @@ function bkDot(c,x,y,r,fill,txt,ink){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=
   c.fillStyle=ink||&#x27;#fff&#x27;;c.font=&#x27;700 &#x27;+Math.round(r*1.15)+&#x27;px -apple-system,&quot;PingFang TC&quot;,&quot;Noto Sans TC&quot;,sans-serif&#x27;;c.textAlign=&#x27;center&#x27;;c.textBaseline=&#x27;middle&#x27;;c.fillText(txt,x,y+.5)}
 function bkOld(it){return it&amp;&amp;it.added&amp;&amp;(TODAY-parseD(it.added))/864e5&gt;=21}
 function bkDraw(c,b,dx,dy,now){
-  var it=byId(b.iid);if(!it)return;var x=b.position.x+dx,y=b.position.y+dy,R=BK.R,im=BK.img[it.cat]||BK.img.plain,w=b.kind===&#x27;slice&#x27;?R*2.3:b.circleRadius*2.25;
+  var it=byId(b.iid);if(!it)return;var x=b.position.x+dx,y=b.position.y+dy,R=BK.R,im=BK.img[it.cat]||BK.img.plain,w=b.circleRadius*2.25;
   if(b.glow&amp;&amp;b.glow&gt;now){c.beginPath();c.arc(x,y,w*.5+2,0,7);c.fillStyle=BK.col.em2;c.globalAlpha=.55;c.fill();c.globalAlpha=1}
   c.save();c.shadowColor=&#x27;rgba(60,30,0,.22)&#x27;;c.shadowBlur=6;c.shadowOffsetY=3;if(im&amp;&amp;im.complete&amp;&amp;im.naturalWidth)c.drawImage(im,x-w/2,y-w/2,w,w);c.restore();
   var br=Math.max(8,R*.27),bi=brandImg(it.brand);if(bi&amp;&amp;bi.complete&amp;&amp;bi.naturalWidth){var cx=x+w*.32,cy=y+w*.3;c.save();c.beginPath();c.arc(cx,cy,br,0,7);c.fillStyle=&#x27;#fff&#x27;;c.fill();c.clip();c.drawImage(bi,cx-br,cy-br,br*2,br*2);c.restore();c.beginPath();c.arc(cx,cy,br,0,7);c.lineWidth=1.5;c.strokeStyle=BK.col.sheet;c.stroke()}else bkDot(c,x+w*.32,y+w*.3,br,&#x27;hsl(&#x27;+brandHue(it.brand)+&#x27; 55% 50%)&#x27;,Array.from(it.brand)[0]);
-  if(b.kind===&#x27;half&#x27;)bkDot(c,x-w*.32,y-w*.3,br*.9,BK.col.em,&#x27;½&#x27;,BK.col.sheet);
+  if(b.frac&lt;1)bkDot(c,x-w*.32,y-w*.3,br*.9,BK.col.em,FRAC_TXT[String(b.frac)]||&#x27;½&#x27;,BK.col.sheet);
   if(bkOld(it))bkDot(c,x+w*.32,y-w*.3,br*.8,BK.col.warn,&#x27;!&#x27;);
 }
 function bkFrame(now){
@@ -3272,12 +3299,12 @@ function bkPutBack(bs){bs.forEach(function(b,i){Matter.Body.setPosition(b,{x:BK.
 function bkFx(x,y,emo){var f=document.createElement(&#x27;div&#x27;);f.className=&#x27;bk-pop e&#x27;;f.textContent=emo;f.style.left=x+&#x27;px&#x27;;f.style.top=y+&#x27;px&#x27;;document.body.appendChild(f);setTimeout(function(){f.remove()},800);if(!reduceMotion)crumbs(x,y)}
 function bkDo(a,bs,x,y){var it0=byId(bs[0].iid);
     if(a===&#x27;eat&#x27;&amp;&amp;it0.cat===&#x27;slice&#x27;){bkPutBack(bs);eatPanel(it0);return}
-    if(a===&#x27;eat&#x27;){if(bs.length&gt;1)bkPutBack(bs.slice(1));var q=UQ[bs[0].kind];snap(&#x27;吃掉 &#x27;+it0.name);it0.qty=Math.max(0,Math.round((it0.qty-q)*10)/10);
+    if(a===&#x27;eat&#x27;){if(bs.length&gt;1)bkPutBack(bs.slice(1));var q=uq(it0,bs[0].kind);snap(&#x27;吃掉 &#x27;+it0.name);it0.qty=Math.max(0,Math.round((it0.qty-q)*10)/10);
       eaten.unshift({d:md(TODAY),n:it0.name,b:it0.brand,per:q,id:it0.id});if(it0.qty&lt;=0)it0.status=&#x27;done&#x27;;render();bkFx(x,y,&#x27;😋&#x27;);
       if(it0.status===&#x27;done&#x27;)afterEat(it0);else{toast(&#x27;😋 吃了 &#x27;+it0.name+&#x27;，順手記一下心得&#x27;,true);setTimeout(function(){reviewSheet(0)},700)}return}
-    if(a===&#x27;gift&#x27;){snap(&#x27;送出 &#x27;+it0.brand);bs.forEach(function(b){var it=byId(b.iid),q=UQ[b.kind];it.qty=Math.max(0,Math.round((it.qty-q)*10)/10);eaten.unshift({d:md(TODAY),n:it.name,b:it.brand,per:q,id:it.id,gift:true});if(it.qty&lt;=0)it.status=&#x27;done&#x27;});
+    if(a===&#x27;gift&#x27;){snap(&#x27;送出 &#x27;+it0.brand);bs.forEach(function(b){var it=byId(b.iid),q=uq(it,b.kind);it.qty=Math.max(0,Math.round((it.qty-q)*10)/10);eaten.unshift({d:md(TODAY),n:it.name,b:it.brand,per:q,id:it.id,gift:true});if(it.qty&lt;=0)it.status=&#x27;done&#x27;});
       render();bkFx(x,y,&#x27;🎁&#x27;);toast(&#x27;🎁 送出 &#x27;+bs.length+&#x27; 個 &#x27;+it0.brand,true);return}
-    if(a===&#x27;move&#x27;){var to=HOMES[1-HOMES.indexOf(here)];snap(&#x27;移到&#x27;+to);bs.forEach(function(b,i){var it=byId(b.iid),q=UQ[b.kind];
+    if(a===&#x27;move&#x27;){var to=HOMES[1-HOMES.indexOf(here)];snap(&#x27;移到&#x27;+to);bs.forEach(function(b,i){var it=byId(b.iid),q=uq(it,b.kind);
         var dest=items.find(function(x){return x.status===&#x27;fridge&#x27;&amp;&amp;x.home===to&amp;&amp;x.name===it.name&amp;&amp;x.brand===it.brand});
         if(!dest){dest=JSON.parse(JSON.stringify(it));dest.id=&#x27;m&#x27;+Date.now().toString(36)+i;dest.qty=0;dest.home=to;items.push(dest)}
         dest.qty=Math.round((dest.qty+q)*10)/10;it.qty=Math.max(0,Math.round((it.qty-q)*10)/10);if(it.qty&lt;=0)items.splice(items.indexOf(it),1)});
@@ -3292,12 +3319,12 @@ function bkEnd(x,y){
 }
 /* --- order cards --- */
 function ocardHTML(o,list,st){
-  var minis=&#x27;&#x27;,cnt=0;list.forEach(function(it){unitsOf(it).forEach(function(k){if(cnt++&lt;14)minis+=&#x27;&lt;img class=&quot;oc-mini&#x27;+(k===&#x27;half&#x27;?&#x27; half&#x27;:&#x27;&#x27;)+&#x27;&quot; src=&quot;&#x27;+catImg(it.cat)+&#x27;&quot; alt=&quot;&quot;&gt;&#x27;})});if(cnt&gt;14)minis+=&#x27;&lt;span class=&quot;oc-more&quot;&gt;+&#x27;+(cnt-14)+&#x27;&lt;/span&gt;&#x27;;
+  var minis=&#x27;&#x27;,cnt=0;list.forEach(function(it){unitsOf(it).forEach(function(k){if(cnt++&lt;14)minis+=&#x27;&lt;img class=&quot;oc-mini&#x27;+(k.indexOf(&#x27;:&#x27;)&gt;0?&#x27; half&#x27;:&#x27;&#x27;)+&#x27;&quot; src=&quot;&#x27;+catImg(it.cat)+&#x27;&quot; alt=&quot;&quot;&gt;&#x27;})});if(cnt&gt;14)minis+=&#x27;&lt;span class=&quot;oc-more&quot;&gt;+&#x27;+(cnt-14)+&#x27;&lt;/span&gt;&#x27;;
   var bs={};list.forEach(function(it){bs[it.brand]=1});
   var bl=o.source===&#x27;shop&#x27;&amp;&amp;brandLogoSrc(o.seller||Object.keys(bs)[0]||&#x27;&#x27;);var logo=bl?&#x27;&lt;span class=&quot;oc-logo&quot;&gt;&lt;img class=&quot;oc-blogo&quot; src=&quot;&#x27;+esc(bl)+&#x27;&quot; alt=&quot;&quot;&gt;&lt;/span&gt;&#x27;:o.platform&amp;&amp;PLAT[o.platform]?&#x27;&lt;span class=&quot;oc-logo&quot; title=&quot;&#x27;+o.platform+&#x27;&quot;&gt;&#x27;+PLAT[o.platform].svg+&#x27;&lt;/span&gt;&#x27;:&#x27;&lt;span class=&quot;oc-logo e&quot;&gt;&#x27;+(SOURCE[o.source]||SOURCE[&#x27;&#x27;]).emoji+&#x27;&lt;/span&gt;&#x27;;
   var name=esc(o.seller||Object.keys(bs).join(&#x27;、&#x27;)||&#x27;未命名訂單&#x27;);
   var tag=o.source?&#x27;&lt;span class=&quot;oc-tag&quot; style=&quot;--sc:&#x27;+srcColor(o.source)+&#x27;&quot;&gt;&lt;span class=&quot;l&quot;&gt;&#x27;+esc(srcLabel(o.source))+&#x27;&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;&#x27;+esc(SRCS[o.source]||srcLabel(o.source))+&#x27;&lt;/span&gt;&lt;/span&gt;&#x27;:&#x27;&lt;span class=&quot;oc-tag unset&quot;&gt;未填來源&lt;/span&gt;&#x27;;
-  var meta=st.id===&#x27;making&#x27;&amp;&amp;o.sentOn&amp;&amp;!meetup(o)?&#x27;&lt;span class=&quot;oc-meta go&quot;&gt;🚚 &#x27;+md(parseD(o.sentOn))+&#x27; 已寄出&lt;/span&gt;&#x27;:st.id===&#x27;making&#x27;?(o.date?(meetup(o)?&#x27;&lt;span class=&quot;oc-meta&#x27;+(parseD(o.date)&lt;=TODAY?&#x27; go&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+meetLabel(o)+&#x27;&lt;/span&gt;&#x27;:shipped(o)?&#x27;&lt;span class=&quot;oc-meta go&quot;&gt;🚚 運送中&lt;/span&gt;&#x27;:&#x27;&lt;span class=&quot;oc-meta&quot;&gt;&#x27;+md(parseD(o.date))+&#x27; 出貨&lt;/span&gt;&#x27;):&#x27;&lt;span class=&quot;oc-meta&quot;&gt;出貨日未填&lt;/span&gt;&#x27;):o.pickup===&#x27;面交&#x27;?&#x27;&lt;span class=&quot;oc-meta go&quot;&gt;🤝 &#x27;+(o.date?md(parseD(o.date))+&#x27; 面交&#x27;:&#x27;面交日未填&#x27;)+&#x27;&lt;/span&gt;&#x27;:&#x27;&lt;span class=&quot;oc-meta go&quot;&gt;&#x27;+(PICKUP[o.pickup]||&#x27;&#x27;)+&#x27; &#x27;+esc(o.pickup||&#x27;&#x27;)+&#x27;取件&lt;/span&gt;&#x27;;
+  var meta=st.id===&#x27;making&#x27;&amp;&amp;o.sentOn&amp;&amp;!meetup(o)?&#x27;&lt;span class=&quot;oc-meta go&quot;&gt;🚚 &#x27;+md(parseD(o.sentOn))+&#x27; 已寄出&lt;/span&gt;&#x27;:st.id===&#x27;making&#x27;?(o.date?(meetup(o)?&#x27;&lt;span class=&quot;oc-meta&#x27;+(parseD(o.date)&lt;=TODAY?&#x27; go&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+meetLabel(o)+&#x27;&lt;/span&gt;&#x27;:shipped(o)?&#x27;&lt;span class=&quot;oc-meta go&quot;&gt;🚚 運送中&lt;/span&gt;&#x27;:&#x27;&lt;span class=&quot;oc-meta&quot;&gt;&#x27;+md(parseD(o.date))+&#x27; 出貨&lt;/span&gt;&#x27;):&#x27;&lt;span class=&quot;oc-meta&quot;&gt;出貨日未填&lt;/span&gt;&#x27;):o.due?&#x27;&lt;span class=&quot;oc-meta go&quot;&gt;⏰ &#x27;+md(parseD(o.due))+&#x27; 前取件&lt;/span&gt;&#x27;:o.pickup===&#x27;面交&#x27;?&#x27;&lt;span class=&quot;oc-meta go&quot;&gt;🤝 &#x27;+(o.date?md(parseD(o.date))+&#x27; 面交&#x27;:&#x27;面交日未填&#x27;)+&#x27;&lt;/span&gt;&#x27;:&#x27;&lt;span class=&quot;oc-meta go&quot;&gt;&#x27;+(PICKUP[o.pickup]||&#x27;&#x27;)+&#x27; &#x27;+esc(o.pickup||&#x27;&#x27;)+&#x27;取件&lt;/span&gt;&#x27;;
   if(oedit===o.id)return oeditHTML(o,list,st);
   var open=oexp[o.id],acts=open?&#x27;&lt;div class=&quot;oc-acts&quot;&gt;&#x27;+oValid(st.id).map(function(to){return &#x27;&lt;button type=&quot;button&quot; class=&quot;mini&quot; data-omv=&quot;&#x27;+o.id+&#x27;|&#x27;+st.id+&#x27;|&#x27;+to+&#x27;&quot;&gt;&#x27;+(to===&#x27;shipping&#x27;?&#x27;📦 到店了&#x27;:to===&#x27;fridge&#x27;?&#x27;🧊 放進&#x27;+here+&#x27;冷凍庫&#x27;:&#x27;↩ 移回製作中&#x27;)+&#x27;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;,rows=open?&#x27;&lt;div class=&quot;oc-items&quot;&gt;&#x27;+list.map(function(it){var c=cat(it.cat);return &#x27;&lt;button type=&quot;button&quot; class=&quot;oc-it&quot; data-oit=&quot;&#x27;+it.id+&#x27;&quot;&gt;&lt;img src=&quot;&#x27;+catImg(it.cat)+&#x27;&quot; alt=&quot;&quot;&gt;&lt;span class=&quot;nm&quot;&gt;&#x27;+esc(it.name)+&#x27;&lt;/span&gt;&lt;span class=&quot;q&quot;&gt;&#x27;+fmt(it.qty)+&#x27; &#x27;+iu(it)+&#x27;&lt;/span&gt;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;;rows=(open?omDetail(o):&#x27;&#x27;)+rows+acts;
   return &#x27;&lt;div class=&quot;ocard&#x27;+(open?&#x27; open&#x27;:&#x27;&#x27;)+&#x27;&quot; style=&quot;--sc:&#x27;+srcColor(o.source)+&#x27;&quot; data-oc=&quot;&#x27;+o.id+&#x27;&quot; data-ost=&quot;&#x27;+st.id+&#x27;&quot; tabindex=&quot;0&quot; role=&quot;button&quot; aria-expanded=&quot;&#x27;+!!open+&#x27;&quot; aria-label=&quot;&#x27;+name+&#x27;，拖到下一欄，點一下看品項&quot;&gt;&lt;div class=&quot;oc-top&quot;&gt;&#x27;+logo+&#x27;&lt;span class=&quot;oc-name&quot;&gt;&#x27;+name+&#x27;&lt;/span&gt;&#x27;+(o.ono||o.mail?&#x27;&lt;span class=&quot;om-chip&quot;&gt;✉ 已連信&lt;/span&gt;&#x27;:&#x27;&#x27;)+tag+&#x27;&lt;button type=&quot;button&quot; class=&quot;oc-edit&quot; data-oedit=&quot;&#x27;+o.id+&#x27;&quot; aria-label=&quot;修改這筆訂單&quot; title=&quot;修改&quot;&gt;✎&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;oc-bot&quot;&gt;&lt;span class=&quot;oc-minis&quot;&gt;&#x27;+minis+&#x27;&lt;/span&gt;&#x27;+meta+&#x27;&lt;/div&gt;&#x27;+rows+&#x27;&lt;/div&gt;&#x27;;
@@ -3532,7 +3559,10 @@ function omCleanName(n){return n.replace(/^\d{1,2}\/\d{1,2}出貨\S*\s*/,&#x27;&
 function omIsBread(n){return !/紙箱|提袋|包裝|運費|保冷|袋子|加購/.test(n)}
 /* shipping mails fill in 寄出日 and 交貨便單號 on the order they belong to */
 var omDone=null;
-function omApply(){if(omDone===OM)return;omDone=OM;OM.forEach(function(m){if(m.kind!==&#x27;ship&#x27;||!m.ono)return;Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(o.ono===m.ono&amp;&amp;!o.track){o.track=m.track;o.sentOn=m.sent}})})}
+/* shipping mails fill in 寄出日 / 交貨便單號; 已送達 mails move the order to 待取貨 with the pick-up deadline */
+function omApply(){if(omDone===OM)return;omDone=OM;OM.forEach(function(m){if(!m.ono||(m.kind!==&#x27;ship&#x27;&amp;&amp;m.kind!==&#x27;arrive&#x27;))return;Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(o.ono!==m.ono)return;
+  if(m.kind===&#x27;ship&#x27;&amp;&amp;!o.track){o.track=m.track;o.sentOn=m.sent}
+  if(m.kind===&#x27;arrive&#x27;&amp;&amp;!o.code){o.code=m.code;o.due=m.due;if(!o.arrived){o.arrived=true;o.arrivedOn=m.arr||isoD(TODAY);items.forEach(function(it){if(it.order===o.id&amp;&amp;it.status===&#x27;making&#x27;)it.status=&#x27;shipping&#x27;})}}})})}
 function omSet(m,st){m.st=st;if(window.google&amp;&amp;google.script&amp;&amp;google.script.run)google.script.run.withFailureHandler(function(){toast(&#x27;訂單信狀態沒存到，等一下再試&#x27;)}).setOrderMail(m.id+&#x27;|&#x27;+st)}
 function omLink(o,m){o.ono=m.ono;o.mail=m.link;o.url=m.url;o.total=m.total;o.store=m.store;if(!(+o.fee)&amp;&amp;m.fee)o.fee=m.fee;if(!o.source)o.source=&#x27;shop&#x27;;if(!o.seller)o.seller=omBrand(m);omDone=null;omApply()}
 function omStrip(){omApply();
@@ -3554,7 +3584,7 @@ function omDetail(o){if(!(o.ono||o.mail||o.url))return &#x27;&#x27;;
   function step(on,now,t){return &#x27;&lt;div class=&quot;&#x27;+(on?&#x27;on&#x27;:now?&#x27;now&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;span&gt;&#x27;+t+&#x27;&lt;/span&gt;&lt;/div&gt;&#x27;}
   var eta=sent?md(addDays(parseD(sent),2))+&#x27;–&#x27;+md(addDays(parseD(sent),4)):&#x27;寄出後 2–3 天&#x27;;
   var tr=meetup(o)?&#x27;&#x27;:&#x27;&lt;div class=&quot;om-tr&quot;&gt;&#x27;+step(!!od||!!o.ono,false,&#x27;訂單成立&lt;br&gt;&#x27;+(od?md(parseD(od)):&#x27;—&#x27;))+step(!!sent,!sent,&#x27;賣家寄出&lt;br&gt;&#x27;+(sent?md(parseD(sent)):&#x27;等寄出&#x27;))+step(!!arr,!!sent&amp;&amp;!arr,arr?&#x27;已到店&lt;br&gt;&#x27;+(o.arrivedOn?md(parseD(o.arrivedOn)):&#x27;&#x27;):&#x27;預計到店&lt;br&gt;&#x27;+eta)+step(false,!!arr,&#x27;取件&lt;br&gt;到店 4 天內&#x27;)+&#x27;&lt;/div&gt;&#x27;;
-  var kv=&#x27;&lt;dl class=&quot;om-kv&quot;&gt;&#x27;+(o.ono?&#x27;&lt;dt&gt;訂單編號&lt;/dt&gt;&lt;dd&gt;&#x27;+esc(o.ono)+&#x27;&lt;/dd&gt;&#x27;:&#x27;&#x27;)+(o.track?&#x27;&lt;dt&gt;交貨便單號&lt;/dt&gt;&lt;dd&gt;&#x27;+esc(o.track)+&#x27;&lt;/dd&gt;&#x27;:&#x27;&#x27;)+(o.store?&#x27;&lt;dt&gt;取貨&lt;/dt&gt;&lt;dd&gt;7-11 &#x27;+esc(o.store)+&#x27;&lt;/dd&gt;&#x27;:&#x27;&#x27;)+(+o.total?&#x27;&lt;dt&gt;&#x27;+(src&amp;&amp;/取貨付款/.test(src.pay)?&#x27;到店要付&#x27;:&#x27;總額&#x27;)+&#x27;&lt;/dt&gt;&lt;dd&gt;$&#x27;+o.total+&#x27;&lt;/dd&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/dl&gt;&#x27;;
+  var kv=&#x27;&lt;dl class=&quot;om-kv&quot;&gt;&#x27;+(o.ono?&#x27;&lt;dt&gt;訂單編號&lt;/dt&gt;&lt;dd&gt;&#x27;+esc(o.ono)+&#x27;&lt;/dd&gt;&#x27;:&#x27;&#x27;)+(o.track?&#x27;&lt;dt&gt;交貨便單號&lt;/dt&gt;&lt;dd&gt;&#x27;+esc(o.track)+&#x27;&lt;/dd&gt;&#x27;:&#x27;&#x27;)+(o.due?&#x27;&lt;dt&gt;取件期限&lt;/dt&gt;&lt;dd&gt;&#x27;+md(parseD(o.due))+&#x27; 前&lt;/dd&gt;&#x27;:&#x27;&#x27;)+(o.code?&#x27;&lt;dt&gt;取貨代碼&lt;/dt&gt;&lt;dd&gt;&#x27;+esc(o.code)+&#x27;&lt;/dd&gt;&#x27;:&#x27;&#x27;)+(o.store?&#x27;&lt;dt&gt;取貨&lt;/dt&gt;&lt;dd&gt;7-11 &#x27;+esc(o.store)+&#x27;&lt;/dd&gt;&#x27;:&#x27;&#x27;)+(+o.total?&#x27;&lt;dt&gt;&#x27;+(src&amp;&amp;/取貨付款/.test(src.pay)?&#x27;到店要付&#x27;:&#x27;總額&#x27;)+&#x27;&lt;/dt&gt;&lt;dd&gt;$&#x27;+o.total+&#x27;&lt;/dd&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/dl&gt;&#x27;;
   var ln=&#x27;&lt;div class=&quot;om-l&quot;&gt;&#x27;+(o.mail?&#x27;&lt;a href=&quot;&#x27;+esc(o.mail)+&#x27;&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;✉ 看原信 ↗&lt;/a&gt;&#x27;:&#x27;&#x27;)+(o.url?&#x27;&lt;a href=&quot;&#x27;+esc(o.url)+&#x27;&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;🛒 賣貨便訂單 ↗&lt;/a&gt;&#x27;:&#x27;&#x27;)+(o.track?&#x27;&lt;a href=&quot;&#x27;+TRACK_URL+&#x27;&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; data-cp=&quot;&#x27;+esc(o.track)+&#x27;&quot;&gt;🔍 查貨態（複製單號）&lt;/a&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;;
   return &#x27;&lt;div class=&quot;om-det&quot;&gt;&#x27;+tr+kv+ln+&#x27;&lt;/div&gt;&#x27;}
 document.addEventListener(&#x27;click&#x27;,function(e){var t=e.target.closest&amp;&amp;e.target.closest(&#x27;[data-cp]&#x27;);if(!t)return;var v=t.dataset.cp;

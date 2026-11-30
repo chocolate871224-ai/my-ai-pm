@@ -6,7 +6,7 @@
 var SHEETS = {items: '品項', orders: '訂單', eaten: '吃掉紀錄', cats: '分類', sources: '來源', brands: '品牌'};
 var COLS = {
   items:   [['id','id'],['name','品名'],['brand','店家'],['qty','剩幾顆'],['cat','分類'],['guess','分類是猜的'],['status','階段'],['order','訂單'],['home','放哪個冷凍庫'],['price','單價'],['added','放進冷凍庫日'],['unit','單位']],
-  orders:  [['id','id'],['source','來源'],['seller','賣家'],['date','出貨日'],['pickup','取貨方式'],['plan','預計放'],['arrived','已到店'],['arrivedOn','到店日'],['platform','平台'],['fee','運費'],['ono','訂單編號'],['track','交貨便單號'],['sentOn','寄出日'],['total','總額'],['store','取貨門市'],['mail','原信'],['url','訂單連結']],
+  orders:  [['id','id'],['source','來源'],['seller','賣家'],['date','出貨日'],['pickup','取貨方式'],['plan','預計放'],['arrived','已到店'],['arrivedOn','到店日'],['platform','平台'],['fee','運費'],['ono','訂單編號'],['track','交貨便單號'],['sentOn','寄出日'],['total','總額'],['store','取貨門市'],['mail','原信'],['url','訂單連結'],['due','取件期限'],['code','取貨代碼']],
   eaten:   [['d','日期'],['n','品名'],['b','店家'],['per','吃了多少'],['id','品項id'],['r','星等'],['note','心得'],['gift','送出'],['rebuy','回購'],['cat','分類'],['photo','照片']],
   cats:    [['id','id'],['label','名稱'],['emoji','emoji'],['color','顏色'],['per','一天的量'],['unit','單位']],
   sources: [['id','id'],['label','名稱'],['emoji','emoji']],
@@ -188,7 +188,7 @@ function allowStatus_() {
 }
 
 /* checking every tab and header costs a few seconds, so it runs at most once every 6 hours per schema version */
-var SCHEMA_V = 'v13';
+var SCHEMA_V = 'v14';
 function ensureSheets_(force) {
   var cache = CacheService.getScriptCache();
   if (!force && cache.get('sheetsOk') === SCHEMA_V) return;
@@ -559,7 +559,8 @@ function setupDesk() {
  * ===================================================================== */
 SHEETS.omails = '訂單信';
 COLS.omails = [['id','id'],['kind','類型'],['d','日期'],['shop','賣場'],['ono','訂單編號'],['items','品項'],['fee','運費'],['total','總額'],
-  ['store','取貨門市'],['pay','付款'],['track','交貨便單號'],['sent','寄出日'],['link','原信'],['url','訂單連結'],['st','狀態']];
+  ['store','取貨門市'],['pay','付款'],['track','交貨便單號'],['sent','寄出日'],['link','原信'],['url','訂單連結'],['st','狀態'],
+  ['arr','到店日'],['due','取件期限'],['code','取貨代碼']];
 NUM.total = 1;
 
 var OM_KEEP = 80;
@@ -569,11 +570,11 @@ function omIso_(s) { var m = /(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/.exec(s || '')
 
 /* one 7-11 賣貨便 mail -> a row, or null when it is not an order mail */
 function omParseMyship_(subj, text, html) {
-  var kind = /訂單成立/.test(subj) ? 'order' : /寄貨|出貨/.test(subj) ? 'ship' : /取消/.test(subj) ? 'cancel' : /到店|取貨/.test(subj) ? 'arrive' : '';
+  var kind = /訂單成立/.test(subj) ? 'order' : /寄貨|出貨/.test(subj) ? 'ship' : /取消/.test(subj) ? 'cancel' : /送達|到店|取貨/.test(subj) ? 'arrive' : '';
   if (!kind) return null;
   var g = function (re) { var m = re.exec(text); return m ? m[1].trim() : ''; };
   var r = {kind: kind, shop: g(/《([^》]+)》/) || g(/在\s*(.+?)\s*購物/) || g(/賣場名稱[:：]\s*(.+)/) || g(/[:：]\s*(\S+)\s*取消訂單詳情/),
-    ono: g(/訂單編號[:：]\s*([A-Z]{2}\d{6,})/), d: omIso_(g(/訂單日期[:：]\s*(\S+)/)), items: '', fee: 0, total: 0, store: '', pay: '', track: '', sent: '', url: ''};
+    ono: g(/訂單編號[:：]\s*([A-Z]{2}\d{6,})/) || ((/([A-Z]{2}\d{10,})/.exec(subj + ' ' + text) || [])[1] || ''), d: omIso_(g(/訂單日期[:：]\s*(\S+)/)), items: '', fee: 0, total: 0, store: '', pay: '', track: '', sent: '', url: '', arr: '', due: '', code: ''};
   if (kind === 'order') {
     /* the item table may come as one row per line or one cell per line: flatten it, then read name $price qty $subtotal */
     var list = [], a = text.indexOf('商品名稱'), b = text.indexOf('商品總額'), m, re = /\s*(.+?)\s+\$\s*([\d,]+)\s+(\d+)\s+\$\s*([\d,]+)/g;
@@ -586,6 +587,13 @@ function omParseMyship_(subj, text, html) {
     r.pay = g(/付款方式[:：]\s*(\S+)/);
   }
   if (kind === 'ship') { r.track = g(/交貨便單號[:：]\s*([A-Z0-9]+)/); r.sent = omIso_(g(/已於\s*(\d{4}\/\d{1,2}\/\d{1,2})\s*安排出貨/)); }
+  /* 已送達: 11/30 mail says 已在2026-11-30 送達。(取貨代碼：J02651589942) … 請您於2026-12-02 前至7-ELEVEN 保健完成取件 */
+  if (kind === 'arrive') {
+    r.arr = omIso_(g(/已在\s*(\d{4}[\/-]\d{1,2}[\/-]\d{1,2})\s*送達/)) || omIso_(g(/(\d{4}[\/-]\d{1,2}[\/-]\d{1,2})\s*(?:送達|到店)/));
+    r.due = omIso_(g(/於\s*(\d{4}[\/-]\d{1,2}[\/-]\d{1,2})\s*前/));
+    r.code = g(/取貨代碼[:：]\s*([A-Z0-9]+)/);
+    r.store = g(/7-ELEVEN\s*(\S+?)\s*完成取件/) || g(/(\S+門市)/);
+  }
   if (kind === 'cancel') r.ono = r.ono || g(/取消單號[:：]\s*([A-Z]{2}\d+)/);
   var u = /href="(https?:\/\/[^"]*myship[^"]*)"/i.exec(html || '');
   if (u) r.url = u[1].replace(/&amp;/g, '&');
@@ -621,7 +629,7 @@ function scanOrders() {
     if (brands.length) GmailApp.search('newer_than:45d -from:sp88.com subject:(訂單 OR 訂購 OR order)', 0, 30).forEach(function (th) {
       th.getMessages().forEach(function (msg) {
         var who = msg.getFrom() + ' ' + msg.getSubject(), b = brands.filter(function (n) { return who.indexOf(n) >= 0; })[0];
-        if (b) add(msg, th, {kind: 'order', shop: b, ono: '', items: '', fee: 0, total: 0, store: '', pay: '', track: '', sent: '', url: ''});
+        if (b) add(msg, th, {kind: 'order', shop: b, ono: '', items: '', fee: 0, total: 0, store: '', pay: '', track: '', sent: '', url: '', arr: '', due: '', code: ''});
       });
     });
     out.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
