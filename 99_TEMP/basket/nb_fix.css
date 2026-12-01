@@ -1,0 +1,16 @@
+/* 12/2 心得筆記本 fixes */
+.nb-pick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 14px 14px;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--em2,#A7A9F7) 16%,var(--sheet));font-size:13px}
+.nb-pick span{grid-column:1/-1;color:var(--ink);font-weight:600;height:22px;display:flex;align-items:center}
+.nb-pick button{height:32px;padding:0 8px;border-radius:999px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;font-size:13px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.nb-pick button .nb-pi{grid-column:auto;height:auto;font-weight:400;display:inline-flex;width:18px;height:18px;margin-right:5px}
+.nb-pick button .nb-pi img,.nb-pick button .nb-pi svg{width:18px;height:18px}
+.nb-pick button:hover{border-color:var(--em2-line,#8689EE)}
+.nb-rb{height:20px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:600;line-height:1;display:inline-flex;align-items:center;white-space:nowrap;margin-left:auto;order:9}
+.nb-rb.rb-y{background:#e3f4e8;color:#24703f}
+.nb-rb.rb-m{background:#fdf1d8;color:#8a5a00}
+.nb-rb.rb-n{background:#eceef0;color:#5f6670}
+.rv-cats .nb-pi{display:inline-flex;width:18px;height:18px;margin-right:5px}
+.rv-cats .nb-pi img,.rv-cats .nb-pi svg{width:18px;height:18px}
+.rv-rb{margin-top:6px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rv-rb h3{margin:0}
+.rv-rb .rv-cats button{min-width:64px;height:32px;justify-content:center}

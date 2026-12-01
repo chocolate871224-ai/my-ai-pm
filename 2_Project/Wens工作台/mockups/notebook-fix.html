@@ -1,0 +1,107 @@
+<title>貝果心得 三個修正</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap">
+<style>
+/* Layout: phone-first. Each change = one short line + 改前/改後 phone screenshots side by side (stacked when the screen is narrow) */
+:root{
+  --canvas:#f3f4f1; --sheet:#ffffff; --ink:#1d1b22; --muted:#6b6874; --line:#e3e1e8;
+  --em:#7A3FC4; --hl:#D4F53C; --hl-ink:#1d1b22;
+  --bad:#b4442f; --bad-soft:#fbeae6; --good:#24703f; --good-soft:#e3f4e8;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"Noto Color Emoji","PingFang TC","Noto Sans TC",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --canvas:#16151a; --sheet:#211f27; --ink:#efedf3; --muted:#a9a5b3; --line:#34313c;
+  --em:#b48bf0; --bad:#f0907c; --bad-soft:#3a2420; --good:#7fd39a; --good-soft:#1d3326; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --canvas:#16151a; --sheet:#211f27; --ink:#efedf3; --muted:#a9a5b3; --line:#34313c;
+  --em:#b48bf0; --bad:#f0907c; --bad-soft:#3a2420; --good:#7fd39a; --good-soft:#1d3326; color-scheme:dark}
+body{background:var(--canvas);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:36px}
+header{display:flex;flex-direction:column;gap:8px}
+header h1{font-size:24px;line-height:1.3;margin:0;text-wrap:balance}
+header p{margin:0;color:var(--muted)}
+.note{align-self:flex-start;display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;background:var(--hl);color:var(--hl-ink);font-size:13px;font-weight:600}
+section{display:flex;flex-direction:column;gap:12px}
+h2{margin:0;font-size:18px;display:flex;align-items:center;gap:10px}
+h2 .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--em);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}
+.lines{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:2px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,330px));gap:20px;justify-content:start}
+.one{display:grid;grid-template-columns:minmax(0,330px)}
+figure{margin:0;min-width:0;display:flex;flex-direction:column;gap:8px}
+.tag{align-self:flex-start;display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:700}
+.tag.b{background:var(--bad-soft);color:var(--bad)}
+.tag.a{background:var(--good-soft);color:var(--good)}
+figure img{display:block;width:100%;height:auto;border-radius:18px;border:1px solid var(--line);background:#fff}
+@media (max-width:560px){.pair{grid-template-columns:minmax(0,1fr)}.one{grid-template-columns:minmax(0,1fr)}}
+.sw{display:none}
+@media (max-width:560px){
+  .sw{display:inline-flex;align-self:flex-start;background:var(--sheet);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+  .sw button{height:32px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--muted);font:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;cursor:pointer}
+  .sw button[aria-pressed="true"]{background:var(--em);color:#fff}
+  .pair .tag{display:none}
+  .pair[data-show="a"] figure.fb,.pair[data-show="b"] figure.fa{display:none}
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>貝果頁＋底部導覽：四個改法</h1>
+    <p>用您真實的資料在預覽版裡點過後截的。手機上可以切換「現在｜改後」。</p>
+    <span class="note">正式網頁還沒動，您說 OK 才上線</span>
+  </header>
+
+  <section>
+    <h2><span class="n">1</span>心得清單：拿掉框線，留出空間</h2>
+    <ul class="lines">
+      <li>分類只剩一行淡淡的小標題，每篇之間用留白分開，不再框裡套框。</li>
+      <li>排序從下拉選單改成「最近吃的｜評分高」切換鈕。</li>
+    </ul>
+    <div class="sw" role="group" aria-label="切換現在和改後"><button type="button" data-sw="b" aria-pressed="false">現在</button><button type="button" data-sw="a" aria-pressed="true">改後</button></div>
+    <div class="pair" data-show="a">
+      <figure class="fb"><span class="tag b">現在</span><img src="shots/p-b1.png" alt="現在：冷凍庫按鈕、四排控制列、每類一個大框"></figure>
+      <figure class="fa"><span class="tag a">改後</span><img src="shots/q-list.png" alt="改後：沒有框線，分類是淡色小標題，排序是切換鈕"></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span>心得視窗：從底部浮起來的面板</h2>
+    <ul class="lines">
+      <li>從下方滑上來，四邊留空、圓角，上面看得到原本的頁面，不滿版。</li>
+      <li>高度跟著內容，「儲存」一直在面板底部。</li>
+    </ul>
+    <div class="sw" role="group" aria-label="切換現在和改後"><button type="button" data-sw="b" aria-pressed="false">現在</button><button type="button" data-sw="a" aria-pressed="true">改後</button></div>
+    <div class="pair" data-show="a">
+      <figure class="fb"><span class="tag b">現在</span><img src="shots/p-b2.png" alt="現在：幾乎滿版的視窗"></figure>
+      <figure class="fa"><span class="tag a">改後</span><img src="shots/q-sheet.png" alt="改後：浮在下方的底部面板，上方露出原本頁面"></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span>品牌選單：換成網頁自己的清單</h2>
+    <ul class="lines">
+      <li>不再跳出瀏覽器的大片白色清單，夜晚模式也是深色，每個品牌有圖。</li>
+      <li>打字會篩選，沒有的品牌可以直接新增；</li>
+      <li>店名裡夾帶的網址：存進來時就清掉，舊資料打開時自動清乾淨。</li>
+    </ul>
+    <div class="one">
+      <figure class="fa"><span class="tag a">改後（電腦・夜晚模式）</span><img src="shots/q-brand.png" alt="改後：深色的品牌清單，每列有品牌圖，目前的品牌反白"></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">4</span>底部導覽：不再蓋住內容（每一頁）</h2>
+    <ul class="lines">
+      <li>浮動膠囊的設計不變，每一頁底部預留它的位置。</li>
+      <li>捲到底，最後一項（像「已完成 2」）會停在膠囊上方，不會被蓋住。</li>
+    </ul>
+    <div class="sw" role="group" aria-label="切換現在和改後"><button type="button" data-sw="b" aria-pressed="false">現在</button><button type="button" data-sw="a" aria-pressed="true">改後</button></div>
+    <div class="pair" data-show="a">
+      <figure class="fb"><span class="tag b">現在</span><img src="shots/t-before.png" alt="現在：待辦捲到底，「已完成 2」被浮動導覽列蓋住"></figure>
+      <figure class="fa"><span class="tag a">改後</span><img src="shots/t-after.png" alt="改後：浮動膠囊不變，「已完成 2」停在膠囊上方"></figure>
+    </div>
+  </section>
+</div>
+<script>
+document.addEventListener('click',function(e){var b=e.target.closest('[data-sw]');if(!b)return;var sec=b.closest('section'),p=sec.querySelector('.pair');p.dataset.show=b.dataset.sw;sec.querySelectorAll('[data-sw]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))})});
+</script>

@@ -1,0 +1,9 @@
+/* 12/2 brand picker */
+.bp{position:fixed;z-index:90;overflow-y:auto;background:var(--sheet);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:2px}
+.bp-row{height:40px;flex:none;display:flex;align-items:center;padding:0 8px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;text-align:left}
+.bp-row:hover,.bp-row:focus-visible{background:color-mix(in srgb,var(--em2,#A7A9F7) 18%,transparent);outline:none}
+.bp-row[aria-pressed="true"]{background:color-mix(in srgb,var(--em2,#A7A9F7) 28%,transparent)}
+.bp-row .bchip{background:none!important;border:0!important;padding:0!important;height:auto!important;font-size:14px!important;font-weight:500;gap:10px!important;color:var(--ink)!important;display:inline-flex;align-items:center}
+.bp-row .bav{width:24px!important;height:24px!important;font-size:12px!important;flex:none}
+.bp-new{color:var(--em,#7A3FC4);font-weight:600}
+.bp-empty{height:40px;display:flex;align-items:center;padding:0 10px;color:var(--muted);font-size:13px}

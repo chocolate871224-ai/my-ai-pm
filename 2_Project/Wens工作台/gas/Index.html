@@ -1639,6 +1639,110 @@ html.phone .wrap:has(.btabs) .toolbar{display:none!important}
 .prow .pcat{height:30px;display:flex;align-items:center;gap:4px;padding:0 8px 0 4px;border:1px solid var(--line);border-radius:6px;background:var(--sheet);color:var(--ink);font-size:12px;cursor:pointer;white-space:nowrap}
 .prow .pcat .cimg{width:22px;height:22px;object-fit:contain}
 .paste-ta::placeholder{color:var(--muted)}
+/* 12/2 心得筆記本 fixes */
+.nb-pick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 14px 14px;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--em2,#A7A9F7) 16%,var(--sheet));font-size:13px}
+.nb-pick span{grid-column:1/-1;color:var(--ink);font-weight:600;height:22px;display:flex;align-items:center}
+.nb-pick button{height:32px;padding:0 8px;border-radius:999px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;font-size:13px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.nb-pick button .nb-pi{grid-column:auto;height:auto;font-weight:400;display:inline-flex;width:18px;height:18px;margin-right:5px}
+.nb-pick button .nb-pi img,.nb-pick button .nb-pi svg{width:18px;height:18px}
+.nb-pick button:hover{border-color:var(--em2-line,#8689EE)}
+.nb-rb{height:20px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:600;line-height:1;display:inline-flex;align-items:center;white-space:nowrap;margin-left:auto;order:9}
+.nb-rb.rb-y{background:#e3f4e8;color:#24703f}
+.nb-rb.rb-m{background:#fdf1d8;color:#8a5a00}
+.nb-rb.rb-n{background:#eceef0;color:#5f6670}
+.rv-cats .nb-pi{display:inline-flex;width:18px;height:18px;margin-right:5px}
+.rv-cats .nb-pi img,.rv-cats .nb-pi svg{width:18px;height:18px}
+.rv-rb{margin-top:6px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rv-rb h3{margin:0}
+.rv-rb .rv-cats button{min-width:64px;height:32px;justify-content:center}
+
+/* 12/2 心得筆記本 phone layout: quiet list, no boxes around boxes */
+@media (max-width:720px){
+  /* controls: [分組 ｜ 排序] / [種類 pills] / [搜尋] — the 卡片/一覽表 switch is gone on the phone */
+  .nb.nb-fit{height:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 8px;align-items:center}
+  .nb-fit .nb-body{overflow:visible;grid-column:1/-1;gap:26px;padding-bottom:96px;margin-top:4px}
+  .nb .nb-bar{display:contents}
+  .nb .nb-bar .homeseg:has([data-nbv]){display:none}
+  .nb .nb-bar .homeseg:has([data-nbg]){grid-row:1;grid-column:1;justify-self:start}
+  .nb .nb-sortsw{grid-row:1;grid-column:2}
+  .nb .nb-pills{grid-row:2;grid-column:1/-1;margin:0 -16px;padding:0 16px 2px}
+  .nb .nb-q{grid-row:3;grid-column:1/-1;height:40px;min-width:0;width:100%;border-color:transparent;background:color-mix(in srgb,var(--ink) 5%,var(--sheet))}
+  body:has(.nb) .ph{border-bottom:0;padding-bottom:4px}
+  /* group = a quiet label, notes separated by space only */
+  .nb-series{gap:2px}
+  .nb-sh{border:0;background:none;padding:0;min-height:24px;gap:8px}
+  .nb-sh .nb-st{font-size:13px;font-weight:600;color:var(--muted)}
+  .nb-sh .nb-cnt{background:none!important;padding:0!important;color:var(--muted);font-size:13px;font-weight:400}
+  .nb-sh p{font-size:12px}
+  .nb-grid{display:flex;flex-direction:column;gap:0;background:none;border:0}
+  .nb-card{border:0;border-radius:0;background:none;box-shadow:none}
+  .nb-card .nb-in{padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:4px;align-items:center}
+  .nb-card .nb-n{font-size:16px;margin:0;grid-row:1;grid-column:1;min-width:0}
+  .nb-card .nb-tags{grid-row:1;grid-column:2;flex-wrap:nowrap}
+  .nb-card .nb-rv{grid-column:1/-1;border-top:0;padding-top:0;margin-top:0}
+  .nb-card .nb-rv p{margin:2px 0 0;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  /* 這篇是哪一種: a light row of four, no box */
+  .nb-pick{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 12px;padding:0;background:none}
+  .nb-pick span{font-weight:400;color:var(--muted);font-size:12px}
+  .nb-pick button{padding:0 4px;font-size:12px}
+  .nb-pick button .nb-pi{margin-right:3px;width:16px;height:16px;color:var(--ink)}
+
+  /* review sheet → floating bottom sheet, sized to its content */
+  .rv{left:10px!important;right:10px;top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:none!important;width:auto!important;max-height:min(78dvh,620px)!important;
+    border-radius:24px!important;padding:26px 18px 16px!important;gap:14px!important;animation:rvUp .26s cubic-bezier(.2,.8,.2,1)}
+  .rv::before{content:"";position:absolute;top:9px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--line)}
+  .rv-head{grid-template-columns:52px minmax(0,1fr) 36px!important;gap:12px!important;align-items:center!important}
+  .rv-ico{width:52px!important;height:52px!important;border-radius:12px!important}
+  .rv-ico .cimg{width:36px!important;height:36px!important}
+  .rv-cam{height:16px;font-size:9px}
+  .rv-name{font-size:17px!important;line-height:22px!important}
+  .rv-x{width:36px;height:36px}
+  .rv h3{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:6px}
+  .rv .big-stars{border:0;padding:0;gap:2px}
+  .rv .bst,.rv .bst svg{width:38px;height:38px}
+  .rv .score{margin-top:2px}
+  .rv .score span{display:none}
+  .rv .rv-cat:not(.rv-rb) .rv-cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .rv .rv-cats button{justify-content:center;padding:0 4px;font-size:13px}
+  .rv .rv-cats .nb-pi{margin-right:3px}
+  .rv .rv-rb{margin-top:0}
+  .rv .rv-rb h3{margin:0;height:30px;display:flex;align-items:center}
+  .rv #rvNote{height:68px;min-height:68px}
+  .rv .cnt2{display:none}
+  .rv > div:has(#rvDate){display:flex;align-items:center;justify-content:space-between}
+  .rv > div:has(#rvDate) h3{margin:0}
+  .rv-foot{position:sticky;bottom:-16px;background:var(--sheet);margin:0 -18px -16px;padding:10px 18px 16px}
+}
+@keyframes rvUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.rv{animation:none}}
+/* 12/2 pills never hide off the right edge: equal columns, 4 fit on a 390 phone, more categories wrap to a new row */
+@media (max-width:720px){
+  .nb-pills{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));overflow:visible;margin:0;padding:0 0 2px;gap:6px}
+  .nb-pill{height:34px;padding:0 6px;gap:4px;font-size:13px;justify-content:center;min-width:0}
+  .nb-pill .nb-gi{margin-right:0}
+  .nb-pill .nb-gi .cimg{width:18px;height:18px}
+  .nb-pill .n{min-width:0;height:auto;padding:0;background:none!important;font-size:12px;font-weight:600}
+}
+
+/* 12/2 brand picker */
+.bp{position:fixed;z-index:90;overflow-y:auto;background:var(--sheet);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:2px}
+.bp-row{height:40px;flex:none;display:flex;align-items:center;padding:0 8px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;text-align:left}
+.bp-row:hover,.bp-row:focus-visible{background:color-mix(in srgb,var(--em2,#A7A9F7) 18%,transparent);outline:none}
+.bp-row[aria-pressed="true"]{background:color-mix(in srgb,var(--em2,#A7A9F7) 28%,transparent)}
+.bp-row .bchip{background:none!important;border:0!important;padding:0!important;height:auto!important;font-size:14px!important;font-weight:500;gap:10px!important;color:var(--ink)!important;display:inline-flex;align-items:center}
+.bp-row .bav{width:24px!important;height:24px!important;font-size:12px!important;flex:none}
+.bp-new{color:var(--em,#7A3FC4);font-weight:600}
+.bp-empty{height:40px;display:flex;align-items:center;padding:0 10px;color:var(--muted);font-size:13px}
+
+/* 12/2 phone tab bar: design unchanged (floating pill). The page already meant to keep 96px free at its end
+   (.sheet padding-bottom), but `.sheet:has(.btabs){padding-bottom:16px!important}` (pages with tabs, e.g. todo) overrode it, so the last row sat under the pill. */
+@media (max-width:720px),(pointer:coarse) and (max-height:520px){
+  .canvas .sheet,.canvas .sheet:has(.btabs){padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+  /* 完成 boxes: same look, bigger invisible area for a finger */
+  .hm-ck,button.box{position:relative}
+  .hm-ck::after,button.box::after{content:"";position:absolute;inset:-11px}
+}
+
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -2547,7 +2651,7 @@ function slideIn(from,to){try{var a=TAB_ORDER.indexOf(from),b=TAB_ORDER.indexOf(
   if(!matchMedia('(max-width:720px),(pointer:coarse) and (max-height:520px)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   page.animate([{transform:'translateX('+(b>a?28:-28)+'%)',opacity:0},{transform:'translateX(0)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,.8,.3,1)'})}catch(_){}}
 function tabThumb(p){var nav=document.querySelector('.tabbar');if(!nav)return;var th=nav.querySelector('.thumb'),i=TAB_ORDER.indexOf(p);if(!th)return;
-  if(i<0){th.style.opacity='0';return}th.style.opacity='1';var was=th.dataset.i;th.style.transform='translateX('+(i*44)+'px)';th.dataset.i=i;
+  if(i<0){th.style.opacity='0';return}th.style.opacity='1';var was=th.dataset.i;var ta=nav.querySelector('a[data-p="'+p+'"]');th.style.transform='translateX('+(ta?ta.offsetLeft-th.offsetLeft:i*44)+'px)';th.dataset.i=i;
   if(was!=null&&+was!==i&&!nav.classList.contains('still')){nav.classList.add('moving');setTimeout(function(){nav.classList.remove('moving')},180)}
   if(nav.classList.contains('still'))requestAnimationFrame(function(){requestAnimationFrame(function(){nav.classList.remove('still')})})}
 function go(p,quiet){if(!PAGES[p])return;var prev=current();curPage=p;if(!quiet){try{if(gasNav())google.script.history.push(null,null,p);else if(location.hash.slice(1)!==p)history.pushState(null,'','#'+p)}catch(_){}}render();toggle(false);window.scrollTo(0,0);if(prev!==p)slideIn(prev,p)}
@@ -3786,6 +3890,92 @@ document.addEventListener('click',function(e){if(current()!=='today')return;var 
     hmSet('rvdone',txt||'沒有寫筆記');hmRvOpen=false;deskSave();toast('🌙 收工！今天辛苦了',false);render();return}
 });
 document.addEventListener('input',function(e){if(e.target.id==='hmNote')hmNote=e.target.value});
+
+/* ---------- 12/2 心得筆記本: real categories, right units, a place to set 會回購 ---------- */
+// 1. A note that isn't linked to a freezer bagel and has no category goes to 「還沒分類」 instead of being quietly put in 其他
+var NB_NONE={id:'none',label:'還沒分類',emoji:'❓',color:'#9aa0a6',per:1,unit:'顆'};
+var _catNb=cat;cat=function(id){return id==='none'?NB_NONE:_catNb(id)};
+eCat=function(e){var it=e.id&&byId(e.id);if(e.cat)return e.cat;if(it&&it.cat)return it.cat;if(/[（(]\s*\d+(\.\d+)?\s*片\s*[）)]|酸種.*片/.test(e.n||''))return 'slice';return 'none'};
+var _nbTitle=nbTitle;nbTitle=function(k){return nbGroup==='cat'&&k==='none'?'<span class="nb-gi">❓</span>還沒分類':_nbTitle(k)};
+// 2. The amount is shown once, in the category's unit: 「吃了 半顆」「吃了 1 片」; the name loses its own 「（半顆）」
+function nbName(n){return String(n||'').replace(/\s*[（(]\s*(半[顆個片]|\d+(\.\d+)?\s*[顆個片])\s*[）)]\s*/g,'').trim()||n}
+function nbAmt(e){var u=cat(eCat(e)).unit;return e.per===.5?'半'+u:fmt(e.per||1)+' '+u}
+var _nbCard=nbCard;nbCard=function(x){var e=x.e,i=x.i,h=_nbCard(x);
+  h=h.replace(/吃了 [^<]*<\/span>/,'吃了 '+nbAmt(e)+'</span>');
+  if(e.rebuy)h=h.replace('<div class="nb-tags">','<div class="nb-tags"><span class="nb-rb rb-'+(e.rebuy==='會'?'y':e.rebuy==='不會'?'n':'m')+'">'+(e.rebuy==='會'?'會回購':e.rebuy==='不會'?'不回購':'再想想')+'</span>');
+  if(eCat(e)==='none')h=h.replace('</article>','<div class="nb-pick"><span>這篇是哪一種？</span>'+CATS.map(function(c){return '<button type="button" data-nbcat="'+i+'" data-v="'+c.id+'"><span class="nb-pi">'+catIco(c)+'</span>'+esc(c.label)+'</button>'}).join('')+'</div></article>');
+  return h};
+var _nbHTML=notebookHTML;notebookHTML=function(){var h=_nbHTML();eaten.forEach(function(e){var a=esc(e.n),b=esc(nbName(e.n));if(a!==b)h=h.split('>'+a+'<').join('>'+b+'<')});return h};
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-nbcat]');if(!b)return;ev.stopPropagation();var e=eaten[+b.dataset.nbcat];if(!e)return;
+  snap('種類 '+e.n);e.cat=b.dataset.v;render();toast('「'+nbName(e.n)+'」放進'+cat(e.cat).label,true)},true);
+// 3. 會回購嗎 in the review sheet (the 一覽表 column finally gets filled)
+var _rsNb=reviewSheet;reviewSheet=function(i){_rsNb(i);var e=eaten[i];if(!e||!fx)return;
+  // the picture always follows the category actually saved (it used to guess from the name)
+  var ico=fx.querySelector('.rv-ico'),c0=cat(eCat(e));if(ico&&!e.photo){ico.style.background=c0.color+'26';var f0=ico.firstElementChild;if(f0&&!f0.classList.contains('rv-cam')){var tw=document.createElement('div');tw.innerHTML=c0.id==='none'?'<span class="e">❓</span>':catIco(c0);if(tw.firstElementChild)f0.replaceWith(tw.firstElementChild)}}
+  // 種類 buttons use the same bagel pictures as the cards (they used plain emoji)
+  var deco=function(){fx.querySelectorAll('[data-rvcat]').forEach(function(b){if(b.querySelector('.nb-pi'))return;var c=cat(b.dataset.rvcat);b.innerHTML='<span class="nb-pi">'+catIco(c)+'</span>'+esc(c.label)})};
+  deco();fx.addEventListener('click',function(){setTimeout(deco,0)});
+  var stars=fx.querySelector('.big-stars');var host=stars&&stars.parentNode;if(!host)return;
+  var row=document.createElement('div');row.className='rv-cat rv-rb';
+  var draw=function(){row.innerHTML='<h3>會回購嗎</h3><div class="rv-cats" role="group" aria-label="會回購嗎">'+['會','再想想','不會'].map(function(v){return '<button type="button" data-rvrb="'+v+'" aria-pressed="'+(e.rebuy===v)+'">'+v+'</button>'}).join('')+'</div>'};
+  draw();host.parentNode.insertBefore(row,host.nextSibling);
+  row.addEventListener('click',function(ev){var b=ev.target.closest('[data-rvrb]');if(!b)return;snap('回購 '+e.n);var v=b.dataset.rvrb;e.rebuy=e.rebuy===v?'':v;draw();render()})};
+/* 12/2 a note keeps its own category, so it never depends on the bread still being in the list.
+   Notes moved over from the old sheet (11/24) had no linked bread -> guess from the same shop's bread with a similar name. */
+function nbCommon(a,b){var best=0;for(var i=0;i<a.length;i++)for(var j=i+best+1;j<=a.length;j++){if(b.indexOf(a.slice(i,j))>=0)best=j-i;else break}return best}
+function nbGuessCat(e){var n=nbName(e.n||''),hit=null,top=1;
+  items.forEach(function(it){if(!it.cat||it.brand!==e.b)return;var s=nbCommon(n,nbName(it.name||''));
+    if(s>top){top=s;hit=it.cat}else if(s===top&&hit&&hit!==it.cat)hit='?'});
+  return hit&&hit!=='?'?hit:null}
+var _nzCat=normalize;normalize=function(){_nzCat();(eaten||[]).forEach(function(e){if(e.cat)return;
+  var it=e.id&&byId(e.id);if(it&&it.cat){e.cat=it.cat;return}
+  if(/[（(]\s*\d+(\.\d+)?\s*片\s*[）)]|酸種.*片/.test(e.n||'')){e.cat='slice';return}
+  var g=nbGuessCat(e);if(g)e.cat=g})};
+
+/* ---------- 12/2 心得筆記本 on the phone: fewer rows above the notes, notes as a compact list ---------- */
+// the freezer tools (資料庫／貼上清單／進貨單) have nothing to do with notes: not shown on the 心得 tab
+var _bpNb=breadPage;breadPage=function(){var h=_bpNb();if(bTab==='nb')h=h.replace(/<div class="hbtns">[\s\S]*?<\/div>/,'');return h};PAGES.bread=breadPage;
+// a phone can't show a 6-column table: the phone always uses the list
+function nbPhone(){return matchMedia('(max-width:720px)').matches}
+var _nbHTMLp=notebookHTML;notebookHTML=function(){var v=nbView;if(nbPhone())nbView='card';var h=_nbHTMLp();nbView=v;
+  // the browser's own <select> looked out of place: sorting is a two-way switch
+  h=h.replace(/<label class="nb-sort">[\s\S]*?<\/label>/,'<div class="homeseg nb-sortsw" role="group" aria-label="排序">'+[['new','最近吃的'],['rate','評分高']].map(function(o){return '<button type="button" data-nbsort="'+o[0]+'" aria-pressed="'+(nbSort===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>');
+  return h};
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-nbsort]');if(!b)return;nbSort=b.dataset.nbsort;render()});
+
+/* ---------- 12/2 brand picker: our own list instead of the browser's white datalist ---------- */
+function bpClean(n){return String(n||'').replace(/\s*<?https?:\/\/\S*>?/g,'').trim()}
+function bpBrands(){var c={};items.forEach(function(it){if(it.brand)c[it.brand]=(c[it.brand]||0)+1});
+  Object.keys(ORDERS).forEach(function(k){var b=ORDERS[k].seller||ORDERS[k].brand;if(b&&c[b]==null)c[b]=0});
+  return Object.keys(c).filter(function(b){return bpClean(b)}).sort(function(a,b){return c[b]-c[a]})}
+var bpEl=null,bpIn=null,bpTyped=false;
+function bpClose(){if(bpEl){bpEl.remove();bpEl=null}bpIn=null}
+function bpDraw(){if(!bpIn)return;var q=bpTyped?bpIn.value.trim().toLowerCase():'',all=bpBrands(),seen={},list=[];
+  all.forEach(function(b){var n=bpClean(b);if(seen[n])return;seen[n]=1;if(!q||n.toLowerCase().indexOf(q)>=0)list.push(n)});
+  var exact=list.some(function(n){return n.toLowerCase()===q});
+  var h=list.slice(0,30).map(function(n){return '<button type="button" class="bp-row" data-bp="'+esc(n)+'"'+(n===bpIn.value.trim()?' aria-pressed="true"':'')+'>'+brandChip(n,1)+'</button>'}).join('');
+  if(q&&!exact)h+='<button type="button" class="bp-row bp-new" data-bp="'+esc(bpIn.value.trim())+'">＋ 新品牌「'+esc(bpIn.value.trim())+'」</button>';
+  if(!h)h='<div class="bp-empty">打字就能新增品牌</div>';
+  if(!bpEl){bpEl=document.createElement('div');bpEl.className='bp';bpEl.setAttribute('role','listbox');document.body.appendChild(bpEl)}
+  bpEl.innerHTML=h;var r=bpIn.getBoundingClientRect(),below=innerHeight-r.bottom;
+  bpEl.style.left=r.left+'px';bpEl.style.width=r.width+'px';
+  if(below<220&&r.top>below){bpEl.style.top='';bpEl.style.bottom=(innerHeight-r.top+6)+'px';bpEl.style.maxHeight=Math.min(280,r.top-16)+'px'}
+  else{bpEl.style.bottom='';bpEl.style.top=(r.bottom+6)+'px';bpEl.style.maxHeight=Math.min(280,below-16)+'px'}}
+document.addEventListener('focusin',function(e){var t=e.target;if(!(t.matches&&t.matches('input[data-ef="brand"],input[list="brandList"],input[list="brandList2"]')))return;
+  t.removeAttribute('list');t.setAttribute('autocomplete','off');bpIn=t;bpTyped=false;bpDraw()});
+document.addEventListener('input',function(e){if(e.target===bpIn){bpTyped=true;bpDraw()}});
+document.addEventListener('mousedown',function(e){if(bpEl&&bpEl.contains(e.target))e.preventDefault()},true);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-bp]');
+  if(b&&bpIn){var inp=bpIn;inp.value=b.dataset.bp;bpClose();inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));inp.blur();return}
+  if(bpEl&&e.target!==bpIn)bpClose()});
+document.addEventListener('focusout',function(e){if(e.target===bpIn)setTimeout(function(){if(document.activeElement!==bpIn)bpClose()},120)});
+document.addEventListener('scroll',function(e){if(bpEl&&!bpEl.contains(e.target))bpDraw()},true);
+/* 12/2 guard: a shop name never carries a URL. Clean it where it enters (pasted order) and on every load (old data) */
+var _omBrand0=omBrand;omBrand=function(m){return bpClean(_omBrand0(m))};
+var _normalize0=normalize;normalize=function(){_normalize0();
+  items.forEach(function(it){if(it.brand)it.brand=bpClean(it.brand)});
+  Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(o.seller)o.seller=bpClean(o.seller);if(o.brand)o.brand=bpClean(o.brand)});
+  (eaten||[]).forEach(function(e){if(e.brand)e.brand=bpClean(e.brand)})};
 
 gasInit();
 render();

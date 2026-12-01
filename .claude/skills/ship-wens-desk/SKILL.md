@@ -1,0 +1,167 @@
+---
+name: ship-wens-desk
+description: >
+  Wen's 工作台（Apps Script 網頁）每次改動到上線的固定流程與防呆：先重讀她最近的訊息確認哪些已經說好，
+  改完用今天的真實日期把改到的頁面每個按鈕點一遍、手機／電腦、白天／夜晚都看過，寫檢查紀錄，
+  才上傳到雲端硬碟。上傳時有 PreToolUse 攔截（ship_gate.py），沒有當次紀錄會被擋下。
+  Trigger whenever work touches Wen's 工作台 / 2_Project/Wens工作台 / 99_TEMP/basket / 99_TEMP/todo
+  / 99_TEMP/cal / build_gas.py, or the user says 工作台、貝果頁、行程日曆、演出售票、待閱讀、主頁、上線、更新網頁.
+---
+
+# ship-wens-desk
+
+> 12/1 整理。起因是同一天連續出了幾次低級錯誤：
+> - 她說示意圖 OK 了，我還在等。
+> - 日曆跨月那週跳到 11 月。
+> - 新樣式名稱撞到舊的。
+>
+> 這份流程就是為了不再發生這些事。
+
+## 0. 動手前：重讀訊息（每次都要）
+
+1. 往回看她最近的訊息，列出三種東西：
+   - 她**已經說好**的事：「ok」「好」「可以」「示意呈現 ok」「上線」都算。
+   - 她**要改**的事。
+   - 她**還在想**的事。
+2. **說好了就做，不要再問、不要再出一版示意圖。** 呼應記憶 [[answers-are-final]]。
+3. 只有這兩種情況才先出示意圖：
+   - 她還沒看過的設計改動。
+   - 她明說「先給我看」的。
+
+   示意圖只畫要改的部分，見 [[mockup-only-changed-part]]。
+4. 回她的話要有禮貌、一次講清楚她要承擔什麼，見 [[polite-tone]]。
+
+## 1. 改程式
+
+- 來源在 `99_TEMP/basket/base.html`、`basket_module.js`、`pickup_patches.py`、`99_TEMP/todo/*`、`99_TEMP/*.gs`。
+- 大改動寫成補丁腳本放在對應資料夾，改前先備份成 `*.pre_xxx.*`。
+- **新樣式名稱一律加前綴**，例如 `hm-`、`lv-`、`rd-`。改前先 grep，確認沒有同名的舊樣式（12/1 `.next`、`.ghost` 撞名）。
+- 有日期的邏輯要想到這些邊界：
+  - **跨月的週**：週日在上個月。
+  - **跨年**。
+  - **今天剛好是週日或週六**。
+
+## 2. 建置與測試
+
+```
+python3 -I 99_TEMP/basket/build_basket.py --live
+python3 -I 99_TEMP/build_gas.py
+```
+
+測試由 `ship_check.py` 一起跑，全部要過。
+
+## 3. 實際點一遍（不能只看截圖）
+
+預覽方式：
+- 在 `2_Project/Wens工作台/mockups` 跑 `python3 -m http.server 8765 --bind 127.0.0.1`。
+- `cp interaction-demo.html _preview_tmp.html`。
+- 手機寬度用 `_frame_tmp.html`（390 寬的框）。
+
+檢查清單，每一項都要真的做：
+
+| 代號 | 做什麼 |
+|---|---|
+| reread_messages | 第 0 步做了，知道哪些她已經說好 |
+| real_date | 用**今天的真實日期**跑（不要只看範例月份）。日期相關的再往前、往後切幾次 |
+| every_control | 改到的頁面：每個按鈕、切換、勾選、‹ 今天 › 都點過，結果符合預期 |
+| phone | 390 寬看過：不擠、不被切、不被底部選單擋住（另外 3c 自動檢查必跑） |
+| desktop | 電腦寬度看過 |
+| light / dark | 白天、夜晚都看過：右上頭像選單切換 |
+
+能用 JS 自動點的，就用 JS 點，再讀出結果。例如切換後讀標題文字，確認是 12 月不是 11 月。
+
+### 3b. 當她用一遍（dogfood，最重要）
+
+「按鈕會動」不等於「好用」。12/2 她問「你自己用真的覺得好用嗎」，我一點才發現一堆問題：
+- 分類錯了。
+- 單位亂了。
+- 有欄位永遠填不了。
+- 手機上看不到心得。
+
+所以每次都要做這一步：
+
+1. **放真實資料**：預覽是空的或範例資料就不算。
+   - 貝果資料在 `mockups/real-state.json`。
+   - 在 `_preview_tmp.html` 的 `function importState(s){` 前面插入 `window.__imp=function(x){importState(x);render()};`。
+   - 然後執行 `__imp(await fetch('real-state.json').then(r=>r.json()))`。
+2. **照她真正會做的事做一遍**：例如「寫一篇心得」「找上次那顆好吃的」「看這週有什麼演出」。不要只是點按鈕。
+3. 用下面這幾個問題挑毛病，**自己列出「不合理清單」**：
+   - 每個欄位填得進去嗎？
+   - 顯示的字和資料對得上嗎？
+   - 同一件事有沒有講兩次、講法不一樣？
+   - 手機第一個畫面看得到重點嗎？
+   - 有沒有用不到的按鈕？
+4. 清單裡能修的先修。修不了或需要她決定的，回報時**主動列出來**，不要等她問。
+
+**她不應該是第一個發現問題的人。**
+
+### 3c. 手機自動檢查（phone_audit.js，必做，沒過擋上傳）
+
+在 390 寬、放了真實資料的預覽裡，對**六個手機分頁**（`#today #todo #calendar #worklog #bread #spending`）各跑一次 `scripts/phone_audit.js`：
+- 先 `cp Skills/ship-wens-desk/scripts/phone_audit.js 2_Project/Wens工作台/mockups/_phone_audit.js`。
+- 在框頁裡跑：`f.contentWindow.eval(await fetch('_phone_audit.js').then(r=>r.text()))`。
+- 把六筆結果存成 JSON 陣列（例如 `99_TEMP/phone-audit.json`），交給 `ship_check.py --audit`。
+- 任何一頁有問題、少一頁、或不是手機寬度跑的，都寫不出紀錄，也就上傳不了。
+
+它抓的就是她抓過的 bug：
+
+| 規則 | 她 12/2 抓到的 |
+|---|---|
+| `stuck_under_bottom_bar` | 捲到底「已完成 2」、最後一篇心得還在浮動導覽底下（`.sheet:has(.btabs)` 把預留空間蓋成 16px） |
+| `native_datalist` | 品牌下拉用瀏覽器原生清單：大片白、不跟夜晚模式 |
+| `url_in_text` | 店名夾著網址（「開花結菓 烘焙製作室 https://myship…」）|
+| `horizontal_scroll` / `cut_off_edge` / `squeezed_vertical` | 窄版擠成直排、被切掉 |
+| `tap_target_small` | 完成方框 20–22px，手指按不準 |
+
+### 3d. 已知 bug 防呆清單（新程式碼先對一遍）
+
+這些都已經發生過，**不准再犯，也不准問她「要不要修」**：
+
+- **她說的是「使用問題」，就只修使用，不准順便改設計。** 12/2 她說導覽擋住內容，我把她的浮動膠囊改成貼底實心條，她：「我叫你預留位置浮在上面，你改設計幹嘛」。要改外觀一定先出示意、她說好才動。
+- **浮動的東西（底部導覽、按鈕列）保持浮動，但每一頁底部都要預留它的高度＋間距**：捲到底時最後一項停在它上方。新增頁面樣式時，不准用更高權重把 `.sheet` 的預留空間蓋掉。
+- **外來的名稱一律清乾淨再存**：店名、品牌從訂單/網頁抓進來時，去掉網址、`<…>`、多餘空白。清理要放在「寫入」那一步（`omBrand`）和「載入」那一步（`normalize`），舊資料自己會變乾淨。明顯是垃圾的資料直接清，不要問她。
+- **每筆紀錄自己存好畫面要用的欄位**（例如心得存自己的分類），不要只靠連到另一筆資料；那筆被刪或沒連上就全壞。搬舊資料時每個欄位都要帶過去，搬完用畫面檢查有沒有「還沒分類／空白」。12/2 三篇舊心得就是我 11/24 搬資料時漏了分類。
+- **不用瀏覽器原生的下拉 / datalist**：用網頁自己的清單，跟著主題色、夜晚模式。
+- **位置不要寫死像素**：例如導覽列的黑色圓圈寫死 `i*44`，版面一改就錯位。要讀實際元素的位置。
+- **改版型後，原本會動的東西（滑動圓圈、收合、動畫）都要再看一次**。
+- **手機的面板用底部面板，不滿版**，四周留空、圓角，儲存鈕一直看得到。
+- **不加沒意義的框線、分類框**：分類用一行淡色小標，項目之間用留白。
+- **emoji 當標籤是她要的**，不要說它像 AI、不要拿掉。
+- **示意圖用手機截圖（390），只放改的部分，一個改動一行字**。
+
+## 4. 寫檢查紀錄
+
+```
+python3 -I Skills/ship-wens-desk/scripts/ship_check.py \
+  --pages "改到的頁面" \
+  --clicked "點了什麼;點了什麼" \
+  --approved "重讀後她已經說好的事" \
+  --found "自己找到的不合理處→怎麼處理;…" \
+  --audit 99_TEMP/phone-audit.json \
+  --done reread_messages,real_date,real_data,dogfood,every_control,phone,desktop,light,dark
+```
+
+`--found` 一定要寫。真的沒找到，就寫做了哪些事、為什麼覺得沒問題。
+
+- 會先跑全部測試，有一個沒過就不寫。
+- 紀錄綁定這一版 `gas/Index.html`（sha256）。之後只要再改程式，就要重寫紀錄。
+- **沒做的檢查不能寫進 `--done`。**
+
+## 5. 上傳與收尾
+
+1. 用 Drive 連接器 `create_file` 上傳。檔名要是「Wen's 工作台 · 網頁（Index.html）」，parentId `1xMaBz9hOCJMaqRAQeR33ke5v8s7Q2p7D`，base64Content 用 `sha256:<hash>:<路徑>`。
+   - 這一步會被 `ship_gate.py` 檢查：沒有今天、同一版、全部打勾的紀錄，就擋下來。
+2. 把「前前一版」移到舊版資料夾 `1rAPaMXY2bS8SGl7HpP2W8LioC6kJMmfz`。
+3. 更新 `2_Project/Wens工作台/README.md` 的最新檔案 id，然後 commit。
+4. 關掉預覽分頁。
+5. 回報時說清楚：
+   - 改了什麼。
+   - 實際點過什麼。
+   - 她要做什麼。例如後台改了要貼 Code.gs、部署新版本，附上步驟頁 https://claude.ai/artifact/5WomcPtQdgTsf9GKV5tLBF。
+
+## 攔截怎麼運作
+
+`.claude/settings.json` 的 PreToolUse 會攔 `mcp__claude_ai_Google_Drive__create_file`，跑 `ship_gate.py`。
+
+- 只管檔名含「Wen's 工作台」和「Index.html」的上傳，其他上傳不受影響。
+- 被擋時會說缺哪一項。
