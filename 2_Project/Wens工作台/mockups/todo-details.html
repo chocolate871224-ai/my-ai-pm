@@ -1,0 +1,181 @@
+<title>待辦加細節</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap">
+<style>
+/* Mockup: todo subject + details. Phone-first; each frame is a 360-wide phone screen drawn in the desk's own style */
+:root{
+  --canvas:#f3f4f1; --sheet:#ffffff; --ink:#1d1b22; --muted:#6b6874; --line:#e6e4ea; --soft:#f5f4f8;
+  --em:#7A3FC4; --em2:#A7A9F7; --hl:#D4F53C; --late:#b4561f; --late-soft:#fdf0e6; --ok:#24703f; --ok-soft:#e3f4e8;
+  --job:#7A3FC4; --job-soft:#efe6fb;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"Noto Color Emoji","PingFang TC","Noto Sans TC",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --canvas:#16151a; --sheet:#211f27; --ink:#efedf3; --muted:#a9a5b3; --line:#34313c; --soft:#2a2731;
+  --em:#b48bf0; --late:#f0a47c; --late-soft:#3a2a20; --ok:#7fd39a; --ok-soft:#1d3326; --job:#c9a6f7; --job-soft:#2e2440; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --canvas:#16151a; --sheet:#211f27; --ink:#efedf3; --muted:#a9a5b3; --line:#34313c; --soft:#2a2731;
+  --em:#b48bf0; --late:#f0a47c; --late-soft:#3a2a20; --ok:#7fd39a; --ok-soft:#1d3326; --job:#c9a6f7; --job-soft:#2e2440; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.6;
+  padding:24px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1140px;margin:0 auto;display:flex;flex-direction:column;gap:32px}
+header{display:flex;flex-direction:column;gap:8px;max-width:640px}
+h1{font-size:24px;line-height:1.3;margin:0;text-wrap:balance}
+header p{margin:0;color:var(--muted)}
+.note{align-self:flex-start;display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;background:var(--hl);color:#1d1b22;font-size:13px;font-weight:600}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,360px));gap:28px;justify-content:start}
+.shot{display:flex;flex-direction:column;gap:10px;min-width:0}
+.shot h2{margin:0;font-size:16px;display:flex;align-items:center;gap:10px}
+.shot h2 .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--em);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.shot .cap{margin:0;color:var(--muted);font-size:14px}
+
+/* phone frame */
+.phone{position:relative;width:100%;max-width:360px;height:700px;border-radius:28px;border:1px solid var(--line);background:var(--sheet);overflow:hidden;display:flex;flex-direction:column}
+.bar{flex:none;height:52px;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--line);font-weight:600}
+.bar .av{margin-left:auto;width:30px;height:30px;border-radius:50%;background:var(--em);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}
+.scr{flex:1;overflow:hidden;padding:14px 14px 0;display:flex;flex-direction:column;gap:10px}
+.grp{font-size:13px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:6px;margin-top:4px}
+.list{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:flex;gap:10px;padding:12px;border-top:1px solid var(--line);align-items:flex-start}
+.row:first-child{border-top:0}
+.box{flex:none;width:22px;height:22px;border-radius:6px;border:1.5px solid var(--muted);margin-top:1px}
+.row .m{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.row .t{font-size:15px;line-height:1.4}
+.meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;font-size:11px;font-weight:700;background:var(--job-soft);color:var(--job)}
+.due{flex:none;display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line);color:var(--ink)}
+.due.soon{border-color:var(--late);color:var(--late)}
+.prog{display:inline-flex;align-items:center;gap:6px;height:20px;padding:0 8px;border-radius:999px;background:var(--soft);color:var(--ink);font-size:11px;font-weight:700}
+.prog i{position:relative;width:34px;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.prog i b{position:absolute;inset:0 auto 0 0;background:var(--em);border-radius:2px}
+.hl{outline:2px solid var(--hl);outline-offset:-2px;border-radius:14px}
+.dim{opacity:.35}
+
+/* bottom sheet */
+.scrim{position:absolute;inset:52px 0 0;background:rgba(20,18,26,.32)}
+.sh{position:absolute;left:8px;right:8px;bottom:8px;max-height:632px;background:var(--sheet);border-radius:22px;box-shadow:0 -6px 30px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden}
+.sh::before{content:"";flex:none;align-self:center;width:36px;height:4px;border-radius:2px;background:var(--line);margin:8px 0 2px}
+.sh-h{flex:none;padding:6px 16px 10px;display:flex;flex-direction:column;gap:6px}
+.sh-h .t{font-size:17px;font-weight:700;line-height:1.35}
+.sh-b{flex:1;overflow:hidden;padding:0 16px 4px;display:flex;flex-direction:column;gap:8px}
+.info{background:var(--soft);border-radius:12px;padding:8px 12px;font-size:13px;display:flex;flex-direction:column;gap:3px}
+.info b{font-size:14px}
+.sec{display:flex;flex-direction:column;gap:2px}
+.sec h3{margin:0;height:24px;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted)}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font-size:14px;line-height:1.4}
+.ck .box{width:20px;height:20px;border-radius:6px}
+.ck.on .box{background:var(--em);border-color:var(--em);position:relative}
+.ck.on .box::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.ck.on span{color:var(--muted)}
+.ck.on s{text-decoration:line-through}
+.ck small{display:block;color:var(--muted);font-size:12px;text-decoration:none}
+.quiet{font-size:12px;color:var(--muted)}
+.sh-f{flex:none;display:flex;gap:8px;padding:10px 16px 14px;border-top:1px solid var(--line)}
+.btn{flex:1;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.btn.p{background:var(--em);border-color:var(--em);color:#fff}
+.add{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:12px;background:var(--soft);color:var(--muted);font-size:14px}
+.memo{min-height:70px;border-radius:12px;background:var(--soft);padding:10px 12px;color:var(--muted);font-size:14px}
+.lbl{font-size:13px;color:var(--muted);font-weight:600;height:22px;display:flex;align-items:center}
+.cursor{display:inline-block;width:1.5px;height:16px;background:var(--em);vertical-align:middle;margin-left:1px}
+
+.rules{max-width:640px;display:flex;flex-direction:column;gap:8px}
+.rules h2{margin:0;font-size:18px}
+.rules ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+@media (max-width:420px){.shots{grid-template-columns:minmax(0,1fr)}.phone{max-width:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>待辦：主旨＋細節</h1>
+    <p>內容用的是您三創錄取通知的真實內容。手機上點待辦，細節從底部浮起來。</p>
+    <span class="note">還沒動手，您說 OK 才開始做</span>
+  </header>
+
+  <div class="shots">
+    <!-- 1. list -->
+    <section class="shot">
+      <h2><span class="n">1</span>清單：主旨旁邊看到還差多少</h2>
+      <p class="cap">有細節的待辦多一條「準備 1/10」。</p>
+      <div class="phone">
+        <div class="bar">☰　待辦清單<span class="av">W</span></div>
+        <div class="scr">
+          <div class="grp">這 7 天 2</div>
+          <div class="list">
+            <div class="row hl"><span class="box"></span><div class="m"><span class="t">三創報到準備</span><span class="meta"><span class="tag">求職</span><span class="prog">準備 1/10<i><b style="width:10%"></b></i></span><span>✉️ 信件</span></div></div><span class="due soon">12/7</span></div>
+            <div class="row"><span class="box"></span><div class="m"><span class="t">準備穩立企業二面（12/4 14:30・南港）</span><span class="meta"><span class="tag">求職</span><span>✉️ 信件</span></span></div><span class="due">明天</span></div>
+          </div>
+          <div class="grp">沒有日期 2</div>
+          <div class="list">
+            <div class="row"><span class="box"></span><div class="m"><span class="t">CAPSULE 業務夥伴職缺投遞（研究報告已做好）</span><span class="meta"><span class="tag">求職</span><span>✍️ 手動</span></span></div></div>
+            <div class="row"><span class="box"></span><div class="m"><span class="t">LINE 小助理貼上 forecast patch</span><span class="meta"><span class="tag" style="background:#e3f4ef;color:#1f7a5c">專案</span><span>✍️ 手動</span></span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. sheet from mail -->
+    <section class="shot">
+      <h2><span class="n">2</span>點開：信裡要做的事自動列好</h2>
+      <p class="cap">分成報到前、體檢、當天帶；做完一項勾一項。</p>
+      <div class="phone">
+        <div class="bar">☰　待辦清單<span class="av">W</span></div>
+        <div class="scr dim">
+          <div class="list"><div class="row"><span class="box"></span><div class="m"><span class="t">三創報到準備</span></div></div></div>
+        </div>
+        <div class="scrim"></div>
+        <div class="sh">
+          <div class="sh-h"><span class="t">三創報到準備</span><span class="meta"><span class="tag">求職</span><span class="prog">準備 1/10<i><b style="width:10%"></b></i></span><span>✉️ 三創數位・何建明</span></span></div>
+          <div class="sh-b">
+            <div class="info"><b>📍 12/7（一）09:30 報到</b><span>三創生活園區・一樓星巴克旁員工出入口</span><span>到了打 02 7736-6600 #66925 Noah</span></div>
+            <div class="sec"><h3>回覆<span class="quiet">2 日內</span></h3>
+              <div class="ck on"><span class="box"></span><span><s>回信確認會報到</s><small>11/29 已回信</small></span></div></div>
+            <div class="sec"><h3>報到前 Email<span class="quiet">寄 Noah、Chainey</span></h3>
+              <div class="ck"><span class="box"></span><span>半身照電子檔（白底）</span></div>
+              <div class="ck"><span class="box"></span><span>生活照＋自我介紹</span></div></div>
+            <div class="sec"><h3>體檢</h3>
+              <div class="ck"><span class="box"></span><span>到認可醫院做勞工體檢，拿體檢表正本<small>來不及可先帶收據</small></span></div></div>
+            <div class="sec"><h3>報到當天帶<span class="quiet">影本＋正本</span></h3>
+              <div class="ck"><span class="box"></span><span>身分證正反面</span></div>
+              <div class="ck"><span class="box"></span><span>最高學歷</span></div>
+            </div>
+          </div>
+          <div class="sh-f"><button class="btn">在 Gmail 開啟</button><button class="btn p">完成</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. manual -->
+    <section class="shot">
+      <h2><span class="n">3</span>自己新增：先打主旨，細節之後補</h2>
+      <p class="cap">點開自己加的待辦，可以加小項目或寫備註。</p>
+      <div class="phone">
+        <div class="bar">☰　待辦清單<span class="av">W</span></div>
+        <div class="scr dim">
+          <div class="list"><div class="row"><span class="box"></span><div class="m"><span class="t">LINE 小助理貼上 forecast patch</span></div></div></div>
+        </div>
+        <div class="scrim"></div>
+        <div class="sh">
+          <div class="sh-h"><span class="t">LINE 小助理貼上 forecast patch</span><span class="meta"><span class="tag" style="background:#e3f4ef;color:#1f7a5c">專案</span><span>✍️ 手動</span></span></div>
+          <div class="sh-b">
+            <span class="lbl">小項目</span>
+            <div class="add">＋ 加一項，按 Enter<span class="cursor"></span></div>
+            <span class="lbl">備註</span>
+            <div class="memo">想到什麼寫在這裡</div>
+          </div>
+          <div class="sh-f"><button class="btn">刪除</button><button class="btn p">完成</button></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="rules">
+    <h2>怎麼運作</h2>
+    <ul>
+      <li>錄取、報到、面試這類信，就算回過信，也會建「準備」待辦；以前回了信就當處理完，這封才沒進來。</li>
+      <li>信裡列的項目自動變小項目；列錯的可以改、可以刪。</li>
+      <li>報到時間、地點、聯絡電話放在最上面那塊，不用打勾。</li>
+      <li>當天現場填的表單（健保、勞退等）不列，那些不用事先準備。</li>
+      <li>電腦版一樣是點待辦，細節在右邊展開。</li>
+    </ul>
+  </section>
+</div>
