@@ -537,7 +537,14 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
     box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sheet) 70%,transparent),0 8px 24px rgba(0,0,0,.14)}
   .tabbar a{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);flex:none;-webkit-tap-highlight-color:transparent}
   .tabbar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-  .tabbar a[aria-current="page"]{background:var(--ink);color:var(--sheet)}
+  .tabbar a{position:relative;transition:color .25s}
+  .tabbar a[aria-current="page"]{color:var(--sheet)}
+  /* 12/1: the dark circle slides to the tapped icon (stretches a little on the way, settles with a small bounce) */
+  .tabbar .thumb{position:absolute;left:4px;top:4px;width:40px;height:40px;border-radius:20px;background:var(--ink);pointer-events:none;
+    transition:transform .42s cubic-bezier(.3,1.35,.5,1),width .42s cubic-bezier(.3,1.35,.5,1),opacity .2s}
+  .tabbar.moving .thumb{width:52px}
+  .tabbar.still .thumb{transition:none}
+  @media (prefers-reduced-motion:reduce){.tabbar .thumb{transition:none}}
   .app.open~.tabbar{visibility:hidden}
   /* 12/1: the bar slides away while you scroll down / drag a bagel / type, so it never sits on what you are about to tap */
   .tabbar{transition:transform .28s cubic-bezier(.2,.8,.3,1),opacity .2s}
@@ -2272,7 +2279,8 @@ document.getElementById('nav1').innerHTML=navHTML(NAV1);
 document.getElementById('nav2').innerHTML=navHTML(NAV2);
 /* phone: small frosted tab bar at the bottom, icons only (12/1); the ☰ drawer keeps every page, settings and colours */
 (function(){var nav=document.createElement('nav');nav.className='tabbar';nav.setAttribute('aria-label','常用頁面');
-  nav.innerHTML=[['todo','待辦清單','i-todo'],['calendar','行程日曆','i-cal'],['worklog','工作日誌','i-log'],['bread','麵包貝果','i-bread'],['spending','我的消費','i-spend']].map(function(n){return '<a href="#'+n[0]+'" data-p="'+n[0]+'" aria-label="'+n[1]+'"><svg viewBox="0 0 20 20"><use href="#'+n[2]+'"/></svg></a>'}).join('');
+  nav.innerHTML=[['todo','待辦清單','i-todo'],['calendar','行程日曆','i-cal'],['worklog','工作日誌','i-log'],['bread','麵包貝果','i-bread'],['spending','我的消費','i-spend']].map(function(n){return '<a href="#'+n[0]+'" data-p="'+n[0]+'" aria-label="'+n[1]+'"><svg viewBox="0 0 20 20"><use href="#'+n[2]+'"/></svg></a>'}).join('')+'';
+  nav.insertAdjacentHTML('afterbegin','<span class="thumb" aria-hidden="true"></span>');nav.classList.add('still');
   document.body.appendChild(nav);
   var last=window.scrollY||0;
   window.addEventListener('scroll',function(){var y=window.scrollY||0,se=document.scrollingElement||document.documentElement,
@@ -2287,7 +2295,16 @@ var page=document.getElementById('page'),app=document.getElementById('app'),mb=d
 var curPage=location.hash.slice(1);
 function current(){return PAGES[curPage]?curPage:'bread'}
 function gasNav(){return !!(window.google&&google.script&&google.script.history&&google.script.url)}
-function go(p,quiet){if(!PAGES[p])return;curPage=p;if(!quiet){try{if(gasNav())google.script.history.push(null,null,p);else if(location.hash.slice(1)!==p)history.pushState(null,'','#'+p)}catch(_){}}render();toggle(false);window.scrollTo(0,0)}
+/* phone: the page slides in from the side of the tapped icon (tab order left→right) */
+var TAB_ORDER=['todo','calendar','worklog','bread','spending'];
+function slideIn(from,to){try{var a=TAB_ORDER.indexOf(from),b=TAB_ORDER.indexOf(to);if(a<0||b<0||a===b||!page.animate)return;
+  if(!matchMedia('(max-width:720px)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  page.animate([{transform:'translateX('+(b>a?28:-28)+'%)',opacity:0},{transform:'translateX(0)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,.8,.3,1)'})}catch(_){}}
+function tabThumb(p){var nav=document.querySelector('.tabbar');if(!nav)return;var th=nav.querySelector('.thumb'),i=TAB_ORDER.indexOf(p);if(!th)return;
+  if(i<0){th.style.opacity='0';return}th.style.opacity='1';var was=th.dataset.i;th.style.transform='translateX('+(i*44)+'px)';th.dataset.i=i;
+  if(was!=null&&+was!==i&&!nav.classList.contains('still')){nav.classList.add('moving');setTimeout(function(){nav.classList.remove('moving')},180)}
+  if(nav.classList.contains('still'))requestAnimationFrame(function(){requestAnimationFrame(function(){nav.classList.remove('still')})})}
+function go(p,quiet){if(!PAGES[p])return;var prev=current();curPage=p;if(!quiet){try{if(gasNav())google.script.history.push(null,null,p);else if(location.hash.slice(1)!==p)history.pushState(null,'','#'+p)}catch(_){}}render();toggle(false);window.scrollTo(0,0);if(prev!==p)slideIn(prev,p)}
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;var p=a.getAttribute('href').slice(1);if(!PAGES[p])return;e.preventDefault();go(p)},true);
 if(gasNav()){try{google.script.url.getLocation(function(l){if(l&&l.hash&&PAGES[l.hash]&&l.hash!==current())go(l.hash,true)});google.script.history.setChangeHandler(function(ev){var h=ev&&ev.location&&ev.location.hash;go(PAGES[h]?h:'bread',true)})}catch(_){}}
 /* side panel numbers: only what the desk already knows; blank when unknown */
@@ -2324,6 +2341,7 @@ function render(){syncOrders();
   var rsWin=window.scrollY,rsKeep={};page.querySelectorAll('.drawer,.col-body,.modal,.panel').forEach(function(el){if(el.scrollTop)rsKeep[rsKey(el)]=el.scrollTop});
   var p=current();page.innerHTML=PAGES[p]();page.classList.toggle('wide',p==='bread'||p==='calendar');
   document.querySelectorAll('.nav-item,.tabbar a').forEach(function(a){if(a.dataset.p===p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  try{tabThumb(p)}catch(_){}
   try{navCounts()}catch(_){}
   page.querySelectorAll('.drawer,.col-body,.modal,.panel').forEach(function(el){var k=rsKey(el);if(rsKeep[k])el.scrollTop=rsKeep[k]});
   if(Math.abs(window.scrollY-rsWin)>1)window.scrollTo(0,rsWin);
