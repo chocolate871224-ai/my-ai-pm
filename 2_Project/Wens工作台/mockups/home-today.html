@@ -1,191 +1,167 @@
 <title>工作台主頁示意</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* layout: the new 今天 home page as it would sit inside the desk's white sheet; desktop two columns, phone stacked */
+/* layout: v2 shows only the two new pieces (下一步 card, 今日復盤) plus a small map of where they sit on the 今天 page */
 :root{
   --canvas:#f2f2f2; --sheet:#ffffff; --ink:#1f2421; --muted:#66706a; --line:#e3e6e4; --soft:#f5f6f5;
   --em:#7a3fc4; --em2:#d9d4fb; --em2-ink:#3b2a86; --hl:#d7f24a; --hl-ink:#1f2421; --warn:#9c5414; --warn-bg:#fbeee2;
-  --work:#e3e9ec; --work-ink:#3d4a52; --me:#d9d4fb; --me-ink:#3b2a86; --tix:#3f9e5e; --tix-bg:#e2f3e7;
+  --night:#24213a; --night-ink:#ece9ff; --night-mute:#b5afd6;
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
   --emoji:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji";
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--canvas:#111211;--sheet:#1a1b1a;--ink:#e7ece8;--muted:#9aa59e;--line:#2e3632;--soft:#222423;--em:#c9a6f7;--em2:#3a3360;--em2-ink:#e2dcff;--warn:#e3a061;--warn-bg:#3a2a1a;--work:#2b3337;--work-ink:#cfd9de;--me:#3a3360;--me-ink:#e2dcff;--tix:#6cc78a;--tix-bg:#1c3324;color-scheme:dark}}
-:root[data-theme="dark"]{--canvas:#111211;--sheet:#1a1b1a;--ink:#e7ece8;--muted:#9aa59e;--line:#2e3632;--soft:#222423;--em:#c9a6f7;--em2:#3a3360;--em2-ink:#e2dcff;--warn:#e3a061;--warn-bg:#3a2a1a;--work:#2b3337;--work-ink:#cfd9de;--me:#3a3360;--me-ink:#e2dcff;--tix:#6cc78a;--tix-bg:#1c3324;color-scheme:dark}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--canvas:#111211;--sheet:#1a1b1a;--ink:#e7ece8;--muted:#9aa59e;--line:#2e3632;--soft:#222423;--em:#c9a6f7;--em2:#3a3360;--em2-ink:#e2dcff;--warn:#e3a061;--warn-bg:#3a2a1a;--night:#2c2846;color-scheme:dark}}
+:root[data-theme="dark"]{--canvas:#111211;--sheet:#1a1b1a;--ink:#e7ece8;--muted:#9aa59e;--line:#2e3632;--soft:#222423;--em:#c9a6f7;--em2:#3a3360;--em2-ink:#e2dcff;--warn:#e3a061;--warn-bg:#3a2a1a;--night:#2c2846;color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--canvas);color:var(--ink);font:15px/24px var(--sans),var(--emoji);margin:0}
-main{max-width:1080px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:24px}
-.note{background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:22px clamp(16px,3vw,32px)}
+main{max-width:1000px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:24px}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:24px clamp(16px,3vw,32px);display:flex;flex-direction:column;gap:16px}
 .eyebrow{font-size:12px;line-height:1;color:var(--em);font-weight:700;letter-spacing:.12em}
-.note h1{font-size:22px;line-height:30px;margin:8px 0 6px;text-wrap:balance}
-.note p{margin:0;color:var(--muted);max-width:70ch}
-.note ol{margin:12px 0 0;padding-left:20px;color:var(--muted);font-size:14px;line-height:22px;display:flex;flex-direction:column;gap:6px}
-.note ol b{color:var(--ink)}
+h1{font-size:22px;line-height:30px;margin:8px 0 0;text-wrap:balance}
+h2{font-size:18px;line-height:26px;margin:0}
+.lede,.sub{color:var(--muted);margin:0;max-width:68ch}
+.sub{font-size:14px;line-height:22px}
+.list{margin:0;padding-left:18px;font-size:14px;line-height:22px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.list b{color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
 
-/* the page itself */
-.page{background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:32px clamp(16px,3.5vw,40px) 40px;display:flex;flex-direction:column;gap:24px}
-.hello{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid var(--line)}
-.hello .d{font-size:13px;line-height:18px;color:var(--muted)}
-.hello h2{font-size:26px;line-height:34px;margin:4px 0 0}
-.sum{display:flex;gap:8px;flex-wrap:wrap}
-.sum span{height:28px;padding:0 10px;border-radius:14px;background:var(--soft);font-size:13px;line-height:1;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.sum b{font-variant-numeric:tabular-nums}
+/* time switch (only for the mockup) */
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:var(--soft);border:1px solid var(--line);align-self:flex-start;max-width:100%}
+.seg button{height:30px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--muted);font:inherit;font-size:13px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--sheet);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 
-.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
-@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
-.col{display:flex;flex-direction:column;gap:20px;min-width:0}
-.box{border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}
-.bh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-.bh h3{margin:0;font-size:15px;line-height:22px;display:flex;align-items:center;gap:8px}
-.bh a{font-size:12px;color:var(--muted);text-decoration:none;white-space:nowrap}
+/* ① 下一步 card */
+.next{border-radius:16px;padding:18px 20px;background:var(--em2);color:var(--em2-ink);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center}
+.next .k{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.04em;display:flex;align-items:center;gap:6px;grid-column:1/-1}
+.next .k i{width:8px;height:8px;border-radius:4px;background:currentColor;opacity:.7}
+.next .say{font-size:18px;line-height:28px;font-weight:700;text-wrap:pretty;min-width:0}
+.next .why{font-size:13px;line-height:20px;opacity:.8;grid-column:1/2}
+.next .act{grid-row:2/4;grid-column:2;display:flex;flex-direction:column;gap:6px}
+.next .act span{height:32px;padding:0 12px;border-radius:9px;background:var(--sheet);color:var(--ink);font-size:13px;line-height:1;font-weight:600;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.next .act span.ghost{background:transparent;color:inherit;border:1px solid currentColor;opacity:.75}
+.next.night{background:var(--night);color:var(--night-ink)}
+.next.night .act span{background:var(--hl);color:var(--hl-ink)}
+@media (max-width:520px){.next{grid-template-columns:minmax(0,1fr)}.next .act{grid-row:auto;grid-column:1;flex-direction:row;flex-wrap:wrap}}
+.names{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
+.names span{height:26px;padding:0 10px;border-radius:13px;border:1px dashed var(--line);display:inline-flex;align-items:center;color:var(--ink)}
+.names span.on{border:1px solid var(--em);color:var(--em);font-weight:700}
 
-/* 今天優先 */
-.pri{display:flex;flex-direction:column;gap:8px}
-.pi{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--soft)}
-.pi .ck{width:20px;height:20px;border-radius:6px;border:2px solid var(--muted);cursor:pointer;background:none;padding:0}
-.pi.done .ck{background:var(--ink);border-color:var(--ink)}
-.pi.done .t{text-decoration:line-through;color:var(--muted)}
-.pi .t{font-size:15px;line-height:20px;font-weight:600;overflow-wrap:anywhere}
-.pi .why{font-size:12px;line-height:16px;color:var(--muted);font-weight:400;display:block;margin-top:2px}
-.pill{height:22px;padding:0 8px;border-radius:11px;font-size:11px;line-height:1;font-weight:700;display:inline-flex;align-items:center;white-space:nowrap}
-.pill.late{background:var(--warn-bg);color:var(--warn)}
-.pill.today{background:var(--hl);color:var(--hl-ink)}
-.pill.pin{background:var(--em2);color:var(--em2-ink)}
-.more{font-size:12px;color:var(--muted);margin-top:8px}
+/* ② 今日復盤 */
+.rv{border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:16px;background:var(--sheet)}
+.rv-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.rv-h h3{margin:0;font-size:17px;line-height:24px}
+.rv-h small{color:var(--muted);font-size:12px}
+.rv-sec{display:flex;flex-direction:column;gap:8px}
+.rv-sec > b{font-size:13px;line-height:18px;color:var(--muted);font-weight:700}
+.done{display:flex;flex-direction:column;gap:4px}
+.done div{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;line-height:20px}
+.done svg{width:18px;height:18px;fill:none;stroke:var(--em);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.done small{font-size:11px;color:var(--muted);white-space:nowrap}
+.left{display:flex;flex-direction:column;gap:6px}
+.left div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--soft);font-size:14px;line-height:20px}
+.mini{display:flex;gap:4px}
+.mini span{height:26px;padding:0 8px;border-radius:7px;border:1px solid var(--line);background:var(--sheet);font-size:12px;line-height:1;display:inline-flex;align-items:center;white-space:nowrap}
+.mini span.on{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.feel{display:flex;gap:6px}
+.feel span{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:20px;line-height:1}
+.feel span.on{border:2px solid var(--em);background:var(--em2)}
+.one{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;line-height:22px;color:var(--ink);min-height:64px}
+.one em{color:var(--muted);font-style:normal}
+.rv-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.rv-foot small{font-size:12px;color:var(--muted)}
+.btn{height:36px;padding:0 16px;border-radius:10px;background:var(--hl);color:var(--hl-ink);font-size:14px;font-weight:700;line-height:1;display:inline-flex;align-items:center;white-space:nowrap}
 
-/* 今天行程 timeline */
-.tl{display:flex;flex-direction:column}
-.tr{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;position:relative;padding:6px 0}
-.tr .tm{font-size:13px;line-height:20px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;padding-top:6px}
-.tr .ev{border-radius:10px;padding:6px 10px;font-size:14px;line-height:20px;overflow-wrap:anywhere}
-.tr .ev small{display:block;font-size:12px;line-height:16px;opacity:.75}
-.ev.me{background:var(--me);color:var(--me-ink)}
-.ev.work{background:var(--work);color:var(--work-ink)}
-.ev.past{opacity:.5}
-.now{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;height:16px}
-.now span{font-size:11px;color:var(--em);font-weight:700;text-align:right;line-height:1}
-.now i{height:2px;background:var(--em);border-radius:1px;position:relative}
-.now i::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:4px;background:var(--em)}
-.allday{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.allday span{height:26px;padding:0 10px;border-radius:8px;background:var(--work);color:var(--work-ink);font-size:13px;line-height:1;display:inline-flex;align-items:center}
-
-/* 提醒 */
-.rm{display:flex;flex-direction:column;gap:2px}
-.ri{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 6px;border-radius:10px}
-.ri:hover{background:var(--soft)}
-.ri .ic{width:32px;height:32px;border-radius:10px;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1}
-.ri .t{font-size:14px;line-height:20px;overflow-wrap:anywhere}
-.ri .t small{display:block;font-size:12px;line-height:16px;color:var(--muted)}
-.ri .go{height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--line);font-size:12px;line-height:1;display:inline-flex;align-items:center;white-space:nowrap;color:var(--ink);background:var(--sheet)}
-.ri.hot .ic{background:var(--warn-bg)}
-.ri.tix .ic{background:var(--tix-bg)}
-
-/* phone */
-.phone-wrap{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
-.phone-wrap .txt{flex:1 1 260px;min-width:0}
-.phone{width:min(100%,360px);border-radius:28px;border:6px solid #1c1c1c;background:var(--canvas);padding:16px 12px 20px;display:flex;flex-direction:column;gap:12px}
-.phone .hello{padding-bottom:12px}
-.phone .hello h2{font-size:20px;line-height:26px}
-.phone .box{background:var(--sheet);padding:12px 14px}
-.phone .pi .t{font-size:14px}
-.ttl{font-size:17px;line-height:24px;margin:0 0 6px}
-.lst{margin:0;padding-left:18px;color:var(--muted);font-size:14px;line-height:22px}
-.lst b{color:var(--ink)}
-.tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:10px;background:var(--em);color:#fff;font-size:11px;line-height:1;font-weight:700;margin-left:6px;vertical-align:2px}
+/* ③ map */
+.map{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px;font-size:12px;line-height:16px}
+.map div{border-radius:10px;border:1px dashed var(--line);color:var(--muted);padding:10px;display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px}
+.map .full{grid-column:1/-1}
+.map .new{border:2px solid var(--em);color:var(--em);font-weight:700;background:color-mix(in srgb,var(--em2) 40%,transparent)}
+@media (max-width:520px){.map{grid-template-columns:minmax(0,1fr)}}
 </style>
 <main>
-  <section class="note">
-    <div class="eyebrow">示意圖 · 還沒動手 · 先討論 · 內容是範例</div>
-    <h1>工作台主頁「今天」</h1>
-    <p>打開工作台第一頁就是這裡，看完就知道今天要做什麼、去哪裡、有什麼別忘了。我先照下面的想法畫，你看哪裡要改。</p>
-    <ol>
-      <li><b>今天優先最多 3 件</b>：你在待辦按 📌 釘起來的排最前面；沒釘滿的話，自動補「已經過期」和「今天到期」的。其他的只顯示「還有 N 件」，不塞滿。</li>
-      <li><b>今天行程照時間排</b>：一條紫線標「現在」，過了的變淡。整天的行程放最上面一排。</li>
-      <li><b>提醒只放要你動作的</b>：貝果取件期限、今天或明天開賣的票、冷凍庫快吃完、待確認的信。沒有事就不出現，不放「一切正常」之類的廢話。</li>
-      <li><b>最上面一行小總結</b>：幾件待辦、幾個行程、幾個提醒，一眼看量。</li>
-      <li><b>側欄和底部選單</b>：最前面多一個「今天」，開工作台預設停在這頁。</li>
-    </ol>
+  <section class="card">
+    <div class="eyebrow">示意圖 · 第 2 版 · 只畫新加的兩塊 · 內容是範例</div>
+    <h1>主頁「今天」：下一步＋今日復盤</h1>
+    <p class="lede">第 1 版的「今天優先、今天行程、提醒」不動。這版多兩塊：最上面一張「下一步」卡，取代老氣的「秘書建議」；晚上多一塊「今日復盤」。</p>
   </section>
 
-  <div class="page">
-    <div class="hello">
-      <div><div class="d">12 月 1 日 週二</div><h2>早安，Wendy</h2></div>
-      <div class="sum"><span>📌 優先 <b>3</b></span><span>📅 行程 <b>3</b></span><span>🔔 提醒 <b>4</b></span></div>
-    </div>
+  <section class="card">
+    <h2>① 下一步</h2>
+    <p class="sub">不是早上給一次建議就結束，而是看「現在幾點、接下來有什麼」，隨時告訴你現在最該做哪一件。一天會換好幾次，按上面切換看看三個時段。</p>
+    <div class="seg" role="group" aria-label="時段"><button type="button" data-t="am" aria-pressed="true">早上 8:30</button><button type="button" data-t="pm" aria-pressed="false">下午 13:40</button><button type="button" data-t="night" aria-pressed="false">晚上 21:30</button></div>
+    <div class="next" id="next"></div>
+    <ul class="list">
+      <li><b>怎麼決定說什麼</b>：先看過期／今天到期的待辦，再看下一個行程前還有多少空檔，有空檔就推一件塞得進去的；快要出門就提醒出門。</li>
+      <li><b>按鈕只有兩個</b>：「完成」直接打勾；「換一件」跳下一個候選，不會一直塞給你同一件。</li>
+      <li><b>晚上 9 點後</b>：卡片變深色，改成叫你做「今日復盤」。</li>
+    </ul>
+    <div class="names"><span>標題的名字</span><span class="on">下一步</span><span>現在做這件</span><span>此刻</span><span>Now</span><span style="border:0;padding:0">（先用「下一步」，你想換再說）</span></div>
+  </section>
 
-    <div class="grid">
-      <div class="col">
-        <div class="box">
-          <div class="bh"><h3>📌 今天優先</h3><a href="#">全部待辦 ›</a></div>
-          <div class="pri">
-            <div class="pi"><button class="ck" type="button" aria-label="完成"></button><div class="t">寄履歷給 A 公司<span class="why">昨天到期</span></div><span class="pill late">過期 1 天</span></div>
-            <div class="pi"><button class="ck" type="button" aria-label="完成"></button><div class="t">回覆週六聚餐改期<span class="why">你釘起來的</span></div><span class="pill pin">📌</span></div>
-            <div class="pi"><button class="ck" type="button" aria-label="完成"></button><div class="t">LINE 小助理貼 forecast patch<span class="why">今天到期</span></div><span class="pill today">今天</span></div>
+  <section class="card">
+    <h2>② 今日復盤</h2>
+    <p class="sub">晚上點「開始復盤」或從主頁往下捲就會看到。大部分自動帶好，你只要點幾下加一句話，1 分鐘內收工。存進「工作日誌」那天的紀錄。</p>
+    <div class="two">
+      <div class="rv">
+        <div class="rv-h"><h3>🌙 今日復盤</h3><small>12 月 1 日 週二</small></div>
+        <div class="rv-sec"><b>今天完成了</b>
+          <div class="done">
+            <div><svg viewBox="0 0 20 20"><path d="m5 10.5 3 3 7-7"/></svg>寄履歷給 A 公司<small>待辦</small></div>
+            <div><svg viewBox="0 0 20 20"><path d="m5 10.5 3 3 7-7"/></svg>牙醫、咖啡 Amy<small>行程</small></div>
+            <div><svg viewBox="0 0 20 20"><path d="m5 10.5 3 3 7-7"/></svg>工作台：日曆本週檢視上線<small>日誌</small></div>
           </div>
-          <div class="more">還有 2 件待辦，不急</div>
         </div>
-
-        <div class="box">
-          <div class="bh"><h3>📅 今天行程</h3><a href="#">看本週 ›</a></div>
-          <div class="allday"><span>整天 · 整理 11 月發票</span></div>
-          <div class="tl">
-            <div class="tr"><div class="tm">10:30</div><div class="ev me past">牙醫<small>信義區 · 已經過了</small></div></div>
-            <div class="now"><span>現在</span><i></i></div>
-            <div class="tr"><div class="tm">15:00</div><div class="ev me">咖啡 Amy<small>還有 1 小時 20 分</small></div></div>
-            <div class="tr"><div class="tm">19:30</div><div class="ev work">準備面試資料<small>家裡</small></div></div>
+        <div class="rv-sec"><b>還沒做的，要怎麼辦？</b>
+          <div class="left">
+            <div>LINE 小助理貼 forecast patch<span class="mini"><span class="on">明天</span><span>這週</span><span>不做了</span></span></div>
+            <div>回覆週六聚餐改期<span class="mini"><span>明天</span><span>這週</span><span>不做了</span></span></div>
           </div>
         </div>
       </div>
-
-      <div class="col">
-        <div class="box">
-          <div class="bh"><h3>🔔 提醒</h3></div>
-          <div class="rm">
-            <div class="ri hot"><span class="ic">📦</span><div class="t">貝果到店，12/4 前要取<small>7-11 民生門市 · 取貨代碼 8826</small></div><span class="go">複製代碼</span></div>
-            <div class="ri tix"><span class="ic">🎫</span><div class="t">草東沒有派對 明天 12:00 開賣<small>拓元</small></div><span class="go">購票頁</span></div>
-            <div class="ri"><span class="ic">🥯</span><div class="t">台北冷凍庫夠吃到 12/7<small>剩 4.5 顆，該訂下一批了</small></div><span class="go">看冷凍庫</span></div>
-            <div class="ri"><span class="ic">✉️</span><div class="t">2 封信可能要加成待辦<small>A 公司面試通知、房東</small></div><span class="go">看一下</span></div>
-          </div>
+      <div class="rv">
+        <div class="rv-sec"><b>今天的狀態</b>
+          <div class="feel"><span>😮‍💨</span><span>😐</span><span class="on">🙂</span><span>😄</span><span>🔥</span></div>
         </div>
-        <div class="box">
-          <div class="bh"><h3>🗓 接下來 3 天</h3><a href="#">行程日曆 ›</a></div>
-          <div class="rm">
-            <div class="ri"><span class="ic">三</span><div class="t">寄履歷（整天）</div><span></span></div>
-            <div class="ri"><span class="ic">四</span><div class="t">18:30 家族聚餐</div><span></span></div>
-            <div class="ri"><span class="ic">五</span><div class="t">🥯 詹胖貝果 到貨</div><span></span></div>
-          </div>
+        <div class="rv-sec"><b>一句話記下今天</b>
+          <div class="one">面試資料比想像中快弄完，下次這種事早上先做。<br><em>（自己打，或按 🎙 用說的）</em></div>
         </div>
+        <div class="rv-sec"><b>明天第一件事</b>
+          <div class="left"><div>LINE 小助理貼 forecast patch<span class="mini"><span class="on">📌 已釘</span></span></div></div>
+        </div>
+        <div class="rv-foot"><small>存進工作日誌 12/1，明天早上「下一步」會從這件開始</small><span class="btn">收工</span></div>
       </div>
     </div>
-  </div>
+    <ul class="list">
+      <li><b>不放 SWOT</b>：每天寫優勢劣勢太重，撐不了幾天。只留「完成了、沒做的去哪、心情、一句話、明天第一件」。</li>
+      <li><b>沒做的一件一件決定</b>：選「明天」就自動改到期日，選「不做了」就收掉，不會一直堆在清單裡。</li>
+      <li><b>每週回顧</b>：一週的心情和一句話，之後可以在週回顧一次看。</li>
+    </ul>
+  </section>
 
-  <section class="note">
-    <div class="phone-wrap">
-      <div class="phone" aria-label="手機版">
-        <div class="hello"><div><div class="d">12 月 1 日 週二</div><h2>早安，Wendy</h2></div></div>
-        <div class="box"><div class="bh"><h3>📌 今天優先</h3></div><div class="pri">
-          <div class="pi"><button class="ck" type="button" aria-label="完成"></button><div class="t">寄履歷給 A 公司</div><span class="pill late">過期</span></div>
-          <div class="pi"><button class="ck" type="button" aria-label="完成"></button><div class="t">回覆週六聚餐改期</div><span class="pill pin">📌</span></div>
-          <div class="pi"><button class="ck" type="button" aria-label="完成"></button><div class="t">LINE 小助理貼 patch</div><span class="pill today">今天</span></div>
-        </div></div>
-        <div class="box"><div class="bh"><h3>🔔 提醒</h3></div><div class="rm">
-          <div class="ri hot"><span class="ic">📦</span><div class="t">貝果 12/4 前要取<small>代碼 8826</small></div><span></span></div>
-          <div class="ri tix"><span class="ic">🎫</span><div class="t">草東 明天 12:00 開賣</div><span></span></div>
-        </div></div>
-        <div class="box"><div class="bh"><h3>📅 今天行程</h3></div><div class="tl">
-          <div class="now"><span>現在</span><i></i></div>
-          <div class="tr"><div class="tm">15:00</div><div class="ev me">咖啡 Amy</div></div>
-          <div class="tr"><div class="tm">19:30</div><div class="ev work">準備面試資料</div></div>
-        </div></div>
-      </div>
-      <div class="txt">
-        <p class="ttl">手機版順序不一樣</p>
-        <ul class="lst">
-          <li><b>優先 → 提醒 → 行程</b>：手機上通常是出門前、路上看，所以「要做的」和「別忘了的」放前面。</li>
-          <li><b>過了的行程不顯示</b>，只從「現在」往後列。</li>
-          <li><b>總結那一行拿掉</b>，三塊本身就看得出量，免得重複。</li>
-          <li>底部選單最前面多一顆「今天」<span class="tag">新增</span></li>
-        </ul>
-      </div>
+  <section class="card">
+    <h2>③ 放在主頁哪裡</h2>
+    <p class="sub">紫框是新加的，虛線是第 1 版就有的。晚上 9 點後，「今日復盤」會移到「下一步」下面。</p>
+    <div class="map">
+      <div class="full">早安，Wendy · 12 月 1 日</div>
+      <div class="full new">① 下一步</div>
+      <div>📌 今天優先</div><div>🔔 提醒</div>
+      <div>📅 今天行程</div><div>🗓 接下來 3 天</div>
+      <div class="full new">② 今日復盤（晚上才出現）</div>
     </div>
   </section>
 </main>
+<script>
+(function(){
+  var S={
+    am:{cls:'',k:'下一步',say:'先把「LINE 小助理貼 forecast patch」做掉',why:'今天到期，10:30 牙醫前還有 1 小時 50 分，夠做完。',a:['完成','換一件']},
+    pm:{cls:'',k:'下一步',say:'15:00 咖啡 Amy，14:30 要出門',why:'出門前 50 分鐘，可以先回「週六聚餐改期」，大概 10 分鐘。',a:['完成','換一件']},
+    night:{cls:'night',k:'收工時間',say:'今天完成 3 件，花 1 分鐘復盤一下？',why:'還有 2 件沒做，一起決定要延到哪天。',a:['開始復盤','明天再說']}
+  };
+  var el=document.getElementById('next');
+  function show(t){var x=S[t];el.className='next '+x.cls;
+    el.innerHTML='<div class="k"><i></i>'+x.k+'</div><div class="say">'+x.say+'</div><div class="why">'+x.why+'</div><div class="act"><span>'+x.a[0]+'</span><span class="ghost">'+x.a[1]+'</span></div>'}
+  show('am');
+  document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.t);
+    document.querySelectorAll('[data-t]').forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false')})})});
+})();
+</script>
