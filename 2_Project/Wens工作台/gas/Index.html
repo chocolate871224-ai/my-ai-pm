@@ -1359,6 +1359,19 @@ body.odrag [data-mtab].o-ok{outline:2px dashed var(--em2-line);outline-offset:-2
 .mlive.off{background:color-mix(in srgb,var(--tag-warn) 14%,transparent)}
 .mlive.off i{background:var(--tag-warn);box-shadow:none}
 
+/* 🔖 待閱讀 (12/1) */
+.rd-row{align-items:center}
+.rd-row .box{border:0;padding:0;cursor:pointer;flex:none}
+.rd-link{color:inherit;text-decoration:none;min-width:0}
+.rd-link:hover .rd-t{text-decoration:underline}
+.rd-t{overflow-wrap:anywhere}
+.rd-del{width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.rd-del:hover{background:var(--nav-hover);color:var(--ink)}
+.rd-donebtn{align-self:flex-start;margin-top:4px}
+.rd-in input{min-width:0}
+.rd-ed{width:100%;height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;font-size:14px;background:var(--sheet);color:var(--ink)}
+.rd-cat{height:34px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:inherit;font-size:13px;background:var(--sheet);color:var(--ink);flex:none}
+
 /* ===== 11/25 phone UX + no repeated info ===== */
 /* one summary strip instead of four boxes */
 .fsum{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;margin:12px 0 4px}
@@ -2396,6 +2409,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 if(gasNav()){try{google.script.url.getLocation(function(l){if(l&&l.hash&&PAGES[l.hash]&&l.hash!==current())go(l.hash,true)});google.script.history.setChangeHandler(function(ev){var h=ev&&ev.location&&ev.location.hash;go(PAGES[h]?h:'bread',true)})}catch(_){}}
 /* side panel numbers: only what the desk already knows; blank when unknown */
 function navCounts(){var n={};
+  try{if(typeof RD!=='undefined'){var rn=RD.filter(function(r){return !r.read}).length;if(rn)n.reading=rn}}catch(_){}
   try{if(typeof TD!=='undefined'&&TD.length){var k=TD.filter(function(t){return !t.done}).length;if(k)n.todo=k}}catch(_){}
   try{var r=calCache[TODAY.getFullYear()+'-'+(TODAY.getMonth()+1)],ev=r&&(Array.isArray(r)?r:r.events),d=isoD(TODAY);if(ev){var c=ev.filter(function(e){return e&&String(e.s).slice(0,10)===d}).length;if(c)n.calendar=c}}catch(_){}
   try{var u=spaceSum(items.filter(function(i){return i.status==='fridge'&&i.home===here}));if(u)n.bread=fmt(u)}catch(_){}
@@ -3295,22 +3309,22 @@ var WL_SAMPLE=[
 ].map(function(d){return {d:d[0],items:d[1].map(function(x){return {s:x[0],t:x[1],src:x[2]}})}});
 var SRCI={me:['✍️','手動'],cal:['📅','行事曆'],mail:['✉️','信件'],desk:['💻','工作台']};
 var TCAT={'工作':'#2f6fd6','求職':'#7A3FC4','專案':'#16968a','生活':'#e0761a'};
-var TD=[],MAILS=[],WL=[],deskSt='',deskErr='',deskMeta={},deskT=null;
+var RD=[],rdOld=false,TD=[],MAILS=[],WL=[],deskSt='',deskErr='',deskMeta={},deskT=null;
 function wlGroup(rows){var by={},order=[];rows.forEach(function(r){if(!by[r.d]){by[r.d]={d:r.d,items:[]};order.push(r.d)}by[r.d].items.push({s:r.s,t:r.t,src:r.src||'me',key:r.key||'',edited:!!r.edited,hide:!!r.hide})});
   order.sort(function(a,b){return a<b?1:a>b?-1:0});return order.map(function(d){return by[d]})}
 function wlFlat(){var out=[];WL.forEach(function(day){day.items.forEach(function(x){if(!x.t&&!x.key)return;out.push({d:day.d,s:x.s,t:x.t,src:x.src,key:x.key||'',edited:!!x.edited,hide:!!x.hide})})});return out}
-function deskGot(r){try{localStorage.setItem('wd_desk',JSON.stringify(r))}catch(e){}TD=r.todos||[];MAILS=r.mails||[];WL=wlGroup(r.worklog||[]);deskMeta=r.meta||{};deskSt='ok';deskErr='';render()}
+function deskGot(r){try{localStorage.setItem('wd_desk',JSON.stringify(r))}catch(e){}TD=r.todos||[];MAILS=r.mails||[];WL=wlGroup(r.worklog||[]);rdOld=!r.reads;RD=r.reads||[];deskMeta=r.meta||{};deskSt='ok';deskErr='';render()}
 function deskInit(){if(deskSt&&deskSt!=='err')return;
-  if(!hasGas()){TD=TD_SAMPLE;MAILS=MAILS_SAMPLE;WL=WL_SAMPLE;deskSt='local';return}
+  if(!hasGas()){TD=TD_SAMPLE;MAILS=MAILS_SAMPLE;WL=WL_SAMPLE;RD=RD_SAMPLE.slice();deskSt='local';return}
   var c=null;try{c=JSON.parse(localStorage.getItem('wd_desk')||'null')}catch(e){c=null}
-  if(c&&c.todos){TD=c.todos;MAILS=c.mails||[];WL=wlGroup(c.worklog||[]);deskMeta=c.meta||{};deskSt='cache'}else deskSt='loading';
+  if(c&&c.todos){RD=c.reads||[];TD=c.todos;MAILS=c.mails||[];WL=wlGroup(c.worklog||[]);deskMeta=c.meta||{};deskSt='cache'}else deskSt='loading';
   google.script.run.withSuccessHandler(deskGot).withFailureHandler(function(e){if(deskSt==='cache')return;deskSt='err';deskErr=String(e&&e.message||e);render()}).getDesk()}
 /* hover-card note: drop web links (long map / ticket URLs) and a line that only repeats the 📍 place */
 function ctNote(e){var place=String(e.loc||'').split(/[,，|｜]/)[0].trim();
   return String(e.note||'').split('\n').map(function(l){return l.replace(/(https?:\/\/|www\.)\S+/g,'').trim()})
     .filter(function(l){if(!/[A-Za-z0-9㐀-鿿]/.test(l))return false;return !(place.length>=2&&l.indexOf(place)>=0)}).join('\n').trim()}
 function deskCall(fn,arg,ok){google.script.run.withSuccessHandler(function(r){if(r&&r.todos)deskGot(r);if(ok)ok(r)}).withFailureHandler(function(e){var m=String(e&&e.message||e),w=m.indexOf('⚠');toast(w>=0?m.slice(w):'沒存到試算表：'+m)})[fn](arg)}
-function deskSave(){if(deskSt!=='ok')return;clearTimeout(deskT);deskT=setTimeout(function(){deskCall('saveDesk',JSON.stringify({todos:TD,worklog:wlFlat()}))},500)}
+function deskSave(){if(deskSt!=='ok')return;clearTimeout(deskT);deskT=setTimeout(function(){deskCall('saveDesk',JSON.stringify(rdOld?{todos:TD,worklog:wlFlat()}:{todos:TD,worklog:wlFlat(),reads:RD}))},500)}
 function deskWait(title,emo,eb){return '<header class="ph"><div class="eyebrow">'+eb+'</div><div class="head"><div><h1 class="title"><span class="emo" aria-hidden="true">'+emo+'</span>'+title+'</h1></div></div></header>'+
   (deskSt==='err'?'<div class="card note">讀不到試算表：'+esc(deskErr)+'<br>如果剛更新後台，要先在 Apps Script 執行一次 setupDesk 並按「允許」。</div>':'<div class="card note">讀取試算表中…</div>')}
 var tTab='todo',tCat='全部',tEdit=null,tShowDone=false,wEdit=null,mOpen=null,mHow=false,TD_SEQ=10;
@@ -3455,6 +3469,58 @@ var _rs6=reviewSheet;reviewSheet=function(i){_rs6(i);var e=eaten[i];if(!e||!fx)r
   draw();head.parentNode.insertBefore(row,head.nextSibling);
   row.addEventListener('click',function(ev){var b=ev.target.closest('[data-rvcat]');if(!b)return;snap('種類 '+e.n);e.cat=b.dataset.rvcat;var it=e.id&&byId(e.id);if(it&&it.status==='done')it.cat=e.cat;
     var c=cat(e.cat),ico=fx.querySelector('.rv-ico');if(ico){ico.style.background=c.color+'26';if(!e.photo){ico.dataset.orig=catIco(c);var f0=ico.firstElementChild;if(f0&&!f0.classList.contains('rv-cam')){var tw=document.createElement('div');tw.innerHTML=catIco(c);if(tw.firstElementChild)f0.replaceWith(tw.firstElementChild)}}}draw();render();toast('種類改成「'+c.label+'」',true)})};
+
+/* ---------- 🔖 待閱讀 (12/1): real list in the 待閱讀 tab, saved with saveDesk ---------- */
+var RD_SAMPLE=[{id:'r1',t:'Apps Script 觸發器的配額限制',url:'https://developers.google.com/apps-script/guides/services/quotas',site:'developers.google.com',cat:'工具',note:'',added:'2026-11-28',read:''},
+  {id:'r2',t:'台北新開的貝果店整理',url:'https://www.instagram.com/',site:'instagram.com',cat:'麵包',note:'',added:'2026-11-30',read:''},
+  {id:'r3',t:'產品企劃面試常見題',url:'https://medium.com/',site:'medium.com',cat:'求職',note:'',added:'2026-11-20',read:'2026-11-25'}];
+var RCAT_DEF=['工具','求職','工作','麵包','生活','其他'],rCat='全部',rNewCat='工具',rShowDone=false,rEdit=null;
+function rCats(){var a=RCAT_DEF.slice();RD.forEach(function(r){if(r.cat&&a.indexOf(r.cat)<0)a.push(r.cat)});return a}
+function rSite(u){var m=/^https?:\/\/([^\/?#]+)/i.exec(u||'');return m?m[1].replace(/^www\.|^m\./i,''):''}
+function rGuessTitle(u){try{var x=new URL(u),seg=x.pathname.split('/').filter(Boolean).pop()||'';seg=decodeURIComponent(seg).replace(/\.(html?|php|aspx?)$/i,'').replace(/[-_+]+/g,' ').trim();
+  var site=rSite(u);if(/youtube\.com|youtu\.be/.test(site))return 'YouTube 影片';
+  return /\s/.test(seg)||/[^\x00-\x7f]/.test(seg)?seg:site+' 的連結'}catch(_){return rSite(u)}}
+/* "標題 https://…" (what a phone's share sheet gives) or just the link */
+function rParse(txt){var m=/(https?:\/\/[^\s<>"']+)/i.exec(txt||'');if(!m)return null;var url=m[1].replace(/[)\]）。，,]+$/,'');
+  var t=(txt.slice(0,m.index)+' '+txt.slice(m.index+m[1].length)).replace(/\s+/g,' ').replace(/^[\s\-–—|｜:：]+|[\s\-–—|｜:：]+$/g,'').trim();
+  return {url:url,t:t||rGuessTitle(url),site:rSite(url)}}
+function rAdd(){var inp=page.querySelector('[data-rin]');if(!inp)return;var p=rParse(inp.value);
+  if(!p){toast('要貼上一個連結（http 開頭）',false);return}
+  if(RD.some(function(r){return r.url===p.url&&!r.read})){toast('這個連結已經在清單裡了',false);inp.value='';return}
+  RD.unshift({id:'r'+Date.now().toString(36),t:p.t,url:p.url,site:p.site,cat:rNewCat,note:'',added:isoD(TODAY),read:''});
+  inp.value='';deskSave();render();toast('🔖 存好了：'+p.t,false)}
+function readPage(){deskInit();
+  if(deskSt==='loading'||deskSt==='err')return deskWait('待閱讀','🔖','Read later');
+  var open=RD.filter(function(r){return !r.read}),done=RD.filter(function(r){return r.read}).sort(function(a,b){return a.read<b.read?1:-1}),cats=rCats();
+  var h='<header class="ph"><div class="eyebrow">Read later</div><div class="head"><div><h1 class="title"><span class="emo" aria-hidden="true">🔖</span>待閱讀</h1><p class="lede">看到想讀的連結先丟進來，有空再讀。'+(deskSt==='local'?' <span class="sample">本機預覽 · 範例</span>':'')+'</p></div></div></header>';
+  if(rdOld)return h+'<div class="card note">後台還是舊版，存不了待閱讀。照步驟頁貼上新的 Code.gs、部署新版本後重新整理就能用。</div>';
+  h+='<div class="input-row rd-in"><input data-rin placeholder="貼上連結，或「標題＋連結」" aria-label="連結" inputmode="url" enterkeyhint="done"><select data-rnewcat aria-label="分類">'+cats.map(function(c){return '<option'+(c===rNewCat?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select><button class="btn primary" type="button" data-radd>加入</button></div>';
+  var used=cats.filter(function(c){return open.some(function(r){return r.cat===c})});
+  if(rCat!=='全部'&&used.indexOf(rCat)<0)rCat='全部';
+  if(used.length>1)h+='<div class="chips">'+['全部'].concat(used).map(function(c){var n=c==='全部'?open.length:open.filter(function(r){return r.cat===c}).length;return '<button class="chip" type="button" data-rcatf="'+esc(c)+'" aria-pressed="'+(rCat===c)+'">'+esc(c)+' <span class="n">'+n+'</span></button>'}).join('')+'</div>';
+  var list=open.filter(function(r){return rCat==='全部'||r.cat===rCat}).sort(function(a,b){return a.added<b.added?1:-1});
+  function row(r){var p=(r.read||r.added||'').split('-'),d=p.length===3?(+p[1])+'/'+(+p[2]):'';
+    return '<div class="row rd-row'+(r.read?' done':'')+'"><button type="button" class="box'+(r.read?' on':'')+'" data-rdone="'+r.id+'" aria-label="'+(r.read?'改回沒讀':'讀完了')+'"></button>'+
+      (rEdit===r.id?'<div class="grow"><input class="rd-ed" data-rtitle="'+r.id+'" value="'+esc(r.t)+'" aria-label="標題"><div class="sub">按 Enter 存好</div></div>'+
+      '<select class="rd-cat" data-rcatset="'+r.id+'" aria-label="分類">'+rCats().map(function(c){return '<option'+(c===r.cat?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select><button type="button" class="rd-del" data-rok aria-label="完成">✓</button></div>':
+      '<a class="grow rd-link" href="'+esc(r.url)+'" target="_blank" rel="noopener"><div class="rd-t">'+esc(r.t)+'</div><div class="sub">'+esc(r.site||rSite(r.url))+(d?' · '+(r.read?d+' 讀完':d+' 加入'):'')+'</div></a>'+
+      '<span class="tag t-plain">'+esc(r.cat||'其他')+'</span><button type="button" class="rd-del" data-redit="'+r.id+'" aria-label="改標題和分類">✎</button><button type="button" class="rd-del" data-rdel="'+r.id+'" aria-label="刪除">×</button></div>')}
+  h+=list.length?'<div class="rows">'+list.map(row).join('')+'</div>':'<div class="card note">'+(open.length?'這個分類沒有要讀的。':'清單是空的。看到想讀的文章、影片，把連結貼到上面就好。')+'</div>';
+  if(done.length)h+='<button type="button" class="btn sm rd-donebtn" data-rshowdone aria-expanded="'+rShowDone+'">'+(rShowDone?'收起':'看')+'已讀的 '+done.length+' 篇</button>'+(rShowDone?'<div class="rows">'+done.map(row).join('')+'</div>':'');
+  return h+'<p class="note">點標題會開新分頁。讀完打勾，會收到「已讀」。手機上可以從分享選單複製連結，連標題一起貼進來。</p>'}
+PAGES.reading=readPage;
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-radd],[data-rdone],[data-rdel],[data-rcatf],[data-rshowdone],[data-redit],[data-rok]');if(!t||current()!=='reading')return;
+  if(t.dataset.redit){rEdit=t.dataset.redit;render();var ed=page.querySelector('[data-rtitle]');if(ed){ed.focus();ed.select()}return}
+  if(t.dataset.rok!==undefined){rSaveEdit();return}
+  if(t.dataset.radd!==undefined){rAdd();return}
+  if(t.dataset.rcatf){rCat=t.dataset.rcatf;render();return}
+  if(t.dataset.rshowdone!==undefined){rShowDone=!rShowDone;render();return}
+  var id=t.dataset.rdone||t.dataset.rdel,i=RD.findIndex(function(r){return r.id===id});if(i<0)return;
+  if(t.dataset.rdone){RD[i].read=RD[i].read?'':isoD(TODAY);deskSave();render();if(RD[i].read)toast('✓ 讀完：'+RD[i].t,false);return}
+  var gone=RD.splice(i,1)[0];deskSave();render();toast('已刪除：'+gone.t,false)});
+function rSaveEdit(){var ed=page.querySelector('[data-rtitle]');if(ed){var r=RD.filter(function(x){return x.id===ed.dataset.rtitle})[0];if(r&&ed.value.trim())r.t=ed.value.trim()}rEdit=null;deskSave();render()}
+document.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.isComposing||!e.target.dataset)return;if(e.target.dataset.rin!==undefined){e.preventDefault();rAdd()}else if(e.target.dataset.rtitle){e.preventDefault();rSaveEdit()}});
+document.addEventListener('change',function(e){var d=e.target.dataset;if(!d)return;if(d.rnewcat!==undefined)rNewCat=e.target.value;if(d.rcatset){var r=RD.filter(function(x){return x.id===d.rcatset})[0];if(r){r.cat=e.target.value;deskSave()}}});
 
 gasInit();
 render();

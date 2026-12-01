@@ -71,12 +71,27 @@ h2{font-size:18px;line-height:26px;margin:0}
 .rv-foot small{font-size:12px;color:var(--muted)}
 .btn{height:36px;padding:0 16px;border-radius:10px;background:var(--hl);color:var(--hl-ink);font-size:14px;font-weight:700;line-height:1;display:inline-flex;align-items:center;white-space:nowrap}
 
-/* ③ map */
-.map{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px;font-size:12px;line-height:16px}
-.map div{border-radius:10px;border:1px dashed var(--line);color:var(--muted);padding:10px;display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px}
-.map .full{grid-column:1/-1}
-.map .new{border:2px solid var(--em);color:var(--em);font-weight:700;background:color-mix(in srgb,var(--em2) 40%,transparent)}
-@media (max-width:520px){.map{grid-template-columns:minmax(0,1fr)}}
+/* ③ whole page */
+.hp{background:var(--canvas);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.hp-hello{display:flex;flex-direction:column;gap:2px}
+.hp-hello small{font-size:12px;line-height:16px;color:var(--muted)}
+.hp-hello b{font-size:22px;line-height:30px}
+.hp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media (max-width:620px){.hp-grid{grid-template-columns:minmax(0,1fr)}.hp{padding:14px}}
+.hp-box{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.hp-box h4{margin:0 0 2px;font-size:14px;line-height:20px}
+.hp-line{display:flex;align-items:center;gap:10px;font-size:14px;line-height:20px;min-height:28px;min-width:0}
+.hp-line .ok{color:var(--em);font-weight:700;width:16px;text-align:center;flex:none}
+.hp-line .no{color:var(--muted);width:16px;text-align:center;flex:none}
+.hp-line .ic{width:16px;text-align:center;flex:none}
+.hp-line .tm{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;width:40px;flex:none}
+.hp-line .pl,.hp-line .mini{margin-left:auto;flex:none}
+.pl{height:22px;padding:0 8px;border-radius:11px;font-size:11px;line-height:1;font-weight:700;display:inline-flex;align-items:center;white-space:nowrap}
+.pl.late{background:var(--warn-bg);color:var(--warn)}
+.pl.today{background:var(--hl);color:var(--hl-ink)}
+.pl.pin{background:var(--em2);color:var(--em2-ink)}
+.hp-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+.feel.sm span{width:32px;height:32px;font-size:16px;border-radius:10px}
 </style>
 <main>
   <section class="card">
@@ -139,15 +154,46 @@ h2{font-size:18px;line-height:26px;margin:0}
   </section>
 
   <section class="card">
-    <h2>③ 放在主頁哪裡</h2>
-    <p class="sub">紫框是新加的，虛線是第 1 版就有的。晚上 9 點後，「今日復盤」會移到「下一步」下面。</p>
-    <div class="map">
-      <div class="full">早安，Wendy · 12 月 1 日</div>
-      <div class="full new">① 下一步</div>
-      <div>📌 今天優先</div><div>🔔 提醒</div>
-      <div>📅 今天行程</div><div>🗓 接下來 3 天</div>
-      <div class="full new">② 今日復盤（晚上才出現）</div>
+    <h2>③ 整頁長這樣</h2>
+    <p class="sub">打開工作台第一眼看到的畫面。切到「晚上」看看：下一步會變成叫你收工，下面多出今日復盤。</p>
+    <div class="seg" role="group" aria-label="白天或晚上"><button type="button" data-p="day" aria-pressed="true">☀️ 白天</button><button type="button" data-p="night" aria-pressed="false">🌙 晚上</button></div>
+    <div class="hp">
+      <div class="hp-hello"><small>12 月 1 日 週二</small><b id="hpHi">早安，Wendy</b></div>
+      <div class="next" id="hpNext"></div>
+      <div class="hp-rv" id="hpRv" hidden>
+        <div class="hp-box"><h4>🌙 今日復盤</h4>
+          <div class="hp-line"><span class="ok">✓</span>寄履歷給 A 公司</div>
+          <div class="hp-line"><span class="ok">✓</span>牙醫、咖啡 Amy</div>
+          <div class="hp-line"><span class="no">○</span>LINE 小助理貼 patch<span class="mini"><span class="on">明天</span><span>不做了</span></span></div>
+          <div class="hp-foot"><span class="feel sm"><span>😐</span><span class="on">🙂</span><span>😄</span></span><span class="btn">收工</span></div>
+        </div>
+      </div>
+      <div class="hp-grid">
+        <div class="hp-box"><h4>📌 今天優先</h4>
+          <div class="hp-line"><span class="no">○</span>寄履歷給 A 公司<span class="pl late">過期</span></div>
+          <div class="hp-line"><span class="no">○</span>回覆週六聚餐改期<span class="pl pin">📌</span></div>
+          <div class="hp-line"><span class="no">○</span>LINE 小助理貼 patch<span class="pl today">今天</span></div>
+        </div>
+        <div class="hp-box"><h4>🔔 提醒</h4>
+          <div class="hp-line"><span class="ic">📦</span>貝果 12/4 前要取</div>
+          <div class="hp-line"><span class="ic">🎫</span>草東 明天 12:00 開賣</div>
+          <div class="hp-line"><span class="ic">🥯</span>冷凍庫夠吃到 12/7</div>
+        </div>
+        <div class="hp-box"><h4>📅 今天行程</h4>
+          <div class="hp-line"><span class="tm">10:30</span>牙醫</div>
+          <div class="hp-line"><span class="tm">15:00</span>咖啡 Amy</div>
+          <div class="hp-line"><span class="tm">19:30</span>準備面試資料</div>
+        </div>
+        <div class="hp-box"><h4>🔖 待閱讀</h4>
+          <div class="hp-line"><span class="ic">·</span>台北新開的貝果店整理</div>
+          <div class="hp-line"><span class="ic">·</span>Apps Script 觸發器的配額限制</div>
+        </div>
+      </div>
     </div>
+    <ul class="list">
+      <li><b>順序</b>：下一步 → (晚上的復盤) → 優先、提醒 → 行程、待閱讀。手機上就照這個順序由上往下排。</li>
+      <li><b>待閱讀</b>：既然開始用了，主頁放最新 2 篇，點了直接開。</li>
+    </ul>
   </section>
 </main>
 <script>
@@ -157,10 +203,14 @@ h2{font-size:18px;line-height:26px;margin:0}
     pm:{cls:'',k:'下一步',say:'15:00 咖啡 Amy，14:30 要出門',why:'出門前 50 分鐘，可以先回「週六聚餐改期」，大概 10 分鐘。',a:['完成','換一件']},
     night:{cls:'night',k:'收工時間',say:'今天完成 3 件，花 1 分鐘復盤一下？',why:'還有 2 件沒做，一起決定要延到哪天。',a:['開始復盤','明天再說']}
   };
-  var el=document.getElementById('next');
-  function show(t){var x=S[t];el.className='next '+x.cls;
+  function paint(el,t){var x=S[t];el.className='next '+x.cls;
     el.innerHTML='<div class="k"><i></i>'+x.k+'</div><div class="say">'+x.say+'</div><div class="why">'+x.why+'</div><div class="act"><span>'+x.a[0]+'</span><span class="ghost">'+x.a[1]+'</span></div>'}
-  show('am');
+  var el=document.getElementById('next'),hn=document.getElementById('hpNext');
+  function show(t){paint(el,t)}
+  show('am');paint(hn,'am');
+  document.querySelectorAll('[data-p]').forEach(function(b){b.addEventListener('click',function(){var n=b.dataset.p==='night';
+    paint(hn,n?'night':'am');document.getElementById('hpRv').hidden=!n;document.getElementById('hpHi').textContent=n?'晚安，Wendy':'早安，Wendy';
+    document.querySelectorAll('[data-p]').forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false')})})});
   document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.t);
     document.querySelectorAll('[data-t]').forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false')})})});
 })();
