@@ -6,7 +6,7 @@ mk = os.path.join(here, '..', '..', '2_Project', 'Wens工作台', 'mockups')
 src = open(os.path.join(mk, 'interaction-demo.html'), encoding='utf-8').read()
 a = 'function importState(s){'
 assert src.count(a) == 1
-src = src.replace(a, 'window.__imp=function(x){importState(x);render()};window.__exp=function(){return exportState()};' + a)
+src = src.replace(a, 'window.__imp=function(x){importState(x);render()};window.__exp=function(){return exportState()};window.__wl=function(){return WL};' + a)
 open(os.path.join(mk, '_before_tmp.html'), 'w', encoding='utf-8').write(src)
 open(os.path.join(mk, '_preview_tmp.html'), 'w', encoding='utf-8').write(src)
 print('ok')
