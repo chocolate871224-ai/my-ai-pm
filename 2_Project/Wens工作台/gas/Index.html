@@ -1917,6 +1917,7 @@ button.dx-it:hover,button.dx-t:hover{background:var(--nav-hover)}
   .nl-e.ph{grid-template-columns:32px minmax(0,1fr) auto 52px}
   .nl-thumb{width:52px;height:52px}
 }
+.rv-ico.has>img{cursor:zoom-in}
 
 /* ===== 12/3 待閱讀 by topic (rt- prefix) ===== */
 .rt-new{display:flex;gap:8px;margin:4px 0 14px}
@@ -4298,6 +4299,12 @@ function nlShow(en){nlClose();nlBox=document.createElement('div');nlBox.classNam
   nlBox.innerHTML='<img src="'+en.photo+'" alt="'+esc(nbName(en.n))+'的照片"><button type="button" class="nl-lbx" aria-label="關閉">✕</button>';
   nlBox.addEventListener('click',nlClose);document.body.appendChild(nlBox);nlBox.querySelector('.nl-lbx').focus()}
 
+/* 12/3 she couldn't enlarge her photo: in the open review the photo only opened 換照片.
+   Tapping the photo now shows it large (same viewer as the list thumbnail); the 換照片 strip still changes it. */
+var nlRvI=-1,_nlRs=reviewSheet;reviewSheet=function(i){nlRvI=i;return _nlRs.apply(this,arguments)};
+document.addEventListener('click',function(ev){var im=ev.target.closest&&ev.target.closest('.rv-ico.has>img');if(!im)return;
+  var en=eaten[nlRvI];if(!en||!en.photo)return;ev.preventDefault();ev.stopPropagation();nlShow(en)},true);
+
 /* ===== 12/2 (approved): 待辦細節、待閱讀自動標題、工作日誌只記工作、寄出信件的追蹤 ===== */
 /* ---------- saving: tell the backend which to-dos this page has seen, so a to-do added by the 30-minute mail check survives ---------- */
 var TD_SEEN={};
@@ -4535,7 +4542,7 @@ function dxRestoreSyn(){if(typeof deskSt==='undefined'||deskSt!=='ok'||isoD(TODA
   if((TD||[]).some(function(t){return /三創/.test(t.t)})){mark();return 0}
   var n=JSON.parse(JSON.stringify(DX_SYN));n.secs[0].items[0].done=1;
   TD.push({id:'tx',t:'三創數位報到準備',due:'2026-12-07',cat:'求職',src:'mail',mail:'1a21c63905044b0a',done:'',sub:JSON.stringify(n)});
-  mark();try{deskSave()}catch(_){}try{toast('🔁 三創報到準備放回來了',true)}catch(_){}return 1}
+  mark();try{deskSave()}catch(_){}try{toast('🔁 三創報到準備放回來了',false)}catch(_){}return 1}
 var _dxGotR=deskGot;deskGot=function(){var r=_dxGotR.apply(this,arguments);if(dxRestoreSyn())render();return r};
 
 /* ---------- 12/3 待閱讀 by topic (mockup 待閱讀主題示意, approved 12/3) ----------
@@ -4653,6 +4660,26 @@ document.addEventListener('click',function(e){if(!rtEl||!rtEl.contains(e.target)
   if(d.rtnewc!==undefined){rtNewOpen=true;rtDraw();var n=rtEl.querySelector('[data-rtnewin]');if(n)n.focus();return}
   if(d.rtnewok!==undefined){rtPanelNew();return}
   if(d.rtdelit!==undefined){var i=RD.indexOf(r),k=rtOf(r);if(i>=0)RD.splice(i,1);rtKeepTopic(k);rtOpen=null;rtClose();toast('已刪除：'+r.t,false)}});
+
+/* ---------- 12/3 復原 for every desk delete (she deleted 三創報到準備 by mistake and had no way back) ----------
+   Same toast + 復原 button the bagel page already has. Just before any delete click runs, the to-do / reading / work-log
+   lists are copied; the delete's own toast then shows 復原, and 復原 puts the copies back and saves.
+   window capture runs before every document handler, so the copy is always taken before the delete happens. */
+var DK_SEL='[data-tdel],[data-dxtdel],[data-dxdel],[data-wdel],[data-rdel],[data-rtdel],[data-rtdelit],[data-hmmove$="|x"]';
+var dkArm=null,dkHit=false,dkU=null;
+function dkCopy(){return {td:JSON.stringify(TD||[]),rd:JSON.stringify(RD||[]),wl:JSON.stringify(WL||[])}}
+addEventListener('click',function(e){var t=e.target.closest&&e.target.closest(DK_SEL);if(!t||typeof TD==='undefined')return;
+  dkArm=dkCopy();dkHit=false;setTimeout(function(){dkArm=null;dkHit=false},0)},true);
+// the delete's own toast gets 復原; a second message in the same tap (e.g. 「本機預覽」) must not push it away
+var _dkToast=toast;toast=function(msg,canUndo,extra){
+  if(dkArm&&!dkHit&&/刪|收掉/.test(String(msg))){dkU=dkArm;dkHit=true;return _dkToast(msg,true,extra)}
+  if(dkHit)return;
+  dkU=null;return _dkToast(msg,canUndo,extra)};
+var _dkUndo=undo;undo=function(){if(!dkU){_dkUndo();return}var c=dkU;dkU=null;
+  var td=JSON.parse(c.td),rd=JSON.parse(c.rd),wl=JSON.parse(c.wl);
+  TD.length=0;Array.prototype.push.apply(TD,td);RD.length=0;Array.prototype.push.apply(RD,rd);WL.length=0;Array.prototype.push.apply(WL,wl);
+  try{deskSave()}catch(_){}render();try{if(typeof dxOpen!=='undefined'&&dxOpen)dxDraw()}catch(_){}
+  toast('↩️ 復原了',false)};
 
 gasInit();
 render();

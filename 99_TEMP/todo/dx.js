@@ -235,5 +235,5 @@ function dxRestoreSyn(){if(typeof deskSt==='undefined'||deskSt!=='ok'||isoD(TODA
   if((TD||[]).some(function(t){return /三創/.test(t.t)})){mark();return 0}
   var n=JSON.parse(JSON.stringify(DX_SYN));n.secs[0].items[0].done=1;
   TD.push({id:'tx',t:'三創數位報到準備',due:'2026-12-07',cat:'求職',src:'mail',mail:'1a21c63905044b0a',done:'',sub:JSON.stringify(n)});
-  mark();try{deskSave()}catch(_){}try{toast('🔁 三創報到準備放回來了',true)}catch(_){}return 1}
+  mark();try{deskSave()}catch(_){}try{toast('🔁 三創報到準備放回來了',false)}catch(_){}return 1}
 var _dxGotR=deskGot;deskGot=function(){var r=_dxGotR.apply(this,arguments);if(dxRestoreSyn())render();return r};
