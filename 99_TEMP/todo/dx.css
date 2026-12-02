@@ -93,3 +93,6 @@ button.dx-it:hover,button.dx-t:hover{background:var(--nav-hover)}
 
 .rd-ed2{margin-top:6px;font-size:14px}
 .dx-itt .dx-pen{font-size:12px}
+
+.rd-edfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.rd-open{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);color:var(--em);font-weight:600;font-size:14px;line-height:1;text-decoration:none;white-space:nowrap}

@@ -100,7 +100,7 @@ readPage=function(){deskInit();
   if(used.length>1)h+='<div class="chips">'+['全部'].concat(used).map(function(c){var n=c==='全部'?open.length:open.filter(function(r){return r.cat===c}).length;return '<button class="chip" type="button" data-rcatf="'+esc(c)+'" aria-pressed="'+(rCat===c)+'">'+esc(c)+' <span class="n">'+n+'</span></button>'}).join('')+'</div>';
   var list=open.filter(function(r){return rCat==='全部'||r.cat===rCat}).sort(function(a,b){return a.added<b.added?1:-1});
   function row(r){var p=(r.read||r.added||'').split('-'),d=p.length===3?(+p[1])+'/'+(+p[2]):'',site=r.site||rSite(r.url),walled=RD_WALLED.test(site),line=r.desc||(walled?r.note:'');
-    if(rEdit===r.id)return '<div class="row rd-row"><button type="button" class="box'+(r.read?' on':'')+'" data-rdone="'+r.id+'" aria-label="'+(r.read?'改回沒讀':'讀完了')+'"></button><div class="grow"><input class="rd-ed" data-rtitle="'+r.id+'" value="'+esc(r.t)+'" aria-label="標題" placeholder="標題" enterkeyhint="done"><input class="rd-ed rd-ed2" data-rdesc="'+r.id+'" value="'+esc(r.desc||r.note||'')+'" aria-label="說明" placeholder="說明（可空白）" enterkeyhint="done"><div class="sub">按 Enter 或 ✓ 存好</div></div>'+
+    if(rEdit===r.id)return '<div class="row rd-row"><button type="button" class="box'+(r.read?' on':'')+'" data-rdone="'+r.id+'" aria-label="'+(r.read?'改回沒讀':'讀完了')+'"></button><div class="grow"><input class="rd-ed" data-rtitle="'+r.id+'" value="'+esc(r.t)+'" aria-label="標題" placeholder="標題" enterkeyhint="done"><input class="rd-ed rd-ed2" data-rdesc="'+r.id+'" value="'+esc(r.desc||r.note||'')+'" aria-label="說明" placeholder="說明（可空白）" enterkeyhint="done"><div class="rd-edfoot"><a class="mini rd-open" href="'+esc(r.url)+'" target="_blank" rel="noopener">打開連結 ↗</a><span class="sub">按 Enter 或 ✓ 存好</span></div></div>'+
       '<select class="rd-cat" data-rcatset="'+r.id+'" aria-label="分類">'+rCats().map(function(c){return '<option'+(c===r.cat?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select><button type="button" class="rd-del" data-rok aria-label="完成">✓</button></div>';
     var ask=walled&&!r.desc&&!r.note&&!r.read&&!r.peeking&&!rPlaceholder(r);
     return '<div class="row rd-row'+(r.read?' done':'')+'"><button type="button" class="box'+(r.read?' on':'')+'" data-rdone="'+r.id+'" aria-label="'+(r.read?'改回沒讀':'讀完了')+'"></button>'+
@@ -110,7 +110,7 @@ readPage=function(){deskInit();
       '<span class="tag t-plain">'+esc(r.cat||'其他')+'</span><button type="button" class="rd-del" data-redit="'+r.id+'" aria-label="改標題、說明和分類">✎</button><button type="button" class="rd-del" data-rdel="'+r.id+'" aria-label="刪除">×</button></div>'}
   h+=list.length?'<div class="rows">'+list.map(row).join('')+'</div>':'<div class="card note">'+(open.length?'這個分類沒有要讀的。':'清單是空的。看到想讀的文章、影片，把連結貼到上面就好。')+'</div>';
   if(done.length)h+='<button type="button" class="btn sm rd-donebtn" data-rshowdone aria-expanded="'+rShowDone+'">'+(rShowDone?'收起':'看')+'已讀的 '+done.length+' 篇</button>'+(rShowDone?'<div class="rows">'+done.map(row).join('')+'</div>':'');
-  return h+'<p class="note">標題和說明是那個網站自己寫的。IG、Threads、FB 不給沒登入的人看，只抓得到帳號。點標題會開新分頁。</p>'};
+  return h+'<p class="note">標題和說明是那個網站自己寫的。IG、Threads、FB 不給沒登入的人看，只抓得到帳號。點一下可以改標題、說明和分類，裡面有「打開連結」。</p>'};
 PAGES.reading=readPage;
 function rAskSave(id){var r=RD.filter(function(x){return x.id===id})[0],inp=page.querySelector('[data-rask="'+id+'"]');if(!r||!inp)return;var v=inp.value.trim();if(!v){inp.focus();return}r.note=v;deskSave();render();toast('存好了',false)}
 document.addEventListener('click',function(e){var x=e.target.closest&&e.target.closest('[data-rasksave]');if(x){e.preventDefault();rAskSave(x.dataset.rasksave)}});
@@ -177,3 +177,8 @@ var _impL3=importState;importState=function(s){_impL3(s);var o='辣三',n='三�
   items.forEach(function(it){it.brand=f(it.brand)});eaten.forEach(function(e){e.b=f(e.b)});for(var k in ORDERS)ORDERS[k].seller=f(ORDERS[k].seller);
   if(typeof BRANDS!=='undefined'&&BRANDS&&BRANDS[o]){BRANDS[n]=BRANDS[n]||BRANDS[o];delete BRANDS[o];hit=1}
   if(hit&&!window.__l3){window.__l3=1;setTimeout(function(){try{scheduleSave()}catch(_){}},800)}};
+
+// tapping a reading row opens its edit form (with an 打開連結 button) instead of jumping straight to the link
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.rd-link');if(!a||current()!=='reading')return;
+  var row=a.closest('.rd-row'),b=row&&row.querySelector('[data-redit]');if(!b)return;e.preventDefault();e.stopPropagation();
+  rEdit=b.dataset.redit;render();var ed=page.querySelector('[data-rtitle]');if(ed)ed.focus()},true);
