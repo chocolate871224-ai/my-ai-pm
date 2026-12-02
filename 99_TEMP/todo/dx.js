@@ -183,9 +183,45 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   var row=a.closest('.rd-row'),b=row&&row.querySelector('[data-redit]');if(!b)return;e.preventDefault();e.stopPropagation();
   rEdit=b.dataset.redit;render();var ed=page.querySelector('[data-rtitle]');if(ed)ed.focus()},true);
 
-// 12/2 the old parser dropped 報到當日填寫資料 from the 三創 offer: add it to her existing to-do once (keeps her ticks and edits)
-var DX_FILL={h:'報到當天填寫',items:[{t:'健保及勞退意願徵詢表',sm:''},{t:'勞工退休金自願提繳申請表',sm:''},{t:'薪資所得受領免稅額申請表',sm:''}]};
-function dxFillFix(){var hit=0;(TD||[]).forEach(function(t){if(!t.sub||!/三創/.test(t.t+' '+t.sub))return;var o;try{o=JSON.parse(t.sub)}catch(_){return}
-  if(!o.secs||!o.secs.some(function(s){return /報到當天/.test(s.h)})||o.secs.some(function(s){return /填寫/.test(s.h)}))return;
-  o.secs.push(JSON.parse(JSON.stringify(DX_FILL)));t.sub=JSON.stringify(o);hit=1});if(hit){try{deskSave()}catch(_){}}return hit}
+// 12/2 her 三創 to-do was missing items from the offer mail (生活照與自我介紹, 體檢 to do first, 台新 account, 離職/薪資證明 details,
+// staff entrance + phone, two-week deadline). Replace its details once with the full list from the real mail; ticks carry over.
+var DX_SYN={v:'syn-full-1',info:['報到：12/7（一）09:30，三創生活園區（市民大道三段 2 號）','到了走一樓星巴克旁的「三創員工出入口」，打 02 7736-6600：Noah #66925／Chainey #66915','資料要在報到後兩週內繳齊，不然會影響錄用','附件（體檢項目、自我介紹、服裝規範）在錄取信的雲端連結'],
+ secs:[{h:'回覆',items:[{t:'回覆報到意願',sm:'2 日內，11/29 已回'}]},
+  {h:'報到前先辦',items:[{t:'去認可醫院做勞工體檢',sm:'項目看附件 01；報告沒拿到可先帶收據'},{t:'跟前公司要離職證明',sm:'要公司用印的正本'},{t:'準備台新銀行臺幣活儲帳戶',sm:'沒有的話要先開戶'},{t:'整理最後 3 個月薪資單',sm:'紙本、電子或網銀轉帳明細都可以'}]},
+  {h:'報到前 Email（寄 Noah＋Chainey 兩個信箱）',items:[{t:'半身照電子檔',sm:'白底，做識別證用'},{t:'生活照電子檔與自我介紹',sm:'格式看附件 02'}]},
+  {h:'報到當天帶',items:[{t:'身分證正反面影本',sm:'帶正本給他們看'},{t:'最高學歷影本',sm:'帶正本給他們看'},{t:'離職證明',sm:'前公司用印正本'},{t:'薪資證明',sm:'前一份工作最後 3 個月'},{t:'台新銀行臺幣活儲帳戶影本',sm:'帶存摺正本'},{t:'體檢表正本',sm:'6 個月內；沒拿到先帶收據'},{t:'相關證照影本',sm:'帶正本給他們看'},{t:'特殊身分證明',sm:'有才需要'}]},
+  {h:'報到當天填寫',items:[{t:'健保及勞退意願徵詢表',sm:''},{t:'勞工退休金自願提繳申請表',sm:''},{t:'薪資所得受領免稅額申請表',sm:''},{t:'其他公司表單',sm:''}]},
+  {h:'服裝',items:[{t:'看員工服勤服裝規範',sm:'附件 03'}]}]};
+function dxSynKey(x){return String(x||'').replace(/[\s（(].*$/,'').replace(/一份|電子檔|影本|正本/g,'').slice(0,4)}
+function dxFillFix(){var hit=0;(TD||[]).forEach(function(t){var o=tSub(t);if(!/三創/.test(t.t+' '+JSON.stringify(o)))return;
+  if(!o.secs||o.v===DX_SYN.v||!o.secs.some(function(s){return /報到當天/.test(s.h)}))return;
+  var done={};o.secs.forEach(function(s){s.items.forEach(function(it){if(it.done)done[dxSynKey(it.t)]=1})});
+  var n=JSON.parse(JSON.stringify(DX_SYN));n.secs.forEach(function(s){s.items.forEach(function(it){if(done[dxSynKey(it.t)]||/^回覆/.test(it.t))it.done=1})});
+  if(o.note)n.note=o.note;t.sub=JSON.stringify(n);hit=1});if(hit){try{deskSave()}catch(_){}}return hit}
 var _dxGotF=deskGot;deskGot=function(){var r=_dxGotF.apply(this,arguments);if(dxFillFix())render();return r};
+
+/* 12/2 non-bagel 賣貨便 orders (「不是貝果」, e.g. 外套 12/1) still need tracking: each becomes a to-do 「取件：…」 with a 進度 list
+   (下單 → 賣家寄出 → 到店 → 去取件) that ship / arrive mails with the same order number tick on their own; the arrival sets 期限 = 取件期限.
+   The order-mail row is then marked 'track' (saved in the sheet) so a to-do she deletes is not made again. */
+function omtD(x){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(x||'');return m?(+m[2])+'/'+(+m[3]):''}
+function omtName(m){var n=(typeof omItems==='function'?omItems(m):[]).map(function(x){return typeof omCleanName==='function'?omCleanName(x.n):x.n}).filter(function(n){return n&&(typeof omIsBread!=='function'||omIsBread(n))});
+  var s=n.join('、')||String(m.shop||'').replace(/<[^>]*>|https?:\/\/\S+/g,'').trim()||'包裹';return s.length>16?s.slice(0,15)+'…':s}
+function omtFind(ono){return (TD||[]).filter(function(t){var o=dxParse(t.sub);return o&&o.om===ono})[0]}
+function omTrackSync(){if(typeof OM==='undefined'||!OM||!OM.length||typeof deskSt==='undefined'||deskSt!=='ok')return 0;
+  var ch=0,lim=new Date(TODAY.getTime()-21*864e5).toISOString().slice(0,10);
+  OM.forEach(function(m){if(m.kind!=='order'||m.st!=='skip'||!m.ono||(m.d||'')<lim||omtFind(m.ono))return;
+    var nm=omtName(m),pay=(m.total?'共 $'+m.total:'')+(m.pay?(m.total?'，':'')+m.pay:'');
+    TD.push({id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:'取件：'+nm+'（賣貨便）',due:'',cat:'生活',src:'mail',mail:'',
+      sub:JSON.stringify({om:m.ono,info:['賣貨便訂單 '+m.ono].concat(pay?[pay]:[]).concat(m.store?['取貨：7-ELEVEN '+m.store]:[]),
+        secs:[{h:'進度',items:[{t:'下單',sm:omtD(m.d),done:1},{t:'賣家寄出',sm:''},{t:'到店',sm:''},{t:'去取件',sm:''}]}],note:''})});
+    (typeof _omtSet==='function'?_omtSet:function(x,y){x.st=y})(m,'track');ch=1});
+  (TD||[]).forEach(function(t){var o=dxParse(t.sub);if(!o||!o.om||!o.secs||!o.secs[0])return;var it=o.secs[0].items,k=0;
+    OM.forEach(function(m){if(m.ono!==o.om)return;
+      if(m.kind==='ship'&&it[1]&&!it[1].done){it[1].done=1;it[1].sm=(omtD(m.sent||m.d)+(m.track?' · 交貨便 '+m.track:'')).replace(/^ · /,'');k=1}
+      if(m.kind==='arrive'&&it[2]&&!it[2].done){it[2].done=1;if(it[1])it[1].done=1;it[2].sm=[omtD(m.arr||m.d)+' 到'+(m.store?' '+m.store:''),m.due?omtD(m.due)+' 前取':'',m.code?'代碼 '+m.code:''].filter(String).join(' · ');
+        if(m.due&&!t.done)t.due=m.due;k=1}});
+    if(k){t.sub=JSON.stringify(o);ch=1}});
+  if(ch){try{deskSave()}catch(_){}}return ch}
+var _omtGot=deskGot;deskGot=function(){var r=_omtGot.apply(this,arguments);if(omTrackSync())render();return r};
+if(typeof importState==='function'){var _omtImp=importState;importState=function(){var r=_omtImp.apply(this,arguments);if(omTrackSync())setTimeout(render,0);return r}}
+var _omtSet=typeof omSet==='function'?omSet:null;if(_omtSet)omSet=function(m,st){if(st==='skip'&&m.kind==='order'&&deskSt==='ok'){m.st='skip';if(omTrackSync()){try{toast('📦 已加到待辦追蹤，寄出、到店會自己更新')}catch(_){}return}}_omtSet(m,st)};

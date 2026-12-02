@@ -520,6 +520,9 @@ function scanMail() {
     PropertiesService.getDocumentProperties().setProperty('lastScan', Utilities.formatDate(new Date(), TZ, 'M/d HH:mm'));
     PropertiesService.getDocumentProperties().setProperty('lastScanAt', String(Date.now()));
   } finally { lock.releaseLock(); }
+  // 12/3 order mail from BOTH inboxes: chocolate871224's own trigger reads hers; this one (iamsyuanyu.chen) reads this inbox.
+  // scanOrders keys rows by message id, so the two never duplicate each other.
+  try { if (typeof scanOrders === 'function') scanOrders(); } catch (e) { Logger.log('scanOrders: ' + e); }
   return getDesk();
 }
 

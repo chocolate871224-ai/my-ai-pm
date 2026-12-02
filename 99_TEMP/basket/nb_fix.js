@@ -20,7 +20,7 @@ var _rsNb=reviewSheet;reviewSheet=function(i){_rsNb(i);var e=eaten[i];if(!e||!fx
   // the picture always follows the category actually saved (it used to guess from the name)
   var ico=fx.querySelector('.rv-ico'),c0=cat(eCat(e));if(ico&&!e.photo){ico.style.background=c0.color+'26';var f0=ico.firstElementChild;if(f0&&!f0.classList.contains('rv-cam')){var tw=document.createElement('div');tw.innerHTML=c0.id==='none'?'<span class="e">❓</span>':catIco(c0);if(tw.firstElementChild)f0.replaceWith(tw.firstElementChild)}}
   // 種類 buttons use the same bagel pictures as the cards (they used plain emoji)
-  var deco=function(){fx.querySelectorAll('[data-rvcat]').forEach(function(b){if(b.querySelector('.nb-pi'))return;var c=cat(b.dataset.rvcat);b.innerHTML='<span class="nb-pi">'+catIco(c)+'</span>'+esc(c.label)})};
+  var deco=function(){if(!fx)return;fx.querySelectorAll('[data-rvcat]').forEach(function(b){if(b.querySelector('.nb-pi'))return;var c=cat(b.dataset.rvcat);b.innerHTML='<span class="nb-pi">'+catIco(c)+'</span>'+esc(c.label)})};
   deco();fx.addEventListener('click',function(){setTimeout(deco,0)});
   var stars=fx.querySelector('.big-stars');var host=stars&&stars.parentNode;if(!host)return;
   var row=document.createElement('div');row.className='rv-cat rv-rb';
