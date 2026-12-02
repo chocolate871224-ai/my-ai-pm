@@ -916,6 +916,7 @@ a.grow2:hover{background:var(--nav-hover)}
 a.grow2:hover .ggo{background:var(--em);border-color:var(--em);color:var(--em-ink)}
 .gdt{height:48px;border-radius:10px;background:var(--nav-hover);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1}
 .gdt b{font-size:17px}.gdt small{font-size:11px;color:var(--muted)}
+.gdt.g-rep{background:transparent}.gsub:empty{display:none}
 .gnm{font-weight:600;font-size:14px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gsub{font-size:12px;line-height:18px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
 .gsub .gv{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -2564,9 +2565,9 @@ function gigPanel(cals){
     var ok=gigPick?d===gigPick:(d>=from&&d<to);if(ok)seen[k]=1;return ok}).sort(function(a,b){return a.s<b.s?-1:1});
   if(!list.length)return h+'<div class="gempty">'+(gigPick?'這天沒有':thisWk?'這週接下來沒有':'這週沒有')+(gigTab==='tix'?'開賣':'演出')+'</div></div></aside>';
   var goSvg='<svg viewBox="0 0 12 12"><path d="M4 2h6v6M10 2L3 9"/></svg>';
-  list.forEach(function(e){var d=parseD(e.s.slice(0,10)),n=Math.round((d-parseD(tk))/864e5),cls=n<=1?'hot':n<=3?'soon':'far';
+  var gPrev='';list.forEach(function(e){var d=parseD(e.s.slice(0,10)),n=Math.round((d-parseD(tk))/864e5),cls=n<=1?'hot':n<=3?'soon':'far',rep=e.s.slice(0,10)===gPrev;gPrev=e.s.slice(0,10);
     var when=n<0?'已過':n===0?'今天':n===1?'明天':n+' 天後',v=(e.all?'':e.s.slice(11,16))+(e.loc&&!/^https?:/i.test(e.loc)?(e.all?'':' · ')+e.loc:'');
-    var inner='<div class="gdt"><b>'+d.getDate()+'</b><small>週'+'日一二三四五六'[d.getDay()]+'</small></div><div style="min-width:0"><div class="gnm" title="'+esc(e.t)+'">'+esc(e.t)+'</div><div class="gsub"><span class="gcd '+cls+'">'+when+(gigTab==='tix'&&n>=0?'開賣':'')+'</span>'+(v?'<span class="gv">'+esc(v)+'</span>':'')+'</div></div>';
+    var inner=(rep?'<div class="gdt g-rep" aria-hidden="true"></div>':'<div class="gdt"><b>'+d.getDate()+'</b><small>週'+'日一二三四五六'[d.getDay()]+'</small></div>')+'<div style="min-width:0"><div class="gnm" title="'+esc(e.t)+'">'+esc(e.t)+'</div><div class="gsub">'+(rep?'':'<span class="gcd '+cls+'">'+when+(gigTab==='tix'&&n>=0?'開賣':'')+'</span>')+(v?'<span class="gv">'+esc(v)+'</span>':'')+'</div></div>';
     h+=e.url?'<a class="grow2" href="'+esc(e.url)+'" target="_blank" rel="noopener">'+inner+'<span class="ggo">'+(gigTab==='tix'?'購票':'詳情')+goSvg+'</span></a>':'<div class="grow2">'+inner+'<span></span></div>'});
   return h+'</div></aside>'}
 function hasGas(){return !!(window.google&&google.script&&google.script.run)}
