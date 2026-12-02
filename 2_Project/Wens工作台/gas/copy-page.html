@@ -2725,7 +2725,10 @@ html.phone .wrap:has(.btabs) .toolbar{display:none!important}
 .dx-sec h3{margin:0 0 4px;font-size:13px;color:var(--muted);font-weight:700;display:flex;align-items:center;height:22px}
 .dx-ck{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:6px 0;border-bottom:1px solid var(--line)}
 .dx-ck:last-child{border-bottom:0}
-.dx-ck .box{flex:none;margin-top:1px;background:transparent;cursor:pointer;padding:0}
+.dx-ck .box{flex:none;margin-top:1px;cursor:pointer;padding:0}
+.dx-ck .box:not(.on){background:transparent}
+/* done to-dos: the tick is dark ink, so a done box needs its fill (it was transparent: tick invisible in dark mode) */
+.trow .box.on{background:var(--em2);border-color:var(--em2-line)}
 .dx-it{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;padding-top:2px}
 .dx-itt{font-size:15px;line-height:20px;overflow-wrap:anywhere}
 .dx-it small{font-size:12px;line-height:16px;color:var(--muted)}
@@ -2773,6 +2776,17 @@ html.dx-lock{overflow:hidden}
 .wmood .wt{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
 .wmood:hover .wpen{opacity:1}
 .wico{flex:none;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.rd-cat2{display:none;align-items:center;height:20px;padding:0 7px;border-radius:6px;font-size:11px;font-weight:700;background:var(--nav-hover);color:var(--ink)}
+@media (max-width:520px){.rd-row&gt;.tag{display:none}.rd-cat2{display:inline-flex}.rd-row{gap:8px}}
+button.dx-t{all:unset;box-sizing:border-box;cursor:text;font-size:18px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;border-radius:8px;padding:2px 4px;margin:-2px -4px}
+button.dx-t:focus-visible,button.dx-it:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+.dx-pen{margin-left:6px;font-size:13px;font-weight:400;color:var(--muted)}
+button.dx-it{all:unset;box-sizing:border-box;flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;padding:2px 4px;margin:0 -4px;border-radius:8px;cursor:text}
+button.dx-it:hover,button.dx-t:hover{background:var(--nav-hover)}
+.dx-it .dx-ed{width:100%;height:40px;border:1px solid var(--em);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;padding:0 10px}
+.dx-it .dx-sm{height:34px;font-size:13px;margin-top:4px;border-color:var(--line)}
+.dx-ted{width:100%;height:44px;border:1px solid var(--em);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:17px;font-weight:700;padding:0 10px}
+.dx-ck.on button.dx-it .dx-itt{color:var(--muted);text-decoration:line-through}
 
 &lt;/style&gt;
 
@@ -5029,13 +5043,13 @@ var _dxRow=todoRow;todoRow=function(t){var h=_dxRow(t);if(tEdit===t.id)return h;
   if(p)h=h.replace(&#x27;&lt;div class=&quot;tmeta&quot;&gt;&#x27;,&#x27;&lt;div class=&quot;tmeta&quot;&gt;&lt;span class=&quot;dx-prog&#x27;+(p.k===p.n?&#x27; all&#x27;:&#x27;&#x27;)+&#x27;&quot; title=&quot;小項目做了 &#x27;+p.k+&#x27;／&#x27;+p.n+&#x27;&quot;&gt;準備 &#x27;+p.k+&#x27;/&#x27;+p.n+&#x27;&lt;i&gt;&lt;b style=&quot;width:&#x27;+Math.round(p.k/p.n*100)+&#x27;%&quot;&gt;&lt;/b&gt;&lt;/i&gt;&lt;/span&gt;&#x27;);
   else if(more)h=h.replace(&#x27;&lt;div class=&quot;tmeta&quot;&gt;&#x27;,&#x27;&lt;div class=&quot;tmeta&quot;&gt;&lt;span class=&quot;dx-has&quot; title=&quot;有備註&quot;&gt;📝&lt;/span&gt;&#x27;);
   return h};
-var dxOpen=null,dxEl=null,dxPage=&#x27;&#x27;;
+var dxOpen=null,dxEl=null,dxPage=&#x27;&#x27;,dxEd=null;
 function dxClose(){dxOpen=null;if(dxEl){dxEl.hidden=true;dxEl.innerHTML=&#x27;&#x27;}document.documentElement.classList.remove(&#x27;dx-lock&#x27;)}
 function dxDraw(){if(!dxOpen)return;var t=tFind(dxOpen);if(!t){dxClose();return}
   if(!dxEl){dxEl=document.createElement(&#x27;div&#x27;);dxEl.className=&#x27;dx-wrap&#x27;;document.body.appendChild(dxEl)}
   var keep=dxEl.querySelector(&#x27;.dx-b&#x27;),st=keep?keep.scrollTop:0,o=tSub(t),p=tProg(t),m=t.mail&amp;&amp;mFind(t.mail),s=SRCI[t.src]||SRCI.me;
   var h=&#x27;&lt;div class=&quot;dx-scrim&quot; data-dxclose&gt;&lt;/div&gt;&lt;section class=&quot;dx-sh&quot; tabindex=&quot;-1&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-label=&quot;&#x27;+esc(t.t)+&#x27;&quot;&gt;&#x27;+
-    &#x27;&lt;div class=&quot;dx-grab&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;&lt;header class=&quot;dx-h&quot;&gt;&lt;div class=&quot;dx-t&quot;&gt;&#x27;+esc(t.t)+&#x27;&lt;/div&gt;&lt;div class=&quot;tmeta&quot;&gt;&#x27;+catTag(t.cat)+
+    &#x27;&lt;div class=&quot;dx-grab&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;&lt;header class=&quot;dx-h&quot;&gt;&#x27;+(dxEd===&#x27;title&#x27;?&#x27;&lt;input class=&quot;dx-ed dx-ted&quot; data-dxsave=&quot;title&quot; value=&quot;&#x27;+esc(t.t)+&#x27;&quot; aria-label=&quot;待辦標題&quot; enterkeyhint=&quot;done&quot;&gt;&#x27;:&#x27;&lt;button type=&quot;button&quot; class=&quot;dx-t&quot; data-dxedit=&quot;title&quot; aria-label=&quot;改標題：&#x27;+esc(t.t)+&#x27;&quot;&gt;&#x27;+esc(t.t)+&#x27;&lt;span class=&quot;dx-pen&quot; aria-hidden=&quot;true&quot;&gt;✎&lt;/span&gt;&lt;/button&gt;&#x27;)+&#x27;&lt;div class=&quot;tmeta&quot;&gt;&#x27;+catTag(t.cat)+
     (p?&#x27;&lt;span class=&quot;dx-prog&#x27;+(p.k===p.n?&#x27; all&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;準備 &#x27;+p.k+&#x27;/&#x27;+p.n+&#x27;&lt;i&gt;&lt;b style=&quot;width:&#x27;+Math.round(p.k/p.n*100)+&#x27;%&quot;&gt;&lt;/b&gt;&lt;/i&gt;&lt;/span&gt;&#x27;:&#x27;&#x27;)+
     &#x27;&lt;span class=&quot;tsrc&quot;&gt;&#x27;+s[0]+&#x27;&lt;span&gt;&#x27;+(m?esc(m.from):s[1])+&#x27;&lt;/span&gt;&lt;/span&gt;&#x27;+(t.due?&#x27;&lt;span class=&quot;dx-due&quot;&gt;期限 &#x27;+md(parseD(t.due))+&#x27;（&#x27;+wd(t.due)+&#x27;）&lt;/span&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;+
     &#x27;&lt;button type=&quot;button&quot; class=&quot;dx-x&quot; data-dxclose aria-label=&quot;關閉&quot;&gt;✕&lt;/button&gt;&lt;/header&gt;&lt;div class=&quot;dx-b&quot;&gt;&#x27;;
@@ -5044,7 +5058,7 @@ function dxDraw(){if(!dxOpen)return;var t=tFind(dxOpen);if(!t){dxClose();return}
   o.secs.forEach(function(sc,si){if(!sc.items.length)return;
     h+=&#x27;&lt;div class=&quot;dx-sec&quot;&gt;&lt;h3&gt;&#x27;+esc(sc.h)+&#x27;&lt;/h3&gt;&#x27;+sc.items.map(function(it,ii){var k=si+&#x27;-&#x27;+ii;
       return &#x27;&lt;div class=&quot;dx-ck&#x27;+(it.done?&#x27; on&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;box&#x27;+(it.done?&#x27; on&#x27;:&#x27;&#x27;)+&#x27;&quot; data-dxck=&quot;&#x27;+k+&#x27;&quot; aria-label=&quot;&#x27;+(it.done?&#x27;改回沒做：&#x27;:&#x27;做好了：&#x27;)+esc(it.t)+&#x27;&quot;&gt;&lt;/button&gt;&#x27;+
-        &#x27;&lt;span class=&quot;dx-it&quot;&gt;&lt;span class=&quot;dx-itt&quot;&gt;&#x27;+esc(it.t)+&#x27;&lt;/span&gt;&#x27;+(it.sm?&#x27;&lt;small&gt;&#x27;+esc(it.sm)+&#x27;&lt;/small&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/span&gt;&lt;button type=&quot;button&quot; class=&quot;dx-del&quot; data-dxdel=&quot;&#x27;+k+&#x27;&quot; aria-label=&quot;刪掉這項：&#x27;+esc(it.t)+&#x27;&quot;&gt;✕&lt;/button&gt;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;});
+        (dxEd===k?&#x27;&lt;span class=&quot;dx-it&quot;&gt;&lt;input class=&quot;dx-ed&quot; data-dxsave=&quot;&#x27;+k+&#x27;&quot; value=&quot;&#x27;+esc(it.t)+&#x27;&quot; aria-label=&quot;改這項&quot; enterkeyhint=&quot;done&quot;&gt;&lt;input class=&quot;dx-ed dx-sm&quot; data-dxsavesm=&quot;&#x27;+k+&#x27;&quot; value=&quot;&#x27;+esc(it.sm||&#x27;&#x27;)+&#x27;&quot; placeholder=&quot;補充（可空白）&quot; aria-label=&quot;補充說明&quot; enterkeyhint=&quot;done&quot;&gt;&lt;/span&gt;&#x27;:&#x27;&lt;button type=&quot;button&quot; class=&quot;dx-it&quot; data-dxedit=&quot;&#x27;+k+&#x27;&quot; aria-label=&quot;改這項：&#x27;+esc(it.t)+&#x27;&quot;&gt;&lt;span class=&quot;dx-itt&quot;&gt;&#x27;+esc(it.t)+&#x27;&lt;/span&gt;&#x27;+(it.sm?&#x27;&lt;small&gt;&#x27;+esc(it.sm)+&#x27;&lt;/small&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/button&gt;&#x27;)+&#x27;&lt;button type=&quot;button&quot; class=&quot;dx-del&quot; data-dxdel=&quot;&#x27;+k+&#x27;&quot; aria-label=&quot;刪掉這項：&#x27;+esc(it.t)+&#x27;&quot;&gt;✕&lt;/button&gt;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;});
   h+=&#x27;&lt;label class=&quot;dx-lbl&quot; for=&quot;dx-add&quot;&gt;&#x27;+(o.secs.length?&#x27;再加一項&#x27;:&#x27;小項目&#x27;)+&#x27;&lt;/label&gt;&lt;div class=&quot;dx-addrow&quot;&gt;&lt;input id=&quot;dx-add&quot; data-dxadd placeholder=&quot;＋ 加一項，按 Enter&quot; enterkeyhint=&quot;done&quot; autocomplete=&quot;off&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;mini&quot; data-dxaddbtn&gt;加&lt;/button&gt;&lt;/div&gt;&#x27;+
     &#x27;&lt;label class=&quot;dx-lbl&quot; for=&quot;dx-note&quot;&gt;備註&lt;/label&gt;&lt;textarea id=&quot;dx-note&quot; data-dxnote rows=&quot;3&quot; placeholder=&quot;想到什麼寫在這裡&quot;&gt;&#x27;+esc(o.note)+&#x27;&lt;/textarea&gt;&lt;/div&gt;&#x27;+
     &#x27;&lt;footer class=&quot;dx-f&quot;&gt;&#x27;+(m&amp;&amp;m.url?&#x27;&lt;a class=&quot;btn&quot; href=&quot;&#x27;+esc(m.url)+&#x27;&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;在 Gmail 開啟&lt;/a&gt;&#x27;:&#x27;&lt;button type=&quot;button&quot; class=&quot;btn dx-danger&quot; data-dxtdel&gt;刪除&lt;/button&gt;&#x27;)+
@@ -5064,7 +5078,7 @@ document.addEventListener(&#x27;click&#x27;,function(e){var x=e.target.closest&a
   if(d.dxaddbtn!==undefined){dxAdd();return}
   if(d.dxtdel!==undefined){TD.splice(TD.indexOf(t),1);dxClose();demoSaved(&#x27;待辦&#x27;);render();toast(&#x27;🗑 已刪除：&#x27;+t.t,false)}},true);
 document.addEventListener(&#x27;keydown&#x27;,function(e){
-  if(e.key===&#x27;Escape&#x27;&amp;&amp;dxOpen){dxClose();return}
+  if(e.key===&#x27;Escape&#x27;&amp;&amp;dxOpen){if(dxEd){dxEd=null;dxDraw();return}dxClose();return}
   if(e.key!==&#x27;Enter&#x27;||e.isComposing)return;var t=e.target;
   if(t.matches&amp;&amp;t.matches(&#x27;[data-dxadd]&#x27;)){e.preventDefault();dxAdd()}
   else if(t.matches&amp;&amp;t.matches(&#x27;[data-topen]&#x27;)){e.preventDefault();dxOpen=t.dataset.topen;dxPage=current();dxDraw()}},true);
@@ -5082,20 +5096,20 @@ document.addEventListener(&#x27;click&#x27;,function(e){var x=e.target.closest&a
 /* ---------- 待閱讀：title + description from the page itself ---------- */
 var RD_WALLED=/(^|\.)(instagram\.com|threads\.net|threads\.com|facebook\.com|fb\.watch)$/i,dxPeeked={},dxAsk={};
 var DX_PEEK_LOCAL={&#x27;github.com&#x27;:{t:&#x27;Skel Sans Version 1.001&#x27;,desc:&#x27;Restored Chinese font metadata. Glyphs unchanged.&#x27;,walled:false},&#x27;instagram.com&#x27;:{t:&#x27;@haileys.murmur 的 IG 影片&#x27;,desc:&#x27;&#x27;,walled:true}};
-function rLong(s){return String(s||&#x27;&#x27;).length&gt;40||/\n/.test(s||&#x27;&#x27;)}
-function rPlaceholder(r){return !r.t||/ 的連結$/.test(r.t)||rLong(r.t)||r.t===r.site}
+function rLong(s){s=String(s||&#x27;&#x27;);return s.length&gt;24||/\n/.test(s)||(s.length&gt;12&amp;&amp;/[，。！？!?～]/.test(s))}
+function rPlaceholder(r){return !r.t||/ 的連結$/.test(r.t)||r.t===r.site}
 function rPeek(r){if(dxPeeked[r.id]||!dxNew())return;dxPeeked[r.id]=1;r.peeking=1;
-  var done=function(p){delete r.peeking;p=p||{};if(p.t&amp;&amp;rPlaceholder(r))r.t=p.t;else if(rPlaceholder(r)&amp;&amp;rLong(r.t))r.t=p.t||rGuessTitle(r.url);
+  var done=function(p){delete r.peeking;p=p||{};if(p.t&amp;&amp;(rPlaceholder(r)||r.t===r._g))r.t=p.t;delete r._g;
     if(p.desc)r.desc=p.desc;deskSave();if(current()===&#x27;reading&#x27;)render()};
   if(deskSt===&#x27;local&#x27;){setTimeout(function(){done(DX_PEEK_LOCAL[r.site]||{t:&#x27;&#x27;,desc:&#x27;&#x27;})},900);return}
   google.script.run.withSuccessHandler(done).withFailureHandler(function(){delete r.peeking;if(current()===&#x27;reading&#x27;)render()}).peekLink(r.url)}
 /* her two existing links: a long pasted caption moves to 備註, then read the real title */
-function rBackfill(){RD.forEach(function(r){if(r.read)return;if(rLong(r.t)&amp;&amp;!r.note){r.note=r.t;r.t=rGuessTitle(r.url)}if(!r.desc&amp;&amp;rPlaceholder(r))rPeek(r)})}
+function rBackfill(){RD.forEach(function(r){if(r.read)return;if((r.t.length&gt;40||/\n/.test(r.t))&amp;&amp;!r.note){r.note=r.t;r.t=r._g=rGuessTitle(r.url)}if(!r.desc&amp;&amp;rPlaceholder(r))rPeek(r)})}
 rAdd=function(){var inp=page.querySelector(&#x27;[data-rin]&#x27;);if(!inp)return;var raw=inp.value,p=rParse(raw);
   if(!p){toast(&#x27;要貼上一個連結（http 開頭）&#x27;,false);return}
   if(RD.some(function(r){return r.url===p.url&amp;&amp;!r.read})){toast(&#x27;這個連結已經在清單裡了&#x27;,false);inp.value=&#x27;&#x27;;return}
-  var note=&#x27;&#x27;,t=p.t;if(rLong(t)){note=t;t=rGuessTitle(p.url)}
-  var r={id:&#x27;r&#x27;+Date.now().toString(36),t:t,url:p.url,site:p.site,cat:rNewCat,note:note,added:isoD(TODAY),read:&#x27;&#x27;,desc:&#x27;&#x27;};
+  var note=&#x27;&#x27;,t=p.t,g=rGuessTitle(p.url);if(rLong(t)){note=t;t=g}
+  var r={id:&#x27;r&#x27;+Date.now().toString(36),t:t,url:p.url,site:p.site,cat:rNewCat,note:note,added:isoD(TODAY),read:&#x27;&#x27;,desc:&#x27;&#x27;,_g:g};
   RD.unshift(r);inp.value=&#x27;&#x27;;rPeek(r);deskSave();render();toast(&#x27;🔖 存好了，正在讀這個網頁…&#x27;,false)};
 function rIco(site){var c=/github/.test(site)?&#x27;#24292f&#x27;:/instagram/.test(site)?&#x27;#d62976&#x27;:/threads/.test(site)?&#x27;#101010&#x27;:/facebook|fb\./.test(site)?&#x27;#1877f2&#x27;:/youtube|youtu\.be/.test(site)?&#x27;#e62117&#x27;:&#x27;#7d8590&#x27;;
   return &#x27;&lt;span class=&quot;rd-ico&quot; style=&quot;background:&#x27;+c+&#x27;&quot; aria-hidden=&quot;true&quot;&gt;&#x27;+esc((site||&#x27;?&#x27;).charAt(0).toUpperCase())+&#x27;&lt;/span&gt;&#x27;}
@@ -5116,8 +5130,8 @@ readPage=function(){deskInit();
     var ask=walled&amp;&amp;!r.desc&amp;&amp;!r.note&amp;&amp;!r.read&amp;&amp;!r.peeking&amp;&amp;!rPlaceholder(r);
     return &#x27;&lt;div class=&quot;row rd-row&#x27;+(r.read?&#x27; done&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;box&#x27;+(r.read?&#x27; on&#x27;:&#x27;&#x27;)+&#x27;&quot; data-rdone=&quot;&#x27;+r.id+&#x27;&quot; aria-label=&quot;&#x27;+(r.read?&#x27;改回沒讀&#x27;:&#x27;讀完了&#x27;)+&#x27;&quot;&gt;&lt;/button&gt;&#x27;+
       &#x27;&lt;div class=&quot;grow rd-m&quot;&gt;&lt;a class=&quot;rd-link&quot; href=&quot;&#x27;+esc(r.url)+&#x27;&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;&lt;div class=&quot;rd-t&quot;&gt;&#x27;+(r.peeking?&#x27;&lt;span class=&quot;rd-load&quot;&gt;&lt;i&gt;&lt;/i&gt;正在讀這個網頁…&lt;/span&gt;&#x27;:esc(r.t))+&#x27;&lt;/div&gt;&#x27;+
-      (line&amp;&amp;!r.peeking?&#x27;&lt;div class=&quot;rd-d&quot;&gt;&#x27;+esc(line)+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;div class=&quot;sub&quot;&gt;&#x27;+rIco(site)+esc(site)+(d?&#x27; · &#x27;+(r.read?d+&#x27; 讀完&#x27;:d+&#x27; 加入&#x27;):&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;/a&gt;&#x27;+
-      (ask?&#x27;&lt;div class=&quot;rd-ask&quot;&gt;&lt;label for=&quot;rq-&#x27;+r.id+&#x27;&quot;&gt;&#x27;+(/instagram/.test(site)?&#x27;IG&#x27;:/threads/.test(site)?&#x27;Threads&#x27;:&#x27;FB&#x27;)+&#x27; 不給看內容，補一句這是什麼？&lt;/label&gt;&lt;div class=&quot;rd-askrow&quot;&gt;&lt;input id=&quot;rq-&#x27;+r.id+&#x27;&quot; data-rask=&quot;&#x27;+r.id+&#x27;&quot; placeholder=&quot;例如：大衣穿搭&quot; enterkeyhint=&quot;done&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;mini primary&quot; data-rasksave=&quot;&#x27;+r.id+&#x27;&quot;&gt;存&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;+
+      (line&amp;&amp;!r.peeking?&#x27;&lt;div class=&quot;rd-d&quot;&gt;&#x27;+esc(line)+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;div class=&quot;sub&quot;&gt;&#x27;+rIco(site)+esc(site)+(d?&#x27; · &#x27;+(r.read?d+&#x27; 讀完&#x27;:d+&#x27; 加入&#x27;):&#x27;&#x27;)+&#x27;&lt;span class=&quot;rd-cat2&quot;&gt;&#x27;+esc(r.cat||&#x27;其他&#x27;)+&#x27;&lt;/span&gt;&lt;/div&gt;&lt;/a&gt;&#x27;+
+      (ask?&#x27;&lt;div class=&quot;rd-ask&quot;&gt;&lt;label for=&quot;rq-&#x27;+r.id+&#x27;&quot;&gt;補一句這是什麼？&lt;/label&gt;&lt;div class=&quot;rd-askrow&quot;&gt;&lt;input id=&quot;rq-&#x27;+r.id+&#x27;&quot; data-rask=&quot;&#x27;+r.id+&#x27;&quot; placeholder=&quot;例如：大衣穿搭&quot; enterkeyhint=&quot;done&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;mini primary&quot; data-rasksave=&quot;&#x27;+r.id+&#x27;&quot;&gt;存&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;+
       &#x27;&lt;span class=&quot;tag t-plain&quot;&gt;&#x27;+esc(r.cat||&#x27;其他&#x27;)+&#x27;&lt;/span&gt;&lt;button type=&quot;button&quot; class=&quot;rd-del&quot; data-redit=&quot;&#x27;+r.id+&#x27;&quot; aria-label=&quot;改標題和分類&quot;&gt;✎&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;rd-del&quot; data-rdel=&quot;&#x27;+r.id+&#x27;&quot; aria-label=&quot;刪除&quot;&gt;×&lt;/button&gt;&lt;/div&gt;&#x27;}
   h+=list.length?&#x27;&lt;div class=&quot;rows&quot;&gt;&#x27;+list.map(row).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;:&#x27;&lt;div class=&quot;card note&quot;&gt;&#x27;+(open.length?&#x27;這個分類沒有要讀的。&#x27;:&#x27;清單是空的。看到想讀的文章、影片，把連結貼到上面就好。&#x27;)+&#x27;&lt;/div&gt;&#x27;;
   if(done.length)h+=&#x27;&lt;button type=&quot;button&quot; class=&quot;btn sm rd-donebtn&quot; data-rshowdone aria-expanded=&quot;&#x27;+rShowDone+&#x27;&quot;&gt;&#x27;+(rShowDone?&#x27;收起&#x27;:&#x27;看&#x27;)+&#x27;已讀的 &#x27;+done.length+&#x27; 篇&lt;/button&gt;&#x27;+(rShowDone?&#x27;&lt;div class=&quot;rows&quot;&gt;&#x27;+done.map(row).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;);
@@ -5167,6 +5181,18 @@ wlPage=function(){
   return h+&#x27;&lt;p class=&quot;note&quot;&gt;✅ 勾掉的工作待辦　📅 工作行程　✉️ 寄出的信　✍️ 手動。貝果、取貨、聚餐這些生活的事不會列進來；你改過的那一行，重新彙整時不會被蓋掉。&lt;/p&gt;&#x27;};
 function wlEditRow(x,k){return &#x27;&lt;div class=&quot;wrow edit&quot;&gt;&lt;select data-we=&quot;s&quot; aria-label=&quot;狀態&quot;&gt;&#x27;+[&#x27;完成&#x27;,&#x27;進行中&#x27;,&#x27;延後&#x27;,&#x27;復盤&#x27;].map(function(s){return &#x27;&lt;option&#x27;+(s===x.s?&#x27; selected&#x27;:&#x27;&#x27;)+&#x27;&gt;&#x27;+s+&#x27;&lt;/option&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/select&gt;&lt;input data-we=&quot;t&quot; value=&quot;&#x27;+esc(x.t)+&#x27;&quot; aria-label=&quot;內容&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;mini danger&quot; data-wdel=&quot;&#x27;+k+&#x27;&quot;&gt;刪除&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;mini primary&quot; data-wok&gt;存&lt;/button&gt;&lt;/div&gt;&#x27;}
 PAGES.worklog=wlPage;
+
+/* edit a listed item or the title in place (12/2: she could only tick or delete what the mail listed) */
+function dxEdSave(){if(!dxEd||!dxEl)return;var t=tFind(dxOpen),k=dxEd;dxEd=null;if(!t){dxDraw();return}
+  if(k===&#x27;title&#x27;){var ti=dxEl.querySelector(&#x27;[data-dxsave=&quot;title&quot;]&#x27;);if(ti&amp;&amp;ti.value.trim()){t.t=ti.value.trim();demoSaved(&#x27;待辦&#x27;);render()}dxDraw();return}
+  var inp=dxEl.querySelector(&#x27;[data-dxsave=&quot;&#x27;+k+&#x27;&quot;]&#x27;),sm=dxEl.querySelector(&#x27;[data-dxsavesm=&quot;&#x27;+k+&#x27;&quot;]&#x27;),q=k.split(&#x27;-&#x27;),o=tSub(t),it=o.secs[+q[0]]&amp;&amp;o.secs[+q[0]].items[+q[1]];
+  if(it&amp;&amp;inp){var v=inp.value.trim();if(v){it.t=v;it.sm=sm?sm.value.trim():it.sm;dxSave(t,o);return}}dxDraw()}
+document.addEventListener(&#x27;click&#x27;,function(e){if(!dxEl||!dxOpen)return;var x=e.target.closest&amp;&amp;e.target.closest(&#x27;[data-dxedit]&#x27;);
+  if(x){e.preventDefault();if(dxEd)dxEdSave();dxEd=x.dataset.dxedit;dxDraw();var f=dxEl.querySelector(&#x27;[data-dxsave]&#x27;);if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}return}
+  if(dxEd&amp;&amp;!(e.target.closest&amp;&amp;e.target.closest(&#x27;.dx-ed&#x27;)))dxEdSave()},true);
+document.addEventListener(&#x27;keydown&#x27;,function(e){if(!dxEd||e.isComposing)return;var t=e.target;if(!t.classList||!t.classList.contains(&#x27;dx-ed&#x27;))return;
+  if(e.key===&#x27;Enter&#x27;){e.preventDefault();e.stopPropagation();dxEdSave()}else if(e.key===&#x27;Escape&#x27;){e.preventDefault();e.stopPropagation();dxEd=null;dxDraw()}},true);
+var _dxClose0=dxClose;dxClose=function(){if(dxEd)dxEdSave();dxEd=null;_dxClose0()};
 
 gasInit();
 render();

@@ -1,0 +1,92 @@
+/* ===== 12/2: to-do details panel, progress, reading preview, work log ===== */
+.tmain[data-topen]{cursor:pointer;border-radius:8px}
+.tmain[data-topen]:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+.dx-prog{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--em) 12%,transparent);color:var(--em);font-size:12px;font-weight:700;line-height:1;white-space:nowrap}
+.dx-prog i{display:block;width:34px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--em) 22%,transparent);overflow:hidden}
+.dx-prog b{display:block;height:100%;background:var(--em)}
+.dx-prog.all{background:color-mix(in srgb,#24703f 14%,transparent);color:#24703f}
+.dx-prog.all b{background:#24703f}
+.dx-has{display:inline-flex;align-items:center;height:22px;font-size:13px}
+.mdet{margin:6px 0 2px;font-size:13px;line-height:1.5;color:var(--ink);background:color-mix(in srgb,var(--em) 7%,transparent);border-radius:8px;padding:6px 10px}
+/* panel */
+.dx-wrap[hidden]{display:none}
+.dx-scrim{position:fixed;inset:0;background:var(--scrim,rgba(0,0,0,.35));z-index:900}
+.dx-sh{position:fixed;z-index:901;display:flex;flex-direction:column;background:var(--surface);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.22);
+  top:0;right:0;bottom:0;width:min(440px,100vw);border-left:1px solid var(--line)}
+.dx-grab{display:none}
+.dx-sh:focus{outline:none}
+.dx-h{position:relative;flex:none;padding:18px 52px 12px 20px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.dx-t{font-size:18px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.dx-h .tmeta{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.dx-due{display:inline-flex;align-items:center;height:22px;font-size:12px;color:var(--muted)}
+.dx-x{position:absolute;top:12px;right:10px;width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.dx-x:hover{background:var(--nav-hover)}
+.dx-b{flex:1;min-height:0;overflow:auto;padding:14px 20px 18px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+.dx-old{font-size:13px;line-height:1.5;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,#e0761a 14%,transparent)}
+.dx-info{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--hl) 30%,var(--surface));font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.dx-info b{font-weight:700}
+.dx-sec h3{margin:0 0 4px;font-size:13px;color:var(--muted);font-weight:700;display:flex;align-items:center;height:22px}
+.dx-ck{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:6px 0;border-bottom:1px solid var(--line)}
+.dx-ck:last-child{border-bottom:0}
+.dx-ck .box{flex:none;margin-top:1px;cursor:pointer;padding:0}
+.dx-ck .box:not(.on){background:transparent}
+/* done to-dos: the tick is dark ink, so a done box needs its fill (it was transparent: tick invisible in dark mode) */
+.trow .box.on{background:var(--em2);border-color:var(--em2-line)}
+.dx-it{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;padding-top:2px}
+.dx-itt{font-size:15px;line-height:20px;overflow-wrap:anywhere}
+.dx-it small{font-size:12px;line-height:16px;color:var(--muted)}
+.dx-ck.on .dx-itt{color:var(--muted);text-decoration:line-through}
+.dx-del{flex:none;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;opacity:.55;display:flex;align-items:center;justify-content:center;position:relative}
+.dx-del::after{content:"";position:absolute;inset:-6px}
+.dx-del:hover,.dx-del:focus-visible{opacity:1;background:var(--nav-hover)}
+.dx-lbl{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:-6px;display:flex;align-items:center;height:20px}
+.dx-addrow{display:flex;gap:8px}
+.dx-addrow input,.dx-b textarea{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px}
+.dx-addrow input{height:44px;padding:0 12px}
+.dx-addrow .mini{flex:none;height:44px;min-width:52px}
+.dx-b textarea{padding:10px 12px;resize:vertical;min-height:84px;line-height:1.5}
+.dx-f{flex:none;display:flex;align-items:center;gap:8px;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.dx-f .sp{flex:1}
+.dx-f .btn{height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.dx-danger{color:#c0392b}
+html.dx-lock{overflow:hidden}
+@media (max-width:720px){
+  .dx-sh{top:auto;left:0;right:0;width:auto;max-height:88dvh;border-left:0;border-radius:20px 20px 0 0}
+  .dx-grab{display:block;flex:none;width:40px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0}
+  .dx-h{padding:10px 52px 12px 16px}
+  .dx-x{top:6px}
+  .dx-b{padding:12px 16px 16px}
+  .dx-f{padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+}
+/* reading */
+.rd-m{display:flex;flex-direction:column;gap:6px;min-width:0}
+.rd-d{font-size:13px;line-height:1.5;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.rd-row .sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rd-ico{flex:none;width:16px;height:16px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;line-height:1}
+.rd-load{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);font-weight:500}
+.rd-load i{width:8px;height:8px;border-radius:50%;background:var(--em);animation:rdp 1s ease-in-out infinite alternate}
+@keyframes rdp{from{opacity:.25}to{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.rd-load i{animation:none;opacity:.6}}
+.rd-ask{padding:10px;border-radius:12px;background:var(--nav-hover);display:flex;flex-direction:column;gap:8px}
+.rd-ask label{font-size:13px;font-weight:600;display:flex;align-items:center;min-height:20px}
+.rd-askrow{display:flex;gap:6px}
+.rd-askrow input{flex:1;min-width:0;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;padding:0 10px}
+.rd-askrow .mini{flex:none;height:40px;min-width:48px}
+/* work log */
+.wl-btns{display:flex;gap:8px;flex-wrap:wrap}
+.wweek span{color:var(--muted)}
+.wmood{width:100%;display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--hl) 28%,var(--surface));color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.wmood .wt{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.wmood:hover .wpen{opacity:1}
+.wico{flex:none;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.rd-cat2{display:none;align-items:center;height:20px;padding:0 7px;border-radius:6px;font-size:11px;font-weight:700;background:var(--nav-hover);color:var(--ink)}
+@media (max-width:520px){.rd-row>.tag{display:none}.rd-cat2{display:inline-flex}.rd-row{gap:8px}}
+button.dx-t{all:unset;box-sizing:border-box;cursor:text;font-size:18px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;border-radius:8px;padding:2px 4px;margin:-2px -4px}
+button.dx-t:focus-visible,button.dx-it:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+.dx-pen{margin-left:6px;font-size:13px;font-weight:400;color:var(--muted)}
+button.dx-it{all:unset;box-sizing:border-box;flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;padding:2px 4px;margin:0 -4px;border-radius:8px;cursor:text}
+button.dx-it:hover,button.dx-t:hover{background:var(--nav-hover)}
+.dx-it .dx-ed{width:100%;height:40px;border:1px solid var(--em);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;padding:0 10px}
+.dx-it .dx-sm{height:34px;font-size:13px;margin-top:4px;border-color:var(--line)}
+.dx-ted{width:100%;height:44px;border:1px solid var(--em);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:17px;font-weight:700;padding:0 10px}
+.dx-ck.on button.dx-it .dx-itt{color:var(--muted);text-decoration:line-through}

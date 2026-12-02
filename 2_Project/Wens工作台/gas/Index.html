@@ -1773,7 +1773,10 @@ html.phone .wrap:has(.btabs) .toolbar{display:none!important}
 .dx-sec h3{margin:0 0 4px;font-size:13px;color:var(--muted);font-weight:700;display:flex;align-items:center;height:22px}
 .dx-ck{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:6px 0;border-bottom:1px solid var(--line)}
 .dx-ck:last-child{border-bottom:0}
-.dx-ck .box{flex:none;margin-top:1px;background:transparent;cursor:pointer;padding:0}
+.dx-ck .box{flex:none;margin-top:1px;cursor:pointer;padding:0}
+.dx-ck .box:not(.on){background:transparent}
+/* done to-dos: the tick is dark ink, so a done box needs its fill (it was transparent: tick invisible in dark mode) */
+.trow .box.on{background:var(--em2);border-color:var(--em2-line)}
 .dx-it{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;padding-top:2px}
 .dx-itt{font-size:15px;line-height:20px;overflow-wrap:anywhere}
 .dx-it small{font-size:12px;line-height:16px;color:var(--muted)}
@@ -1821,6 +1824,17 @@ html.dx-lock{overflow:hidden}
 .wmood .wt{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
 .wmood:hover .wpen{opacity:1}
 .wico{flex:none;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.rd-cat2{display:none;align-items:center;height:20px;padding:0 7px;border-radius:6px;font-size:11px;font-weight:700;background:var(--nav-hover);color:var(--ink)}
+@media (max-width:520px){.rd-row>.tag{display:none}.rd-cat2{display:inline-flex}.rd-row{gap:8px}}
+button.dx-t{all:unset;box-sizing:border-box;cursor:text;font-size:18px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;border-radius:8px;padding:2px 4px;margin:-2px -4px}
+button.dx-t:focus-visible,button.dx-it:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+.dx-pen{margin-left:6px;font-size:13px;font-weight:400;color:var(--muted)}
+button.dx-it{all:unset;box-sizing:border-box;flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;padding:2px 4px;margin:0 -4px;border-radius:8px;cursor:text}
+button.dx-it:hover,button.dx-t:hover{background:var(--nav-hover)}
+.dx-it .dx-ed{width:100%;height:40px;border:1px solid var(--em);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;padding:0 10px}
+.dx-it .dx-sm{height:34px;font-size:13px;margin-top:4px;border-color:var(--line)}
+.dx-ted{width:100%;height:44px;border:1px solid var(--em);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:17px;font-weight:700;padding:0 10px}
+.dx-ck.on button.dx-it .dx-itt{color:var(--muted);text-decoration:line-through}
 
 </style>
 
@@ -4077,13 +4091,13 @@ var _dxRow=todoRow;todoRow=function(t){var h=_dxRow(t);if(tEdit===t.id)return h;
   if(p)h=h.replace('<div class="tmeta">','<div class="tmeta"><span class="dx-prog'+(p.k===p.n?' all':'')+'" title="小項目做了 '+p.k+'／'+p.n+'">準備 '+p.k+'/'+p.n+'<i><b style="width:'+Math.round(p.k/p.n*100)+'%"></b></i></span>');
   else if(more)h=h.replace('<div class="tmeta">','<div class="tmeta"><span class="dx-has" title="有備註">📝</span>');
   return h};
-var dxOpen=null,dxEl=null,dxPage='';
+var dxOpen=null,dxEl=null,dxPage='',dxEd=null;
 function dxClose(){dxOpen=null;if(dxEl){dxEl.hidden=true;dxEl.innerHTML=''}document.documentElement.classList.remove('dx-lock')}
 function dxDraw(){if(!dxOpen)return;var t=tFind(dxOpen);if(!t){dxClose();return}
   if(!dxEl){dxEl=document.createElement('div');dxEl.className='dx-wrap';document.body.appendChild(dxEl)}
   var keep=dxEl.querySelector('.dx-b'),st=keep?keep.scrollTop:0,o=tSub(t),p=tProg(t),m=t.mail&&mFind(t.mail),s=SRCI[t.src]||SRCI.me;
   var h='<div class="dx-scrim" data-dxclose></div><section class="dx-sh" tabindex="-1" role="dialog" aria-modal="true" aria-label="'+esc(t.t)+'">'+
-    '<div class="dx-grab" aria-hidden="true"></div><header class="dx-h"><div class="dx-t">'+esc(t.t)+'</div><div class="tmeta">'+catTag(t.cat)+
+    '<div class="dx-grab" aria-hidden="true"></div><header class="dx-h">'+(dxEd==='title'?'<input class="dx-ed dx-ted" data-dxsave="title" value="'+esc(t.t)+'" aria-label="待辦標題" enterkeyhint="done">':'<button type="button" class="dx-t" data-dxedit="title" aria-label="改標題：'+esc(t.t)+'">'+esc(t.t)+'<span class="dx-pen" aria-hidden="true">✎</span></button>')+'<div class="tmeta">'+catTag(t.cat)+
     (p?'<span class="dx-prog'+(p.k===p.n?' all':'')+'">準備 '+p.k+'/'+p.n+'<i><b style="width:'+Math.round(p.k/p.n*100)+'%"></b></i></span>':'')+
     '<span class="tsrc">'+s[0]+'<span>'+(m?esc(m.from):s[1])+'</span></span>'+(t.due?'<span class="dx-due">期限 '+md(parseD(t.due))+'（'+wd(t.due)+'）</span>':'')+'</div>'+
     '<button type="button" class="dx-x" data-dxclose aria-label="關閉">✕</button></header><div class="dx-b">';
@@ -4092,7 +4106,7 @@ function dxDraw(){if(!dxOpen)return;var t=tFind(dxOpen);if(!t){dxClose();return}
   o.secs.forEach(function(sc,si){if(!sc.items.length)return;
     h+='<div class="dx-sec"><h3>'+esc(sc.h)+'</h3>'+sc.items.map(function(it,ii){var k=si+'-'+ii;
       return '<div class="dx-ck'+(it.done?' on':'')+'"><button type="button" class="box'+(it.done?' on':'')+'" data-dxck="'+k+'" aria-label="'+(it.done?'改回沒做：':'做好了：')+esc(it.t)+'"></button>'+
-        '<span class="dx-it"><span class="dx-itt">'+esc(it.t)+'</span>'+(it.sm?'<small>'+esc(it.sm)+'</small>':'')+'</span><button type="button" class="dx-del" data-dxdel="'+k+'" aria-label="刪掉這項：'+esc(it.t)+'">✕</button></div>'}).join('')+'</div>'});
+        (dxEd===k?'<span class="dx-it"><input class="dx-ed" data-dxsave="'+k+'" value="'+esc(it.t)+'" aria-label="改這項" enterkeyhint="done"><input class="dx-ed dx-sm" data-dxsavesm="'+k+'" value="'+esc(it.sm||'')+'" placeholder="補充（可空白）" aria-label="補充說明" enterkeyhint="done"></span>':'<button type="button" class="dx-it" data-dxedit="'+k+'" aria-label="改這項：'+esc(it.t)+'"><span class="dx-itt">'+esc(it.t)+'</span>'+(it.sm?'<small>'+esc(it.sm)+'</small>':'')+'</button>')+'<button type="button" class="dx-del" data-dxdel="'+k+'" aria-label="刪掉這項：'+esc(it.t)+'">✕</button></div>'}).join('')+'</div>'});
   h+='<label class="dx-lbl" for="dx-add">'+(o.secs.length?'再加一項':'小項目')+'</label><div class="dx-addrow"><input id="dx-add" data-dxadd placeholder="＋ 加一項，按 Enter" enterkeyhint="done" autocomplete="off"><button type="button" class="mini" data-dxaddbtn>加</button></div>'+
     '<label class="dx-lbl" for="dx-note">備註</label><textarea id="dx-note" data-dxnote rows="3" placeholder="想到什麼寫在這裡">'+esc(o.note)+'</textarea></div>'+
     '<footer class="dx-f">'+(m&&m.url?'<a class="btn" href="'+esc(m.url)+'" target="_blank" rel="noopener">在 Gmail 開啟</a>':'<button type="button" class="btn dx-danger" data-dxtdel>刪除</button>')+
@@ -4112,7 +4126,7 @@ document.addEventListener('click',function(e){var x=e.target.closest&&e.target.c
   if(d.dxaddbtn!==undefined){dxAdd();return}
   if(d.dxtdel!==undefined){TD.splice(TD.indexOf(t),1);dxClose();demoSaved('待辦');render();toast('🗑 已刪除：'+t.t,false)}},true);
 document.addEventListener('keydown',function(e){
-  if(e.key==='Escape'&&dxOpen){dxClose();return}
+  if(e.key==='Escape'&&dxOpen){if(dxEd){dxEd=null;dxDraw();return}dxClose();return}
   if(e.key!=='Enter'||e.isComposing)return;var t=e.target;
   if(t.matches&&t.matches('[data-dxadd]')){e.preventDefault();dxAdd()}
   else if(t.matches&&t.matches('[data-topen]')){e.preventDefault();dxOpen=t.dataset.topen;dxPage=current();dxDraw()}},true);
@@ -4130,20 +4144,20 @@ document.addEventListener('click',function(e){var x=e.target.closest&&e.target.c
 /* ---------- 待閱讀：title + description from the page itself ---------- */
 var RD_WALLED=/(^|\.)(instagram\.com|threads\.net|threads\.com|facebook\.com|fb\.watch)$/i,dxPeeked={},dxAsk={};
 var DX_PEEK_LOCAL={'github.com':{t:'Skel Sans Version 1.001',desc:'Restored Chinese font metadata. Glyphs unchanged.',walled:false},'instagram.com':{t:'@haileys.murmur 的 IG 影片',desc:'',walled:true}};
-function rLong(s){return String(s||'').length>40||/\n/.test(s||'')}
-function rPlaceholder(r){return !r.t||/ 的連結$/.test(r.t)||rLong(r.t)||r.t===r.site}
+function rLong(s){s=String(s||'');return s.length>24||/\n/.test(s)||(s.length>12&&/[，。！？!?～]/.test(s))}
+function rPlaceholder(r){return !r.t||/ 的連結$/.test(r.t)||r.t===r.site}
 function rPeek(r){if(dxPeeked[r.id]||!dxNew())return;dxPeeked[r.id]=1;r.peeking=1;
-  var done=function(p){delete r.peeking;p=p||{};if(p.t&&rPlaceholder(r))r.t=p.t;else if(rPlaceholder(r)&&rLong(r.t))r.t=p.t||rGuessTitle(r.url);
+  var done=function(p){delete r.peeking;p=p||{};if(p.t&&(rPlaceholder(r)||r.t===r._g))r.t=p.t;delete r._g;
     if(p.desc)r.desc=p.desc;deskSave();if(current()==='reading')render()};
   if(deskSt==='local'){setTimeout(function(){done(DX_PEEK_LOCAL[r.site]||{t:'',desc:''})},900);return}
   google.script.run.withSuccessHandler(done).withFailureHandler(function(){delete r.peeking;if(current()==='reading')render()}).peekLink(r.url)}
 /* her two existing links: a long pasted caption moves to 備註, then read the real title */
-function rBackfill(){RD.forEach(function(r){if(r.read)return;if(rLong(r.t)&&!r.note){r.note=r.t;r.t=rGuessTitle(r.url)}if(!r.desc&&rPlaceholder(r))rPeek(r)})}
+function rBackfill(){RD.forEach(function(r){if(r.read)return;if((r.t.length>40||/\n/.test(r.t))&&!r.note){r.note=r.t;r.t=r._g=rGuessTitle(r.url)}if(!r.desc&&rPlaceholder(r))rPeek(r)})}
 rAdd=function(){var inp=page.querySelector('[data-rin]');if(!inp)return;var raw=inp.value,p=rParse(raw);
   if(!p){toast('要貼上一個連結（http 開頭）',false);return}
   if(RD.some(function(r){return r.url===p.url&&!r.read})){toast('這個連結已經在清單裡了',false);inp.value='';return}
-  var note='',t=p.t;if(rLong(t)){note=t;t=rGuessTitle(p.url)}
-  var r={id:'r'+Date.now().toString(36),t:t,url:p.url,site:p.site,cat:rNewCat,note:note,added:isoD(TODAY),read:'',desc:''};
+  var note='',t=p.t,g=rGuessTitle(p.url);if(rLong(t)){note=t;t=g}
+  var r={id:'r'+Date.now().toString(36),t:t,url:p.url,site:p.site,cat:rNewCat,note:note,added:isoD(TODAY),read:'',desc:'',_g:g};
   RD.unshift(r);inp.value='';rPeek(r);deskSave();render();toast('🔖 存好了，正在讀這個網頁…',false)};
 function rIco(site){var c=/github/.test(site)?'#24292f':/instagram/.test(site)?'#d62976':/threads/.test(site)?'#101010':/facebook|fb\./.test(site)?'#1877f2':/youtube|youtu\.be/.test(site)?'#e62117':'#7d8590';
   return '<span class="rd-ico" style="background:'+c+'" aria-hidden="true">'+esc((site||'?').charAt(0).toUpperCase())+'</span>'}
@@ -4164,8 +4178,8 @@ readPage=function(){deskInit();
     var ask=walled&&!r.desc&&!r.note&&!r.read&&!r.peeking&&!rPlaceholder(r);
     return '<div class="row rd-row'+(r.read?' done':'')+'"><button type="button" class="box'+(r.read?' on':'')+'" data-rdone="'+r.id+'" aria-label="'+(r.read?'改回沒讀':'讀完了')+'"></button>'+
       '<div class="grow rd-m"><a class="rd-link" href="'+esc(r.url)+'" target="_blank" rel="noopener"><div class="rd-t">'+(r.peeking?'<span class="rd-load"><i></i>正在讀這個網頁…</span>':esc(r.t))+'</div>'+
-      (line&&!r.peeking?'<div class="rd-d">'+esc(line)+'</div>':'')+'<div class="sub">'+rIco(site)+esc(site)+(d?' · '+(r.read?d+' 讀完':d+' 加入'):'')+'</div></a>'+
-      (ask?'<div class="rd-ask"><label for="rq-'+r.id+'">'+(/instagram/.test(site)?'IG':/threads/.test(site)?'Threads':'FB')+' 不給看內容，補一句這是什麼？</label><div class="rd-askrow"><input id="rq-'+r.id+'" data-rask="'+r.id+'" placeholder="例如：大衣穿搭" enterkeyhint="done"><button type="button" class="mini primary" data-rasksave="'+r.id+'">存</button></div></div>':'')+'</div>'+
+      (line&&!r.peeking?'<div class="rd-d">'+esc(line)+'</div>':'')+'<div class="sub">'+rIco(site)+esc(site)+(d?' · '+(r.read?d+' 讀完':d+' 加入'):'')+'<span class="rd-cat2">'+esc(r.cat||'其他')+'</span></div></a>'+
+      (ask?'<div class="rd-ask"><label for="rq-'+r.id+'">補一句這是什麼？</label><div class="rd-askrow"><input id="rq-'+r.id+'" data-rask="'+r.id+'" placeholder="例如：大衣穿搭" enterkeyhint="done"><button type="button" class="mini primary" data-rasksave="'+r.id+'">存</button></div></div>':'')+'</div>'+
       '<span class="tag t-plain">'+esc(r.cat||'其他')+'</span><button type="button" class="rd-del" data-redit="'+r.id+'" aria-label="改標題和分類">✎</button><button type="button" class="rd-del" data-rdel="'+r.id+'" aria-label="刪除">×</button></div>'}
   h+=list.length?'<div class="rows">'+list.map(row).join('')+'</div>':'<div class="card note">'+(open.length?'這個分類沒有要讀的。':'清單是空的。看到想讀的文章、影片，把連結貼到上面就好。')+'</div>';
   if(done.length)h+='<button type="button" class="btn sm rd-donebtn" data-rshowdone aria-expanded="'+rShowDone+'">'+(rShowDone?'收起':'看')+'已讀的 '+done.length+' 篇</button>'+(rShowDone?'<div class="rows">'+done.map(row).join('')+'</div>':'');
@@ -4215,6 +4229,18 @@ wlPage=function(){
   return h+'<p class="note">✅ 勾掉的工作待辦　📅 工作行程　✉️ 寄出的信　✍️ 手動。貝果、取貨、聚餐這些生活的事不會列進來；你改過的那一行，重新彙整時不會被蓋掉。</p>'};
 function wlEditRow(x,k){return '<div class="wrow edit"><select data-we="s" aria-label="狀態">'+['完成','進行中','延後','復盤'].map(function(s){return '<option'+(s===x.s?' selected':'')+'>'+s+'</option>'}).join('')+'</select><input data-we="t" value="'+esc(x.t)+'" aria-label="內容"><button type="button" class="mini danger" data-wdel="'+k+'">刪除</button><button type="button" class="mini primary" data-wok>存</button></div>'}
 PAGES.worklog=wlPage;
+
+/* edit a listed item or the title in place (12/2: she could only tick or delete what the mail listed) */
+function dxEdSave(){if(!dxEd||!dxEl)return;var t=tFind(dxOpen),k=dxEd;dxEd=null;if(!t){dxDraw();return}
+  if(k==='title'){var ti=dxEl.querySelector('[data-dxsave="title"]');if(ti&&ti.value.trim()){t.t=ti.value.trim();demoSaved('待辦');render()}dxDraw();return}
+  var inp=dxEl.querySelector('[data-dxsave="'+k+'"]'),sm=dxEl.querySelector('[data-dxsavesm="'+k+'"]'),q=k.split('-'),o=tSub(t),it=o.secs[+q[0]]&&o.secs[+q[0]].items[+q[1]];
+  if(it&&inp){var v=inp.value.trim();if(v){it.t=v;it.sm=sm?sm.value.trim():it.sm;dxSave(t,o);return}}dxDraw()}
+document.addEventListener('click',function(e){if(!dxEl||!dxOpen)return;var x=e.target.closest&&e.target.closest('[data-dxedit]');
+  if(x){e.preventDefault();if(dxEd)dxEdSave();dxEd=x.dataset.dxedit;dxDraw();var f=dxEl.querySelector('[data-dxsave]');if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}return}
+  if(dxEd&&!(e.target.closest&&e.target.closest('.dx-ed')))dxEdSave()},true);
+document.addEventListener('keydown',function(e){if(!dxEd||e.isComposing)return;var t=e.target;if(!t.classList||!t.classList.contains('dx-ed'))return;
+  if(e.key==='Enter'){e.preventDefault();e.stopPropagation();dxEdSave()}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dxEd=null;dxDraw()}},true);
+var _dxClose0=dxClose;dxClose=function(){if(dxEd)dxEdSave();dxEd=null;_dxClose0()};
 
 gasInit();
 render();
