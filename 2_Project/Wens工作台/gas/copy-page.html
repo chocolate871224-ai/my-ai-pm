@@ -30,12 +30,10 @@ textarea{width:100%;height:180px;border:1px solid var(--line);border-radius:10px
 <main>
   <header><h1>🥯 貝果資料庫安裝</h1><p class="lede">把工作台接上你的 Google 試算表。裝一次就好，之後打開網址就能用，所有改動都存進試算表。</p></header>
   <section class="card" style="border-color:var(--em)">
-    <h2 style="font-size:17px;line-height:24px;margin:0 0 12px">📦 12/2 更新：待辦細節＋寄出信件的追蹤＋待閱讀自動標題＋工作日誌只記工作（4 步）</h2>
+    <h2 style="font-size:17px;line-height:24px;margin:0 0 12px">📦 12/2 中午更新：官網到貨信自動對上訂單＋錄取信列出「報到當天填寫」（2 步，要用電腦）</h2>
     <ol class="steps">
-      <li><div><b>用 iamsyuanyu.chen 打開 <a href="https://script.google.com/home/projects/1Aa4KQGoqLPyQm8NDsovoOyNBB15WpHl00LNiV_fLnojhOe9pwgVSsD0j/edit">Apps Script 編輯器</a>，按下面的「複製 Code.gs」，到「程式碼.gs」全選刪掉、貼上，按 <span class="kbd">💾 儲存</span></b><small>Index.html 不用動，網頁已經自動更新了</small></div></li>
-      <li><div><b>上方函式選單選 <span class="kbd">setupDesk</span> › 按 <span class="kbd">▶ 執行</span>，跳出授權就按「審查權限」› 選 iamsyuanyu.chen ›「允許」</b><small>這次多了「連到外部網站」的權限，是待閱讀用來讀網頁標題的。執行完會馬上看一次信：三創那筆會變成「三創數位報到準備」並列出要準備的東西，Lexi 那封會多一筆「追蹤 Lexi S：未收到Google日曆邀請」</small></div></li>
-      <li><div><b>右上 <span class="kbd">部署</span> › <span class="kbd">管理部署作業</span> › ✏️ 編輯 › 版本選 <span class="kbd">新版本</span> › <span class="kbd">部署</span></b><small>其他設定不用動，網址不會變</small></div></li>
-      <li><div><b>打開工作台的待辦</b><small>點任一筆待辦，細節從底部浮起（電腦在右邊）；待閱讀那兩筆舊連結會自己補上標題；工作日誌不再出現貝果面交這類生活的事</small></div></li>
+      <li><div><b>用 iamsyuanyu.chen 打開 <a href="https://script.google.com/home/projects/1Aa4KQGoqLPyQm8NDsovoOyNBB15WpHl00LNiV_fLnojhOe9pwgVSsD0j/edit">Apps Script 編輯器</a>，按下面的「複製 Code.gs」，到「程式碼.gs」全選刪掉、貼上，按 <span class="kbd">💾 儲存</span></b><small>這次不用執行 setupDesk、也不用重新授權；chocolate 那個每 30 分鐘看訂單信的設定會自動用新程式</small></div></li>
+      <li><div><b>右上 <span class="kbd">部署</span> › <span class="kbd">管理部署作業</span> › ✏️ 編輯 › 版本選 <span class="kbd">新版本</span> › <span class="kbd">部署</span></b><small>其他設定不用動，網址不會變。之後三明治自己來這類官網寄的出貨／到店信，只要信裡有品牌名，貝果頁那張訂單就會自己變「到了」</small></div></li>
     </ol>
   </section>
   <section class="card">
@@ -897,6 +895,25 @@ function omBrands_() {
   return Object.keys(b).filter(function (n) { return n.length &gt;= 2; });
 }
 
+var OM_SHOP_Q = &#x27;newer_than:45d -from:sp88.com -from:me subject:(訂單 OR 訂購 OR order OR 出貨 OR 寄出 OR 發貨 OR 配送 OR 到店 OR 送達 OR 取貨 OR 抵達 OR 配達 OR 取件 OR shipped OR delivered)&#x27;;
+
+/* a shop-site mail -&gt; row (or null): brand from sender / subject / top of the body, kind from subject + top of body */
+function omShopMail_(from, subj, body, brands) {
+  var top = String(body || &#x27;&#x27;).slice(0, 600), who = String(from || &#x27;&#x27;) + &#x27; &#x27; + String(subj || &#x27;&#x27;), b = &#x27;&#x27;;
+  brands.forEach(function (n) { if (!b &amp;&amp; who.indexOf(n) &gt;= 0) b = n; });
+  brands.forEach(function (n) { if (!b &amp;&amp; top.indexOf(n) &gt;= 0) b = n; });
+  if (!b) return null;
+  var t = String(subj || &#x27;&#x27;) + &#x27; &#x27; + top,
+      kind = /取消|退款/.test(subj) ? &#x27;cancel&#x27;
+        : /到店|送達|取貨|取件|抵達|配達|待領|delivered/i.test(t) ? &#x27;arrive&#x27;
+        : /出貨|寄出|發貨|配送中|已寄|shipped/i.test(t) ? &#x27;ship&#x27;
+        : /訂單|訂購|order/i.test(subj) ? &#x27;order&#x27; : &#x27;&#x27;;
+  if (!kind) return null;
+  var m = /訂單(?:編號|號碼|號)?\s*[:：#]?\s*#?([A-Za-z0-9][A-Za-z0-9-]{4,})/.exec(String(subj || &#x27;&#x27;) + &#x27; &#x27; + String(body || &#x27;&#x27;).slice(0, 2000));
+  var due = omIso_((/(?:取貨|取件|領取)(?:期限|截止)[^0-9]{0,8}(\d{4}[\/-]\d{1,2}[\/-]\d{1,2})/.exec(top) || [])[1]);
+  return {kind: kind, shop: b, ono: m ? m[1] : &#x27;&#x27;, items: &#x27;&#x27;, fee: 0, total: 0, store: &#x27;&#x27;, pay: &#x27;&#x27;, track: &#x27;&#x27;, sent: &#x27;&#x27;, url: &#x27;&#x27;, arr: &#x27;&#x27;, due: due, code: &#x27;&#x27;};
+}
+
 function scanOrders() {
   var lock = LockService.getDocumentLock();
   lock.waitLock(20000);
@@ -913,12 +930,13 @@ function scanOrders() {
     GmailApp.search(&#x27;from:sp88.com newer_than:45d&#x27;, 0, 40).forEach(function (th) {
       th.getMessages().forEach(function (msg) { add(msg, th, omParseMyship_(msg.getSubject(), msg.getPlainBody(), msg.getBody())); });
     });
-    /* shop sites: an order mail whose sender or subject names a known brand; only shop + date at first */
+    /* shop sites (their own web shops): any mail that names a known brand in sender, subject or the top of the body,
+       sorted into order / ship / arrive / cancel (omShopMail_); the page links it to that seller&#x27;s open order */
     var brands = omBrands_();
-    if (brands.length) GmailApp.search(&#x27;newer_than:45d -from:sp88.com subject:(訂單 OR 訂購 OR order)&#x27;, 0, 30).forEach(function (th) {
+    if (brands.length) GmailApp.search(OM_SHOP_Q, 0, 40).forEach(function (th) {
       th.getMessages().forEach(function (msg) {
-        var who = msg.getFrom() + &#x27; &#x27; + msg.getSubject(), b = brands.filter(function (n) { return who.indexOf(n) &gt;= 0; })[0];
-        if (b) add(msg, th, {kind: &#x27;order&#x27;, shop: b, ono: &#x27;&#x27;, items: &#x27;&#x27;, fee: 0, total: 0, store: &#x27;&#x27;, pay: &#x27;&#x27;, track: &#x27;&#x27;, sent: &#x27;&#x27;, url: &#x27;&#x27;, arr: &#x27;&#x27;, due: &#x27;&#x27;, code: &#x27;&#x27;});
+        if (byId[msg.getId()]) return;
+        add(msg, th, omShopMail_(msg.getFrom(), msg.getSubject(), msg.getPlainBody(), brands));
       });
     });
     out.sort(function (a, b) { return a.d &lt; b.d ? 1 : a.d &gt; b.d ? -1 : 0; });
@@ -4379,7 +4397,13 @@ function omIsBread(n){return !/紙箱|提袋|包裝|運費|保冷|袋子|加購/
 /* shipping mails fill in 寄出日 and 交貨便單號 on the order they belong to */
 var omDone=null;
 /* shipping mails fill in 寄出日 / 交貨便單號; 已送達 mails move the order to 待取貨 with the pick-up deadline */
-function omApply(){if(omDone===OM)return;omDone=OM;OM.forEach(function(m){if(!m.ono||(m.kind!==&#x27;ship&#x27;&amp;&amp;m.kind!==&#x27;arrive&#x27;))return;Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(o.ono!==m.ono)return;
+function omShopOrder(m){var s=(m.shop||&#x27;&#x27;).trim();if(!s)return &#x27;&#x27;;
+  var c=Object.keys(ORDERS).filter(function(k){var o=ORDERS[k];return (o.seller||&#x27;&#x27;).trim()===s&amp;&amp;!o.arrived&amp;&amp;!(o.ono&amp;&amp;m.ono&amp;&amp;o.ono!==m.ono)&amp;&amp;!(o.date&amp;&amp;m.d&amp;&amp;omDays(m.d,o.date)&lt;-2)});
+  function omDays(a,b){return Math.round((Date.parse(a)-Date.parse(b))/864e5)}
+  c.sort(function(a,b){return (ORDERS[a].date||&#x27;&#x27;)&lt;(ORDERS[b].date||&#x27;&#x27;)?-1:1});return c[0]||&#x27;&#x27;}
+function omApply(){if(omDone===OM)return;omDone=OM;OM.forEach(function(m){if(m.kind!==&#x27;ship&#x27;&amp;&amp;m.kind!==&#x27;arrive&#x27;)return;
+  var hit=m.ono?Object.keys(ORDERS).filter(function(k){return ORDERS[k].ono===m.ono}):[];if(!hit.length){var so=omShopOrder(m);if(so)hit=[so]}
+  hit.forEach(function(k){var o=ORDERS[k];
   if(m.kind===&#x27;ship&#x27;&amp;&amp;!o.track){o.track=m.track;o.sentOn=m.sent}
   if(m.kind===&#x27;arrive&#x27;&amp;&amp;!o.code){o.code=m.code;o.due=m.due;if(!o.arrived){o.arrived=true;o.arrivedOn=m.arr||isoD(TODAY);items.forEach(function(it){if(it.order===o.id&amp;&amp;it.status===&#x27;making&#x27;)it.status=&#x27;shipping&#x27;})}}})})}
 function omSet(m,st){m.st=st;if(window.google&amp;&amp;google.script&amp;&amp;google.script.run)google.script.run.withFailureHandler(function(){toast(&#x27;訂單信狀態沒存到，等一下再試&#x27;)}).setOrderMail(m.id+&#x27;|&#x27;+st)}

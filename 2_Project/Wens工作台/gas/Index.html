@@ -3427,7 +3427,13 @@ function omIsBread(n){return !/紙箱|提袋|包裝|運費|保冷|袋子|加購/
 /* shipping mails fill in 寄出日 and 交貨便單號 on the order they belong to */
 var omDone=null;
 /* shipping mails fill in 寄出日 / 交貨便單號; 已送達 mails move the order to 待取貨 with the pick-up deadline */
-function omApply(){if(omDone===OM)return;omDone=OM;OM.forEach(function(m){if(!m.ono||(m.kind!=='ship'&&m.kind!=='arrive'))return;Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(o.ono!==m.ono)return;
+function omShopOrder(m){var s=(m.shop||'').trim();if(!s)return '';
+  var c=Object.keys(ORDERS).filter(function(k){var o=ORDERS[k];return (o.seller||'').trim()===s&&!o.arrived&&!(o.ono&&m.ono&&o.ono!==m.ono)&&!(o.date&&m.d&&omDays(m.d,o.date)<-2)});
+  function omDays(a,b){return Math.round((Date.parse(a)-Date.parse(b))/864e5)}
+  c.sort(function(a,b){return (ORDERS[a].date||'')<(ORDERS[b].date||'')?-1:1});return c[0]||''}
+function omApply(){if(omDone===OM)return;omDone=OM;OM.forEach(function(m){if(m.kind!=='ship'&&m.kind!=='arrive')return;
+  var hit=m.ono?Object.keys(ORDERS).filter(function(k){return ORDERS[k].ono===m.ono}):[];if(!hit.length){var so=omShopOrder(m);if(so)hit=[so]}
+  hit.forEach(function(k){var o=ORDERS[k];
   if(m.kind==='ship'&&!o.track){o.track=m.track;o.sentOn=m.sent}
   if(m.kind==='arrive'&&!o.code){o.code=m.code;o.due=m.due;if(!o.arrived){o.arrived=true;o.arrivedOn=m.arr||isoD(TODAY);items.forEach(function(it){if(it.order===o.id&&it.status==='making')it.status='shipping'})}}})})}
 function omSet(m,st){m.st=st;if(window.google&&google.script&&google.script.run)google.script.run.withFailureHandler(function(){toast('訂單信狀態沒存到，等一下再試')}).setOrderMail(m.id+'|'+st)}

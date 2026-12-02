@@ -845,6 +845,25 @@ function omBrands_() {
   return Object.keys(b).filter(function (n) { return n.length >= 2; });
 }
 
+var OM_SHOP_Q = 'newer_than:45d -from:sp88.com -from:me subject:(訂單 OR 訂購 OR order OR 出貨 OR 寄出 OR 發貨 OR 配送 OR 到店 OR 送達 OR 取貨 OR 抵達 OR 配達 OR 取件 OR shipped OR delivered)';
+
+/* a shop-site mail -> row (or null): brand from sender / subject / top of the body, kind from subject + top of body */
+function omShopMail_(from, subj, body, brands) {
+  var top = String(body || '').slice(0, 600), who = String(from || '') + ' ' + String(subj || ''), b = '';
+  brands.forEach(function (n) { if (!b && who.indexOf(n) >= 0) b = n; });
+  brands.forEach(function (n) { if (!b && top.indexOf(n) >= 0) b = n; });
+  if (!b) return null;
+  var t = String(subj || '') + ' ' + top,
+      kind = /取消|退款/.test(subj) ? 'cancel'
+        : /到店|送達|取貨|取件|抵達|配達|待領|delivered/i.test(t) ? 'arrive'
+        : /出貨|寄出|發貨|配送中|已寄|shipped/i.test(t) ? 'ship'
+        : /訂單|訂購|order/i.test(subj) ? 'order' : '';
+  if (!kind) return null;
+  var m = /訂單(?:編號|號碼|號)?\s*[:：#]?\s*#?([A-Za-z0-9][A-Za-z0-9-]{4,})/.exec(String(subj || '') + ' ' + String(body || '').slice(0, 2000));
+  var due = omIso_((/(?:取貨|取件|領取)(?:期限|截止)[^0-9]{0,8}(\d{4}[\/-]\d{1,2}[\/-]\d{1,2})/.exec(top) || [])[1]);
+  return {kind: kind, shop: b, ono: m ? m[1] : '', items: '', fee: 0, total: 0, store: '', pay: '', track: '', sent: '', url: '', arr: '', due: due, code: ''};
+}
+
 function scanOrders() {
   var lock = LockService.getDocumentLock();
   lock.waitLock(20000);
@@ -861,12 +880,13 @@ function scanOrders() {
     GmailApp.search('from:sp88.com newer_than:45d', 0, 40).forEach(function (th) {
       th.getMessages().forEach(function (msg) { add(msg, th, omParseMyship_(msg.getSubject(), msg.getPlainBody(), msg.getBody())); });
     });
-    /* shop sites: an order mail whose sender or subject names a known brand; only shop + date at first */
+    /* shop sites (their own web shops): any mail that names a known brand in sender, subject or the top of the body,
+       sorted into order / ship / arrive / cancel (omShopMail_); the page links it to that seller's open order */
     var brands = omBrands_();
-    if (brands.length) GmailApp.search('newer_than:45d -from:sp88.com subject:(訂單 OR 訂購 OR order)', 0, 30).forEach(function (th) {
+    if (brands.length) GmailApp.search(OM_SHOP_Q, 0, 40).forEach(function (th) {
       th.getMessages().forEach(function (msg) {
-        var who = msg.getFrom() + ' ' + msg.getSubject(), b = brands.filter(function (n) { return who.indexOf(n) >= 0; })[0];
-        if (b) add(msg, th, {kind: 'order', shop: b, ono: '', items: '', fee: 0, total: 0, store: '', pay: '', track: '', sent: '', url: '', arr: '', due: '', code: ''});
+        if (byId[msg.getId()]) return;
+        add(msg, th, omShopMail_(msg.getFrom(), msg.getSubject(), msg.getPlainBody(), brands));
       });
     });
     out.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
