@@ -1894,6 +1894,14 @@ button.dx-it:hover,button.dx-t:hover{background:var(--nav-hover)}
 .nl-tag.y{background:color-mix(in srgb,#2f7a4f 15%,var(--sheet));color:color-mix(in srgb,#2f7a4f 80%,var(--ink))}
 .nl-tag.m{background:color-mix(in srgb,#c58a00 16%,var(--sheet));color:color-mix(in srgb,#8a5a00 80%,var(--ink))}
 .nl-tag.n{background:var(--nav-active);color:var(--muted)}
+.nl-tag.x{background:color-mix(in srgb,#c0392b 14%,var(--sheet));color:color-mix(in srgb,#c0392b 80%,var(--ink))}
+/* review sheet: four 回購 answers, two per row on a narrow phone */
+/* review sheet: 回購 laid out like 種類 — label on top, the four answers in one full-width row */
+.rv .rv-rb:has(.rv-rb4){display:block;margin-top:6px}
+.rv .rv-rb:has(.rv-rb4) h3{margin:0 0 8px;height:auto}
+.rv .rv-rb4{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+.rv .rv-rb .rv-rb4 button{min-width:0;height:40px;padding:0 4px;white-space:nowrap;justify-content:center;font-size:14px}
+@media (max-width:340px){.rv .rv-rb4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .nl-note{grid-column:2/4;margin:0;font-size:13px;line-height:19px;color:var(--ink);opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .nl-note.nl-empty{color:var(--muted);opacity:1}
 .nl-thumb{grid-column:4;grid-row:1/4;align-self:start;width:56px;height:56px;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--nav-active);cursor:zoom-in;position:relative}
@@ -4159,7 +4167,7 @@ var _rsNb=reviewSheet;reviewSheet=function(i){_rsNb(i);var e=eaten[i];if(!e||!fx
   deco();fx.addEventListener('click',function(){setTimeout(deco,0)});
   var stars=fx.querySelector('.big-stars');var host=stars&&stars.parentNode;if(!host)return;
   var row=document.createElement('div');row.className='rv-cat rv-rb';
-  var draw=function(){row.innerHTML='<h3>會回購嗎</h3><div class="rv-cats" role="group" aria-label="會回購嗎">'+['會','再想想','不會'].map(function(v){return '<button type="button" data-rvrb="'+v+'" aria-pressed="'+(e.rebuy===v)+'">'+v+'</button>'}).join('')+'</div>'};
+  var draw=function(){row.innerHTML='<h3>回購</h3><div class="rv-cats rv-rb4" role="group" aria-label="回購">'+NL_RB.map(function(v){return '<button type="button" data-rvrb="'+v+'" aria-pressed="'+(e.rebuy===v)+'">'+v+'</button>'}).join('')+'</div>'};
   draw();host.parentNode.insertBefore(row,host.nextSibling);
   row.addEventListener('click',function(ev){var b=ev.target.closest('[data-rvrb]');if(!b)return;snap('回購 '+e.n);var v=b.dataset.rvrb;e.rebuy=e.rebuy===v?'':v;draw();render()})};
 /* 12/2 a note keeps its own category, so it never depends on the bread still being in the list.
@@ -4236,7 +4244,10 @@ function nlLogo(b){var n=nlShop(b),s=n&&typeof brandLogoSrc==='function'?brandLo
 // a logo that fails to load falls back to the coloured letter
 document.addEventListener('error',function(e){var im=e.target;if(!im||im.tagName!=='IMG')return;var w=im.parentNode;if(!w||!w.classList||!w.classList.contains('nl-li'))return;
   w.classList.remove('nl-li');w.classList.add('nl-lt');w.style.background=w.dataset.c;w.textContent=w.dataset.ch},true);
-function nlRb(v){return v==='會'?'<span class="nl-tag y">會回購</span>':v==='不會'?'<span class="nl-tag n">不回購</span>':v==='再想想'?'<span class="nl-tag m">再想想</span>':''}
+/* 12/3 回購 has four answers (her words); old 會／再想想／不會 are moved over once on load and saved back */
+var NL_RB=['會想補貨','吃過就好','沒記憶點','難吃'],NL_RB_OLD={'會':'會想補貨','再想想':'吃過就好','不會':'沒記憶點'},NL_RB_CLS=['y','m','n','x'];
+var _nzRb=normalize;normalize=function(){_nzRb();(eaten||[]).forEach(function(e){if(e.rebuy&&NL_RB_OLD[e.rebuy])e.rebuy=NL_RB_OLD[e.rebuy]})};
+function nlRb(v){var i=NL_RB.indexOf(v);return i<0?'':'<span class="nl-tag '+NL_RB_CLS[i]+'">'+v+'</span>'}
 function nlRow(x){var e=x.e,i=x.i,shop=nlShop(e.b),d=/^\d/.test(e.d||'')?e.d:'',meta=[shop,d,'吃了 '+nbAmt(e)].filter(String).join(' · ');
   var h='<article class="nl-e'+(e.photo?' ph':'')+'" data-review="'+i+'" role="button" tabindex="0" aria-label="'+esc(nbName(e.n))+'，打開心得">'+nlLogo(e.b)+
     '<div class="nl-t"><b>'+esc(nbName(e.n))+'</b><span class="nl-meta">'+esc(meta)+'</span></div>'+

@@ -24,7 +24,7 @@ var _rsNb=reviewSheet;reviewSheet=function(i){_rsNb(i);var e=eaten[i];if(!e||!fx
   deco();fx.addEventListener('click',function(){setTimeout(deco,0)});
   var stars=fx.querySelector('.big-stars');var host=stars&&stars.parentNode;if(!host)return;
   var row=document.createElement('div');row.className='rv-cat rv-rb';
-  var draw=function(){row.innerHTML='<h3>會回購嗎</h3><div class="rv-cats" role="group" aria-label="會回購嗎">'+['會','再想想','不會'].map(function(v){return '<button type="button" data-rvrb="'+v+'" aria-pressed="'+(e.rebuy===v)+'">'+v+'</button>'}).join('')+'</div>'};
+  var draw=function(){row.innerHTML='<h3>回購</h3><div class="rv-cats rv-rb4" role="group" aria-label="回購">'+NL_RB.map(function(v){return '<button type="button" data-rvrb="'+v+'" aria-pressed="'+(e.rebuy===v)+'">'+v+'</button>'}).join('')+'</div>'};
   draw();host.parentNode.insertBefore(row,host.nextSibling);
   row.addEventListener('click',function(ev){var b=ev.target.closest('[data-rvrb]');if(!b)return;snap('回購 '+e.n);var v=b.dataset.rvrb;e.rebuy=e.rebuy===v?'':v;draw();render()})};
 /* 12/2 a note keeps its own category, so it never depends on the bread still being in the list.
