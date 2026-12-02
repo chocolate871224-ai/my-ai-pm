@@ -188,7 +188,7 @@ function allowStatus_() {
 }
 
 /* checking every tab and header costs a few seconds, so it runs at most once every 6 hours per schema version */
-var SCHEMA_V = 'v15';
+var SCHEMA_V = 'v16';
 function ensureSheets_(force) {
   var cache = CacheService.getScriptCache();
   if (!force && cache.get('sheetsOk') === SCHEMA_V) return;
@@ -367,10 +367,10 @@ function checkCalendars() {
  * and compiles the work log every night at 23:00.
  * ===================================================================== */
 SHEETS.todos = '待辦'; SHEETS.mails = '信件建議'; SHEETS.worklog = '工作日誌'; SHEETS.reads = '待閱讀';
-COLS.todos = [['id','id'],['t','待辦'],['due','期限'],['cat','分類'],['src','來源'],['mail','信件id'],['done','完成日']];
-COLS.mails = [['id','id'],['from','寄件人'],['subj','主旨'],['d','日期'],['sum','摘要'],['sug','建議待辦'],['due','建議期限'],['cat','分類'],['st','狀態'],['cal','行事曆'],['why','備註'],['unread','未讀'],['cc','副本'],['url','連結']];
+COLS.todos = [['id','id'],['t','待辦'],['due','期限'],['cat','分類'],['src','來源'],['mail','信件id'],['done','完成日'],['sub','細節']];
+COLS.mails = [['id','id'],['from','寄件人'],['subj','主旨'],['d','日期'],['sum','摘要'],['sug','建議待辦'],['due','建議期限'],['cat','分類'],['st','狀態'],['cal','行事曆'],['why','備註'],['unread','未讀'],['cc','副本'],['url','連結'],['det','細節'],['kind','類型'],['fu','追蹤信']];
 COLS.worklog = [['d','日期'],['s','狀態'],['t','內容'],['src','來源'],['key','自動key'],['edited','改過'],['hide','刪除']];
-COLS.reads = [['id','id'],['t','標題'],['url','連結'],['site','網站'],['cat','分類'],['note','備註'],['added','加入日'],['read','讀完日']];
+COLS.reads = [['id','id'],['t','標題'],['url','連結'],['site','網站'],['cat','分類'],['note','備註'],['added','加入日'],['read','讀完日'],['desc','說明']];
 BOOL.unread = 1; BOOL.cc = 1; BOOL.edited = 1; BOOL.hide = 1;
 var DESK_SEED = {"todos":[{"id":"t1","t":"貼上工作台新版後台（Code.gs）＋部署新版本","due":"2026-11-25","cat":"專案","src":"me","mail":"","done":""},{"id":"t2","t":"取崧鹿家麵包（蛋黃酥 ×10，11:00–19:00 自取）","due":"2026-11-26","cat":"生活","src":"cal","mail":"","done":""},{"id":"t3","t":"自取來口貝果（已付款，按門鈴報姓名）","due":"2026-11-27","cat":"生活","src":"cal","mail":"","done":""},{"id":"t4","t":"準備穩立企業二面（12/4 14:30・南港）","due":"2026-12-03","cat":"求職","src":"mail","mail":"","done":""},{"id":"t5","t":"CAPSULE 業務夥伴職缺投遞（研究報告已做好）","due":"","cat":"求職","src":"me","mail":"","done":""},{"id":"t6","t":"LINE 小助理貼上 forecast patch","due":"","cat":"專案","src":"me","mail":"","done":""},{"id":"d1","t":"回覆子皿：確認入帳 3,648 元","due":"2026-11-24","cat":"工作","src":"mail","mail":"","done":"2026-11-24"},{"id":"d2","t":"回傳穩立「人員資料表」Excel","due":"2026-11-16","cat":"求職","src":"mail","mail":"","done":"2026-11-13"}],"worklog":[{"d":"2026-11-25","s":"完成","t":"貝果頁 v5 上線：物理冷凍庫、心得筆記本、品牌 logo、進貨單存雲端","src":"desk","key":"","edited":false,"hide":false},{"d":"2026-11-25","s":"完成","t":"修好提示框不會消失、YOLON 改 Yolan","src":"desk","key":"","edited":false,"hide":false},{"d":"2026-11-24","s":"完成","t":"CAPSULE 面試功課（公司研究＋面試準備報告）","src":"me","key":"","edited":false,"hide":false},{"d":"2026-11-24","s":"完成","t":"回覆子皿：確認入帳 3,648 元","src":"mail","key":"","edited":false,"hide":false},{"d":"2026-11-24","s":"完成","t":"貝果頁新互動示意（冷凍庫、訂單卡、筆記本）","src":"desk","key":"","edited":false,"hide":false},{"d":"2026-11-24","s":"完成","t":"打給雞老二改時間","src":"cal","key":"","edited":false,"hide":false},{"d":"2026-11-23","s":"完成","t":"工作台改用 Google 試算表當資料庫（部署第 7 版）","src":"desk","key":"","edited":false,"hide":false},{"d":"2026-11-23","s":"完成","t":"行程日曆接上 Google 日曆","src":"desk","key":"","edited":false,"hide":false},{"d":"2026-11-19","s":"完成","t":"Ticket & Seat 系統（Apps Script 第 29 版）","src":"desk","key":"","edited":false,"hide":false},{"d":"2026-11-19","s":"完成","t":"NTSO 交響派對結案封存","src":"me","key":"","edited":false,"hide":false},{"d":"2026-11-18","s":"完成","t":"LINE 小助理雙向版安裝","src":"me","key":"","edited":false,"hide":false},{"d":"2026-11-18","s":"延後","t":"LINE 小助理貼 forecast patch","src":"me","key":"","edited":false,"hide":false},{"d":"2026-11-17","s":"完成","t":"穩立企業面試（演唱會／展演活動專案執行）","src":"cal","key":"","edited":false,"hide":false},{"d":"2026-11-13","s":"完成","t":"回傳穩立「人員資料表」","src":"mail","key":"","edited":false,"hide":false},{"d":"2026-11-13","s":"完成","t":"應徵 FREES「專案行政助理」","src":"mail","key":"","edited":false,"hide":false},{"d":"2026-11-12","s":"完成","t":"三創生活面試（展演空間場務人員）","src":"cal","key":"","edited":false,"hide":false},{"d":"2026-11-09","s":"完成","t":"寄出三創「應徵資料表」Word 檔","src":"mail","key":"","edited":false,"hide":false},{"d":"2026-11-07","s":"完成","t":"NTSO 交響派對 演出日進場・跳彩・正式演出","src":"cal","key":"","edited":false,"hide":false},{"d":"2026-11-06","s":"完成","t":"NTSO 交響派對 總彩排","src":"cal","key":"","edited":false,"hide":false},{"d":"2026-11-06","s":"完成","t":"回覆三創面試邀約","src":"cal","key":"","edited":false,"hide":false},{"d":"2026-11-05","s":"完成","t":"NTSO 交響派對 團練 Day2（台中霧峰）","src":"cal","key":"","edited":false,"hide":false},{"d":"2026-11-04","s":"完成","t":"NTSO 交響派對 團練 Day1（台中霧峰）","src":"cal","key":"","edited":false,"hide":false},{"d":"2026-11-03","s":"完成","t":"回覆子皿：金音獎報價與建檔資料","src":"mail","key":"","edited":false,"hide":false}]};
 var TZ = 'Asia/Taipei';
@@ -391,7 +391,7 @@ function getDesk() {
     p.setProperty('deskSeeded', new Date().toISOString());
   }
   return {todos: readTable_('todos'), mails: readTable_('mails'), worklog: readTable_('worklog'), reads: readTable_('reads'),
-    meta: {lastScan: p.getProperty('lastScan') || '', auto: deskAuto_()}};
+    meta: {lastScan: p.getProperty('lastScan') || '', auto: deskAuto_(), v16: true}};
 }
 function deskAuto_() {
   try { if (ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'scanMail'; })) return true; } catch (e) {}
@@ -409,6 +409,12 @@ function saveDesk(json) {
     if (s.todos && !s.todos.length && sheet_('todos').getLastRow() > 4) throw new Error('refused: page sent 0 todos');
     if (s.worklog && !s.worklog.length && sheet_('worklog').getLastRow() > 4) throw new Error('refused: page sent 0 work log rows');
     if (s.reads && !s.reads.length && sheet_('reads').getLastRow() > 6) throw new Error('refused: page sent 0 reading links');
+    if (s.todos && s.seen) {
+      var inc = {}, seen = {};
+      s.todos.forEach(function (t) { inc[t.id] = 1; });
+      s.seen.forEach(function (id) { seen[id] = 1; });
+      readTable_('todos').forEach(function (t) { if (!inc[t.id] && !seen[t.id]) s.todos.push(t); });
+    }
     if (s.todos) writeTable_('todos', s.todos);
     if (s.reads) writeTable_('reads', s.reads);
     if (s.worklog) writeTable_('worklog', s.worklog);
@@ -482,7 +488,7 @@ function scanMail() {
     var me = Session.getEffectiveUser().getEmail();
     var old = readTable_('mails'), byId = {};
     old.forEach(function (m) { byId[m.id] = m; });
-    var ups = deskUpcoming_();
+    var ups = deskUpcoming_(), td = {list: readTable_('todos'), dirty: false};
     GmailApp.search('in:inbox newer_than:14d -category:promotions -category:social -category:forums', 0, 60).forEach(function (th) {
       var id = th.getId(), msgs = th.getMessages(), last = msgs[msgs.length - 1], lastMine = isMe_(last.getFrom(), me);
       var inc = msgs.filter(function (x) { return !isMe_(x.getFrom(), me); });
@@ -490,15 +496,25 @@ function scanMail() {
       var m = inc[inc.length - 1], subj = th.getFirstMessageSubject() || '', from = m.getFrom(), name = fromName_(from);
       if (MAIL_SKIP.test(subj) || MAIL_SKIP.test(name)) return;
       var body = m.getPlainBody() || '', text = subj + ' ' + body.slice(0, 1500);
-      var ex = byId[id];
-      if (ex) { ex.unread = th.isUnread(); if (lastMine && ex.st === 'new') { ex.st = 'done'; ex.why = '你已回信'; } return; }
+      var ex = byId[id], kind = mxKind_(subj + ' ' + body.slice(0, 800)), det = '';
+      if (kind || MAIL_KEY.test(text)) { var dd = mxDetail_(body); if (dd.secs.length) { if (lastMine) dxRepliedDone_(dd); det = JSON.stringify(dd); } }
+      dxFollow_(th, last, lastMine, name, subj, text, ups, byId, td);
+      if (ex) {
+        ex.unread = th.isUnread();
+        if (det && !ex.det) { ex.det = det; ex.kind = kind; if (kind === 'offer') dxOfferBackfill_(ex, subj, name, body, td); }
+        if (lastMine && ex.st === 'new' && ex.kind !== 'offer') { ex.st = 'done'; ex.why = '你已回信'; }
+        return;
+      }
       if (!MAIL_KEY.test(text) && MAIL_NOREPLY.test(from)) return;
       var to = m.getTo() || '', cc = m.getCc() || '';
       byId[id] = {id: id, from: name, subj: cleanSubj_(subj), d: Utilities.formatDate(m.getDate(), TZ, 'yyyy-MM-dd'), sum: summary_(body),
         sug: sugText_(subj, name, text), due: dueFrom_(text, m.getDate()), cat: /面試|履歷|應徵|職缺|人力銀行|徵才|求職/.test(text) ? '求職' : '工作',
         st: lastMine ? 'done' : 'new', cal: calMatch_(subj, name, ups), why: lastMine ? '你已回信' : '', unread: th.isUnread(),
-        cc: addr_(cc).indexOf(addr_(me)) >= 0 || (cc.toLowerCase().indexOf(addr_(me).split('@')[0]) >= 0 && to.toLowerCase().indexOf(addr_(me).split('@')[0]) < 0), url: th.getPermalink()};
+        cc: addr_(cc).indexOf(addr_(me)) >= 0 || (cc.toLowerCase().indexOf(addr_(me).split('@')[0]) >= 0 && to.toLowerCase().indexOf(addr_(me).split('@')[0]) < 0), url: th.getPermalink(),
+        det: det, kind: kind};
+      if (kind === 'offer' && det) { var nw = byId[id]; nw.sug = dxOfferTitle_(subj, name); nw.due = mxReportDue_(body, m.getDate()) || nw.due; if (lastMine) { nw.st = 'new'; nw.why = '你已回信，信裡還有要準備的'; } }
     });
+    if (td.dirty) writeTable_('todos', td.list);
     var list = Object.keys(byId).map(function (k) { return byId[k]; }).sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; }).slice(0, 80);
     writeTable_('mails', list);
     PropertiesService.getDocumentProperties().setProperty('lastScan', Utilities.formatDate(new Date(), TZ, 'M/d HH:mm'));
@@ -508,6 +524,7 @@ function scanMail() {
 }
 
 /* ---------- 工作日誌：從行事曆＋寄出的信彙整（改過或刪掉的不會被蓋回來） ---------- */
+var WL_LIFE = /貝果|🥯|麵包|面交|取貨|自取|出貨|寄貨|團購|賣貨便|蝦皮|外送|^\s*w\/|w\/\s*\S|聚會|生日|看診|牙醫|剪髮|美甲|按摩|家聚/i;
 var WL_SKIP = /健身|晚餐|午餐|早餐|cafe|咖啡|聚餐|直播|迷信|Reservation|鍋物|鼎泰豐|高鐵|飯店|check ?(in|out)|🚗|🚄|🏨/i;
 function compileWorklog(days) {
   ownerOnly_();
@@ -523,7 +540,7 @@ function compileWorklog(days) {
       if (!c.w || c.live) return;
       c.cal.getEvents(start, now).forEach(function (e) {
         var t = e.getTitle(), d = day(e.getStartTime()), key = 'cal:' + e.getId() + ':' + d;
-        if (keys[key] || WL_SKIP.test(t) || e.getEndTime() > now) return;
+        if (keys[key] || WL_SKIP.test(t) || WL_LIFE.test(t) || e.getEndTime() > now) return;
         rows.push({d: d, s: '完成', t: t, src: 'cal', key: key}); keys[key] = 1;
       });
     });
@@ -531,7 +548,7 @@ function compileWorklog(days) {
       th.getMessages().forEach(function (m) {
         if (!isMe_(m.getFrom(), me) || m.getDate() < start) return;
         var subj = cleanSubj_(m.getSubject()), key = 'mail:' + m.getId();
-        if (keys[key] || MAIL_SKIP.test(subj) || addr_(m.getTo()) === addr_(me)) return;
+        if (keys[key] || MAIL_SKIP.test(subj) || WL_LIFE.test(subj) || addr_(m.getTo()) === addr_(me)) return;
         rows.push({d: day(m.getDate()), s: '完成', t: '寄信給 ' + cut_(fromName_(m.getTo().split(',')[0]), 12) + '：' + cut_(subj, 40), src: 'mail', key: key}); keys[key] = 1;
       });
     });
@@ -570,6 +587,204 @@ function saveProfile(json) {
     if (o.photo) p.setProperty('pfPhoto', o.photo); else p.deleteProperty('pfPhoto');
   }
   return getProfile();
+}
+
+
+/* ---------- 12/2：信件細節、報到準備、寄出信件的追蹤、連結預覽（純函式在 mailx.gs） ---------- */
+function dxRepliedDone_(dd) { dd.secs.forEach(function (sc) { if (sc.h === '回覆') sc.items.forEach(function (it) { it.done = 1; it.sm = '已回信'; }); }); }
+function dxCo_(subj, name) {
+  var m = /【([^】]+)】/.exec(subj || ''), c = m ? m[1] : name;
+  return String(c || '').replace(/(股份)?有限公司|錄取通知|任用通知|報到通知|\s+/g, '').trim() || name;
+}
+function dxOfferTitle_(subj, name) { return cut_(dxCo_(subj, name), 12) + '報到準備'; }
+function dxSub_(det) { try { var d = JSON.parse(det); return JSON.stringify({info: d.info || [], secs: d.secs || [], note: ''}); } catch (e) { return ''; } }
+/* an offer mail she already turned into 「回覆 …」: rename that open to-do to 「…報到準備」 and give it the list */
+function dxOfferBackfill_(ex, subj, name, body, td) {
+  var title = dxOfferTitle_(subj, name), due = mxReportDue_(body, new Date()) || ex.due;
+  var open = td.list.filter(function (t) { return t.mail === ex.id && !t.done; })[0];
+  ex.sug = title; ex.due = due; ex.why = ''; ex.st = 'added';
+  if (open) { open.t = title; open.due = due || open.due; if (!open.sub) open.sub = dxSub_(ex.det); td.dirty = true; return; }
+  td.list.push({id: 'a' + Date.now().toString(36), t: title, due: due, cat: '求職', src: 'mail', mail: ex.id, sub: dxSub_(ex.det)});
+  td.dirty = true;
+}
+/* my last mail in the thread waits on them (沒收到邀請／麻煩再提供…) → a 追蹤 to-do; their reply closes it.
+   One per message of mine: deleting the to-do does not bring it back unless I write again. */
+function dxFollow_(th, last, lastMine, name, subj, text, ups, byId, td) {
+  var id = th.getId(), pre = 'f:' + id + ':', today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  if (!lastMine) {
+    Object.keys(byId).forEach(function (k) {
+      if (k.indexOf(pre) !== 0 || byId[k].why === '對方已回信') return;
+      byId[k].why = '對方已回信';
+      td.list.forEach(function (t) { if (t.mail === k && !t.done) { t.done = today; td.dirty = true; } });
+    });
+    return;
+  }
+  var fid = pre + last.getId();
+  if (byId[fid]) return;
+  var w = mxWait_(last.getPlainBody() || '');
+  if (!w) return;
+  var sent = last.getDate(), hit = dxMeet_(text + ' ' + w, ups);
+  var due = hit ? Utilities.formatDate(hit.s, TZ, 'yyyy-MM-dd') : Utilities.formatDate(new Date(sent.getTime() + 2 * 864e5), TZ, 'yyyy-MM-dd');
+  var when = hit ? Utilities.formatDate(hit.s, TZ, 'M/d') + '（' + '日一二三四五六'.charAt(+Utilities.formatDate(hit.s, TZ, 'u') % 7) + '）' + (hit.all ? '' : Utilities.formatDate(hit.s, TZ, 'HH:mm') + ' ') + hit.t : '';
+  var sug = '追蹤 ' + cut_(name, 10) + '：' + w, cat = /面試|面談|履歷|應徵|職缺|求職/.test(text + subj) ? '求職' : '工作';
+  byId[fid] = {id: fid, from: name, subj: cleanSubj_(subj), d: Utilities.formatDate(sent, TZ, 'yyyy-MM-dd'),
+    sum: '你 ' + Utilities.formatDate(sent, TZ, 'M/d') + ' 寫：「' + w + '」，對方還沒回。', sug: sug, due: due, cat: cat, st: 'added',
+    cal: when ? '行事曆已有：' + when : '', why: '', unread: false, cc: false, url: th.getPermalink(), det: '', kind: 'follow', fu: last.getId()};
+  td.list.push({id: 'a' + Date.now().toString(36) + Math.floor(Math.random() * 90 + 10), t: sug, due: due, cat: cat, src: 'mail', mail: fid,
+    sub: JSON.stringify({info: when ? [when] : [], secs: [], note: '你 ' + Utilities.formatDate(sent, TZ, 'M/d') + ' 寫：' + w + '。對方回信後，這筆會自動打勾。'})});
+  td.dirty = true;
+}
+/* the meeting the thread is about: the next 面試／會議 on her calendar within 7 days */
+function dxMeet_(text, ups) {
+  if (!/面試|面談|會議|邀請|聊聊|meeting|interview|call/i.test(text)) return null;
+  var now = Date.now(), best = null;
+  ups.forEach(function (u) {
+    var t = u.s.getTime();
+    if (t < now - 864e5 || t > now + 7 * 864e5 || !/面試|面談|會議|meeting|interview/i.test(u.t)) return;
+    if (!best || u.s < best.s) best = u;
+  });
+  return best;
+}
+/* 待閱讀：the page asks for a link's own title + description right after a paste */
+function peekLink(url) {
+  url = String(url || '');
+  if (!/^https?:\/\//i.test(url)) return {t: '', desc: '', site: '', walled: false};
+  var html = '';
+  try {
+    var r = UrlFetchApp.fetch(url, {muteHttpExceptions: true, followRedirects: true,
+      headers: {'User-Agent': 'Mozilla/5.0 (compatible; WensDesk/1.0)', 'Accept-Language': 'zh-TW,zh;q=0.9,en;q=0.8'}});
+    if (r.getResponseCode() < 400) html = r.getContentText();
+  } catch (e) { html = ''; }
+  return mxPeek_(html, url);
+}
+/* =====================================================================
+ * 12/2 信件細節・追蹤・連結預覽（pure functions, tested by 99_TEMP/todo/test_mailx.cjs）
+ * - mxDetail_(body)   : what a mail asks you to do → {info:[...], secs:[{h, items:[{t, sm}]}]}
+ * - mxKind_(text)     : 'offer' | 'interview' | ''
+ * - mxWait_(myBody)   : the sentence in MY mail that waits on the other side (未收到…／麻煩再提供…) or ''
+ * - mxPeek_(html,url) : a page's own title + description for 待閱讀
+ * ===================================================================== */
+var MX_BULLET = /^[\s•●・‧·\-–—*□■◆◇▪►▶➤✔✓☐☑①-⑳]+/;
+var MX_NUM = /^\s*(\(?\d{1,2}[.、)）]|[一二三四五六七八九十]{1,2}[、.．])\s*/;
+var MX_QUOTE = /^(.*於\s*\d{4}年.*寫道[:：]?|On .+wrote:|-{3,}\s*Original Message|寄件者[:：]|From:\s)/;
+
+function mxLines_(body) {
+  var out = [], lines = String(body || '').replace(/\r/g, '').split('\n');
+  for (var i = 0; i < lines.length; i++) {
+    var raw = lines[i];
+    if (MX_QUOTE.test(raw.trim()) || /^>/.test(raw.trim())) break; // stop at the quoted older mail
+    var s = raw.replace(MX_BULLET, '').replace(MX_NUM, '').replace(/\s+/g, ' ').trim();
+    if (s) out.push({s: s, raw: raw});
+  }
+  return out;
+}
+function mxClean_(s) { return String(s || '').replace(/https?:\/\/\S+/g, '').replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '').replace(/\s+/g, ' ').replace(/[、，,；;:：\s]+$/, '').trim(); }
+function mxCut_(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+
+/* a heading: short text ending with ： (or 「…如下」), or a short "X：(說明…)" line that introduces a list */
+function mxHead_(s) {
+  var m = /^([^：:]{2,12})[：:]\s*(.*)$/.exec(s);
+  if (m && (!m[2] || /^[（(]/.test(m[2]))) return m[1].replace(/及相關資訊如下|如下/, '').trim();
+  if (/^.{2,14}(如下|規範)$/.test(s)) return s.replace(/及相關資訊如下|如下/, '').trim();
+  return '';
+}
+var MX_INFO = /^(報到|面試|面談|會議|活動|集合)?(時間|日期|地點|地址|聯絡人|聯絡電話)[：:]/;
+var MX_ASK = /請(您)?(務必)?(於|在)?.{0,12}(回覆|回傳|繳交|攜帶|提供|填寫|準備|確認|簽署|寄回)/;
+var MX_SKIP_SEC = /填寫資料|現場填寫|當日填寫/;      // filled in on the day, nothing to prepare
+var MX_SKIP_LINE = /^(謝謝|感謝|若有任何問題|如有任何問題|竭誠歡迎|恭喜|敬祝|祝|Best|Regards|Cheers|Thanks)/i;
+
+function mxDetail_(body) {
+  var L = mxLines_(body), info = [], secs = [], cur = null, skip = false, n = 0;
+  for (var i = 0; i < L.length && n < 16; i++) {
+    var s = L[i].s, raw = L[i].raw.trim();
+    if (MX_SKIP_LINE.test(s)) continue;
+    if (/^[□☐■☑]/.test(raw)) continue;                  // reply options (□ 會如期報到…), not tasks
+    if (/^※/.test(raw)) continue;                        // fine print
+    if (MX_INFO.test(s)) { var v = mxClean_(s); if (v.length > 4 && info.length < 4) info.push(mxCut_(v, 60)); continue; }
+    if (/^(交通資訊|附件請於|醫療院所查詢)/.test(s)) continue;
+    var h = mxHead_(s);
+    if (h) { skip = MX_SKIP_SEC.test(h); if (!skip) { cur = {h: h, items: []}; secs.push(cur); } continue; }
+    var bullet0 = MX_BULLET.test(raw) || MX_NUM.test(raw);
+    if (skip && !(MX_ASK.test(s) && !bullet0)) continue;
+    skip = false;
+    var bullet = MX_BULLET.test(raw) || MX_NUM.test(raw);
+    if (!bullet && !MX_ASK.test(s)) continue;
+    var t = mxClean_(s);
+    if (t.length < 2) continue;
+    var sm = '', m = /^([^：:（(]{2,24})[：:（(]\s*(.+?)[)）]?$/.exec(t);
+    if (m) { t = m[1].trim(); sm = mxClean_(m[2]).replace(/^[（(]|[)）]$/g, ''); }
+    if (MX_ASK.test(s) && !bullet) { // a sentence like 「請於收到後2日內，以電子郵件回覆報到意願」
+      var w = /(\d+\s*日內|\d{1,2}\s*[\/月]\s*\d{1,2}\s*日?\s*前)/.exec(s);
+      t = (/回覆/.test(s) ? '回覆' + (/意願/.test(s) ? '意願' : '') : mxCut_(t, 24)); sm = w ? w[1].replace(/\s+/g, '') : sm;
+      if (!cur || cur.h !== '回覆') { cur = {h: '回覆', items: []}; secs.push(cur); }
+    } else if (!cur) { cur = {h: '要準備的', items: []}; secs.push(cur); }
+    if (cur.items.some(function (x) { return x.t === t; })) continue;
+    cur.items.push({t: mxCut_(t, 30), sm: mxCut_(sm, 30)}); n++;
+  }
+  secs = secs.filter(function (x) { return x.items.length; });
+  secs.forEach(function (x) { x.h = x.h.replace(/^Email\s*繳交$/i, '報到前 Email').replace(/^(報到)?當天繳交$/, '報到當天帶'); });
+  secs.sort(function (a, b) { return (b.h === '回覆') - (a.h === '回覆'); });
+  return {info: info, secs: secs};
+}
+
+function mxKind_(text) {
+  if (/錄取|報到|任用|offer letter|錄用/i.test(text)) return 'offer';
+  if (/面試|面談|interview/i.test(text)) return 'interview';
+  return '';
+}
+function mxReportDue_(text, base) {
+  var m = /報到(時間|日期)?[：:\s]*(\d{4})\s*[\/年.-]\s*(\d{1,2})\s*[\/月.-]\s*(\d{1,2})/.exec(text || '');
+  if (m) return m[2] + '-' + ('0' + m[3]).slice(-2) + '-' + ('0' + m[4]).slice(-2);
+  m = /報到(時間|日期)?[：:\s]*(\d{1,2})\s*[\/月]\s*(\d{1,2})/.exec(text || '');
+  if (!m) return '';
+  var y = (base || new Date()).getFullYear();
+  return y + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+}
+
+/* the sentence in my own mail that is waiting on them */
+var MX_WAIT = /(未收到|沒收到|沒有收到|還沒收到|尚未收到|再提供|再傳|再寄|方便.{0,6}提供|再麻煩.{0,10}(告訴|提供|回覆|確認)|請再告訴|再告訴我|等您(的)?(回覆|消息)|期待您的回覆|回覆我|請問.{0,20}(嗎|呢)[?？]?$)/;
+function mxWait_(body) {
+  var L = mxLines_(body).map(function (x) { return x.s; }).join('\n');
+  var parts = L.split(/[\n。！!？?，,]/);
+  for (var i = 0; i < parts.length; i++) {
+    var p = parts[i].trim(), m = MX_WAIT.exec(p);
+    if (!m) continue;
+    var s = p.replace(/^(實在|真的)?很?不好意思|^抱歉|^另外|^想(再)?跟您確認|^請問/g, '').replace(/^[，,\s]*(我這邊|我)?/, '').replace(/[，,\s]+$/, '').trim();
+    return mxCut_(s || p, 26);
+  }
+  return '';
+}
+
+/* 待閱讀: a page's own title and description */
+function mxDecode_(s) {
+  return String(s || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&#(\d+);/g, function (_, n) { return String.fromCharCode(+n); }).replace(/&#x([0-9a-f]+);/gi, function (_, n) { return String.fromCharCode(parseInt(n, 16)); })
+    .replace(/\s+/g, ' ').trim();
+}
+function mxMeta_(html, key) {
+  var re = new RegExp('<meta[^>]+(?:property|name)=["\']' + key + '["\'][^>]*>', 'i'), m = re.exec(html);
+  if (!m) return '';
+  var c = /content=["']([^"']*)["']/i.exec(m[0]);
+  return c ? mxDecode_(c[1]) : '';
+}
+var MX_WALLED = /(^|\.)(instagram\.com|threads\.net|threads\.com|facebook\.com|fb\.watch)$/i;
+function mxPeek_(html, url) {
+  html = String(html || '').slice(0, 300000);
+  var host = (/^https?:\/\/([^\/?#]+)/i.exec(url || '') || [])[1] || '';
+  host = host.replace(/^www\.|^m\./i, '');
+  var t = mxMeta_(html, 'og:title') || mxMeta_(html, 'twitter:title') || mxDecode_((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html) || [])[1] || '');
+  var d = mxMeta_(html, 'og:description') || mxMeta_(html, 'description') || mxMeta_(html, 'twitter:description');
+  t = t.replace(/\s*[·|｜-]\s*GitHub\s*$/i, '').replace(/^Release\s+/i, '').replace(/\s*·\s*[\w.-]+\/[\w.-]+\s*$/, '').trim();
+  var walled = MX_WALLED.test(host), acct = '';
+  if (walled) {
+    var h1 = /\(@([\w.]+)\)/.exec(t + ' ' + d) || /@([\w.]{2,30})/.exec(d), n1 = /^(.{1,40}?)\s+(?:on|在)\s+(Instagram|Threads|Facebook)/i.exec(t);
+    acct = h1 ? '@' + h1[1] : n1 ? n1[1].replace(/^@/, '') : '';
+    if (!t || /^(Instagram|Threads|Facebook|Log in|登入)/i.test(t) || /Log in|登入/i.test(t) || /\s(on|在)\s(Instagram|Threads|Facebook)/i.test(t)) t = '';
+    var kind = /\/reel|\/reels|\/tv\//i.test(url) ? '影片' : '貼文', app = /threads/i.test(host) ? 'Threads' : /facebook|fb\./i.test(host) ? 'FB' : 'IG';
+    if (!t || t.length > 60) t = (acct ? acct + ' 的 ' : '') + app + ' ' + kind;
+    if (/^\d[\d,.]*\s*(likes|個讚)|Log in|登入/i.test(d)) d = '';
+  }
+  return {t: mxCut_(t, 80), desc: mxCut_(d, 140), site: host, walled: walled && !d};
 }
 
 /* =====================================================================

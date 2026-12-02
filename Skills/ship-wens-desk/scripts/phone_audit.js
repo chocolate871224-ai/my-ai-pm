@@ -33,8 +33,12 @@
     if(t.length>=2&&r.width<30&&r.height>2.5*parseFloat(getComputedStyle(el).lineHeight||20))add('squeezed_vertical',el)});
   // 5. tap targets too small on a phone
   document.querySelectorAll('button,a[href],[role=button],input[type=checkbox],input[type=radio]').forEach(function(el){if(!vis(el))return;var r=el.getBoundingClientRect();if(r.right<=0||r.left>=W)return;
-    var af=getComputedStyle(el,'::after'),grow=(af.content!=='none'&&af.position==='absolute')?Math.max(0,-parseFloat(af.top)||0):0; /* invisible bigger hit area counts */
+    var grow=0;['::before','::after'].forEach(function(p){var ps=getComputedStyle(el,p);if(ps.content!=='none'&&ps.position==='absolute')grow=Math.max(grow,-parseFloat(ps.top)||0)}); /* invisible bigger hit area counts */
     if(r.width+2*grow<24||r.height+2*grow<24)add('tap_target_small',el,Math.round(r.width)+'x'+Math.round(r.height))});
+  // 6. a tick drawn with ::after must stay inside its box (12/2: the bigger tap area also used ::after and threw the tick outside)
+  document.querySelectorAll('.box.on,.hm-ck.on').forEach(function(el){if(!vis(el))return;var ps=getComputedStyle(el,'::after');
+    if(ps.content!=='none'&&ps.position==='absolute')add('tick_outside_box',el,'::after is absolute: the tick will not sit in the box');
+    var bg=getComputedStyle(el).backgroundColor;if(el.classList.contains('box')&&(bg==='transparent'||/rgba\(.*,\s*0\)$/.test(bg)))add('tick_invisible',el,'checked box has no fill: the dark tick disappears in dark mode')});
   var page=(location.hash||location.pathname).slice(0,40);
   return JSON.stringify({page:page,width:W,issues:issues});
 })();

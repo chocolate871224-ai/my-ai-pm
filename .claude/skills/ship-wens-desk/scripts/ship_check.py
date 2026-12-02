@@ -21,7 +21,7 @@ ROOT = os.getcwd()
 PAGE = os.path.join(ROOT, '2_Project', 'Wens工作台', 'gas', 'Index.html')
 OUT = os.path.join(ROOT, '2_Project', 'Wens工作台', 'ship-check.json')
 TESTS = ['test_gas.cjs', 'test_cal.cjs', 'test_cal_dedupe.cjs', 'test_cal_share.cjs', 'todo/test_note.cjs',
-         'basket/test_meet.cjs', 'basket/test_loaf.cjs', 'basket/test_parse.cjs', 'order/test_omail.cjs', 'order/test_om_page.cjs']
+         'basket/test_meet.cjs', 'basket/test_loaf.cjs', 'basket/test_parse.cjs', 'order/test_omail.cjs', 'order/test_om_page.cjs', 'todo/test_mailx.cjs', 'todo/test_dx_scan.cjs']
 MANUAL = ['reread_messages', 'real_date', 'real_data', 'dogfood', 'every_control', 'phone', 'desktop', 'light', 'dark']
 
 ap = argparse.ArgumentParser()

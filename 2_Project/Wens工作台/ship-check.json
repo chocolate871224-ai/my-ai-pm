@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-02",
+  "time": "04:19",
+  "sha256": "343bd51f4d5d358efc9fcd8727518db499b5fc81c98f1de1057351a8f1f5104d",
+  "pages": [
+    "待辦清單",
+    "信件建議",
+    "待閱讀",
+    "工作日誌"
+  ],
+  "clicked": [
+    "點三創報到準備開細節",
+    "勾半身照",
+    "加一項勞工體檢預約按Enter",
+    "關閉",
+    "點Lexi追蹤看細節",
+    "信件建議＋加入待辦帶進作品集身分證",
+    "待閱讀兩筆舊連結自動補標題",
+    "IG補一句存",
+    "貼一段文字＋連結",
+    "工作日誌點復盤改",
+    "工作日誌點勾掉的待辦開細節",
+    "電腦版右側面板",
+    "夜間模式"
+  ],
+  "approved": "12/2 她說待辦可以、待閱讀Ok、工作日誌Ok但貝果和工作無關、要看我寄出的信提醒追蹤",
+  "found": [
+    "勾選框打勾跑到框外（早上加大點擊範圍用了::after）已修並加檢查",
+    "夜間模式已勾的框看不到勾勾已修並加檢查",
+    "待閱讀手機上分類擠壓內容已照示意圖移到網站列",
+    "貼上37字說明沒收進備註已修",
+    "網址猜的標題不會被網頁標題取代已修",
+    "Lexi原文是未收到不是沒收到，測試改用原文"
+  ],
+  "checks": {
+    "reread_messages": true,
+    "real_date": true,
+    "real_data": true,
+    "dogfood": true,
+    "every_control": true,
+    "phone": true,
+    "desktop": true,
+    "light": true,
+    "dark": true,
+    "tests": true,
+    "phone_audit": true
+  },
+  "phone_audit": [
+    "#bread",
+    "#calendar",
+    "#reading",
+    "#spending",
+    "#today",
+    "#todo",
+    "#todo+panel",
+    "#worklog"
+  ],
+  "tests": {
+    "test_gas.cjs": "ok",
+    "test_cal.cjs": "ok",
+    "test_cal_dedupe.cjs": "ok",
+    "test_cal_share.cjs": "ok",
+    "todo/test_note.cjs": "ok",
+    "basket/test_meet.cjs": "ok",
+    "basket/test_loaf.cjs": "ok",
+    "basket/test_parse.cjs": "ok",
+    "order/test_omail.cjs": "ok",
+    "order/test_om_page.cjs": "ok",
+    "todo/test_mailx.cjs": "ok",
+    "todo/test_dx_scan.cjs": "ok"
+  }
+}
