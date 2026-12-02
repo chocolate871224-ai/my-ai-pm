@@ -90,3 +90,6 @@ button.dx-it:hover,button.dx-t:hover{background:var(--nav-hover)}
 .dx-it .dx-sm{height:34px;font-size:13px;margin-top:4px;border-color:var(--line)}
 .dx-ted{width:100%;height:44px;border:1px solid var(--em);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:17px;font-weight:700;padding:0 10px}
 .dx-ck.on button.dx-it .dx-itt{color:var(--muted);text-decoration:line-through}
+
+.rd-ed2{margin-top:6px;font-size:14px}
+.dx-itt .dx-pen{font-size:12px}

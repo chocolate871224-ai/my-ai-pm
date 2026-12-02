@@ -1836,6 +1836,9 @@ button.dx-it:hover,button.dx-t:hover{background:var(--nav-hover)}
 .dx-ted{width:100%;height:44px;border:1px solid var(--em);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:17px;font-weight:700;padding:0 10px}
 .dx-ck.on button.dx-it .dx-itt{color:var(--muted);text-decoration:line-through}
 
+.rd-ed2{margin-top:6px;font-size:14px}
+.dx-itt .dx-pen{font-size:12px}
+
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -4106,7 +4109,7 @@ function dxDraw(){if(!dxOpen)return;var t=tFind(dxOpen);if(!t){dxClose();return}
   o.secs.forEach(function(sc,si){if(!sc.items.length)return;
     h+='<div class="dx-sec"><h3>'+esc(sc.h)+'</h3>'+sc.items.map(function(it,ii){var k=si+'-'+ii;
       return '<div class="dx-ck'+(it.done?' on':'')+'"><button type="button" class="box'+(it.done?' on':'')+'" data-dxck="'+k+'" aria-label="'+(it.done?'改回沒做：':'做好了：')+esc(it.t)+'"></button>'+
-        (dxEd===k?'<span class="dx-it"><input class="dx-ed" data-dxsave="'+k+'" value="'+esc(it.t)+'" aria-label="改這項" enterkeyhint="done"><input class="dx-ed dx-sm" data-dxsavesm="'+k+'" value="'+esc(it.sm||'')+'" placeholder="補充（可空白）" aria-label="補充說明" enterkeyhint="done"></span>':'<button type="button" class="dx-it" data-dxedit="'+k+'" aria-label="改這項：'+esc(it.t)+'"><span class="dx-itt">'+esc(it.t)+'</span>'+(it.sm?'<small>'+esc(it.sm)+'</small>':'')+'</button>')+'<button type="button" class="dx-del" data-dxdel="'+k+'" aria-label="刪掉這項：'+esc(it.t)+'">✕</button></div>'}).join('')+'</div>'});
+        (dxEd===k?'<span class="dx-it"><input class="dx-ed" data-dxsave="'+k+'" value="'+esc(it.t)+'" aria-label="改這項" enterkeyhint="done"><input class="dx-ed dx-sm" data-dxsavesm="'+k+'" value="'+esc(it.sm||'')+'" placeholder="補充（可空白）" aria-label="補充說明" enterkeyhint="done"></span>':'<button type="button" class="dx-it" data-dxedit="'+k+'" aria-label="改這項：'+esc(it.t)+'"><span class="dx-itt">'+esc(it.t)+'<span class="dx-pen" aria-hidden="true">✎</span></span>'+(it.sm?'<small>'+esc(it.sm)+'</small>':'')+'</button>')+'<button type="button" class="dx-del" data-dxdel="'+k+'" aria-label="刪掉這項：'+esc(it.t)+'">✕</button></div>'}).join('')+'</div>'});
   h+='<label class="dx-lbl" for="dx-add">'+(o.secs.length?'再加一項':'小項目')+'</label><div class="dx-addrow"><input id="dx-add" data-dxadd placeholder="＋ 加一項，按 Enter" enterkeyhint="done" autocomplete="off"><button type="button" class="mini" data-dxaddbtn>加</button></div>'+
     '<label class="dx-lbl" for="dx-note">備註</label><textarea id="dx-note" data-dxnote rows="3" placeholder="想到什麼寫在這裡">'+esc(o.note)+'</textarea></div>'+
     '<footer class="dx-f">'+(m&&m.url?'<a class="btn" href="'+esc(m.url)+'" target="_blank" rel="noopener">在 Gmail 開啟</a>':'<button type="button" class="btn dx-danger" data-dxtdel>刪除</button>')+
@@ -4173,14 +4176,14 @@ readPage=function(){deskInit();
   if(used.length>1)h+='<div class="chips">'+['全部'].concat(used).map(function(c){var n=c==='全部'?open.length:open.filter(function(r){return r.cat===c}).length;return '<button class="chip" type="button" data-rcatf="'+esc(c)+'" aria-pressed="'+(rCat===c)+'">'+esc(c)+' <span class="n">'+n+'</span></button>'}).join('')+'</div>';
   var list=open.filter(function(r){return rCat==='全部'||r.cat===rCat}).sort(function(a,b){return a.added<b.added?1:-1});
   function row(r){var p=(r.read||r.added||'').split('-'),d=p.length===3?(+p[1])+'/'+(+p[2]):'',site=r.site||rSite(r.url),walled=RD_WALLED.test(site),line=r.desc||(walled?r.note:'');
-    if(rEdit===r.id)return '<div class="row rd-row"><button type="button" class="box'+(r.read?' on':'')+'" data-rdone="'+r.id+'" aria-label="'+(r.read?'改回沒讀':'讀完了')+'"></button><div class="grow"><input class="rd-ed" data-rtitle="'+r.id+'" value="'+esc(r.t)+'" aria-label="標題"><div class="sub">按 Enter 存好</div></div>'+
+    if(rEdit===r.id)return '<div class="row rd-row"><button type="button" class="box'+(r.read?' on':'')+'" data-rdone="'+r.id+'" aria-label="'+(r.read?'改回沒讀':'讀完了')+'"></button><div class="grow"><input class="rd-ed" data-rtitle="'+r.id+'" value="'+esc(r.t)+'" aria-label="標題" placeholder="標題" enterkeyhint="done"><input class="rd-ed rd-ed2" data-rdesc="'+r.id+'" value="'+esc(r.desc||r.note||'')+'" aria-label="說明" placeholder="說明（可空白）" enterkeyhint="done"><div class="sub">按 Enter 或 ✓ 存好</div></div>'+
       '<select class="rd-cat" data-rcatset="'+r.id+'" aria-label="分類">'+rCats().map(function(c){return '<option'+(c===r.cat?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select><button type="button" class="rd-del" data-rok aria-label="完成">✓</button></div>';
     var ask=walled&&!r.desc&&!r.note&&!r.read&&!r.peeking&&!rPlaceholder(r);
     return '<div class="row rd-row'+(r.read?' done':'')+'"><button type="button" class="box'+(r.read?' on':'')+'" data-rdone="'+r.id+'" aria-label="'+(r.read?'改回沒讀':'讀完了')+'"></button>'+
       '<div class="grow rd-m"><a class="rd-link" href="'+esc(r.url)+'" target="_blank" rel="noopener"><div class="rd-t">'+(r.peeking?'<span class="rd-load"><i></i>正在讀這個網頁…</span>':esc(r.t))+'</div>'+
       (line&&!r.peeking?'<div class="rd-d">'+esc(line)+'</div>':'')+'<div class="sub">'+rIco(site)+esc(site)+(d?' · '+(r.read?d+' 讀完':d+' 加入'):'')+'<span class="rd-cat2">'+esc(r.cat||'其他')+'</span></div></a>'+
       (ask?'<div class="rd-ask"><label for="rq-'+r.id+'">補一句這是什麼？</label><div class="rd-askrow"><input id="rq-'+r.id+'" data-rask="'+r.id+'" placeholder="例如：大衣穿搭" enterkeyhint="done"><button type="button" class="mini primary" data-rasksave="'+r.id+'">存</button></div></div>':'')+'</div>'+
-      '<span class="tag t-plain">'+esc(r.cat||'其他')+'</span><button type="button" class="rd-del" data-redit="'+r.id+'" aria-label="改標題和分類">✎</button><button type="button" class="rd-del" data-rdel="'+r.id+'" aria-label="刪除">×</button></div>'}
+      '<span class="tag t-plain">'+esc(r.cat||'其他')+'</span><button type="button" class="rd-del" data-redit="'+r.id+'" aria-label="改標題、說明和分類">✎</button><button type="button" class="rd-del" data-rdel="'+r.id+'" aria-label="刪除">×</button></div>'}
   h+=list.length?'<div class="rows">'+list.map(row).join('')+'</div>':'<div class="card note">'+(open.length?'這個分類沒有要讀的。':'清單是空的。看到想讀的文章、影片，把連結貼到上面就好。')+'</div>';
   if(done.length)h+='<button type="button" class="btn sm rd-donebtn" data-rshowdone aria-expanded="'+rShowDone+'">'+(rShowDone?'收起':'看')+'已讀的 '+done.length+' 篇</button>'+(rShowDone?'<div class="rows">'+done.map(row).join('')+'</div>':'');
   return h+'<p class="note">標題和說明是那個網站自己寫的。IG、Threads、FB 不給沒登入的人看，只抓得到帳號。點標題會開新分頁。</p>'};
@@ -4241,6 +4244,15 @@ document.addEventListener('click',function(e){if(!dxEl||!dxOpen)return;var x=e.t
 document.addEventListener('keydown',function(e){if(!dxEd||e.isComposing)return;var t=e.target;if(!t.classList||!t.classList.contains('dx-ed'))return;
   if(e.key==='Enter'){e.preventDefault();e.stopPropagation();dxEdSave()}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dxEd=null;dxDraw()}},true);
 var _dxClose0=dxClose;dxClose=function(){if(dxEd)dxEdSave();dxEd=null;_dxClose0()};
+
+// reading edit also saves the description line
+rSaveEdit=function(){var ed=page.querySelector('[data-rtitle]'),de=page.querySelector('[data-rdesc]');if(ed){var r=RD.filter(function(x){return x.id===ed.dataset.rtitle})[0];if(r){if(ed.value.trim())r.t=ed.value.trim();if(de){var v=de.value.trim();r.desc=v;if(r.note&&!v)r.note=''}}}rEdit=null;deskSave();render()};
+document.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.isComposing||!e.target.dataset||!e.target.dataset.rdesc)return;e.preventDefault();rSaveEdit()});
+// she renamed the seller 辣三 to 三明治自己來: carry the brand logo and old rows over, then write it back once
+var _impL3=importState;importState=function(s){_impL3(s);var o='辣三',n='三明治自己來',hit=0,f=function(b){if((b||'').trim()===o){hit=1;return n}return b};
+  items.forEach(function(it){it.brand=f(it.brand)});eaten.forEach(function(e){e.b=f(e.b)});for(var k in ORDERS)ORDERS[k].seller=f(ORDERS[k].seller);
+  if(typeof BRANDS!=='undefined'&&BRANDS&&BRANDS[o]){BRANDS[n]=BRANDS[n]||BRANDS[o];delete BRANDS[o];hit=1}
+  if(hit&&!window.__l3){window.__l3=1;setTimeout(function(){try{scheduleSave()}catch(_){}},800)}};
 
 gasInit();
 render();
