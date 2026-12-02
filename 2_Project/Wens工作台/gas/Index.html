@@ -1843,6 +1843,18 @@ button.dx-it:hover,button.dx-t:hover{background:var(--nav-hover)}
 .rd-edfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
 .rd-open{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);color:var(--em);font-weight:600;font-size:14px;line-height:1;text-decoration:none;white-space:nowrap}
 
+/* 12/3 待辦：時間三選一＋自己加分類 */
+.tadd [data-tnew]{flex:1 1 100%}
+.tadd [data-tnewdue]{flex:1 1 140px}
+.tadd [data-tnewcat]{flex:0 1 auto}
+.tdm{display:flex;flex:1 1 100%;min-width:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tdm button{flex:1 1 0;min-width:0;height:34px;display:flex;align-items:center;justify-content:center;padding:0 6px;border:0;border-radius:0;background:var(--sheet);color:var(--ink);font:inherit;font-size:13.5px;line-height:1;white-space:nowrap;cursor:pointer}
+.tdm button+button{border-left:1px solid var(--line)}
+.tdm button[aria-pressed="true"]{background:var(--ink);color:var(--sheet);font-weight:700}
+.tdm button:focus-visible{outline:2px solid var(--em2,#A7A9F7);outline-offset:-2px}
+.tc-new{height:32px;border:1px solid var(--em2,#A7A9F7);border-radius:8px;padding:0 10px;background:var(--sheet);color:var(--ink);font:inherit;font-size:13.5px;flex:0 1 150px;min-width:110px}
+.trow.edit .mini.danger{color:#fff}
+
 /* ===== 12/3 心得筆記本 as one list (nl- prefix) ===== */
 .nl{display:flex;flex-direction:column;gap:0}
 .nl-bar{display:flex;flex-direction:column;gap:8px;margin-bottom:4px}
@@ -3825,7 +3837,19 @@ var WL_SAMPLE=[
  ['2026-11-03',[['完成','回覆子皿：金音獎報價與建檔資料','mail']]]
 ].map(function(d){return {d:d[0],items:d[1].map(function(x){return {s:x[0],t:x[1],src:x[2]}})}});
 var SRCI={me:['✍️','手動'],cal:['📅','行事曆'],mail:['✉️','信件'],desk:['💻','工作台']};
-var TCAT={'工作':'#2f6fd6','求職':'#7A3FC4','專案':'#16968a','生活':'#e0761a'};
+var TCAT={'工作':'#2f6fd6','求職':'#7A3FC4','專案':'#16968a','生活':'#e0761a','有空再做':'#3f8f4f'};
+var TPAL=['#c2477a','#8a6d1f','#2b8fb8','#9b51e0','#d14d3b','#4f7a28'],tNewMode='none';
+function tColor(c){if(TCAT[c])return TCAT[c];var h=0;c=String(c||'');for(var i=0;i<c.length;i++)h=(h*31+c.charCodeAt(i))>>>0;return TPAL[h%TPAL.length]}
+function tCats(){var a=Object.keys(TCAT);(TD||[]).forEach(function(t){if(!t.done&&t.cat&&a.indexOf(t.cat)<0)a.push(t.cat)});return a}
+function tCatOpts(sel){var a=tCats();if(sel&&a.indexOf(sel)<0)a.push(sel);return a.map(function(c){return '<option'+(c===sel?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'<option value="__new">＋ 新分類…</option>'}
+function tSubObj(t){try{var o=JSON.parse(t.sub||'');return o&&typeof o==='object'?o:null}catch(_){return null}}
+function tBy(t){var o=tSubObj(t);return !!(o&&o.by)}
+function tBySet(t,v){var o=tSubObj(t)||{};if(v)o.by=1;else delete o.by;t.sub=Object.keys(o).length?JSON.stringify(o):''}
+function tMode(t){return !t.due?'none':tBy(t)?'by':'on'}
+function tNow(t){if(!t.due||t.done)return false;var n=Math.round((parseD(t.due)-TODAY)/864e5);return tBy(t)?n<=2:n<=0}
+function tDueInfo(t){var d=dueInfo(t.due);if(!d||!tBy(t))return d;var n=Math.round((parseD(t.due)-TODAY)/864e5),p=t.due.split('-');
+  return {cls:n<0?'late':n<=2?'soon':'far',txt:n<0?'逾期 '+(-n)+' 天':(+p[1])+'/'+(+p[2])+' 前'}}
+function tDmSeg(k,m){return '<div class="tdm" role="group" aria-label="時間" data-tdmk="'+k+'">'+[['none','不排時間'],['on','哪天做'],['by','幾號前']].map(function(x){return '<button type="button" data-tdm="'+x[0]+'" aria-pressed="'+(m===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>'}
 var RD=[],rdOld=false,TD=[],MAILS=[],WL=[],deskSt='',deskErr='',deskMeta={},deskT=null;
 function wlGroup(rows){var by={},order=[];rows.forEach(function(r){if(!by[r.d]){by[r.d]={d:r.d,items:[]};order.push(r.d)}by[r.d].items.push({s:r.s,t:r.t,src:r.src||'me',key:r.key||'',edited:!!r.edited,hide:!!r.hide})});
   order.sort(function(a,b){return a<b?1:a>b?-1:0});return order.map(function(d){return by[d]})}
@@ -3850,7 +3874,7 @@ function wd(iso){return '日一二三四五六'[parseD(iso).getDay()]}
 function dueInfo(iso){if(!iso)return null;var n=Math.round((parseD(iso)-TODAY)/864e5),p=iso.split('-');
   if(n<0)return {cls:'late',txt:'逾期 '+(-n)+' 天'};if(n===0)return {cls:'today',txt:'今天'};if(n===1)return {cls:'soon',txt:'明天'};
   if(n<7)return {cls:'soon',txt:'週'+wd(iso)};return {cls:'far',txt:(+p[1])+'/'+(+p[2])+'（'+wd(iso)+'）'}}
-function catTag(c){return '<span class="tcat" style="--tc:'+(TCAT[c]||'#7d8590')+'">'+esc(c)+'</span>'}
+function catTag(c){return '<span class="tcat" style="--tc:'+tColor(c)+'">'+esc(c)+'</span>'}
 function srcTag(k,extra){var s=SRCI[k]||SRCI.me;return '<span class="tsrc" title="來自'+s[1]+'">'+s[0]+'<span>'+s[1]+(extra?'・'+esc(extra):'')+'</span></span>'}
 function tTabsHTML(){var nNew=MAILS.filter(function(m){return m.st==='new'}).length,open=TD.filter(function(t){return !t.done}).length;
   return '<div class="btabs tt" role="tablist" aria-label="待辦分頁">'+[['todo','✅','待辦',open],['mail','📬','信件建議',nNew]].map(function(t){
@@ -3858,21 +3882,21 @@ function tTabsHTML(){var nNew=MAILS.filter(function(m){return m.st==='new'}).len
 
 function todoRow(t){
   if(tEdit===t.id)return '<div class="trow edit" data-tid="'+t.id+'"><input class="te-t" data-te="t" value="'+esc(t.t)+'" aria-label="待辦內容">'+
-    '<div class="te-bar"><input type="date" data-te="due" value="'+t.due+'" aria-label="期限"><select data-te="cat" aria-label="分類">'+Object.keys(TCAT).map(function(c){return '<option'+(c===t.cat?' selected':'')+'>'+c+'</option>'}).join('')+'</select>'+
+    tDmSeg(t.id,tMode(t))+'<div class="te-bar"><input type="date" data-te="due" value="'+t.due+'" aria-label="日期"'+(tMode(t)==='none'?' hidden':'')+'><select data-te="cat" aria-label="分類">'+tCatOpts(t.cat)+'</select>'+
     '<span class="sp"></span><button type="button" class="mini danger" data-tdel="'+t.id+'">刪除</button><button type="button" class="mini primary" data-tok>完成編輯</button></div></div>';
-  var d=t.done?null:dueInfo(t.due),m=t.mail&&MAILS.filter(function(x){return x.id===t.mail})[0];
+  var d=t.done?null:tDueInfo(t),m=t.mail&&MAILS.filter(function(x){return x.id===t.mail})[0];
   return '<div class="trow'+(t.done?' done':'')+'" data-tid="'+t.id+'"><button type="button" class="box'+(t.done?' on':'')+'" data-tdone="'+t.id+'" aria-label="'+(t.done?'改回未完成':'標成完成')+'"></button>'+
     '<div class="tmain"><div class="tt-t">'+esc(t.t)+'</div><div class="tmeta">'+catTag(t.cat)+srcTag(t.src,m?m.from.split('・')[0]:'')+(t.done?'<span class="tdone-on">'+md(parseD(t.done))+' 完成</span>':'')+'</div></div>'+
     (d?'<span class="tdue '+d.cls+'">'+d.txt+'</span>':'')+'<button type="button" class="tedit" data-tedit="'+t.id+'" aria-label="編輯">✎</button></div>'}
-function todoGroups(list){var g=[['late','⏰ 逾期'],['today','今天'],['week','這 7 天'],['later','之後'],['none','沒有日期']],by={};
+function todoGroups(list){var g=[['late','⏰ 逾期'],['today','今天'],['week','這 7 天'],['later','之後'],['none','有空再做（沒排時間）']],by={};
   list.forEach(function(t){var k='none';if(t.due){var n=Math.round((parseD(t.due)-TODAY)/864e5);k=n<0?'late':n===0?'today':n<7?'week':'later'}(by[k]=by[k]||[]).push(t)});
   return g.filter(function(x){return by[x[0]]}).map(function(x){var l=by[x[0]].sort(function(a,b){return (a.due||'9')<(b.due||'9')?-1:1});
     return '<section class="tgrp"><h3>'+x[1]+'<span>'+l.length+'</span></h3><div class="tlist">'+l.map(todoRow).join('')+'</div></section>'}).join('')}
 function todoView(){
   var open=TD.filter(function(t){return !t.done&&(tCat==='全部'||t.cat===tCat)}),done=TD.filter(function(t){return t.done}),all=TD.filter(function(t){return !t.done});
-  var cats=['全部'].concat(Object.keys(TCAT));
-  return '<div class="tadd"><input data-tnew placeholder="新增待辦，按 Enter" aria-label="新增待辦"><input type="date" data-tnewdue aria-label="期限"><select data-tnewcat aria-label="分類">'+Object.keys(TCAT).map(function(c){return '<option>'+c+'</option>'}).join('')+'</select><button type="button" class="btn primary sm" data-tadd>加入</button></div>'+
-    '<div class="chips tchips">'+cats.map(function(c){var n=c==='全部'?all.length:all.filter(function(t){return t.cat===c}).length;return '<button type="button" class="chip" data-tcat="'+c+'" aria-pressed="'+(tCat===c)+'">'+(c==='全部'?'':'<i style="background:'+TCAT[c]+'"></i>')+c+' <span class="n">'+n+'</span></button>'}).join('')+'</div>'+
+  var cats=['全部'].concat(tCats());
+  return '<div class="tadd"><input data-tnew placeholder="新增待辦，按 Enter" aria-label="新增待辦">'+tDmSeg('new',tNewMode)+'<input type="date" data-tnewdue aria-label="日期"'+(tNewMode==='none'?' hidden':'')+'><select data-tnewcat aria-label="分類">'+tCatOpts(tCat!=='全部'?tCat:'')+'</select><button type="button" class="btn primary sm" data-tadd>加入</button></div>'+
+    '<div class="chips tchips">'+cats.map(function(c){var n=c==='全部'?all.length:all.filter(function(t){return t.cat===c}).length;return '<button type="button" class="chip" data-tcat="'+esc(c)+'" aria-pressed="'+(tCat===c)+'">'+(c==='全部'?'':'<i style="background:'+tColor(c)+'"></i>')+esc(c)+' <span class="n">'+n+'</span></button>'}).join('')+'</div>'+
     (open.length?todoGroups(open):'<div class="tempty">這個分類沒有待辦 🎉</div>')+
     '<button type="button" class="tdone-tg" data-tshowdone aria-expanded="'+tShowDone+'">'+(tShowDone?'▾':'▸')+' 已完成 '+done.length+'</button>'+
     (tShowDone?'<div class="tlist">'+done.map(todoRow).join('')+'</div>':'')}
@@ -3881,7 +3905,7 @@ function mailCard(m){
   return '<article class="mcard st-'+st+'" data-mid="'+m.id+'"><div class="mtop"><span class="mfrom">'+esc(m.from)+'</span>'+(m.unread?'<span class="mdot" title="未讀"></span>':'')+(m.cc?'<span class="mcc">副本</span>':'')+'<span class="mdate">'+md(parseD(m.d))+'（'+wd(m.d)+'）</span></div>'+
     '<div class="msubj">'+esc(m.subj)+'</div><p class="msum">'+esc(m.sum)+'</p>'+
     (m.cal?'<div class="mcal">📅 '+esc(m.cal)+'</div>':'')+
-    (st==='new'?'<div class="msug"><span class="msug-l">建議待辦</span>'+(o?'<input data-msug="'+m.id+'" value="'+esc(m.sug)+'" aria-label="待辦內容"><div class="msug-bar"><input type="date" data-mdue="'+m.id+'" value="'+m.due+'" aria-label="期限"><select data-mcat="'+m.id+'" aria-label="分類">'+Object.keys(TCAT).map(function(c){return '<option'+(c===m.cat?' selected':'')+'>'+c+'</option>'}).join('')+'</select></div>':'<b>'+esc(m.sug)+'</b>'+catTag(m.cat)+'<button type="button" class="mini quiet" data-mopen="'+m.id+'">✎ 改</button>')+'</div>'+
+    (st==='new'?'<div class="msug"><span class="msug-l">建議待辦</span>'+(o?'<input data-msug="'+m.id+'" value="'+esc(m.sug)+'" aria-label="待辦內容"><div class="msug-bar"><input type="date" data-mdue="'+m.id+'" value="'+m.due+'" aria-label="期限"><select data-mcat="'+m.id+'" aria-label="分類">'+tCatOpts(m.cat)+'</select></div>':'<b>'+esc(m.sug)+'</b>'+catTag(m.cat)+'<button type="button" class="mini quiet" data-mopen="'+m.id+'">✎ 改</button>')+'</div>'+
       '<div class="mact"><button type="button" class="mini" data-mskip="'+m.id+'">略過</button><button type="button" class="mini" data-mdone="'+m.id+'">已處理</button><button type="button" class="mini primary" data-madd="'+m.id+'">＋ 加入待辦</button></div>':
      '<div class="mstate">'+(st==='added'?'✅ 已加入待辦'+(link?'：'+esc(link.t):''):st==='done'?'☑️ 已處理'+(m.why?'・'+esc(m.why):''):'略過了')+'<button type="button" class="mini quiet" data-mundo="'+m.id+'">復原</button></div>')+
     (m.url?'<a class="mopen" href="'+esc(m.url)+'" target="_blank" rel="noopener">在 Gmail 開啟 ↗</a>':'')+'</article>'}
@@ -3896,7 +3920,7 @@ function mailView(){
 function todoPage(){
   deskInit();if(deskSt==='loading'||deskSt==='err')return deskWait('待辦清單','✅','To-do');
   return '<header class="ph"><div class="eyebrow">To-do</div><div class="head"><div><h1 class="title"><span class="emo" aria-hidden="true">✅</span>待辦清單</h1>'+tTabsHTML()+'</div>'+
-    '<div class="tsum"><b>'+TD.filter(function(t){return !t.done&&t.due&&Math.round((parseD(t.due)-TODAY)/864e5)<=0}).length+'</b> 件今天要做・<b>'+TD.filter(function(t){return !t.done}).length+'</b> 件沒做完</div></div></header>'+
+    '<div class="tsum"><b>'+TD.filter(tNow).length+'</b> 件今天要做・<b>'+TD.filter(function(t){return !t.done}).length+'</b> 件沒做完</div></div></header>'+
     '<div class="tpage">'+(tTab==='todo'?todoView():mailView())+'</div>';
 }
 /* --- work log --- */
@@ -3929,9 +3953,9 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
   else if(d.tcat)tCat=d.tcat;
   else if(d.tdone){var x=tFind(d.tdone);x.done=x.done?'':isoD(TODAY);toast(x.done?'✅ 完成：'+x.t:'改回未完成');demoSaved('待辦')}
   else if(d.tedit)tEdit=d.tedit;
-  else if(d.tok!=null){tEdit=null;demoSaved('待辦')}
+  else if(d.tok!=null){var xe=tFind(tEdit);if(xe&&!xe.due)tBySet(xe,false);tEdit=null;demoSaved('待辦')}
   else if(d.tdel){var i=TD.indexOf(tFind(d.tdel));toast('🗑 已刪除：'+TD[i].t);TD.splice(i,1);tEdit=null;demoSaved('待辦')}
-  else if(d.tadd!=null){var inp=document.querySelector('[data-tnew]');if(!inp.value.trim()){inp.focus();return}TD.push({id:'t'+Date.now().toString(36),t:inp.value.trim(),due:document.querySelector('[data-tnewdue]').value,cat:document.querySelector('[data-tnewcat]').value,src:'me'});demoSaved('待辦')}
+  else if(d.tadd!=null){var inp=document.querySelector('[data-tnew]');if(!inp.value.trim()){inp.focus();return}var ndue=tNewMode==='none'?'':document.querySelector('[data-tnewdue]').value,nt={id:'t'+Date.now().toString(36),t:inp.value.trim(),due:ndue,cat:document.querySelector('[data-tnewcat]').value,src:'me'};if(nt.cat==='__new')nt.cat='有空再做';if(ndue&&tNewMode==='by')tBySet(nt,true);TD.push(nt);tNewMode='none';demoSaved('待辦')}
   else if(d.tshowdone!=null)tShowDone=!tShowDone;
   else if(d.madd){var m=mFind(d.madd),si=document.querySelector('[data-msug="'+m.id+'"]');if(si){m.sug=si.value.trim()||m.sug;m.due=document.querySelector('[data-mdue="'+m.id+'"]').value;m.cat=document.querySelector('[data-mcat="'+m.id+'"]').value}
     TD.push({id:'t'+Date.now().toString(36),t:m.sug,due:m.due,cat:m.cat,src:'mail',mail:m.id});m.st='added';mOpen=null;toast('✅ 加進待辦：'+m.sug);if(deskSt==='ok'){deskCall('setMailState',m.id+'|added');deskSave()}}
@@ -4048,7 +4072,7 @@ function hmSet(k,v){try{localStorage.setItem(hmKey(k),v)}catch(_){}}
 function hmRvDone(){var tk=isoD(TODAY),d=WL.filter(function(x){return x.d===tk})[0],it=d&&d.items.filter(function(i){return i.s==='復盤'&&!i.hide})[0];return it?it.t:null}
 function hmTd(){return TD.filter(function(t){return !t.done})}
 /* order: overdue → due today → due in 3 days → later → no date */
-function hmRank(t){var tk=isoD(TODAY);if(!t.due)return 4;if(t.due<tk)return 0;if(t.due===tk)return 1;return Math.round((parseD(t.due)-TODAY)/864e5)<=3?2:3}
+function hmRank(t){var tk=isoD(TODAY);if(!t.due)return 4;if(t.due<tk)return 0;if(tBy(t))return tNow(t)?2:3;if(t.due===tk)return 1;return Math.round((parseD(t.due)-TODAY)/864e5)<=3?2:3}
 function hmCands(){return hmTd().slice().sort(function(a,b){return hmRank(a)-hmRank(b)||String(a.due||'9').localeCompare(String(b.due||'9'))})}
 function hmEvents(){var y=TODAY.getFullYear(),m=TODAY.getMonth()+1,d=hasGas()?calCache[y+'-'+m]:calSample();if(hasGas()&&!d)calLoadYM(y,m);
   if(!d)return null;var byK={};(d.cals||[]).forEach(function(c){byK[c.k]=c});var tk=isoD(TODAY),ev=[],live=[],seen={};
@@ -4067,7 +4091,7 @@ function hmNext(evs){var now=new Date(),done=TD.filter(function(t){return t.done
   var timed=(evs?evs.ev:[]).filter(function(e){return !e.all&&hmMin(e)>now}),nx=timed[0],mins=nx?(hmMin(nx)-now)/6e4:1e9;
   if(nx&&mins<=60&&hmGet('seen_'+nx.s)!=='1')return {k:'快到了',say:nx.s.slice(11,16)+'「'+nx.t+'」',why:'還有 '+hmDur(mins)+(nx.loc&&!/^https?:/i.test(nx.loc)?' · '+nx.loc:''),a:[['知道了','data-hmseen="'+esc(nx.s)+'"'],['看行程','data-hmgo="calendar"']]};
   var c=hmCands();if(!c.length)return {k:'下一步',say:nx?'今天的待辦都清空了，下一個是 '+nx.s.slice(11,16)+'「'+nx.t+'」':'今天的待辦都清空了 🎉',why:'想加新的事，到待辦清單加。',a:[['看待辦','data-hmgo="todo"']]};
-  var t=c[hmSkip%c.length],di=dueInfo(t.due),gap=nx?'，'+nx.s.slice(11,16)+' 前還有 '+hmDur(mins):'';
+  var t=c[hmSkip%c.length],di=tDueInfo(t),gap=nx?'，'+nx.s.slice(11,16)+' 前還有 '+hmDur(mins):'';
   return {k:'下一步',say:'先把「'+t.t+'」做掉',why:(di?(di.cls==='late'?'已經'+di.txt:di.txt==='今天'?'今天到期':di.txt+'到期'):'沒有期限')+gap,a:[['完成','data-hmdone="'+t.id+'"'],c.length>1?['換一件','data-hmskip']:null].filter(Boolean),tid:t.id}}
 
 function hmRemind(evs){var out=[],tk=isoD(TODAY),tm=isoD(addDays(TODAY,1));
@@ -4104,7 +4128,7 @@ function homePage(){deskInit();
   /* 今天優先: up to 3, not repeating the one in 下一步 */
   var c=hmCands().filter(function(t){return t.id!==nx.tid}),top=c.slice(0,3),tk=isoD(TODAY);
   var pri='<section class="hm-box hm-pri"><div class="hm-h"><h2>📌 今天優先</h2><button type="button" class="hm-more" data-hmgo="todo">全部待辦 ›</button></div>'+
-    (top.length?top.map(function(t){var di=dueInfo(t.due);return '<div class="hm-todo"><button type="button" class="hm-ck" data-hmdone="'+t.id+'" aria-label="完成「'+esc(t.t)+'」"></button><span class="hm-t">'+esc(t.t)+'</span>'+(di?'<span class="hm-pill '+di.cls+'">'+esc(di.txt)+'</span>':'')+'</div>'}).join('')+(c.length>3?'<p class="hm-sub">還有 '+(c.length-3)+' 件</p>':''):'<p class="hm-sub">'+(nx.tid?'除了上面那件，沒有別的了。':'沒有待辦。')+'</p>')+'</section>';
+    (top.length?top.map(function(t){var di=tDueInfo(t);return '<div class="hm-todo"><button type="button" class="hm-ck" data-hmdone="'+t.id+'" aria-label="完成「'+esc(t.t)+'」"></button><span class="hm-t">'+esc(t.t)+'</span>'+(di?'<span class="hm-pill '+di.cls+'">'+esc(di.txt)+'</span>':'')+'</div>'}).join('')+(c.length>3?'<p class="hm-sub">還有 '+(c.length-3)+' 件</p>':''):'<p class="hm-sub">'+(nx.tid?'除了上面那件，沒有別的了。':'沒有待辦。')+'</p>')+'</section>';
   var rm=hmRemind(evs),rem=rm.length?'<section class="hm-box hm-rem"><div class="hm-h"><h2>🔔 提醒</h2></div>'+rm.map(function(r){return '<div class="hm-ri'+(r.hot?' hot':'')+(r.tix?' tix':'')+'"><span class="hm-ic">'+r.ic+'</span><div class="hm-rt"><span>'+esc(r.t)+'</span>'+(r.s?'<small>'+esc(r.s)+'</small>':'')+'</div>'+(r.act||'')+'</div>'}).join('')+'</section>':'';
   /* 今天行程 with a 現在 line */
   var now=new Date(),sch='<section class="hm-box hm-sch"><div class="hm-h"><h2>📅 今天行程</h2><button type="button" class="hm-more" data-hmgo="calendar">看本週 ›</button></div>';
@@ -4315,9 +4339,10 @@ function dxNew(){return !!(deskSt==='local'||deskMeta.v16)}
 
 /* ---------- to-do details ---------- */
 function dxParse(s){try{var o=JSON.parse(s||'');return o&&typeof o==='object'?o:null}catch(_){return null}}
-function tSub(t){var o=dxParse(t.sub);if(o){o.info=o.info||[];o.secs=o.secs||[];o.note=o.note||'';return o}
+function tHasDet(t){var o=dxParse(t.sub);return !!(o&&(o.info||o.secs||o.note))}
+function tSub(t){var o=dxParse(t.sub);if(o&&!(o.info||o.secs||o.note))o=null;if(o){o.info=o.info||[];o.secs=o.secs||[];o.note=o.note||'';return o}
   var m=t.mail&&mFind(t.mail),d=m&&dxParse(m.det);return {info:d?d.info||[]:[],secs:d?JSON.parse(JSON.stringify(d.secs||[])):[],note:''}}
-function tSubSet(t,o){t.sub=(o.info.length||o.secs.some(function(s){return s.items.length})||o.note)?JSON.stringify(o):''}
+function tSubSet(t,o){var by=tBy(t);delete o.by;if(by)o.by=1;t.sub=(o.info.length||o.secs.some(function(s){return s.items.length})||o.note)?JSON.stringify(o):by?'{"by":1}':''}
 function tProg(t){var o=tSub(t),n=0,k=0;o.secs.forEach(function(s){s.items.forEach(function(i){n++;if(i.done)k++})});return n?{k:k,n:n}:null}
 var _dxRow=todoRow;todoRow=function(t){var h=_dxRow(t);if(tEdit===t.id)return h;
   var p=tProg(t),o=tSub(t),more=p||o.note||o.info.length;
@@ -4333,7 +4358,7 @@ function dxDraw(){if(!dxOpen)return;var t=tFind(dxOpen);if(!t){dxClose();return}
   var h='<div class="dx-scrim" data-dxclose></div><section class="dx-sh" tabindex="-1" role="dialog" aria-modal="true" aria-label="'+esc(t.t)+'">'+
     '<div class="dx-grab" aria-hidden="true"></div><header class="dx-h">'+(dxEd==='title'?'<input class="dx-ed dx-ted" data-dxsave="title" value="'+esc(t.t)+'" aria-label="待辦標題" enterkeyhint="done">':'<button type="button" class="dx-t" data-dxedit="title" aria-label="改標題：'+esc(t.t)+'">'+esc(t.t)+'<span class="dx-pen" aria-hidden="true">✎</span></button>')+'<div class="tmeta">'+catTag(t.cat)+
     (p?'<span class="dx-prog'+(p.k===p.n?' all':'')+'">準備 '+p.k+'/'+p.n+'<i><b style="width:'+Math.round(p.k/p.n*100)+'%"></b></i></span>':'')+
-    '<span class="tsrc">'+s[0]+'<span>'+(m?esc(m.from):s[1])+'</span></span>'+(t.due?'<span class="dx-due">期限 '+md(parseD(t.due))+'（'+wd(t.due)+'）</span>':'')+'</div>'+
+    '<span class="tsrc">'+s[0]+'<span>'+(m?esc(m.from):s[1])+'</span></span>'+(t.due?'<span class="dx-due">'+(tBy(t)?md(parseD(t.due))+'（'+wd(t.due)+'）前完成':'哪天做 '+md(parseD(t.due))+'（'+wd(t.due)+'）')+'</span>':'')+'</div>'+
     '<button type="button" class="dx-x" data-dxclose aria-label="關閉">✕</button></header><div class="dx-b">';
   if(!dxNew())h+='<div class="dx-old">後台還是舊版：細節先記在這台裝置，貼上新的 Code.gs 後才會存到試算表。</div>';
   if(o.info.length)h+='<div class="dx-info">'+o.info.map(function(x,i){return i?'<span>'+esc(x)+'</span>':'<b>'+esc(x)+'</b>'}).join('')+'</div>';
@@ -4373,7 +4398,7 @@ var _dxCard=mailCard;mailCard=function(m){var h=_dxCard(m),d=dxParse(m.det);if(!
   var all=[];d.secs.forEach(function(s){s.items.forEach(function(i){all.push(i.t)})});if(!all.length)return h;
   return h.replace('</p>','</p><div class="mdet">📋 信裡列了 '+all.length+' 項要準備：'+esc(all.slice(0,3).join('、'))+(all.length>3?'…':'')+'</div>')};
 document.addEventListener('click',function(e){var x=e.target.closest&&e.target.closest('[data-madd]');if(!x)return;var m=mFind(x.dataset.madd);if(!m||!m.det)return;
-  var t=TD.filter(function(y){return y.mail===m.id&&!y.sub}).pop();if(!t)return;var d=dxParse(m.det);if(d){t.sub=JSON.stringify({info:d.info||[],secs:d.secs||[],note:''});render()}},true);
+  var t=TD.filter(function(y){return y.mail===m.id&&!tHasDet(y)}).pop();if(!t)return;var d=dxParse(m.det);if(d){t.sub=JSON.stringify(tBy(t)?{info:d.info||[],secs:d.secs||[],note:'',by:1}:{info:d.info||[],secs:d.secs||[],note:''});render()}},true);
 
 /* ---------- 待閱讀：title + description from the page itself ---------- */
 var RD_WALLED=/(^|\.)(instagram\.com|threads\.net|threads\.com|facebook\.com|fb\.watch)$/i,dxPeeked={},dxAsk={};
@@ -4504,7 +4529,7 @@ function dxFillFix(){var hit=0;(TD||[]).forEach(function(t){var o=tSub(t);if(!/�
   if(!o.secs||o.v===DX_SYN.v||!o.secs.some(function(s){return /報到當天/.test(s.h)}))return;
   var done={};o.secs.forEach(function(s){s.items.forEach(function(it){if(it.done)done[dxSynKey(it.t)]=1})});
   var n=JSON.parse(JSON.stringify(DX_SYN));n.secs.forEach(function(s){s.items.forEach(function(it){if(done[dxSynKey(it.t)]||/^回覆/.test(it.t))it.done=1})});
-  if(o.note)n.note=o.note;t.sub=JSON.stringify(n);hit=1});if(hit){try{deskSave()}catch(_){}}return hit}
+  if(o.note)n.note=o.note;if(o.by)n.by=1;t.sub=JSON.stringify(n);hit=1});if(hit){try{deskSave()}catch(_){}}return hit}
 var _dxGotF=deskGot;deskGot=function(){var r=_dxGotF.apply(this,arguments);if(dxFillFix())render();return r};
 
 /* 12/2 non-bagel 賣貨便 orders (「不是貝果」, e.g. 外套 12/1) still need tracking: each becomes a to-do 「取件：…」 with a 進度 list
@@ -4544,6 +4569,37 @@ function dxRestoreSyn(){if(typeof deskSt==='undefined'||deskSt!=='ok'||isoD(TODA
   TD.push({id:'tx',t:'三創數位報到準備',due:'2026-12-07',cat:'求職',src:'mail',mail:'1a21c63905044b0a',done:'',sub:JSON.stringify(n)});
   mark();try{deskSave()}catch(_){}try{toast('🔁 三創報到準備放回來了',false)}catch(_){}return 1}
 var _dxGotR=deskGot;deskGot=function(){var r=_dxGotR.apply(this,arguments);if(dxRestoreSyn())render();return r};
+
+/* ---------- 12/3 待辦：時間三選一＋自己加分類 (approved 12/3, mockup MqKdSxVitSYAkRYek6ckbA) ----------
+   不排時間 / 哪天做 / 幾號前 switch in place (no re-render, so a half-typed to-do stays); the date box shows only
+   when a time is chosen and is pre-filled (哪天做 = today, 幾號前 = a week from now) so one tap is enough.
+   「＋ 新分類…」 turns the category menu into a small text box; Enter or leaving it adds the name. */
+addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-tdm]');if(!b)return;
+  var seg=b.closest('.tdm'),k=seg.dataset.tdmk,m=b.dataset.tdm,box=seg.closest('.tadd,.trow');if(!box)return;
+  e.preventDefault();e.stopPropagation();
+  [].forEach.call(seg.querySelectorAll('[data-tdm]'),function(x){x.setAttribute('aria-pressed',String(x===b))});
+  var di=box.querySelector(k==='new'?'[data-tnewdue]':'[data-te="due"]');
+  if(m!=='none'&&di&&!di.value)di.value=isoD(m==='by'?addDays(TODAY,7):TODAY);
+  if(di)di.hidden=m==='none';
+  if(k==='new'){tNewMode=m;return}
+  var x=tFind(k);if(!x)return;x.due=m==='none'?'':(di&&di.value)||'';tBySet(x,m==='by'&&!!x.due)},true);
+
+function tcNewBox(sel){var prev=sel.dataset.prev||'';var inp=document.createElement('input');inp.className='tc-new';inp.placeholder='新分類名稱';
+  inp.setAttribute('aria-label','新分類名稱');inp.setAttribute('enterkeyhint','done');inp.maxLength=12;sel.hidden=true;sel.after(inp);inp.focus();
+  var done=false,fin=function(keep){if(done)return;done=true;var v=keep?inp.value.replace(/\s+/g,' ').trim():'';
+    if(v&&v!=='__new'){if(![].some.call(sel.options,function(o){return o.value===v})){var o=document.createElement('option');o.textContent=v;sel.insertBefore(o,sel.querySelector('[value="__new"]'))}sel.value=v}
+    else sel.value=prev&&prev!=='__new'?prev:sel.options[0].value;
+    inp.remove();sel.hidden=false;sel.dataset.prev=sel.value;sel.dispatchEvent(new Event('change',{bubbles:true}));
+    if(v)toast('加好分類「'+v+'」',false)};
+  inp._fin=fin;
+  inp.addEventListener('blur',function(){fin(true)})}
+// remember what was picked before, so backing out of 新分類 goes back to it
+addEventListener('focusin',function(e){var s=e.target;if(s&&s.tagName==='SELECT'&&s.querySelector('option[value="__new"]'))s.dataset.prev=s.value},true);
+addEventListener('change',function(e){var s=e.target;if(!s||s.tagName!=='SELECT'||s.value!=='__new')return;
+  e.stopPropagation();e.stopImmediatePropagation();tcNewBox(s)},true);
+// Enter / Esc in the name box: handled here first, so Enter doesn't also add or save the to-do
+addEventListener('keydown',function(e){var i=e.target;if(!i||!i._fin||e.isComposing)return;
+  if(e.key==='Enter'){e.preventDefault();e.stopPropagation();i._fin(true)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();i._fin(false)}},true);
 
 /* ---------- 12/3 待閱讀 by topic (mockup 待閱讀主題示意, approved 12/3) ----------
    - links are grouped into topic cards (the old 分類 is the topic, so nothing moves); each card shows 讀了 k/n
