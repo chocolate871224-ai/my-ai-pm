@@ -225,3 +225,15 @@ function omTrackSync(){if(typeof OM==='undefined'||!OM||!OM.length||typeof deskS
 var _omtGot=deskGot;deskGot=function(){var r=_omtGot.apply(this,arguments);if(omTrackSync())render();return r};
 if(typeof importState==='function'){var _omtImp=importState;importState=function(){var r=_omtImp.apply(this,arguments);if(omTrackSync())setTimeout(render,0);return r}}
 var _omtSet=typeof omSet==='function'?omSet:null;if(_omtSet)omSet=function(m,st){if(st==='skip'&&m.kind==='order'&&deskSt==='ok'){m.st='skip';if(omTrackSync()){try{toast('📦 已加到待辦追蹤，寄出、到店會自己更新')}catch(_){}return}}_omtSet(m,st)};
+
+/* 12/3 she deleted 三創數位報到準備 by mistake and had no undo: put it back once, with the full checklist (DX_SYN).
+   Only 回覆報到意願 is ticked: her sent mail (checked 12/3) has only the 11/29 reply, no photo / self-intro mail yet.
+   Runs only on 12/3–12/4 and only while no 三創 to-do exists; a device marks itself done, so a later deliberate delete stays deleted. */
+function dxRestoreSyn(){if(typeof deskSt==='undefined'||deskSt!=='ok'||isoD(TODAY)>'2026-12-04')return 0;
+  try{if(localStorage.getItem('wd_restore_syn'))return 0}catch(_){}
+  var mark=function(){try{localStorage.setItem('wd_restore_syn','1')}catch(_){}};
+  if((TD||[]).some(function(t){return /三創/.test(t.t)})){mark();return 0}
+  var n=JSON.parse(JSON.stringify(DX_SYN));n.secs[0].items[0].done=1;
+  TD.push({id:'tx',t:'三創數位報到準備',due:'2026-12-07',cat:'求職',src:'mail',mail:'1a21c63905044b0a',done:'',sub:JSON.stringify(n)});
+  mark();try{deskSave()}catch(_){}try{toast('🔁 三創報到準備放回來了',true)}catch(_){}return 1}
+var _dxGotR=deskGot;deskGot=function(){var r=_dxGotR.apply(this,arguments);if(dxRestoreSyn())render();return r};
