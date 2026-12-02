@@ -1828,6 +1828,21 @@ html.dx-lock{overflow:hidden}
 .wico{flex:none;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
 .rd-cat2{display:none;align-items:center;height:20px;padding:0 7px;border-radius:6px;font-size:11px;font-weight:700;background:var(--nav-hover);color:var(--ink)}
 @media (max-width:520px){.rd-row>.tag{display:none}.rd-cat2{display:inline-flex}.rd-row{gap:8px}}
+button.dx-t{all:unset;box-sizing:border-box;cursor:text;font-size:18px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;border-radius:8px;padding:2px 4px;margin:-2px -4px}
+button.dx-t:focus-visible,button.dx-it:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+.dx-pen{margin-left:6px;font-size:13px;font-weight:400;color:var(--muted)}
+button.dx-it{all:unset;box-sizing:border-box;flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;padding:2px 4px;margin:0 -4px;border-radius:8px;cursor:text}
+button.dx-it:hover,button.dx-t:hover{background:var(--nav-hover)}
+.dx-it .dx-ed{width:100%;height:40px;border:1px solid var(--em);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;padding:0 10px}
+.dx-it .dx-sm{height:34px;font-size:13px;margin-top:4px;border-color:var(--line)}
+.dx-ted{width:100%;height:44px;border:1px solid var(--em);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:17px;font-weight:700;padding:0 10px}
+.dx-ck.on button.dx-it .dx-itt{color:var(--muted);text-decoration:line-through}
+
+.rd-ed2{margin-top:6px;font-size:14px}
+.dx-itt .dx-pen{font-size:12px}
+
+.rd-edfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.rd-open{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);color:var(--em);font-weight:600;font-size:14px;line-height:1;text-decoration:none;white-space:nowrap}
 
 </style>
 
@@ -3409,7 +3424,13 @@ function omIsBread(n){return !/紙箱|提袋|包裝|運費|保冷|袋子|加購/
 /* shipping mails fill in 寄出日 and 交貨便單號 on the order they belong to */
 var omDone=null;
 /* shipping mails fill in 寄出日 / 交貨便單號; 已送達 mails move the order to 待取貨 with the pick-up deadline */
-function omApply(){if(omDone===OM)return;omDone=OM;OM.forEach(function(m){if(!m.ono||(m.kind!=='ship'&&m.kind!=='arrive'))return;Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(o.ono!==m.ono)return;
+function omShopOrder(m){var s=(m.shop||'').trim();if(!s)return '';
+  var c=Object.keys(ORDERS).filter(function(k){var o=ORDERS[k];return (o.seller||'').trim()===s&&!o.arrived&&!(o.ono&&m.ono&&o.ono!==m.ono)&&!(o.date&&m.d&&omDays(m.d,o.date)<-2)});
+  function omDays(a,b){return Math.round((Date.parse(a)-Date.parse(b))/864e5)}
+  c.sort(function(a,b){return (ORDERS[a].date||'')<(ORDERS[b].date||'')?-1:1});return c[0]||''}
+function omApply(){if(omDone===OM)return;omDone=OM;OM.forEach(function(m){if(m.kind!=='ship'&&m.kind!=='arrive')return;
+  var hit=m.ono?Object.keys(ORDERS).filter(function(k){return ORDERS[k].ono===m.ono}):[];if(!hit.length){var so=omShopOrder(m);if(so)hit=[so]}
+  hit.forEach(function(k){var o=ORDERS[k];
   if(m.kind==='ship'&&!o.track){o.track=m.track;o.sentOn=m.sent}
   if(m.kind==='arrive'&&!o.code){o.code=m.code;o.due=m.due;if(!o.arrived){o.arrived=true;o.arrivedOn=m.arr||isoD(TODAY);items.forEach(function(it){if(it.order===o.id&&it.status==='making')it.status='shipping'})}}})})}
 function omSet(m,st){m.st=st;if(window.google&&google.script&&google.script.run)google.script.run.withFailureHandler(function(){toast('訂單信狀態沒存到，等一下再試')}).setOrderMail(m.id+'|'+st)}
@@ -4079,13 +4100,13 @@ var _dxRow=todoRow;todoRow=function(t){var h=_dxRow(t);if(tEdit===t.id)return h;
   if(p)h=h.replace('<div class="tmeta">','<div class="tmeta"><span class="dx-prog'+(p.k===p.n?' all':'')+'" title="小項目做了 '+p.k+'／'+p.n+'">準備 '+p.k+'/'+p.n+'<i><b style="width:'+Math.round(p.k/p.n*100)+'%"></b></i></span>');
   else if(more)h=h.replace('<div class="tmeta">','<div class="tmeta"><span class="dx-has" title="有備註">📝</span>');
   return h};
-var dxOpen=null,dxEl=null,dxPage='';
+var dxOpen=null,dxEl=null,dxPage='',dxEd=null;
 function dxClose(){dxOpen=null;if(dxEl){dxEl.hidden=true;dxEl.innerHTML=''}document.documentElement.classList.remove('dx-lock')}
 function dxDraw(){if(!dxOpen)return;var t=tFind(dxOpen);if(!t){dxClose();return}
   if(!dxEl){dxEl=document.createElement('div');dxEl.className='dx-wrap';document.body.appendChild(dxEl)}
   var keep=dxEl.querySelector('.dx-b'),st=keep?keep.scrollTop:0,o=tSub(t),p=tProg(t),m=t.mail&&mFind(t.mail),s=SRCI[t.src]||SRCI.me;
   var h='<div class="dx-scrim" data-dxclose></div><section class="dx-sh" tabindex="-1" role="dialog" aria-modal="true" aria-label="'+esc(t.t)+'">'+
-    '<div class="dx-grab" aria-hidden="true"></div><header class="dx-h"><div class="dx-t">'+esc(t.t)+'</div><div class="tmeta">'+catTag(t.cat)+
+    '<div class="dx-grab" aria-hidden="true"></div><header class="dx-h">'+(dxEd==='title'?'<input class="dx-ed dx-ted" data-dxsave="title" value="'+esc(t.t)+'" aria-label="待辦標題" enterkeyhint="done">':'<button type="button" class="dx-t" data-dxedit="title" aria-label="改標題：'+esc(t.t)+'">'+esc(t.t)+'<span class="dx-pen" aria-hidden="true">✎</span></button>')+'<div class="tmeta">'+catTag(t.cat)+
     (p?'<span class="dx-prog'+(p.k===p.n?' all':'')+'">準備 '+p.k+'/'+p.n+'<i><b style="width:'+Math.round(p.k/p.n*100)+'%"></b></i></span>':'')+
     '<span class="tsrc">'+s[0]+'<span>'+(m?esc(m.from):s[1])+'</span></span>'+(t.due?'<span class="dx-due">期限 '+md(parseD(t.due))+'（'+wd(t.due)+'）</span>':'')+'</div>'+
     '<button type="button" class="dx-x" data-dxclose aria-label="關閉">✕</button></header><div class="dx-b">';
@@ -4094,7 +4115,7 @@ function dxDraw(){if(!dxOpen)return;var t=tFind(dxOpen);if(!t){dxClose();return}
   o.secs.forEach(function(sc,si){if(!sc.items.length)return;
     h+='<div class="dx-sec"><h3>'+esc(sc.h)+'</h3>'+sc.items.map(function(it,ii){var k=si+'-'+ii;
       return '<div class="dx-ck'+(it.done?' on':'')+'"><button type="button" class="box'+(it.done?' on':'')+'" data-dxck="'+k+'" aria-label="'+(it.done?'改回沒做：':'做好了：')+esc(it.t)+'"></button>'+
-        '<span class="dx-it"><span class="dx-itt">'+esc(it.t)+'</span>'+(it.sm?'<small>'+esc(it.sm)+'</small>':'')+'</span><button type="button" class="dx-del" data-dxdel="'+k+'" aria-label="刪掉這項：'+esc(it.t)+'">✕</button></div>'}).join('')+'</div>'});
+        (dxEd===k?'<span class="dx-it"><input class="dx-ed" data-dxsave="'+k+'" value="'+esc(it.t)+'" aria-label="改這項" enterkeyhint="done"><input class="dx-ed dx-sm" data-dxsavesm="'+k+'" value="'+esc(it.sm||'')+'" placeholder="補充（可空白）" aria-label="補充說明" enterkeyhint="done"></span>':'<button type="button" class="dx-it" data-dxedit="'+k+'" aria-label="改這項：'+esc(it.t)+'"><span class="dx-itt">'+esc(it.t)+'<span class="dx-pen" aria-hidden="true">✎</span></span>'+(it.sm?'<small>'+esc(it.sm)+'</small>':'')+'</button>')+'<button type="button" class="dx-del" data-dxdel="'+k+'" aria-label="刪掉這項：'+esc(it.t)+'">✕</button></div>'}).join('')+'</div>'});
   h+='<label class="dx-lbl" for="dx-add">'+(o.secs.length?'再加一項':'小項目')+'</label><div class="dx-addrow"><input id="dx-add" data-dxadd placeholder="＋ 加一項，按 Enter" enterkeyhint="done" autocomplete="off"><button type="button" class="mini" data-dxaddbtn>加</button></div>'+
     '<label class="dx-lbl" for="dx-note">備註</label><textarea id="dx-note" data-dxnote rows="3" placeholder="想到什麼寫在這裡">'+esc(o.note)+'</textarea></div>'+
     '<footer class="dx-f">'+(m&&m.url?'<a class="btn" href="'+esc(m.url)+'" target="_blank" rel="noopener">在 Gmail 開啟</a>':'<button type="button" class="btn dx-danger" data-dxtdel>刪除</button>')+
@@ -4114,7 +4135,7 @@ document.addEventListener('click',function(e){var x=e.target.closest&&e.target.c
   if(d.dxaddbtn!==undefined){dxAdd();return}
   if(d.dxtdel!==undefined){TD.splice(TD.indexOf(t),1);dxClose();demoSaved('待辦');render();toast('🗑 已刪除：'+t.t,false)}},true);
 document.addEventListener('keydown',function(e){
-  if(e.key==='Escape'&&dxOpen){dxClose();return}
+  if(e.key==='Escape'&&dxOpen){if(dxEd){dxEd=null;dxDraw();return}dxClose();return}
   if(e.key!=='Enter'||e.isComposing)return;var t=e.target;
   if(t.matches&&t.matches('[data-dxadd]')){e.preventDefault();dxAdd()}
   else if(t.matches&&t.matches('[data-topen]')){e.preventDefault();dxOpen=t.dataset.topen;dxPage=current();dxDraw()}},true);
@@ -4161,17 +4182,17 @@ readPage=function(){deskInit();
   if(used.length>1)h+='<div class="chips">'+['全部'].concat(used).map(function(c){var n=c==='全部'?open.length:open.filter(function(r){return r.cat===c}).length;return '<button class="chip" type="button" data-rcatf="'+esc(c)+'" aria-pressed="'+(rCat===c)+'">'+esc(c)+' <span class="n">'+n+'</span></button>'}).join('')+'</div>';
   var list=open.filter(function(r){return rCat==='全部'||r.cat===rCat}).sort(function(a,b){return a.added<b.added?1:-1});
   function row(r){var p=(r.read||r.added||'').split('-'),d=p.length===3?(+p[1])+'/'+(+p[2]):'',site=r.site||rSite(r.url),walled=RD_WALLED.test(site),line=r.desc||(walled?r.note:'');
-    if(rEdit===r.id)return '<div class="row rd-row"><button type="button" class="box'+(r.read?' on':'')+'" data-rdone="'+r.id+'" aria-label="'+(r.read?'改回沒讀':'讀完了')+'"></button><div class="grow"><input class="rd-ed" data-rtitle="'+r.id+'" value="'+esc(r.t)+'" aria-label="標題"><div class="sub">按 Enter 存好</div></div>'+
+    if(rEdit===r.id)return '<div class="row rd-row"><button type="button" class="box'+(r.read?' on':'')+'" data-rdone="'+r.id+'" aria-label="'+(r.read?'改回沒讀':'讀完了')+'"></button><div class="grow"><input class="rd-ed" data-rtitle="'+r.id+'" value="'+esc(r.t)+'" aria-label="標題" placeholder="標題" enterkeyhint="done"><input class="rd-ed rd-ed2" data-rdesc="'+r.id+'" value="'+esc(r.desc||r.note||'')+'" aria-label="說明" placeholder="說明（可空白）" enterkeyhint="done"><div class="rd-edfoot"><a class="mini rd-open" href="'+esc(r.url)+'" target="_blank" rel="noopener">打開連結 ↗</a><span class="sub">按 Enter 或 ✓ 存好</span></div></div>'+
       '<select class="rd-cat" data-rcatset="'+r.id+'" aria-label="分類">'+rCats().map(function(c){return '<option'+(c===r.cat?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select><button type="button" class="rd-del" data-rok aria-label="完成">✓</button></div>';
     var ask=walled&&!r.desc&&!r.note&&!r.read&&!r.peeking&&!rPlaceholder(r);
     return '<div class="row rd-row'+(r.read?' done':'')+'"><button type="button" class="box'+(r.read?' on':'')+'" data-rdone="'+r.id+'" aria-label="'+(r.read?'改回沒讀':'讀完了')+'"></button>'+
       '<div class="grow rd-m"><a class="rd-link" href="'+esc(r.url)+'" target="_blank" rel="noopener"><div class="rd-t">'+(r.peeking?'<span class="rd-load"><i></i>正在讀這個網頁…</span>':esc(r.t))+'</div>'+
       (line&&!r.peeking?'<div class="rd-d">'+esc(line)+'</div>':'')+'<div class="sub">'+rIco(site)+esc(site)+(d?' · '+(r.read?d+' 讀完':d+' 加入'):'')+'<span class="rd-cat2">'+esc(r.cat||'其他')+'</span></div></a>'+
       (ask?'<div class="rd-ask"><label for="rq-'+r.id+'">補一句這是什麼？</label><div class="rd-askrow"><input id="rq-'+r.id+'" data-rask="'+r.id+'" placeholder="例如：大衣穿搭" enterkeyhint="done"><button type="button" class="mini primary" data-rasksave="'+r.id+'">存</button></div></div>':'')+'</div>'+
-      '<span class="tag t-plain">'+esc(r.cat||'其他')+'</span><button type="button" class="rd-del" data-redit="'+r.id+'" aria-label="改標題和分類">✎</button><button type="button" class="rd-del" data-rdel="'+r.id+'" aria-label="刪除">×</button></div>'}
+      '<span class="tag t-plain">'+esc(r.cat||'其他')+'</span><button type="button" class="rd-del" data-redit="'+r.id+'" aria-label="改標題、說明和分類">✎</button><button type="button" class="rd-del" data-rdel="'+r.id+'" aria-label="刪除">×</button></div>'}
   h+=list.length?'<div class="rows">'+list.map(row).join('')+'</div>':'<div class="card note">'+(open.length?'這個分類沒有要讀的。':'清單是空的。看到想讀的文章、影片，把連結貼到上面就好。')+'</div>';
   if(done.length)h+='<button type="button" class="btn sm rd-donebtn" data-rshowdone aria-expanded="'+rShowDone+'">'+(rShowDone?'收起':'看')+'已讀的 '+done.length+' 篇</button>'+(rShowDone?'<div class="rows">'+done.map(row).join('')+'</div>':'');
-  return h+'<p class="note">標題和說明是那個網站自己寫的。IG、Threads、FB 不給沒登入的人看，只抓得到帳號。點標題會開新分頁。</p>'};
+  return h+'<p class="note">標題和說明是那個網站自己寫的。IG、Threads、FB 不給沒登入的人看，只抓得到帳號。點一下可以改標題、說明和分類，裡面有「打開連結」。</p>'};
 PAGES.reading=readPage;
 function rAskSave(id){var r=RD.filter(function(x){return x.id===id})[0],inp=page.querySelector('[data-rask="'+id+'"]');if(!r||!inp)return;var v=inp.value.trim();if(!v){inp.focus();return}r.note=v;deskSave();render();toast('存好了',false)}
 document.addEventListener('click',function(e){var x=e.target.closest&&e.target.closest('[data-rasksave]');if(x){e.preventDefault();rAskSave(x.dataset.rasksave)}});
@@ -4217,6 +4238,49 @@ wlPage=function(){
   return h+'<p class="note">✅ 勾掉的工作待辦　📅 工作行程　✉️ 寄出的信　✍️ 手動。貝果、取貨、聚餐這些生活的事不會列進來；你改過的那一行，重新彙整時不會被蓋掉。</p>'};
 function wlEditRow(x,k){return '<div class="wrow edit"><select data-we="s" aria-label="狀態">'+['完成','進行中','延後','復盤'].map(function(s){return '<option'+(s===x.s?' selected':'')+'>'+s+'</option>'}).join('')+'</select><input data-we="t" value="'+esc(x.t)+'" aria-label="內容"><button type="button" class="mini danger" data-wdel="'+k+'">刪除</button><button type="button" class="mini primary" data-wok>存</button></div>'}
 PAGES.worklog=wlPage;
+
+/* edit a listed item or the title in place (12/2: she could only tick or delete what the mail listed) */
+function dxEdSave(){if(!dxEd||!dxEl)return;var t=tFind(dxOpen),k=dxEd;dxEd=null;if(!t){dxDraw();return}
+  if(k==='title'){var ti=dxEl.querySelector('[data-dxsave="title"]');if(ti&&ti.value.trim()){t.t=ti.value.trim();demoSaved('待辦');render()}dxDraw();return}
+  var inp=dxEl.querySelector('[data-dxsave="'+k+'"]'),sm=dxEl.querySelector('[data-dxsavesm="'+k+'"]'),q=k.split('-'),o=tSub(t),it=o.secs[+q[0]]&&o.secs[+q[0]].items[+q[1]];
+  if(it&&inp){var v=inp.value.trim();if(v){it.t=v;it.sm=sm?sm.value.trim():it.sm;dxSave(t,o);return}}dxDraw()}
+document.addEventListener('click',function(e){if(!dxEl||!dxOpen)return;var x=e.target.closest&&e.target.closest('[data-dxedit]');
+  if(x){e.preventDefault();if(dxEd)dxEdSave();dxEd=x.dataset.dxedit;dxDraw();var f=dxEl.querySelector('[data-dxsave]');if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}return}
+  if(dxEd&&!(e.target.closest&&e.target.closest('.dx-ed')))dxEdSave()},true);
+document.addEventListener('keydown',function(e){if(!dxEd||e.isComposing)return;var t=e.target;if(!t.classList||!t.classList.contains('dx-ed'))return;
+  if(e.key==='Enter'){e.preventDefault();e.stopPropagation();dxEdSave()}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dxEd=null;dxDraw()}},true);
+var _dxClose0=dxClose;dxClose=function(){if(dxEd)dxEdSave();dxEd=null;_dxClose0()};
+
+// reading edit also saves the description line
+rSaveEdit=function(){var ed=page.querySelector('[data-rtitle]'),de=page.querySelector('[data-rdesc]');if(ed){var r=RD.filter(function(x){return x.id===ed.dataset.rtitle})[0];if(r){if(ed.value.trim())r.t=ed.value.trim();if(de){var v=de.value.trim();r.desc=v;if(r.note&&!v)r.note=''}}}rEdit=null;deskSave();render()};
+document.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.isComposing||!e.target.dataset||!e.target.dataset.rdesc)return;e.preventDefault();rSaveEdit()});
+// she renamed the seller 辣三 to 三明治自己來: carry the brand logo and old rows over, then write it back once
+var _impL3=importState;importState=function(s){_impL3(s);var o='辣三',n='三明治自己來',hit=0,f=function(b){if((b||'').trim()===o){hit=1;return n}return b};
+  items.forEach(function(it){it.brand=f(it.brand)});eaten.forEach(function(e){e.b=f(e.b)});for(var k in ORDERS)ORDERS[k].seller=f(ORDERS[k].seller);
+  if(typeof BRANDS!=='undefined'&&BRANDS&&BRANDS[o]){BRANDS[n]=BRANDS[n]||BRANDS[o];delete BRANDS[o];hit=1}
+  if(hit&&!window.__l3){window.__l3=1;setTimeout(function(){try{scheduleSave()}catch(_){}},800)}};
+
+// tapping a reading row opens its edit form (with an 打開連結 button) instead of jumping straight to the link
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.rd-link');if(!a||current()!=='reading')return;
+  var row=a.closest('.rd-row'),b=row&&row.querySelector('[data-redit]');if(!b)return;e.preventDefault();e.stopPropagation();
+  rEdit=b.dataset.redit;render();var ed=page.querySelector('[data-rtitle]');if(ed)ed.focus()},true);
+
+// 12/2 her 三創 to-do was missing items from the offer mail (生活照與自我介紹, 體檢 to do first, 台新 account, 離職/薪資證明 details,
+// staff entrance + phone, two-week deadline). Replace its details once with the full list from the real mail; ticks carry over.
+var DX_SYN={v:'syn-full-1',info:['報到：12/7（一）09:30，三創生活園區（市民大道三段 2 號）','到了走一樓星巴克旁的「三創員工出入口」，打 02 7736-6600：Noah #66925／Chainey #66915','資料要在報到後兩週內繳齊，不然會影響錄用','附件（體檢項目、自我介紹、服裝規範）在錄取信的雲端連結'],
+ secs:[{h:'回覆',items:[{t:'回覆報到意願',sm:'2 日內，11/29 已回'}]},
+  {h:'報到前先辦',items:[{t:'去認可醫院做勞工體檢',sm:'項目看附件 01；報告沒拿到可先帶收據'},{t:'跟前公司要離職證明',sm:'要公司用印的正本'},{t:'準備台新銀行臺幣活儲帳戶',sm:'沒有的話要先開戶'},{t:'整理最後 3 個月薪資單',sm:'紙本、電子或網銀轉帳明細都可以'}]},
+  {h:'報到前 Email（寄 Noah＋Chainey 兩個信箱）',items:[{t:'半身照電子檔',sm:'白底，做識別證用'},{t:'生活照電子檔與自我介紹',sm:'格式看附件 02'}]},
+  {h:'報到當天帶',items:[{t:'身分證正反面影本',sm:'帶正本給他們看'},{t:'最高學歷影本',sm:'帶正本給他們看'},{t:'離職證明',sm:'前公司用印正本'},{t:'薪資證明',sm:'前一份工作最後 3 個月'},{t:'台新銀行臺幣活儲帳戶影本',sm:'帶存摺正本'},{t:'體檢表正本',sm:'6 個月內；沒拿到先帶收據'},{t:'相關證照影本',sm:'帶正本給他們看'},{t:'特殊身分證明',sm:'有才需要'}]},
+  {h:'報到當天填寫',items:[{t:'健保及勞退意願徵詢表',sm:''},{t:'勞工退休金自願提繳申請表',sm:''},{t:'薪資所得受領免稅額申請表',sm:''},{t:'其他公司表單',sm:''}]},
+  {h:'服裝',items:[{t:'看員工服勤服裝規範',sm:'附件 03'}]}]};
+function dxSynKey(x){return String(x||'').replace(/[\s（(].*$/,'').replace(/一份|電子檔|影本|正本/g,'').slice(0,4)}
+function dxFillFix(){var hit=0;(TD||[]).forEach(function(t){var o=tSub(t);if(!/三創/.test(t.t+' '+JSON.stringify(o)))return;
+  if(!o.secs||o.v===DX_SYN.v||!o.secs.some(function(s){return /報到當天/.test(s.h)}))return;
+  var done={};o.secs.forEach(function(s){s.items.forEach(function(it){if(it.done)done[dxSynKey(it.t)]=1})});
+  var n=JSON.parse(JSON.stringify(DX_SYN));n.secs.forEach(function(s){s.items.forEach(function(it){if(done[dxSynKey(it.t)]||/^回覆/.test(it.t))it.done=1})});
+  if(o.note)n.note=o.note;t.sub=JSON.stringify(n);hit=1});if(hit){try{deskSave()}catch(_){}}return hit}
+var _dxGotF=deskGot;deskGot=function(){var r=_dxGotF.apply(this,arguments);if(dxFillFix())render();return r};
 
 localMode();
 render();

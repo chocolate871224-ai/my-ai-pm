@@ -30,7 +30,7 @@ textarea{width:100%;height:180px;border:1px solid var(--line);border-radius:10px
 <main>
   <header><h1>🥯 貝果資料庫安裝</h1><p class="lede">把工作台接上你的 Google 試算表。裝一次就好，之後打開網址就能用，所有改動都存進試算表。</p></header>
   <section class="card" style="border-color:var(--em)">
-    <h2 style="font-size:17px;line-height:24px;margin:0 0 12px">📦 12/2 中午更新：官網到貨信自動對上訂單＋錄取信列出「報到當天填寫」（2 步，要用電腦）</h2>
+    <h2 style="font-size:17px;line-height:24px;margin:0 0 12px">📦 12/2 晚上更新：官網到貨信自動對上訂單＋以後的錄取信細節讀得完整（2 步，要用電腦，不急）</h2>
     <ol class="steps">
       <li><div><b>用 iamsyuanyu.chen 打開 <a href="https://script.google.com/home/projects/1Aa4KQGoqLPyQm8NDsovoOyNBB15WpHl00LNiV_fLnojhOe9pwgVSsD0j/edit">Apps Script 編輯器</a>，按下面的「複製 Code.gs」，到「程式碼.gs」全選刪掉、貼上，按 <span class="kbd">💾 儲存</span></b><small>這次不用執行 setupDesk、也不用重新授權；chocolate 那個每 30 分鐘看訂單信的設定會自動用新程式</small></div></li>
       <li><div><b>右上 <span class="kbd">部署</span> › <span class="kbd">管理部署作業</span> › ✏️ 編輯 › 版本選 <span class="kbd">新版本</span> › <span class="kbd">部署</span></b><small>其他設定不用動，網址不會變。之後三明治自己來這類官網寄的出貨／到店信，只要信裡有品牌名，貝果頁那張訂單就會自己變「到了」</small></div></li>
@@ -728,7 +728,7 @@ function mxLines_(body) {
   }
   return out;
 }
-function mxClean_(s) { return String(s || &#x27;&#x27;).replace(/https?:\/\/\S+/g, &#x27;&#x27;).replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, &#x27;&#x27;).replace(/\s+/g, &#x27; &#x27;).replace(/[、，,；;:：\s]+$/, &#x27;&#x27;).trim(); }
+function mxClean_(s) { return String(s || &#x27;&#x27;).replace(/&lt;(https?:|mailto:)[^&gt;]*&gt;/g, &#x27;&#x27;).replace(/https?:\/\/[^\s&lt;&gt;]+/g, &#x27;&#x27;).replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, &#x27;&#x27;).replace(/\s+/g, &#x27; &#x27;).replace(/[、，,；;:：\s]+$/, &#x27;&#x27;).trim(); }
 function mxCut_(s, n) { s = String(s || &#x27;&#x27;); return s.length &gt; n ? s.slice(0, n - 1) + &#x27;…&#x27; : s; }
 
 /* a heading: short text ending with ： (or 「…如下」), or a short &quot;X：(說明…)&quot; line that introduces a list */
@@ -745,14 +745,26 @@ var MX_SKIP_LINE = /^(謝謝|感謝|若有任何問題|如有任何問題|竭誠
 
 function mxDetail_(body) {
   var L = mxLines_(body), info = [], secs = [], cur = null, skip = false, n = 0;
-  for (var i = 0; i &lt; L.length &amp;&amp; n &lt; 16; i++) {
+  for (var i = 0; i &lt; L.length &amp;&amp; n &lt; 30; i++) {
     var s = L[i].s, raw = L[i].raw.trim();
     if (MX_SKIP_LINE.test(s)) continue;
     if (/^[□☐■☑]/.test(raw)) continue;                  // reply options (□ 會如期報到…), not tasks
-    if (/^※/.test(raw)) continue;                        // fine print
-    if (MX_INFO.test(s)) { var v = mxClean_(s); if (v.length &gt; 4 &amp;&amp; info.length &lt; 4) info.push(mxCut_(v, 60)); continue; }
+    if (/^※/.test(raw)) {                                // fine print: 「※ 離職證明：需有公司用印…」 details the item above; a deadline goes to info
+      var fm = /^※\s*([^：:（(]{2,8})[：:]\s*(.+)$/.exec(s), last = cur &amp;&amp; cur.items[cur.items.length - 1];
+      if (fm &amp;&amp; cur &amp;&amp; /^\s{4,}/.test(L[i].raw)) {
+        var ft = mxClean_(fm[1]), fs = mxClean_(fm[2]).replace(/[（(][^)）]*[)）]?/g, &#x27;&#x27;).trim();
+        if (last &amp;&amp; !last.fine &amp;&amp; last.t.indexOf(ft) &gt;= 0) { cur.items.pop(); n--; }
+        cur.items.push({t: mxCut_(ft, 30), sm: mxCut_(fs, 30), fine: 1}); n++;
+      } else if (/逾期|期限|截止|週內|日內/.test(s) &amp;&amp; info.length &lt; 6) info.push(mxCut_(mxClean_(s.replace(/^※\s*/, &#x27;&#x27;)), 60));
+      continue;
+    }
+    if (MX_INFO.test(s)) { var v = mxClean_(s); if (v.length &gt; 4 &amp;&amp; info.length &lt; 6) info.push(mxCut_(v, 60)); continue; }
+    if (/電話聯繫|出入口/.test(s) &amp;&amp; /^[（(]/.test(s) &amp;&amp; info.length &lt; 6) { info.push(mxCut_(mxClean_(s.replace(/^[（(]\s*(提醒您?[，,]?\s*)?(請)?/, &#x27;&#x27;).replace(/[)）]$/, &#x27;&#x27;)), 60)); continue; }
     if (/^(交通資訊|附件請於|醫療院所查詢)/.test(s)) continue;
+    s = s.replace(/\s※.*$/, &#x27;&#x27;);                         // 「…影本一份 ※三創數位 (股)公司統編…」: trailing fine print
+    s = s.replace(/^請參[照閱](連結)?附件\s*[（(]?[一二三四五六七八九十\d]{0,2}[)）]?\s*/, &#x27;&#x27;);   // 「請參照連結附件(三)員工服勤服裝規範」
     var h = mxHead_(s);
+    if (h &amp;&amp; /[：:]\s*[（(]/.test(s) &amp;&amp; cur &amp;&amp; L[i + 1] &amp;&amp; mxHead_(L[i + 1].s)) h = &#x27;&#x27;;   // 「生活照電子檔與自我介紹: (請參閱附件02)」 right before the next heading is an item
     if (h) { skip = MX_SKIP_SEC.test(h); if (!skip) { cur = {h: h, items: []}; secs.push(cur); } continue; }
     var bullet0 = MX_BULLET.test(raw) || MX_NUM.test(raw);
     if (skip &amp;&amp; !(MX_ASK.test(s) &amp;&amp; !bullet0)) continue;
@@ -772,6 +784,7 @@ function mxDetail_(body) {
     cur.items.push({t: mxCut_(t, 30), sm: mxCut_(sm, 30)}); n++;
   }
   secs = secs.filter(function (x) { return x.items.length; });
+  secs.forEach(function (x) { x.items.forEach(function (it) { delete it.fine; it.sm = it.sm.replace(/^請參[照閱](連結)?(附件)\s*(\S+)$/, &#x27;看$2$3&#x27;); }); });
   secs.forEach(function (x) { x.h = x.h.replace(/^Email\s*繳交$/i, &#x27;報到前 Email&#x27;).replace(/^(報到)?當天繳交$/, &#x27;報到當天帶&#x27;).replace(/^(報到)?當[日天]填寫資料$/, &#x27;報到當天填寫&#x27;); });
   secs.sort(function (a, b) { return (b.h === &#x27;回覆&#x27;) - (a.h === &#x27;回覆&#x27;); });
   return {info: info, secs: secs};
@@ -5238,11 +5251,21 @@ document.addEventListener(&#x27;click&#x27;,function(e){var a=e.target.closest&a
   var row=a.closest(&#x27;.rd-row&#x27;),b=row&amp;&amp;row.querySelector(&#x27;[data-redit]&#x27;);if(!b)return;e.preventDefault();e.stopPropagation();
   rEdit=b.dataset.redit;render();var ed=page.querySelector(&#x27;[data-rtitle]&#x27;);if(ed)ed.focus()},true);
 
-// 12/2 the old parser dropped 報到當日填寫資料 from the 三創 offer: add it to her existing to-do once (keeps her ticks and edits)
-var DX_FILL={h:&#x27;報到當天填寫&#x27;,items:[{t:&#x27;健保及勞退意願徵詢表&#x27;,sm:&#x27;&#x27;},{t:&#x27;勞工退休金自願提繳申請表&#x27;,sm:&#x27;&#x27;},{t:&#x27;薪資所得受領免稅額申請表&#x27;,sm:&#x27;&#x27;}]};
-function dxFillFix(){var hit=0;(TD||[]).forEach(function(t){if(!t.sub||!/三創/.test(t.t+&#x27; &#x27;+t.sub))return;var o;try{o=JSON.parse(t.sub)}catch(_){return}
-  if(!o.secs||!o.secs.some(function(s){return /報到當天/.test(s.h)})||o.secs.some(function(s){return /填寫/.test(s.h)}))return;
-  o.secs.push(JSON.parse(JSON.stringify(DX_FILL)));t.sub=JSON.stringify(o);hit=1});if(hit){try{deskSave()}catch(_){}}return hit}
+// 12/2 her 三創 to-do was missing items from the offer mail (生活照與自我介紹, 體檢 to do first, 台新 account, 離職/薪資證明 details,
+// staff entrance + phone, two-week deadline). Replace its details once with the full list from the real mail; ticks carry over.
+var DX_SYN={v:&#x27;syn-full-1&#x27;,info:[&#x27;報到：12/7（一）09:30，三創生活園區（市民大道三段 2 號）&#x27;,&#x27;到了走一樓星巴克旁的「三創員工出入口」，打 02 7736-6600：Noah #66925／Chainey #66915&#x27;,&#x27;資料要在報到後兩週內繳齊，不然會影響錄用&#x27;,&#x27;附件（體檢項目、自我介紹、服裝規範）在錄取信的雲端連結&#x27;],
+ secs:[{h:&#x27;回覆&#x27;,items:[{t:&#x27;回覆報到意願&#x27;,sm:&#x27;2 日內，11/29 已回&#x27;}]},
+  {h:&#x27;報到前先辦&#x27;,items:[{t:&#x27;去認可醫院做勞工體檢&#x27;,sm:&#x27;項目看附件 01；報告沒拿到可先帶收據&#x27;},{t:&#x27;跟前公司要離職證明&#x27;,sm:&#x27;要公司用印的正本&#x27;},{t:&#x27;準備台新銀行臺幣活儲帳戶&#x27;,sm:&#x27;沒有的話要先開戶&#x27;},{t:&#x27;整理最後 3 個月薪資單&#x27;,sm:&#x27;紙本、電子或網銀轉帳明細都可以&#x27;}]},
+  {h:&#x27;報到前 Email（寄 Noah＋Chainey 兩個信箱）&#x27;,items:[{t:&#x27;半身照電子檔&#x27;,sm:&#x27;白底，做識別證用&#x27;},{t:&#x27;生活照電子檔與自我介紹&#x27;,sm:&#x27;格式看附件 02&#x27;}]},
+  {h:&#x27;報到當天帶&#x27;,items:[{t:&#x27;身分證正反面影本&#x27;,sm:&#x27;帶正本給他們看&#x27;},{t:&#x27;最高學歷影本&#x27;,sm:&#x27;帶正本給他們看&#x27;},{t:&#x27;離職證明&#x27;,sm:&#x27;前公司用印正本&#x27;},{t:&#x27;薪資證明&#x27;,sm:&#x27;前一份工作最後 3 個月&#x27;},{t:&#x27;台新銀行臺幣活儲帳戶影本&#x27;,sm:&#x27;帶存摺正本&#x27;},{t:&#x27;體檢表正本&#x27;,sm:&#x27;6 個月內；沒拿到先帶收據&#x27;},{t:&#x27;相關證照影本&#x27;,sm:&#x27;帶正本給他們看&#x27;},{t:&#x27;特殊身分證明&#x27;,sm:&#x27;有才需要&#x27;}]},
+  {h:&#x27;報到當天填寫&#x27;,items:[{t:&#x27;健保及勞退意願徵詢表&#x27;,sm:&#x27;&#x27;},{t:&#x27;勞工退休金自願提繳申請表&#x27;,sm:&#x27;&#x27;},{t:&#x27;薪資所得受領免稅額申請表&#x27;,sm:&#x27;&#x27;},{t:&#x27;其他公司表單&#x27;,sm:&#x27;&#x27;}]},
+  {h:&#x27;服裝&#x27;,items:[{t:&#x27;看員工服勤服裝規範&#x27;,sm:&#x27;附件 03&#x27;}]}]};
+function dxSynKey(x){return String(x||&#x27;&#x27;).replace(/[\s（(].*$/,&#x27;&#x27;).replace(/一份|電子檔|影本|正本/g,&#x27;&#x27;).slice(0,4)}
+function dxFillFix(){var hit=0;(TD||[]).forEach(function(t){var o=tSub(t);if(!/三創/.test(t.t+&#x27; &#x27;+JSON.stringify(o)))return;
+  if(!o.secs||o.v===DX_SYN.v||!o.secs.some(function(s){return /報到當天/.test(s.h)}))return;
+  var done={};o.secs.forEach(function(s){s.items.forEach(function(it){if(it.done)done[dxSynKey(it.t)]=1})});
+  var n=JSON.parse(JSON.stringify(DX_SYN));n.secs.forEach(function(s){s.items.forEach(function(it){if(done[dxSynKey(it.t)]||/^回覆/.test(it.t))it.done=1})});
+  if(o.note)n.note=o.note;t.sub=JSON.stringify(n);hit=1});if(hit){try{deskSave()}catch(_){}}return hit}
 var _dxGotF=deskGot;deskGot=function(){var r=_dxGotF.apply(this,arguments);if(dxFillFix())render();return r};
 
 gasInit();
