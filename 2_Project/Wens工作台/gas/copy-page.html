@@ -742,7 +742,7 @@ function mxHead_(s) {
 }
 var MX_INFO = /^(報到|面試|面談|會議|活動|集合)?(時間|日期|地點|地址|聯絡人|聯絡電話)[：:]/;
 var MX_ASK = /請(您)?(務必)?(於|在)?.{0,12}(回覆|回傳|繳交|攜帶|提供|填寫|準備|確認|簽署|寄回)/;
-var MX_SKIP_SEC = /填寫資料|現場填寫|當日填寫/;      // filled in on the day, nothing to prepare
+var MX_SKIP_SEC = /^$/;      // nothing skipped: forms filled in on the day are still things she must do
 var MX_SKIP_LINE = /^(謝謝|感謝|若有任何問題|如有任何問題|竭誠歡迎|恭喜|敬祝|祝|Best|Regards|Cheers|Thanks)/i;
 
 function mxDetail_(body) {
@@ -774,7 +774,7 @@ function mxDetail_(body) {
     cur.items.push({t: mxCut_(t, 30), sm: mxCut_(sm, 30)}); n++;
   }
   secs = secs.filter(function (x) { return x.items.length; });
-  secs.forEach(function (x) { x.h = x.h.replace(/^Email\s*繳交$/i, &#x27;報到前 Email&#x27;).replace(/^(報到)?當天繳交$/, &#x27;報到當天帶&#x27;); });
+  secs.forEach(function (x) { x.h = x.h.replace(/^Email\s*繳交$/i, &#x27;報到前 Email&#x27;).replace(/^(報到)?當天繳交$/, &#x27;報到當天帶&#x27;).replace(/^(報到)?當[日天]填寫資料$/, &#x27;報到當天填寫&#x27;); });
   secs.sort(function (a, b) { return (b.h === &#x27;回覆&#x27;) - (a.h === &#x27;回覆&#x27;); });
   return {info: info, secs: secs};
 }
@@ -5213,6 +5213,13 @@ var _impL3=importState;importState=function(s){_impL3(s);var o=&#x27;辣三&#x27
 document.addEventListener(&#x27;click&#x27;,function(e){var a=e.target.closest&amp;&amp;e.target.closest(&#x27;a.rd-link&#x27;);if(!a||current()!==&#x27;reading&#x27;)return;
   var row=a.closest(&#x27;.rd-row&#x27;),b=row&amp;&amp;row.querySelector(&#x27;[data-redit]&#x27;);if(!b)return;e.preventDefault();e.stopPropagation();
   rEdit=b.dataset.redit;render();var ed=page.querySelector(&#x27;[data-rtitle]&#x27;);if(ed)ed.focus()},true);
+
+// 12/2 the old parser dropped 報到當日填寫資料 from the 三創 offer: add it to her existing to-do once (keeps her ticks and edits)
+var DX_FILL={h:&#x27;報到當天填寫&#x27;,items:[{t:&#x27;健保及勞退意願徵詢表&#x27;,sm:&#x27;&#x27;},{t:&#x27;勞工退休金自願提繳申請表&#x27;,sm:&#x27;&#x27;},{t:&#x27;薪資所得受領免稅額申請表&#x27;,sm:&#x27;&#x27;}]};
+function dxFillFix(){var hit=0;(TD||[]).forEach(function(t){if(!t.sub||!/三創/.test(t.t+&#x27; &#x27;+t.sub))return;var o;try{o=JSON.parse(t.sub)}catch(_){return}
+  if(!o.secs||!o.secs.some(function(s){return /報到當天/.test(s.h)})||o.secs.some(function(s){return /填寫/.test(s.h)}))return;
+  o.secs.push(JSON.parse(JSON.stringify(DX_FILL)));t.sub=JSON.stringify(o);hit=1});if(hit){try{deskSave()}catch(_){}}return hit}
+var _dxGotF=deskGot;deskGot=function(){var r=_dxGotF.apply(this,arguments);if(dxFillFix())render();return r};
 
 gasInit();
 render();

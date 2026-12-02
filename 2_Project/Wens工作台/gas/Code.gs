@@ -690,7 +690,7 @@ function mxHead_(s) {
 }
 var MX_INFO = /^(報到|面試|面談|會議|活動|集合)?(時間|日期|地點|地址|聯絡人|聯絡電話)[：:]/;
 var MX_ASK = /請(您)?(務必)?(於|在)?.{0,12}(回覆|回傳|繳交|攜帶|提供|填寫|準備|確認|簽署|寄回)/;
-var MX_SKIP_SEC = /填寫資料|現場填寫|當日填寫/;      // filled in on the day, nothing to prepare
+var MX_SKIP_SEC = /^$/;      // nothing skipped: forms filled in on the day are still things she must do
 var MX_SKIP_LINE = /^(謝謝|感謝|若有任何問題|如有任何問題|竭誠歡迎|恭喜|敬祝|祝|Best|Regards|Cheers|Thanks)/i;
 
 function mxDetail_(body) {
@@ -722,7 +722,7 @@ function mxDetail_(body) {
     cur.items.push({t: mxCut_(t, 30), sm: mxCut_(sm, 30)}); n++;
   }
   secs = secs.filter(function (x) { return x.items.length; });
-  secs.forEach(function (x) { x.h = x.h.replace(/^Email\s*繳交$/i, '報到前 Email').replace(/^(報到)?當天繳交$/, '報到當天帶'); });
+  secs.forEach(function (x) { x.h = x.h.replace(/^Email\s*繳交$/i, '報到前 Email').replace(/^(報到)?當天繳交$/, '報到當天帶').replace(/^(報到)?當[日天]填寫資料$/, '報到當天填寫'); });
   secs.sort(function (a, b) { return (b.h === '回覆') - (a.h === '回覆'); });
   return {info: info, secs: secs};
 }

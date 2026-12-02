@@ -4262,6 +4262,13 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   var row=a.closest('.rd-row'),b=row&&row.querySelector('[data-redit]');if(!b)return;e.preventDefault();e.stopPropagation();
   rEdit=b.dataset.redit;render();var ed=page.querySelector('[data-rtitle]');if(ed)ed.focus()},true);
 
+// 12/2 the old parser dropped 報到當日填寫資料 from the 三創 offer: add it to her existing to-do once (keeps her ticks and edits)
+var DX_FILL={h:'報到當天填寫',items:[{t:'健保及勞退意願徵詢表',sm:''},{t:'勞工退休金自願提繳申請表',sm:''},{t:'薪資所得受領免稅額申請表',sm:''}]};
+function dxFillFix(){var hit=0;(TD||[]).forEach(function(t){if(!t.sub||!/三創/.test(t.t+' '+t.sub))return;var o;try{o=JSON.parse(t.sub)}catch(_){return}
+  if(!o.secs||!o.secs.some(function(s){return /報到當天/.test(s.h)})||o.secs.some(function(s){return /填寫/.test(s.h)}))return;
+  o.secs.push(JSON.parse(JSON.stringify(DX_FILL)));t.sub=JSON.stringify(o);hit=1});if(hit){try{deskSave()}catch(_){}}return hit}
+var _dxGotF=deskGot;deskGot=function(){var r=_dxGotF.apply(this,arguments);if(dxFillFix())render();return r};
+
 gasInit();
 render();
 })();
