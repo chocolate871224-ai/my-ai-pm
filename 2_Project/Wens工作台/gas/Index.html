@@ -1941,6 +1941,36 @@ button.dx-it:hover,button.dx-t:hover{background:var(--nav-hover)}
 }
 .rv-ico.has>img{cursor:zoom-in}
 
+/* 12/3 併單 */
+.mg-tag{height:22px;padding:0 8px;border-radius:11px;background:color-mix(in srgb,#f2c94c 30%,var(--sheet));color:var(--ink);font-size:12px;font-weight:700;line-height:1;display:inline-flex;align-items:center;flex:none;white-space:nowrap;margin-left:auto}
+.mg-tag+.oc-tag{margin-left:6px}
+.mg-row{display:flex;flex-wrap:wrap;gap:8px;padding-top:8px}
+.mg-info{flex:1 1 100%;font-size:12.5px;color:var(--muted);line-height:1.4}
+.mg-btn{flex:1 1 120px;height:38px;justify-content:center;font-size:13.5px}
+.mg-wrap{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center}
+.mg-scrim{position:absolute;inset:0;background:var(--scrim,rgba(20,20,30,.35))}
+.mg-sh{position:relative;width:min(440px,calc(100vw - 32px));max-height:min(80vh,640px);display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:20px;background:var(--sheet);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.22)}
+.mg-hd{display:flex;align-items:flex-start;gap:8px}
+.mg-hd h3{flex:1;min-width:0;margin:0;font-size:16px;line-height:1.4}
+.mg-x{width:36px;height:36px;flex:none;border:0;border-radius:50%;background:var(--nav-active,#eee);color:var(--ink);font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.mg-list{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}
+.mg-pick{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--sheet);color:var(--ink);font:inherit;cursor:pointer}
+.mg-pick[aria-pressed="true"]{border-color:var(--em2,#8f8ff0);background:color-mix(in srgb,var(--em2,#A7A9F7) 12%,var(--sheet))}
+.mg-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mg-tx b{font-size:15px}
+.mg-tx small{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mg-same{align-self:flex-start;height:20px;padding:0 6px;border-radius:6px;font-size:11px;font-weight:800;line-height:1;display:inline-flex;align-items:center;color:#7A3FC4;background:color-mix(in srgb,#7A3FC4 14%,var(--sheet))}
+.mg-ck{width:22px;height:22px;flex:none;border:1.5px solid var(--line);border-radius:50%;position:relative}
+.mg-pick[aria-pressed="true"] .mg-ck{background:var(--ink);border-color:var(--ink)}
+.mg-pick[aria-pressed="true"] .mg-ck::after{content:"";position:absolute;left:7px;top:3px;width:5px;height:10px;border:solid var(--sheet);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.mg-go{height:46px;justify-content:center;font-size:15px}
+.mg-go:disabled{opacity:.45;cursor:default}
+.mg-note{margin:0;font-size:12.5px;color:var(--muted)}
+@media (max-width:720px){
+  .mg-wrap{align-items:flex-end}
+  .mg-sh{width:auto;position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-height:80vh}
+}
+
 /* ===== 12/3 待閱讀 by topic (rt- prefix) ===== */
 .rt-new{display:flex;gap:8px;margin:4px 0 14px}
 .rt-new input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;padding:0 12px}
@@ -2428,7 +2458,7 @@ function breadPage(){
           (g.length?g.map(function(it){var nx=hm===here&&first&&(!catFilter||it.cat===catFilter);var c=card(it,nx);if(c)first=false;return c}).join(''):'<div class="empty">'+hm+'的冰箱空空的</div>'))+'</div>'});}
     } else {
       if(st.id==='making')body+=omStrip();
-      var seen={};list.forEach(function(it){var k=it.order||'none';if(!seen[k])seen[k]=[];seen[k].push(it)});
+      var seen={};list.forEach(function(it){var k=(it.order&&mgRoot(it.order))||'none';if(!seen[k])seen[k]=[];seen[k].push(it)});
       Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(!o.stage)return;if(items.some(function(x){return x.order===k&&(x.status==='making'||x.status==='shipping')})){delete o.stage;return}if(o.stage===st.id&&!seen[k])seen[k]=[]});
       Object.keys(seen).sort(function(a,b){var ea=seen[a].length?1:0,eb=seen[b].length?1:0;if(ea!==eb)return ea-eb;var da=(ORDERS[a]&&ORDERS[a].date)||'',db=(ORDERS[b]&&ORDERS[b].date)||'';return da<db?-1:da>db?1:0}).forEach(function(k){
         var o=ORDERS[k]||{id:'none',source:'',seller:'',date:null,pickup:'超商'};body+=k==='none'?orderGroup(o,seen[k],st):ocardHTML(o,seen[k],st)});
@@ -3377,7 +3407,7 @@ function oeditHTML(o,list,st){
     '<div class="oce-foot"><button type="button" class="mini" data-osplit="'+id+'"'+(n&&n<list.length?'':' disabled')+'>✂️ 勾選的拆成新訂單</button><button type="button" class="mini oce-del'+(odelArm===id?' danger':'')+'" data-odel="'+id+'">'+(odelArm===id?'確定刪？連同 '+list.length+' 項':'🗑 刪掉這筆')+'</button><button type="button" class="btn sm primary" data-oedone>完成</button></div></div>';
 }
 var op=null,od=null;
-function oMove(k,from,to,cx,cy){var e={clientX:cx,clientY:cy},its=items.filter(function(x){return x.order===k&&x.status===from});if(!its.length)return;
+function oMove(k,from,to,cx,cy){var e={clientX:cx,clientY:cy},its=items.filter(function(x){return x.order&&mgRoot(x.order)===k&&x.status===from});if(!its.length)return;
 
     if(to==='fridge'){putAway(its.map(function(x){return x.id}),here,{x:e.clientX,y:e.clientY});return}
     if(to==='shipping'){snap('到店 '+oname(ORDERS[k]||{}));its.forEach(function(x){moveTo(x,'shipping');place(x,null)});var oo=ORDERS[k];if(oo){oo.arrived=true;oo.arrivedOn=isoD(TODAY)}render();toast('📦 '+its.length+' 項 → 待取貨',true);return}
@@ -3756,9 +3786,9 @@ document.addEventListener('click',function(e){var t;
   if(t=e.target.closest('[data-srcdel]')){e.stopPropagation();var k=t.dataset.srcdel;if(srcDelArm!==k){srcDelArm=k;render();return}
     snap('刪除來源 '+SOURCE[k].label);var nm=SOURCE[k].label;Object.keys(ORDERS).forEach(function(o){if(ORDERS[o].source===k)ORDERS[o].source=''});if(form.source===k)form.source='shop';if(pasteSrc.source===k)pasteSrc.source='shop';
     delete SOURCE[k];srcEdit=null;srcDelArm=null;render();toast('🗑 刪掉來源「'+nm+'」',true);return}
-  if(t=e.target.closest('[data-odel]')){e.stopPropagation();var id=t.dataset.odel,its=items.filter(function(x){return x.order===id&&(x.status==='making'||x.status==='shipping')});
+  if(t=e.target.closest('[data-odel]')){e.stopPropagation();var id=t.dataset.odel,its=items.filter(function(x){return x.order&&mgRoot(x.order)===id&&(x.status==='making'||x.status==='shipping')});
     if(its.length&&odelArm!==id){odelArm=id;render();return}
-    snap('刪掉訂單 '+id);items=items.filter(function(x){return its.indexOf(x)<0});delete ORDERS[id];oedit=null;odelArm=null;oSel={};render();toast('🗑 刪掉這筆訂單'+(its.length?'（連同 '+its.length+' 項）':''),true);return}
+    snap('刪掉訂單 '+id);items=items.filter(function(x){return its.indexOf(x)<0});mgKids(id).forEach(function(c){delete ORDERS[c]});delete ORDERS[id];oedit=null;odelArm=null;oSel={};render();toast('🗑 刪掉這筆訂單'+(its.length?'（連同 '+its.length+' 項）':''),true);return}
 },true);
 document.addEventListener('input',function(e){var t=e.target;if(t.dataset&&t.dataset.f2==='fee'){form.fee=t.value;var s=document.getElementById('fsum');if(s)s.innerHTML=fsum()}});
 document.addEventListener('change',function(e){var t=e.target;
@@ -4338,6 +4368,64 @@ function nlShow(en){nlClose();nlBox=document.createElement('div');nlBox.classNam
 var nlRvI=-1,_nlRs=reviewSheet;reviewSheet=function(i){nlRvI=i;return _nlRs.apply(this,arguments)};
 document.addEventListener('click',function(ev){var im=ev.target.closest&&ev.target.closest('.rv-ico.has>img');if(!im)return;
   var en=eaten[nlRvI];if(!en||!en.photo)return;ev.preventDefault();ev.stopPropagation();nlShow(en)},true);
+
+/* ---------- 12/3 併單 (approved 12/3, mockup V8DhR1yJvxxHnLJ2Kw8C9N) ----------
+   Two orders that come together (same shop ordered twice, shipped in one box) show as one card.
+   Nothing is moved: the joined order keeps its own items, 訂單編號, 交貨便單號, 原信 — it only gets a mark in its 平台 cell,
+   「併:<main id>|<its 運費>|<its old 平台>」, so the sheet needs no new column. Cards group items under the main order,
+   到店了／放進冷凍庫／整筆刪除 act on the whole card, 運費 counts once (the joined order's 運費 is parked in the mark),
+   and 拆回兩筆 clears the mark and puts 運費／平台 back. */
+function mgOf(o){var p=o&&o.platform;return typeof p==='string'&&p.indexOf('併:')===0?p.slice(2).split('|')[0]:''}
+function mgRoot(id){var o=ORDERS[id],d=mgOf(o);return d&&ORDERS[d]?d:id}
+function mgKids(id){return Object.keys(ORDERS).filter(function(k){return k!==id&&mgOf(ORDERS[k])===id})}
+function mgPlain(o){if(!mgOf(o))return o;var c={};for(var k in o)c[k]=o[k];c.platform=o.platform.split('|').slice(2).join('|');return c}
+function mgUnmark(o){var p=o.platform.split('|');o.fee=Number(p[1])||0;o.platform=p.slice(2).join('|')}
+var _mgWho=whoTxt;whoTxt=function(o){return _mgWho(mgPlain(o))};
+var _mgWhoH=whoHTML;whoHTML=function(o){return _mgWhoH(mgPlain(o))};
+// 到店了 on the card marks the joined orders as arrived too
+var _mgMove=oMove;oMove=function(k,from,to,cx,cy){var r=_mgMove.apply(this,arguments);
+  if(to==='shipping'){var a=ORDERS[k];mgKids(k).forEach(function(c){var o=ORDERS[c];if(o&&a&&a.arrived){o.arrived=true;o.arrivedOn=a.arrivedOn}})}return r};
+
+function mgLive(k,stage){return items.filter(function(x){return x.order&&mgRoot(x.order)===k&&(stage?x.status===stage:(x.status==='making'||x.status==='shipping'))})}
+function mgName(o){return o.seller||orderLabel(o)||'未命名訂單'}
+var _mgCard=ocardHTML;ocardHTML=function(o,list,st){var h=_mgCard(o,list,st);if(!o||o.id==='none'||oedit===o.id)return h;
+  var kids=mgKids(o.id);
+  if(kids.length)h=h.replace('<span class="oc-tag','<span class="mg-tag">併 '+(kids.length+1)+' 筆</span><span class="oc-tag');
+  if(!oexp[o.id])return h;
+  var nums=[o].concat(kids.map(function(k){return ORDERS[k]})).map(function(x){return x.ono||x.track||''}).filter(Boolean);
+  var row='<div class="mg-row">'+(kids.length?'<div class="mg-info">'+(nums.length?'訂單編號 '+nums.map(esc).join('、')+' · ':'')+'運費只算一次</div>':'')+
+    '<button type="button" class="mini mg-btn" data-mgopen="'+o.id+'|'+st.id+'"><span class="e" aria-hidden="true">🔗</span> 併單</button>'+
+    (kids.length?'<button type="button" class="mini mg-btn" data-mgsplit="'+o.id+'"><span class="e" aria-hidden="true">✂️</span> 拆回 '+(kids.length+1)+' 筆</button>':'')+'</div>';
+  return h.slice(0,-6)+row+'</div>'};
+
+/* picker: bottom sheet on the phone, centred panel on a computer */
+var mgSel=null,mgBox=null;
+function mgClose(){if(mgBox){mgBox.remove();mgBox=null}mgSel=null}
+function mgPick(k,stage){mgClose();var me=ORDERS[k];if(!me)return;var mb=orderBrand(me);
+  var cand=Object.keys(ORDERS).filter(function(c){return c!==k&&!mgOf(ORDERS[c])&&mgLive(c,stage).length})
+    .sort(function(a,b){return (orderBrand(ORDERS[b])===mb)-(orderBrand(ORDERS[a])===mb)});
+  mgBox=document.createElement('div');mgBox.className='mg-wrap';
+  var rows=cand.map(function(c){var o=ORDERS[c],its=mgLive(c,stage),same=orderBrand(o)===mb;
+    return '<button type="button" class="mg-pick" data-mgpick="'+c+'" aria-pressed="false"><span class="mg-tx">'+(same?'<span class="mg-same">同一家</span>':'')+
+      '<b>'+esc(mgName(o))+'</b><small>'+esc(its.slice(0,3).map(function(x){return x.name+' ×'+fmt(x.qty)}).join('、')+(its.length>3?'…':''))+(o.date?' · '+md(parseD(o.date))+' 出貨':'')+'</small></span><span class="mg-ck" aria-hidden="true"></span></button>'}).join('');
+  mgBox.innerHTML='<div class="mg-scrim" data-mgclose></div><div class="mg-sh" role="dialog" aria-modal="true" aria-label="併單"><div class="mg-hd"><h3>要把哪一筆併進「'+esc(mgName(me))+'」？</h3><button type="button" class="mg-x" data-mgclose aria-label="關閉">✕</button></div>'+
+    (rows?'<div class="mg-list">'+rows+'</div><button type="button" class="btn primary mg-go" data-mggo="'+k+'" disabled>併成一筆</button><p class="mg-note">只列同一欄（'+(stage==='making'?'製作中':'待取貨')+'）的訂單。</p>'
+      :'<p class="mg-note">同一欄沒有別的訂單可以併。</p>')+'</div>';
+  document.body.appendChild(mgBox);var f=mgBox.querySelector('.mg-pick')||mgBox.querySelector('.mg-x');if(f)f.focus()}
+function mgDo(dst,src){var a=ORDERS[dst],b=ORDERS[src];if(!a||!b||dst===src)return;snap('併單 '+mgName(a));
+  var mark=function(o){o.platform='併:'+dst+'|'+(Number(o.fee)||0)+'|'+(o.platform||'');o.fee=0};
+  mgKids(src).forEach(function(c){var o=ORDERS[c];mgUnmark(o);mark(o)});mark(b);
+  oexp[dst]=1;mgClose();render();scheduleSave();toast('🔗 併成一筆：'+mgName(a),true)}
+function mgSplit(dst){var kids=mgKids(dst);if(!kids.length)return;snap('拆回 '+mgName(ORDERS[dst]));
+  kids.forEach(function(c){mgUnmark(ORDERS[c])});render();scheduleSave();toast('✂️ 拆回 '+(kids.length+1)+' 筆',true)}
+addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-mgopen],[data-mgsplit],[data-mgpick],[data-mggo],[data-mgclose]');if(!t)return;
+  e.preventDefault();e.stopPropagation();var d=t.dataset;
+  if(d.mgopen){var p=d.mgopen.split('|');mgPick(p[0],p[1]);return}
+  if(d.mgsplit){mgSplit(d.mgsplit);return}
+  if(d.mgpick){mgSel=d.mgpick;[].forEach.call(mgBox.querySelectorAll('[data-mgpick]'),function(b){b.setAttribute('aria-pressed',String(b===t))});mgBox.querySelector('[data-mggo]').disabled=false;return}
+  if(d.mggo){if(mgSel)mgDo(d.mggo,mgSel);return}
+  if(d.mgclose!==undefined)mgClose()},true);
+document.addEventListener('keydown',function(e){if(mgBox&&e.key==='Escape'){e.preventDefault();mgClose()}});
 
 /* ===== 12/2 (approved): 待辦細節、待閱讀自動標題、工作日誌只記工作、寄出信件的追蹤 ===== */
 /* ---------- saving: tell the backend which to-dos this page has seen, so a to-do added by the 30-minute mail check survives ---------- */
