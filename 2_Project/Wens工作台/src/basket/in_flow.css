@@ -1,0 +1,34 @@
+/* 12/4 進貨流程 (in-) */
+.in-sc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.in-sc button{position:relative;min-height:76px;padding:10px 10px 10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--sheet);color:var(--ink);font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;overflow:hidden}
+.in-sc button::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--sc)}
+.in-sc button .e{font-size:18px;line-height:22px;height:22px}
+.in-sc button b{font-size:14px;line-height:18px}
+.in-sc button small{font-size:11.5px;line-height:15px;color:var(--muted)}
+.in-sc button[aria-pressed="true"]{border-color:var(--em2-line);box-shadow:inset 0 0 0 1px var(--em2-line);background:var(--surface)}
+.in-pl{display:flex;flex-wrap:wrap;gap:6px}
+.in-pl button{height:34px;padding:0 12px 0 7px;border-radius:9px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;font-size:13px;font-weight:600;line-height:1;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.in-pl button[aria-pressed="true"]{border-color:var(--em2-line);box-shadow:inset 0 0 0 1px var(--em2-line);background:var(--surface)}
+.in-pl.sm button{height:28px;font-size:12px;padding:0 9px 0 5px}
+.in-pl.sm .pl-ico{width:16px;height:16px}
+.in-form .flabel.in-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:16px}
+.in-form .flabel.in-h small{font-size:11.5px;color:var(--muted)}
+.in-form .seg2.in-ship button,.in-form .seg2.in-via button{height:36px}
+.in-fee{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:8px}
+.in-fee label{display:flex;flex-direction:column;gap:6px;min-width:0}
+.in-div{height:40px;display:flex;align-items:center;color:var(--muted);font-size:16px}
+.in-my{margin:0;font-size:13px;line-height:18px;color:var(--muted);font-variant-numeric:tabular-nums}
+.in-tabs{display:flex;gap:2px;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:3px}
+.in-tabs button{flex:1;height:34px;border:0;border-radius:8px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600;line-height:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.in-tabs button[aria-selected="true"]{background:var(--em2);color:var(--em2-ink)}
+.in-tabs .n{font-variant-numeric:tabular-nums;font-weight:500}
+.in-nm{display:flex;align-items:center;gap:6px;min-width:0}
+.in-nm b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.in-pen{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:12px;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.in-ren{display:flex;gap:6px;min-width:0}
+.in-ren input{flex:1;min-width:0;height:32px!important;font-size:14px!important}
+.in-acts{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.in-acts .mini{margin-left:0}
+.in-mv.danger{color:#c0392b;border-color:#c0392b}
+.brr{align-items:flex-start}
+.brr .br-av svg{width:100%;height:100%}

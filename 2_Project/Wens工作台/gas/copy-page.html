@@ -30,7 +30,7 @@ textarea{width:100%;height:180px;border:1px solid var(--line);border-radius:10px
 <main>
   <header><h1>🥯 貝果資料庫安裝</h1><p class="lede">把工作台接上你的 Google 試算表。裝一次就好，之後打開網址就能用，所有改動都存進試算表。</p></header>
   <section class="card" style="border-color:var(--em)">
-    <h2 style="font-size:17px;line-height:24px;margin:0 0 12px">📦 12/4 更新：心得多了加熱方式、可以放 6 張照片，兩個信箱的訂單信都會讀（2 步，要用電腦）</h2>
+    <h2 style="font-size:17px;line-height:24px;margin:0 0 12px">📦 12/4 更新：心得多了加熱方式、可以放 6 張照片；店家和網友分成兩份名單；兩個信箱的訂單信都會讀（2 步，要用電腦）</h2>
     <ol class="steps">
       <li><div><b>用 iamsyuanyu.chen 打開 <a href="https://script.google.com/home/projects/1Aa4KQGoqLPyQm8NDsovoOyNBB15WpHl00LNiV_fLnojhOe9pwgVSsD0j/edit">Apps Script 編輯器</a>，按下面的「複製 Code.gs」，到「程式碼.gs」全選刪掉、貼上，按 <span class="kbd">💾 儲存</span></b><small>這次不用執行 setupDesk、也不用重新授權；chocolate 那個每 30 分鐘看訂單信的設定會自動用新程式</small></div></li>
       <li><div><b>右上 <span class="kbd">部署</span> › <span class="kbd">管理部署作業</span> › ✏️ 編輯 › 版本選 <span class="kbd">新版本</span> › <span class="kbd">部署</span></b><small>其他設定不用動，網址不會變。之後寄到 iamsyuanyu.chen 的賣貨便／官網訂單信，也會跟 chocolate 信箱的一起出現在貝果頁</small></div></li>
@@ -48,7 +48,7 @@ var COLS = {
   eaten:   [[&#x27;d&#x27;,&#x27;日期&#x27;],[&#x27;n&#x27;,&#x27;品名&#x27;],[&#x27;b&#x27;,&#x27;店家&#x27;],[&#x27;per&#x27;,&#x27;吃了多少&#x27;],[&#x27;id&#x27;,&#x27;品項id&#x27;],[&#x27;r&#x27;,&#x27;星等&#x27;],[&#x27;note&#x27;,&#x27;心得&#x27;],[&#x27;gift&#x27;,&#x27;送出&#x27;],[&#x27;rebuy&#x27;,&#x27;回購&#x27;],[&#x27;cat&#x27;,&#x27;分類&#x27;],[&#x27;photo&#x27;,&#x27;照片&#x27;],[&#x27;heat&#x27;,&#x27;加熱方式&#x27;],[&#x27;photo2&#x27;,&#x27;照片2&#x27;],[&#x27;photo3&#x27;,&#x27;照片3&#x27;],[&#x27;photo4&#x27;,&#x27;照片4&#x27;],[&#x27;photo5&#x27;,&#x27;照片5&#x27;],[&#x27;photo6&#x27;,&#x27;照片6&#x27;]],
   cats:    [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;label&#x27;,&#x27;名稱&#x27;],[&#x27;emoji&#x27;,&#x27;emoji&#x27;],[&#x27;color&#x27;,&#x27;顏色&#x27;],[&#x27;per&#x27;,&#x27;一天的量&#x27;],[&#x27;unit&#x27;,&#x27;單位&#x27;]],
   sources: [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;label&#x27;,&#x27;名稱&#x27;],[&#x27;emoji&#x27;,&#x27;emoji&#x27;]],
-  brands:  [[&#x27;name&#x27;,&#x27;品牌&#x27;],[&#x27;ig&#x27;,&#x27;IG 帳號&#x27;],[&#x27;url&#x27;,&#x27;網站&#x27;],[&#x27;logo&#x27;,&#x27;logo&#x27;]]
+  brands:  [[&#x27;name&#x27;,&#x27;品牌&#x27;],[&#x27;ig&#x27;,&#x27;IG 帳號&#x27;],[&#x27;url&#x27;,&#x27;網站&#x27;],[&#x27;logo&#x27;,&#x27;logo&#x27;],[&#x27;kind&#x27;,&#x27;類別&#x27;],[&#x27;plat&#x27;,&#x27;平台&#x27;]]
 };
 var NUM = {qty: 1, price: 1, per: 1, r: 1, fee: 1};
 var BOOL = {guess: 1, arrived: 1, gift: 1};
@@ -99,12 +99,12 @@ function getState() {
   s.sources.forEach(function (x) { sources[x.id] = {label: x.label, emoji: x.emoji}; });
   s.sources = sources;
   var brands = {};
-  s.brands.forEach(function (x) { if (x.name) brands[x.name] = {ig: x.ig, url: x.url, logo: x.logo}; });
+  s.brands.forEach(function (x) { if (x.name) brands[x.name] = {ig: x.ig, url: x.url, logo: x.logo, kind: x.kind || &#x27;&#x27;, plat: x.plat || &#x27;&#x27;}; });
   s.brands = brands;
   var fix = function (b) { return /^yolon$/i.test(b || &#x27;&#x27;) ? &#x27;Yolan&#x27; : b; };
   s.items.forEach(function (it) { it.brand = fix(it.brand); });
   s.eaten.forEach(function (e) { e.b = fix(e.b); });
-  s.cols = &#x27;v17&#x27;; // 12/4: 心得 has 加熱方式 + up to 6 photos; the page only offers them when it sees this
+  s.cols = &#x27;v18&#x27;; // 12/4: 心得 has 加熱方式 + up to 6 photos; 品牌 has 類別 (店家／網友) + 平台
   return s;
 }
 
@@ -143,7 +143,7 @@ function saveState(state) {
     writeTable_(&#x27;cats&#x27;, state.cats || []);
     writeTable_(&#x27;sources&#x27;, sources);
     var brands = Object.keys(state.brands || {}).filter(function (k) { return k; })
-      .map(function (k) { var b = state.brands[k] || {}; return {name: k, ig: b.ig || &#x27;&#x27;, url: b.url || &#x27;&#x27;, logo: b.logo || &#x27;&#x27;}; });
+      .map(function (k) { var b = state.brands[k] || {}; return {name: k, ig: b.ig || &#x27;&#x27;, url: b.url || &#x27;&#x27;, logo: b.logo || &#x27;&#x27;, kind: b.kind || &#x27;&#x27;, plat: b.plat || &#x27;&#x27;}; });
     if (brands.length) writeTable_(&#x27;brands&#x27;, brands);
     return {ok: true, at: new Date().toISOString()};
   } finally {
@@ -227,7 +227,7 @@ function allowStatus_() {
 }
 
 /* checking every tab and header costs a few seconds, so it runs at most once every 6 hours per schema version */
-var SCHEMA_V = &#x27;v17&#x27;;
+var SCHEMA_V = &#x27;v18&#x27;;
 function ensureSheets_(force) {
   var cache = CacheService.getScriptCache();
   if (!force &amp;&amp; cache.get(&#x27;sheetsOk&#x27;) === SCHEMA_V) return;
@@ -3006,6 +3006,41 @@ button.dx-it:hover,button.dx-t:hover{background:var(--nav-hover)}
 .oe-del{flex:none;width:36px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted);font-size:13px;padding:0;cursor:pointer}
 .oe-del.on{background:#c0392b;border-color:#c0392b;color:#fff;font-weight:700;font-size:12px}
 
+/* 12/4 進貨流程 (in-) */
+.in-sc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.in-sc button{position:relative;min-height:76px;padding:10px 10px 10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--sheet);color:var(--ink);font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;overflow:hidden}
+.in-sc button::before{content:&quot;&quot;;position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--sc)}
+.in-sc button .e{font-size:18px;line-height:22px;height:22px}
+.in-sc button b{font-size:14px;line-height:18px}
+.in-sc button small{font-size:11.5px;line-height:15px;color:var(--muted)}
+.in-sc button[aria-pressed=&quot;true&quot;]{border-color:var(--em2-line);box-shadow:inset 0 0 0 1px var(--em2-line);background:var(--surface)}
+.in-pl{display:flex;flex-wrap:wrap;gap:6px}
+.in-pl button{height:34px;padding:0 12px 0 7px;border-radius:9px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;font-size:13px;font-weight:600;line-height:1;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.in-pl button[aria-pressed=&quot;true&quot;]{border-color:var(--em2-line);box-shadow:inset 0 0 0 1px var(--em2-line);background:var(--surface)}
+.in-pl.sm button{height:28px;font-size:12px;padding:0 9px 0 5px}
+.in-pl.sm .pl-ico{width:16px;height:16px}
+.in-form .flabel.in-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:16px}
+.in-form .flabel.in-h small{font-size:11.5px;color:var(--muted)}
+.in-form .seg2.in-ship button,.in-form .seg2.in-via button{height:36px}
+.in-fee{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:8px}
+.in-fee label{display:flex;flex-direction:column;gap:6px;min-width:0}
+.in-div{height:40px;display:flex;align-items:center;color:var(--muted);font-size:16px}
+.in-my{margin:0;font-size:13px;line-height:18px;color:var(--muted);font-variant-numeric:tabular-nums}
+.in-tabs{display:flex;gap:2px;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:3px}
+.in-tabs button{flex:1;height:34px;border:0;border-radius:8px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600;line-height:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.in-tabs button[aria-selected=&quot;true&quot;]{background:var(--em2);color:var(--em2-ink)}
+.in-tabs .n{font-variant-numeric:tabular-nums;font-weight:500}
+.in-nm{display:flex;align-items:center;gap:6px;min-width:0}
+.in-nm b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.in-pen{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:12px;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.in-ren{display:flex;gap:6px;min-width:0}
+.in-ren input{flex:1;min-width:0;height:32px!important;font-size:14px!important}
+.in-acts{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.in-acts .mini{margin-left:0}
+.in-mv.danger{color:#c0392b;border-color:#c0392b}
+.brr{align-items:flex-start}
+.brr .br-av svg{width:100%;height:100%}
+
 /* ===== 12/3 待閱讀 by topic (rt- prefix) ===== */
 .rt-new{display:flex;gap:8px;margin:4px 0 14px}
 .rt-new input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;padding:0 12px}
@@ -5624,6 +5659,230 @@ function famiFill(){if(isoD(TODAY)&gt;&#x27;2026-12-20&#x27;)return 0;var n=0;
     o.track=&#x27;16356186259&#x27;;if(!o.store)o.store=&#x27;全家&#x27;;if(!o.sentOn&amp;&amp;o.date&amp;&amp;o.date&lt;=isoD(TODAY))o.sentOn=o.date;n++});
   return n}
 var _famiImp=importState;importState=function(s){var r=_famiImp.apply(this,arguments);if(famiFill()){try{scheduleSave()}catch(_){}}return r};
+
+/* ===== 12/4 進貨流程 (in-): four scenarios, shop / netizen lists, shipping per scenario, 合購 fee split =====
+   Approved mockup https://claude.ai/artifact/NswhbC9gC1pRDz52zCSMV8 (v7). The three board columns stay as they are.
+   - 情境: shop 自己跟店家 / group 團主開團 / coop 合購 (new, berry pink 🧺) / resale 收購
+   - 對方是誰: shop + group pick a 店家 (group also picks IG/Threads/LINE); coop + resale pick a 網友 + platform
+   - 品項: shop + group take the shop automatically; coop + resale pick a 店家 per item
+   - 怎麼寄: shop 賣貨便 / 官網 (7-11 / 全家 / 宅配); group 賣貨便; coop + resale 面交 / 賣貨便
+   - 運費: coop = total ÷ people (my share is saved)
+   - 店家 and 網友 are two lists (BRANDS[n].kind; defaults Yolan riaat Lexi + sellers of 收購/合購 orders)
+   - the 品牌 panel becomes 店家與網友: tabs, rename everywhere (orders, items, notes), move between lists, netizen platform */
+SOURCE.coop = SOURCE.coop || {label: &#x27;網友合購&#x27;, emoji: &#x27;🧺&#x27;};
+SRCS.coop = &#x27;合購&#x27;; SRC_COL.coop = &#x27;#c0567a&#x27;; BUILTIN_SRC.coop = 1;
+var IN_SC = [[&#x27;shop&#x27;, &#x27;🏬&#x27;, &#x27;自己跟店家買&#x27;, &#x27;我直接下單給店家&#x27;], [&#x27;group&#x27;, &#x27;📣&#x27;, &#x27;網友團主開團&#x27;, &#x27;我跟團，一團一家店&#x27;],
+  [&#x27;coop&#x27;, &#x27;🧺&#x27;, &#x27;跟網友合購&#x27;, &#x27;一起下單、平分運費&#x27;], [&#x27;resale&#x27;, &#x27;👥&#x27;, &#x27;跟網友收購&#x27;, &#x27;別人下好單，我買過來&#x27;]];
+var IN_NET0 = [&#x27;Yolan&#x27;, &#x27;riaat&#x27;, &#x27;Lexi&#x27;], IN_PL = [&#x27;IG&#x27;, &#x27;Threads&#x27;, &#x27;LINE&#x27;];
+function inNetMap() {
+  var m = {};
+  IN_NET0.forEach(function (n) { m[n] = 1 });
+  Object.keys(ORDERS).forEach(function (k) { var o = ORDERS[k]; if ((o.source === &#x27;resale&#x27; || o.source === &#x27;coop&#x27;) &amp;&amp; o.seller) m[o.seller] = 1 });
+  Object.keys(BRANDS).forEach(function (b) { var x = BRANDS[b] || {}; if (x.kind === &#x27;網友&#x27;) m[b] = 1; else if (x.kind === &#x27;店家&#x27;) delete m[b] });
+  return m;
+}
+function inIsNet(n) { return !!inNetMap()[n] }
+function inNets() { var m = inNetMap(); return Object.keys(m).filter(function (b) { return !(BRANDS[b] &amp;&amp; BRANDS[b].kind === &#x27;店家&#x27;) }) }
+function inShops() { var m = inNetMap(); return allBrands().filter(function (b) { return !m[b] }) }
+function inNetSc(k) { return k === &#x27;coop&#x27; || k === &#x27;resale&#x27; }
+function inShipOpts(k) { return k === &#x27;shop&#x27; ? [[&#x27;myship&#x27;, &#x27;🏪&#x27;, &#x27;賣貨便&#x27;], [&#x27;web&#x27;, &#x27;🌐&#x27;, &#x27;官網出貨&#x27;]] : k === &#x27;group&#x27; ? [[&#x27;myship&#x27;, &#x27;🏪&#x27;, &#x27;賣貨便&#x27;]] : [[&#x27;meet&#x27;, &#x27;🤝&#x27;, &#x27;面交&#x27;], [&#x27;myship&#x27;, &#x27;🏪&#x27;, &#x27;賣貨便&#x27;]] }
+var IN_VIA = [[&#x27;7-11&#x27;, &#x27;🏪&#x27;], [&#x27;全家&#x27;, &#x27;🏪&#x27;], [&#x27;宅配&#x27;, &#x27;🏠&#x27;]];
+function inFix(f) {
+  if (!IN_SC.some(function (s) { return s[0] === f.source })) f.source = &#x27;shop&#x27;;
+  var op = inShipOpts(f.source).map(function (x) { return x[0] });
+  if (op.indexOf(f.ship) &lt; 0) f.ship = op[0];
+  if (f.ship === &#x27;web&#x27; &amp;&amp; !f.via) f.via = &#x27;7-11&#x27;;
+  f.pickup = f.ship === &#x27;meet&#x27; ? &#x27;面交&#x27; : f.ship === &#x27;web&#x27; ? (f.via === &#x27;宅配&#x27; ? &#x27;宅配&#x27; : &#x27;超商&#x27;) : (f.source === &#x27;shop&#x27; ? &#x27;超商&#x27; : &#x27;寄貨便&#x27;);
+  if (f.source === &#x27;shop&#x27;) f.platform = &#x27;&#x27;;
+  else if (IN_PL.indexOf(f.platform) &lt; 0) f.platform = &#x27;&#x27;;
+}
+function inSplit(f) { var t = +f.feeTotal || 0, n = Math.max(1, Math.round(+f.feeN || 0)); return t &amp;&amp; (+f.feeN || 0) &gt;= 1 ? Math.round(t / n) : 0 }
+function inPlatBtns(cur) {
+  return &#x27;&lt;div class=&quot;in-pl&quot; role=&quot;group&quot; aria-label=&quot;平台&quot;&gt;&#x27; + IN_PL.map(function (k) {
+    return &#x27;&lt;button type=&quot;button&quot; data-inplat=&quot;&#x27; + k + &#x27;&quot; aria-pressed=&quot;&#x27; + (cur === k) + &#x27;&quot;&gt;&#x27; + platIco(k) + PLAT[k].label + &#x27;&lt;/button&gt;&#x27; }).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
+}
+function inPick(kind, attrs, val, ph) {
+  return &#x27;&lt;input &#x27; + attrs + &#x27; list=&quot;brandList&quot; data-inkind=&quot;&#x27; + kind + &#x27;&quot; autocomplete=&quot;off&quot; value=&quot;&#x27; + esc(val || &#x27;&#x27;) + &#x27;&quot; placeholder=&quot;&#x27; + ph + &#x27;&quot;&gt;&#x27;;
+}
+formHTML = function () {
+  inFix(form);
+  var sc = form.source, net = inNetSc(sc), meet = form.pickup === &#x27;面交&#x27;;
+  if (meet &amp;&amp; form.status === &#x27;making&#x27;) form.status = &#x27;shipping&#x27;;
+  var h = &#x27;&lt;form class=&quot;panel in-form&quot; id=&quot;inForm&quot; novalidate&gt;&lt;div class=&quot;drawer-h&quot;&gt;&lt;h2&gt;&lt;span class=&quot;e&quot; aria-hidden=&quot;true&quot;&gt;&#x27; + catIco(CATS[0]) + &#x27;&lt;/span&gt; 進貨單 · 專業版&lt;/h2&gt;&lt;button type=&quot;button&quot; class=&quot;icon-x&quot; data-act=&quot;form&quot; aria-label=&quot;關閉&quot;&gt;✕&lt;/button&gt;&lt;/div&gt;&#x27;;
+  // 1. 選情境
+  h += &#x27;&lt;span class=&quot;flabel&quot;&gt;這單是誰開的&lt;/span&gt;&lt;div class=&quot;in-sc&quot; role=&quot;group&quot; aria-label=&quot;情境&quot;&gt;&#x27; + IN_SC.map(function (s) {
+    return &#x27;&lt;button type=&quot;button&quot; data-srcf=&quot;&#x27; + s[0] + &#x27;&quot; aria-pressed=&quot;&#x27; + (sc === s[0]) + &#x27;&quot; style=&quot;--sc:&#x27; + srcColor(s[0]) + &#x27;&quot;&gt;&lt;span class=&quot;e&quot; aria-hidden=&quot;true&quot;&gt;&#x27; + s[1] + &#x27;&lt;/span&gt;&lt;b&gt;&#x27; + s[2] + &#x27;&lt;/b&gt;&lt;small&gt;&#x27; + s[3] + &#x27;&lt;/small&gt;&lt;/button&gt;&#x27; }).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
+  // 2. 對方是誰
+  if (!net) {
+    h += &#x27;&lt;label&gt;&lt;span class=&quot;flabel&quot;&gt;店家&lt;/span&gt;&#x27; + inPick(&#x27;shop&#x27;, &#x27;data-f2=&quot;seller&quot;&#x27;, form.seller, &#x27;哪一家店，打字可以新增&#x27;) + &#x27;&lt;/label&gt;&#x27;;
+    if (sc === &#x27;group&#x27;) h += &#x27;&lt;div&gt;&lt;span class=&quot;flabel&quot;&gt;在哪裡開團&lt;/span&gt;&#x27; + inPlatBtns(form.platform) + &#x27;&lt;/div&gt;&#x27;;
+  } else {
+    h += &#x27;&lt;label&gt;&lt;span class=&quot;flabel&quot;&gt;&#x27; + (sc === &#x27;coop&#x27; ? &#x27;跟誰合購&#x27; : &#x27;跟誰收購&#x27;) + &#x27;&lt;/span&gt;&#x27; + inPick(&#x27;net&#x27;, &#x27;data-f2=&quot;seller&quot;&#x27;, form.seller, &#x27;網友名字，打字可以新增&#x27;) + &#x27;&lt;/label&gt;&#x27;;
+    h += &#x27;&lt;div&gt;&lt;span class=&quot;flabel&quot;&gt;在哪個平台&lt;/span&gt;&#x27; + inPlatBtns(form.platform) + &#x27;&lt;/div&gt;&#x27;;
+  }
+  // 3. 品項
+  h += &#x27;&lt;span class=&quot;flabel in-h&quot;&gt;品項&#x27; + (net ? &#x27;&lt;small&gt;每項選店家，可以好幾家&lt;/small&gt;&#x27; : (form.seller ? &#x27;&lt;small&gt;店家都是「&#x27; + esc(form.seller) + &#x27;」&lt;/small&gt;&#x27; : &#x27;&#x27;)) + &#x27;&lt;/span&gt;&#x27;;
+  h += &#x27;&lt;div class=&quot;fpaste&quot;&gt;&lt;span class=&quot;flabel&quot;&gt;貼上清單，自動拆品項&lt;/span&gt;&lt;textarea data-f2=&quot;pasteTxt&quot; rows=&quot;4&quot; aria-label=&quot;貼上清單&quot; placeholder=&quot;把 LINE／IG 的文字直接貼進來，例如：\n3️⃣瓜瓜\n桂花貝體/藍莓乳酪$135\n黑莓球夾心貝果（檸檬乳酪）$80 x2&quot;&gt;&#x27; + esc(form.pasteTxt || &#x27;&#x27;) + &#x27;&lt;/textarea&gt;&lt;button type=&quot;button&quot; class=&quot;btn fsplit&quot; data-act=&quot;fsplit&quot;&gt;&lt;span class=&quot;e&quot; aria-hidden=&quot;true&quot;&gt;✂️&lt;/span&gt; 拆解，填進下面&lt;/button&gt;&#x27; + (form.splitMsg ? &#x27;&lt;p class=&quot;fsplit-msg&quot; role=&quot;status&quot;&gt;&#x27; + form.splitMsg + &#x27;&lt;/p&gt;&#x27; : &#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
+  form.rows.forEach(function (r, i) {
+    h += &#x27;&lt;div class=&quot;frow&quot;&gt;&#x27; + (net ? inPick(&#x27;shop&#x27;, &#x27;class=&quot;full&quot; data-r=&quot;&#x27; + i + &#x27;&quot; data-rk=&quot;brand&quot; aria-label=&quot;店家&quot;&#x27;, r.brand, &#x27;這項是哪一家店&#x27;) : &#x27;&#x27;) +
+      &#x27;&lt;input class=&quot;full&quot; data-r=&quot;&#x27; + i + &#x27;&quot; data-rk=&quot;name&quot; placeholder=&quot;品名，例如：伯爵藍莓乳酪&quot; value=&quot;&#x27; + esc(r.name) + &#x27;&quot; aria-label=&quot;品名&quot;&gt;&#x27; +
+      &#x27;&lt;label&gt;&lt;span class=&quot;flabel&quot;&gt;數量&lt;/span&gt;&lt;span class=&quot;uwrap&quot;&gt;&lt;input type=&quot;number&quot; step=&quot;0.5&quot; min=&quot;0.5&quot; data-r=&quot;&#x27; + i + &#x27;&quot; data-rk=&quot;qty&quot; value=&quot;&#x27; + r.qty + &#x27;&quot; placeholder=&quot;&#x27; + (r.cat === &#x27;slice&#x27; ? &#x27;幾&#x27; + (r.unit || &#x27;顆&#x27;) : &#x27;幾顆，半顆填 0.5&#x27;) + &#x27;&quot;&gt;&#x27; + (r.cat === &#x27;slice&#x27; ? &#x27;&lt;button type=&quot;button&quot; class=&quot;u ub&quot; data-runit=&quot;&#x27; + i + &#x27;&quot; title=&quot;換單位&quot;&gt;&#x27; + (r.unit || &#x27;顆&#x27;) + &#x27; ⇄&lt;/button&gt;&#x27; : &#x27;&lt;span class=&quot;u&quot;&gt;&#x27; + cat(r.cat).unit + &#x27;&lt;/span&gt;&#x27;) + &#x27;&lt;/span&gt;&lt;/label&gt;&#x27; +
+      &#x27;&lt;label&gt;&lt;span class=&quot;flabel&quot;&gt;單價&lt;/span&gt;&lt;input type=&quot;number&quot; min=&quot;0&quot; data-r=&quot;&#x27; + i + &#x27;&quot; data-rk=&quot;price&quot; placeholder=&quot;一顆多少錢&quot; value=&quot;&#x27; + r.price + &#x27;&quot;&gt;&lt;/label&gt;&#x27; +
+      &#x27;&lt;div class=&quot;full&quot;&gt;&lt;span class=&quot;flabel&quot;&gt;分類&lt;/span&gt;&lt;div class=&quot;catseg&quot; role=&quot;group&quot; aria-label=&quot;分類&quot;&gt;&#x27; + CATS.map(function (c) { return &#x27;&lt;button type=&quot;button&quot; data-rcat=&quot;&#x27; + i + &#x27;:&#x27; + c.id + &#x27;&quot; aria-pressed=&quot;&#x27; + (c.id === r.cat) + &#x27;&quot;&gt;&lt;span class=&quot;e&quot; aria-hidden=&quot;true&quot;&gt;&#x27; + catIco(c) + &#x27;&lt;/span&gt;&#x27; + esc(c.label) + &#x27;&lt;/button&gt;&#x27; }).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&lt;/div&gt;&#x27; +
+      (form.rows.length &gt; 1 ? &#x27;&lt;button type=&quot;button&quot; class=&quot;linkbtn drop&quot; data-dropr=&quot;&#x27; + i + &#x27;&quot;&gt;移除這項&lt;/button&gt;&#x27; : &#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
+  });
+  h += &#x27;&lt;button type=&quot;button&quot; class=&quot;linkbtn&quot; data-act=&quot;addrow&quot;&gt;＋ 再加一顆&lt;/button&gt;&#x27;;
+  // 4. 怎麼寄
+  var so = inShipOpts(sc);
+  h += &#x27;&lt;span class=&quot;flabel&quot;&gt;怎麼寄&lt;/span&gt;&lt;div class=&quot;seg2 pk in-ship&quot; role=&quot;group&quot; aria-label=&quot;怎麼寄&quot;&gt;&#x27; + so.map(function (x) {
+    return &#x27;&lt;button type=&quot;button&quot; data-inship=&quot;&#x27; + x[0] + &#x27;&quot; aria-pressed=&quot;&#x27; + (form.ship === x[0]) + &#x27;&quot;&gt;&lt;span class=&quot;e&quot; aria-hidden=&quot;true&quot;&gt;&#x27; + x[1] + &#x27;&lt;/span&gt; &#x27; + x[2] + &#x27;&lt;/button&gt;&#x27; }).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
+  if (form.ship === &#x27;web&#x27;) h += &#x27;&lt;div class=&quot;seg2 pk in-via&quot; role=&quot;group&quot; aria-label=&quot;官網寄到哪&quot;&gt;&#x27; + IN_VIA.map(function (x) {
+    return &#x27;&lt;button type=&quot;button&quot; data-invia=&quot;&#x27; + x[0] + &#x27;&quot; aria-pressed=&quot;&#x27; + (form.via === x[0]) + &#x27;&quot;&gt;&lt;span class=&quot;e&quot; aria-hidden=&quot;true&quot;&gt;&#x27; + x[1] + &#x27;&lt;/span&gt; &#x27; + x[0] + &#x27;&lt;/button&gt;&#x27; }).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
+  if (meet) h += &#x27;&lt;p class=&quot;pk-note&quot;&gt;面交不用等出貨，直接放進「待取貨」&lt;/p&gt;&#x27;;
+  // 現在在哪一站
+  h += &#x27;&lt;span class=&quot;flabel&quot;&gt;現在在哪一站&lt;/span&gt;&lt;div class=&quot;seg4&quot; role=&quot;group&quot; aria-label=&quot;階段&quot;&gt;&#x27; + STAGES.map(function (st) { var off = meet &amp;&amp; st.id === &#x27;making&#x27;; return &#x27;&lt;button type=&quot;button&quot; data-st=&quot;&#x27; + st.id + &#x27;&quot; aria-pressed=&quot;&#x27; + (form.status === st.id) + &#x27;&quot;&#x27; + (off ? &#x27; disabled&#x27; : &#x27;&#x27;) + &#x27;&gt;&lt;span class=&quot;e&quot; aria-hidden=&quot;true&quot;&gt;&#x27; + stIcon(st) + &#x27;&lt;/span&gt;&#x27; + st.label + (off ? &#x27;&lt;span class=&quot;sub&quot;&gt;面交不用&lt;/span&gt;&#x27; : &#x27;&#x27;) + &#x27;&lt;/button&gt;&#x27; }).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
+  if (form.status === &#x27;making&#x27;) h += &#x27;&lt;label&gt;&lt;span class=&quot;flabel&quot;&gt;出貨日&lt;/span&gt;&#x27; + dateBox(&#x27;data-f2=&quot;date&quot;&#x27;, form.date, &#x27;店家說哪天寄出&#x27;) + &#x27;&lt;/label&gt;&#x27;;
+  if (form.status === &#x27;shipping&#x27; &amp;&amp; meet) h += &#x27;&lt;label&gt;&lt;span class=&quot;flabel&quot;&gt;面交日期&lt;/span&gt;&#x27; + dateBox(&#x27;data-f2=&quot;date&quot;&#x27;, form.date, &#x27;約好哪天面交&#x27;) + &#x27;&lt;/label&gt;&#x27;;
+  if (form.status === &#x27;fridge&#x27;) h += &#x27;&lt;label&gt;&lt;span class=&quot;flabel&quot;&gt;放哪個家&lt;/span&gt;&lt;select data-f2=&quot;home&quot;&gt;&#x27; + HOMES.map(function (k) { return &#x27;&lt;option&#x27; + (form.home === k ? &#x27; selected&#x27; : &#x27;&#x27;) + &#x27;&gt;&#x27; + k + &#x27;&lt;/option&gt;&#x27; }).join(&#x27;&#x27;) + &#x27;&lt;/select&gt;&lt;/label&gt;&#x27;;
+  // 5. 運費
+  if (sc === &#x27;coop&#x27;) {
+    var my = inSplit(form);
+    h += &#x27;&lt;span class=&quot;flabel&quot;&gt;運費&lt;/span&gt;&lt;div class=&quot;in-fee&quot;&gt;&lt;label&gt;&lt;span class=&quot;flabel&quot;&gt;總運費&lt;/span&gt;&lt;input type=&quot;number&quot; min=&quot;0&quot; data-f2=&quot;feeTotal&quot; value=&quot;&#x27; + (form.feeTotal || &#x27;&#x27;) + &#x27;&quot; placeholder=&quot;整單運費&quot;&gt;&lt;/label&gt;&lt;span class=&quot;in-div&quot; aria-hidden=&quot;true&quot;&gt;÷&lt;/span&gt;&lt;label&gt;&lt;span class=&quot;flabel&quot;&gt;幾個人分&lt;/span&gt;&lt;input type=&quot;number&quot; min=&quot;1&quot; step=&quot;1&quot; data-f2=&quot;feeN&quot; value=&quot;&#x27; + (form.feeN || &#x27;&#x27;) + &#x27;&quot; placeholder=&quot;人數&quot;&gt;&lt;/label&gt;&lt;/div&gt;&#x27; +
+      &#x27;&lt;p class=&quot;in-my&quot; id=&quot;inMy&quot;&gt;&#x27; + (my ? &#x27;我的那份 &#x27; + money(my) : &#x27;填好就會算出我的那份&#x27;) + &#x27;&lt;/p&gt;&#x27;;
+  } else h += &#x27;&lt;label&gt;&lt;span class=&quot;flabel&quot;&gt;運費／其他費用（選填）&lt;/span&gt;&lt;input type=&quot;number&quot; min=&quot;0&quot; data-f2=&quot;fee&quot; value=&quot;&#x27; + (form.fee || &#x27;&#x27;) + &#x27;&quot; placeholder=&quot;&#x27; + (sc === &#x27;group&#x27; ? &#x27;團主開的運費&#x27; : sc === &#x27;resale&#x27; ? &#x27;對方說的運費&#x27; : &#x27;運費多少，沒有就空著&#x27;) + &#x27;&quot;&gt;&lt;/label&gt;&#x27;;
+  h += &#x27;&lt;div class=&quot;fsum&quot; id=&quot;fsum&quot;&gt;&#x27; + fsum() + &#x27;&lt;/div&gt;&#x27;;
+  h += &#x27;&lt;button type=&quot;submit&quot; class=&quot;btn primary big freeze&quot;&gt;&lt;span class=&quot;e&quot; aria-hidden=&quot;true&quot;&gt;🧾&lt;/span&gt; 送出，印出進貨單&lt;/button&gt;&#x27;;
+  h += &#x27;&lt;div class=&quot;fmsg&quot; id=&quot;fmsg&quot; role=&quot;status&quot;&gt;&#x27; + flash + &#x27;&lt;/div&gt;&lt;/form&gt;&#x27;;
+  return h;
+};
+/* the total uses my share of the 合購 fee */
+var _inFsum = fsum; fsum = function () { if (form.source !== &#x27;coop&#x27;) return _inFsum(); var f = form.fee; form.fee = inSplit(form); var h = _inFsum(); form.fee = f; return h };
+/* submit: fill each item&#x27;s shop, map 怎麼寄 to pickup / store, register new names in the right list */
+var _inSubmit = submitForm; submitForm = function () {
+  inFix(form);
+  var sc = form.source, net = inNetSc(sc), seller = (form.seller || &#x27;&#x27;).trim(), rows = form.rows.filter(function (r) { return r.name.trim() &amp;&amp; +r.qty &gt; 0 });
+  if (!net &amp;&amp; !seller) { var bs = {}; rows.forEach(function (r) { if (r.brand.trim()) bs[r.brand.trim()] = 1 }); var k = Object.keys(bs); if (k.length === 1) seller = form.seller = k[0] }
+  if (rows.length &amp;&amp; !seller) { flash = &#x27;&lt;span class=&quot;err&quot;&gt;&#x27; + (net ? &#x27;要填是跟哪位網友。&#x27; : &#x27;要填是哪一家店。&#x27;) + &#x27;&lt;/span&gt;&#x27;; render(); return }
+  if (rows.length &amp;&amp; net &amp;&amp; rows.some(function (r) { return !r.brand.trim() })) { flash = &#x27;&lt;span class=&quot;err&quot;&gt;每個品項要選是哪一家店。&lt;/span&gt;&#x27;; render(); return }
+  if (!net) form.rows.forEach(function (r) { r.brand = seller });
+  if (sc === &#x27;coop&#x27;) form.fee = inSplit(form);
+  var ship = form.ship, via = form.via, plat = form.platform, made = null, _add = addOrder;
+  addOrder = function (o) { var id = _add(o); made = id; return id };
+  try { _inSubmit() } finally { addOrder = _add }
+  if (!made || !ORDERS[made]) return;
+  var o = ORDERS[made];
+  if (ship === &#x27;web&#x27; &amp;&amp; via !== &#x27;宅配&#x27;) o.store = via;
+  inKind(seller, net ? &#x27;網友&#x27; : &#x27;店家&#x27;);
+  rows.forEach(function (r) { if (r.brand.trim()) inKind(r.brand.trim(), &#x27;店家&#x27;) });
+  if (net &amp;&amp; plat) { BRANDS[seller] = BRANDS[seller] || {}; if (!BRANDS[seller].plat) BRANDS[seller].plat = plat }
+  scheduleSave();
+};
+/* a name typed for the first time lands in the list it was typed into; known names keep their list */
+function inKind(n, kind) {
+  if (!n) return;
+  var known = !!BRANDS[n] || allBrands().indexOf(n) &gt;= 0 || IN_NET0.indexOf(n) &gt;= 0;
+  if (!BRANDS[n]) BRANDS[n] = {};
+  if (!known || (kind === &#x27;網友&#x27;) !== inIsNet(n) &amp;&amp; !BRANDS[n].kind) BRANDS[n].kind = kind;
+}
+/* the shared brand dropdown (nb_brand.js) shows only the list that fits the box */
+var _inBpB = bpBrands; bpBrands = function () { var k = bpIn &amp;&amp; bpIn.getAttribute(&#x27;data-inkind&#x27;); if (k === &#x27;net&#x27;) return inNets(); return _inBpB().filter(function (b) { return !inIsNet(b) }) };
+var _inBpD = bpDraw; bpDraw = function () {
+  _inBpD(); if (!bpEl || !bpIn) return;
+  var k = bpIn.getAttribute(&#x27;data-inkind&#x27;), nw = bpEl.querySelector(&#x27;.bp-new&#x27;);
+  if (nw) nw.textContent = &#x27;＋ 新增&#x27; + (k === &#x27;net&#x27; ? &#x27;網友&#x27; : &#x27;店家&#x27;) + &#x27;「&#x27; + nw.getAttribute(&#x27;data-bp&#x27;) + &#x27;」&#x27;;
+  var em = bpEl.querySelector(&#x27;.bp-empty&#x27;); if (em &amp;&amp; k) em.textContent = k === &#x27;net&#x27; ? &#x27;打字就能新增網友&#x27; : &#x27;打字就能新增店家&#x27;;
+};
+document.addEventListener(&#x27;click&#x27;, function (e) {
+  var t = e.target.closest &amp;&amp; e.target.closest(&#x27;[data-bp]&#x27;);
+  if (t &amp;&amp; bpIn &amp;&amp; bpIn.getAttribute(&#x27;data-inkind&#x27;)) { var n = t.getAttribute(&#x27;data-bp&#x27;).trim(); if (n) { inKind(n, bpIn.getAttribute(&#x27;data-inkind&#x27;) === &#x27;net&#x27; ? &#x27;網友&#x27; : &#x27;店家&#x27;) } }
+  if (!showForm) return;
+  if (t = e.target.closest(&#x27;[data-srcf]&#x27;)) { var was = inNetSc(form.source), now = inNetSc(t.dataset.srcf); if (was !== now) { form.seller = &#x27;&#x27;; form.platform = &#x27;&#x27; } if (!now) form.rows.forEach(function (r) { if (inIsNet(r.brand)) r.brand = &#x27;&#x27; }); return }
+  if (t = e.target.closest(&#x27;[data-inship]&#x27;)) { e.stopPropagation(); form.ship = t.dataset.inship; inFix(form); if (form.pickup === &#x27;面交&#x27; &amp;&amp; form.status === &#x27;making&#x27;) form.status = &#x27;shipping&#x27;; render(); return }
+  if (t = e.target.closest(&#x27;[data-invia]&#x27;)) { e.stopPropagation(); form.via = t.dataset.invia; render(); return }
+  if (t = e.target.closest(&#x27;[data-inplat]&#x27;)) { e.stopPropagation(); form.platform = form.platform === t.dataset.inplat ? &#x27;&#x27; : t.dataset.inplat; render(); return }
+}, true);
+document.addEventListener(&#x27;input&#x27;, function (e) {
+  var t = e.target; if (!showForm || !t.matches || !t.matches(&#x27;[data-f2=&quot;feeTotal&quot;],[data-f2=&quot;feeN&quot;]&#x27;)) return;
+  form[t.dataset.f2] = t.value; var my = inSplit(form), p = document.getElementById(&#x27;inMy&#x27;), s = document.getElementById(&#x27;fsum&#x27;);
+  if (p) p.textContent = my ? &#x27;我的那份 &#x27; + money(my) : &#x27;填好就會算出我的那份&#x27;; if (s) s.innerHTML = fsum();
+});
+/* ---------- cards: 團購 shows the shop (logo + name) with 「團購 · IG」; 合購 gets its own colour ---------- */
+function inGroupShop(o, list) {
+  if (o.seller &amp;&amp; !inIsNet(o.seller)) return o.seller;
+  var b = {}; list.forEach(function (it) { if (it.brand &amp;&amp; !inIsNet(it.brand)) b[it.brand] = 1 }); var k = Object.keys(b);
+  return k.length === 1 ? k[0] : &#x27;&#x27;;
+}
+var _inCard = ocardHTML; ocardHTML = function (o, list, st) {
+  var h = _inCard(o, list, st);
+  if (!o || oedit === o.id || o.source !== &#x27;group&#x27;) return h;
+  var shop = inGroupShop(o, list);
+  if (shop) {
+    var src = brandLogoSrc(shop);
+    h = h.replace(/&lt;span class=&quot;oc-logo[^&quot;]*&quot;[^&gt;]*&gt;[\s\S]*?&lt;\/span&gt;/, src ? &#x27;&lt;span class=&quot;oc-logo&quot;&gt;&lt;img class=&quot;oc-blogo&quot; src=&quot;&#x27; + esc(src) + &#x27;&quot; alt=&quot;&quot;&gt;&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;oc-logo e&quot;&gt;📣&lt;/span&gt;&#x27;);
+    h = h.replace(/&lt;span class=&quot;oc-name&quot;&gt;[\s\S]*?&lt;\/span&gt;/, &#x27;&lt;span class=&quot;oc-name&quot;&gt;&#x27; + esc(shop) + &#x27;&lt;/span&gt;&#x27;);
+  }
+  if (o.platform &amp;&amp; PLAT[o.platform]) h = h.replace(/(&lt;span class=&quot;oc-tag&quot;[^&gt;]*&gt;&lt;span class=&quot;l&quot;&gt;)[^&lt;]*(&lt;\/span&gt;&lt;span class=&quot;s&quot;&gt;)[^&lt;]*/, &#x27;$1團購 · &#x27; + esc(o.platform) + &#x27;$2團購 · &#x27; + esc(o.platform));
+  return h;
+};
+/* ---------- 店家與網友 panel ---------- */
+var inBrTab = &#x27;shop&#x27;, inRen = null, inMvArm = null;
+brandsHTML = function () {
+  var shops = inShops(), nets = inNets(), list = inBrTab === &#x27;net&#x27; ? nets : shops;
+  var h = &#x27;&lt;div class=&quot;drawer-scrim&quot; data-act=&quot;brands&quot;&gt;&lt;/div&gt;&lt;aside class=&quot;drawer&quot; aria-label=&quot;店家與網友&quot;&gt;&lt;div class=&quot;panel&quot;&gt;&lt;div class=&quot;drawer-h&quot;&gt;&lt;h2&gt;&lt;span class=&quot;e&quot; aria-hidden=&quot;true&quot;&gt;🏷️&lt;/span&gt; 店家與網友&lt;/h2&gt;&lt;button type=&quot;button&quot; class=&quot;icon-x&quot; data-act=&quot;brands&quot; aria-label=&quot;關閉&quot;&gt;✕&lt;/button&gt;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div class=&quot;in-tabs&quot; role=&quot;tablist&quot;&gt;&lt;button type=&quot;button&quot; role=&quot;tab&quot; data-inbt=&quot;shop&quot; aria-selected=&quot;&#x27; + (inBrTab === &#x27;shop&#x27;) + &#x27;&quot;&gt;🏬 店家 &lt;span class=&quot;n&quot;&gt;&#x27; + shops.length + &#x27;&lt;/span&gt;&lt;/button&gt;&lt;button type=&quot;button&quot; role=&quot;tab&quot; data-inbt=&quot;net&quot; aria-selected=&quot;&#x27; + (inBrTab === &#x27;net&#x27;) + &#x27;&quot;&gt;👥 網友 &lt;span class=&quot;n&quot;&gt;&#x27; + nets.length + &#x27;&lt;/span&gt;&lt;/button&gt;&lt;/div&gt;&#x27; +
+    &#x27;&lt;p class=&quot;note&quot;&gt;&#x27; + (inBrTab === &#x27;shop&#x27; ? &#x27;點「上傳」選圖片，或填 IG 帳號自動抓頭貼。點 ✎ 改名字，用到這個名字的訂單、品項、心得會一起改。&#x27; : &#x27;點平台換圖示，點 ✎ 改名字。分錯的可以「移到店家」。&#x27;) + &#x27;&lt;/p&gt;&lt;div class=&quot;brl&quot;&gt;&#x27;;
+  list.forEach(function (b) {
+    var x = BRANDS[b] || {}, s = inBrTab === &#x27;shop&#x27; ? brandLogoSrc(b) : &#x27;&#x27;, av = &#x27;&lt;span class=&quot;br-av&quot; style=&quot;--h:&#x27; + brandHue(b) + &#x27;&quot;&gt;&#x27; + (s ? &#x27;&lt;img src=&quot;&#x27; + esc(s) + &#x27;&quot; alt=&quot;&quot; onerror=&quot;this.replaceWith(document.createTextNode(\&#x27;&#x27; + esc(Array.from(b)[0]) + &#x27;\&#x27;))&quot;&gt;&#x27; : inBrTab === &#x27;net&#x27; &amp;&amp; x.plat &amp;&amp; PLAT[x.plat] ? PLAT[x.plat].svg : esc(Array.from(b)[0])) + &#x27;&lt;/span&gt;&#x27;;
+    var name = inRen === b ? &#x27;&lt;span class=&quot;in-ren&quot;&gt;&lt;input data-inrenv=&quot;&#x27; + esc(b) + &#x27;&quot; value=&quot;&#x27; + esc(b) + &#x27;&quot; aria-label=&quot;新名字&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;mini primary&quot; data-inrenok=&quot;&#x27; + esc(b) + &#x27;&quot;&gt;存&lt;/button&gt;&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;in-nm&quot;&gt;&lt;b&gt;&#x27; + esc(b) + &#x27;&lt;/b&gt;&lt;button type=&quot;button&quot; class=&quot;in-pen&quot; data-inren=&quot;&#x27; + esc(b) + &#x27;&quot; aria-label=&quot;改 &#x27; + esc(b) + &#x27; 的名字&quot;&gt;✎&lt;/button&gt;&lt;/span&gt;&#x27;;
+    var mv = &#x27;&lt;button type=&quot;button&quot; class=&quot;mini in-mv&#x27; + (inMvArm === b ? &#x27; danger&#x27; : &#x27;&#x27;) + &#x27;&quot; data-inmv=&quot;&#x27; + esc(b) + &#x27;&quot;&gt;&#x27; + (inMvArm === b ? &#x27;確定移？&#x27; : inBrTab === &#x27;shop&#x27; ? &#x27;移到網友&#x27; : &#x27;移到店家&#x27;) + &#x27;&lt;/button&gt;&#x27;;
+    if (inBrTab === &#x27;shop&#x27;) h += &#x27;&lt;div class=&quot;brr&quot;&gt;&#x27; + av + &#x27;&lt;div class=&quot;br-m&quot;&gt;&#x27; + name +
+      &#x27;&lt;div class=&quot;br-in&quot;&gt;&lt;span class=&quot;at&quot;&gt;@&lt;/span&gt;&lt;input data-brig=&quot;&#x27; + esc(b) + &#x27;&quot; value=&quot;&#x27; + esc(igHandle(x.ig)) + &#x27;&quot; placeholder=&quot;IG 帳號&quot; autocapitalize=&quot;off&quot; aria-label=&quot;&#x27; + esc(b) + &#x27; IG 帳號&quot;&gt;&#x27; + (igHandle(x.ig) ? &#x27;&lt;a class=&quot;br-go&quot; href=&quot;https://www.instagram.com/&#x27; + esc(igHandle(x.ig)) + &#x27;/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;IG ↗&lt;/a&gt;&#x27; : &#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27; +
+      &#x27;&lt;input data-brurl=&quot;&#x27; + esc(b) + &#x27;&quot; value=&quot;&#x27; + esc(x.url || &#x27;&#x27;) + &#x27;&quot; placeholder=&quot;官網網址（選填）&quot; inputmode=&quot;url&quot; aria-label=&quot;&#x27; + esc(b) + &#x27; 官網網址&quot;&gt;&lt;/div&gt;&#x27; +
+      &#x27;&lt;div class=&quot;in-acts&quot;&gt;&lt;label class=&quot;mini br-up&quot;&gt;&#x27; + (s ? &#x27;換 logo&#x27; : &#x27;上傳&#x27;) + &#x27;&lt;input type=&quot;file&quot; accept=&quot;image/*&quot; data-brfile=&quot;&#x27; + esc(b) + &#x27;&quot; hidden&gt;&lt;/label&gt;&#x27; + (s ? &#x27;&lt;button type=&quot;button&quot; class=&quot;mini&quot; data-brclr=&quot;&#x27; + esc(b) + &#x27;&quot; aria-label=&quot;清除 &#x27; + esc(b) + &#x27; 的 logo&quot;&gt;清除&lt;/button&gt;&#x27; : &#x27;&#x27;) + mv + &#x27;&lt;/div&gt;&lt;/div&gt;&#x27;;
+    else h += &#x27;&lt;div class=&quot;brr&quot;&gt;&#x27; + av + &#x27;&lt;div class=&quot;br-m&quot;&gt;&#x27; + name + inNetPlat(b, x.plat) + &#x27;&lt;/div&gt;&lt;div class=&quot;in-acts&quot;&gt;&#x27; + mv + &#x27;&lt;/div&gt;&lt;/div&gt;&#x27;;
+  });
+  if (!list.length) h += &#x27;&lt;p class=&quot;note&quot;&gt;還沒有&#x27; + (inBrTab === &#x27;shop&#x27; ? &#x27;店家&#x27; : &#x27;網友&#x27;) + &#x27;。&lt;/p&gt;&#x27;;
+  return h + &#x27;&lt;/div&gt;&lt;/div&gt;&lt;/aside&gt;&#x27;;
+};
+function inNetPlat(b, cur) { return &#x27;&lt;div class=&quot;in-pl sm&quot; role=&quot;group&quot; aria-label=&quot;&#x27; + esc(b) + &#x27; 的平台&quot;&gt;&#x27; + IN_PL.map(function (k) { return &#x27;&lt;button type=&quot;button&quot; data-innp=&quot;&#x27; + esc(b) + &#x27;|&#x27; + k + &#x27;&quot; aria-pressed=&quot;&#x27; + (cur === k) + &#x27;&quot;&gt;&#x27; + platIco(k) + PLAT[k].label + &#x27;&lt;/button&gt;&#x27; }).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27; }
+function inRename(a, b) {
+  b = bpClean(b); if (!b || a === b) return false;
+  snap(&#x27;改名 &#x27; + a + &#x27; → &#x27; + b);
+  Object.keys(ORDERS).forEach(function (k) { if (ORDERS[k].seller === a) ORDERS[k].seller = b });
+  items.forEach(function (it) { if (it.brand === a) it.brand = b });
+  (eaten || []).forEach(function (e) { if (e.b === a) e.b = b; if (e.brand === a) e.brand = b });
+  var wasNet = inIsNet(a), x = Object.assign({}, BRANDS[a] || {}, BRANDS[b] || {}); delete BRANDS[a];
+  if (wasNet) x.kind = &#x27;網友&#x27;; BRANDS[b] = x;
+  return true;
+}
+document.addEventListener(&#x27;click&#x27;, function (e) {
+  var t = e.target.closest &amp;&amp; e.target.closest(&#x27;[data-inbt],[data-inren],[data-inrenok],[data-inmv],[data-innp]&#x27;); if (!t) return;
+  e.stopPropagation();
+  if (t.dataset.inbt) { inBrTab = t.dataset.inbt; inRen = null; inMvArm = null; render(); return }
+  if (t.dataset.inren) { inRen = t.dataset.inren; inMvArm = null; render(); var i = document.querySelector(&#x27;[data-inrenv]&#x27;); if (i) { i.focus(); i.select() } return }
+  if (t.dataset.inrenok) { var a = t.dataset.inrenok, inp = document.querySelector(&#x27;[data-inrenv]&#x27;), v = inp ? inp.value.trim() : &#x27;&#x27;; inRen = null; if (inRename(a, v)) { render(); scheduleSave(); toast(&#x27;已改名：&#x27; + a + &#x27; → &#x27; + v, true) } else render(); return }
+  if (t.dataset.inmv) { var n = t.dataset.inmv; if (inMvArm !== n) { inMvArm = n; render(); return } inMvArm = null; snap(&#x27;移動 &#x27; + n); BRANDS[n] = BRANDS[n] || {}; BRANDS[n].kind = inIsNet(n) ? &#x27;店家&#x27; : &#x27;網友&#x27;; render(); scheduleSave(); toast(n + (BRANDS[n].kind === &#x27;網友&#x27; ? &#x27; 移到網友&#x27; : &#x27; 移到店家&#x27;), true); return }
+  if (t.dataset.innp) { var p = t.dataset.innp.split(&#x27;|&#x27;), x = BRANDS[p[0]] = BRANDS[p[0]] || {}; snap(&#x27;平台 &#x27; + p[0]); x.plat = x.plat === p[1] ? &#x27;&#x27; : p[1]; if (!x.kind) x.kind = &#x27;網友&#x27;; render(); scheduleSave(); return }
+}, true);
+document.addEventListener(&#x27;keydown&#x27;, function (e) {
+  var t = e.target; if (!t.matches || !t.matches(&#x27;[data-inrenv]&#x27;)) return;
+  if (e.key === &#x27;Enter&#x27;) { e.preventDefault(); var ok = document.querySelector(&#x27;[data-inrenok]&#x27;); if (ok) ok.click() }
+  if (e.key === &#x27;Escape&#x27;) { inRen = null; render() }
+});
+/* the sheet&#x27;s 來源 list may come back without 合購 */
+var _inImp = importState; importState = function (s) { var r = _inImp.apply(this, arguments); if (!SOURCE.coop) SOURCE.coop = {label: &#x27;網友合購&#x27;, emoji: &#x27;🧺&#x27;}; return r };
+/* the same four scenarios (same order, same words) in the 簡易版 and wherever the source buttons appear; no free-text 新增來源 */
+var IN_SHORT = {shop: &#x27;自己跟店家&#x27;, group: &#x27;團主開團&#x27;, coop: &#x27;合購&#x27;, resale: &#x27;收購&#x27;};
+var _inSrcB = srcButtons; srcButtons = function (attr, cur) {
+  var h = IN_SC.map(function (s) { return &#x27;&lt;button type=&quot;button&quot; &#x27; + attr + &#x27;=&quot;&#x27; + s[0] + &#x27;&quot; aria-pressed=&quot;&#x27; + (cur === s[0]) + &#x27;&quot;&gt;&lt;span class=&quot;e&quot; aria-hidden=&quot;true&quot;&gt;&#x27; + s[1] + &#x27;&lt;/span&gt; &#x27; + IN_SHORT[s[0]] + &#x27;&lt;/button&gt;&#x27; }).join(&#x27;&#x27;);
+  var rest = _inSrcB(attr, cur).replace(new RegExp(&#x27;&lt;button type=&quot;button&quot; &#x27; + attr + &#x27;=&quot;(shop|group|coop|resale)&quot;[^&gt;]*&gt;[\\s\\S]*?&lt;/button&gt;&#x27;, &#x27;g&#x27;), &#x27;&#x27;);
+  return h + rest;
+};
+ADDSRC = &#x27;&#x27;;
+/* toolbar: 🏷️ 品牌 → 🏷️ 店家與網友 */
+var _inRender = render; render = function () { var r = _inRender.apply(this, arguments); var b = document.querySelector(&#x27;.btn[data-act=&quot;brands&quot;]&#x27;); if (b &amp;&amp; !b.dataset.inl) { b.dataset.inl = 1; b.innerHTML = &#x27;&lt;span class=&quot;e&quot; aria-hidden=&quot;true&quot;&gt;🏷️&lt;/span&gt; 店家與網友&#x27; } return r };
+/* test hook (local preview only, never inside Apps Script) */
+if (!(window.google &amp;&amp; google.script)) window.__inT = function () { return {form: form, ORDERS: ORDERS, items: items, BRANDS: BRANDS, inIsNet: inIsNet, showForm: showForm} };
 
 /* ===== 12/2 (approved): 待辦細節、待閱讀自動標題、工作日誌只記工作、寄出信件的追蹤 ===== */
 /* ---------- saving: tell the backend which to-dos this page has seen, so a to-do added by the 30-minute mail check survives ---------- */
