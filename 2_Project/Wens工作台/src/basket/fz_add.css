@@ -1,7 +1,22 @@
-/* 12/4 冷凍庫「＋ 加入」 (fz-) */
-.fz-sub{margin:-4px 0 4px;color:var(--muted);font-size:13px;line-height:1.5}
-.fz-form .fz-cats{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-.fz-form .fz-cats button{min-width:0;padding-left:4px;padding-right:4px}
+/* 12/4 冷凍庫「＋加入」 (fz-) v2: centred card like the 心得 view */
+.col-h .fz-add{position:relative;white-space:nowrap;flex:none}
+@media (max-width:720px){.col-h .fz-add::before{content:"";position:absolute;inset:-6px -4px}}   /* bigger tap area, same look as ＋訂單 */
+.rv.fz-rv{gap:14px}
+.fz-ttl{flex:1;min-width:0;font-size:19px;line-height:26px;font-weight:800}
+.fz-sub{margin:-6px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+.fz-row{display:flex;flex-direction:column;gap:12px}
+.fz-row.nr-blk{gap:12px}
+.fz-rh{display:flex;align-items:center;justify-content:space-between;height:28px}
+.fz-rh h3{margin:0!important}
+.fz-drop{border:0;background:transparent;color:var(--muted);text-decoration:underline;font-size:13px;cursor:pointer;padding:0;height:28px}
+.fz-f{display:block}
+.fz-f h3{margin:0 0 6px!important;font-size:12px!important;line-height:16px!important;color:var(--muted)!important;font-weight:700}
+.fz-f input{width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;background:var(--surface,var(--sheet));color:var(--ink);box-sizing:border-box}
+.rv .fz-cats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.rv .fz-cats button{min-width:0;justify-content:center;padding:0 4px;font-size:13px;white-space:nowrap}
+.rv .fz-home{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.rv .fz-home button{justify-content:center}
+.fz-more{align-self:flex-start;border:0;background:transparent;color:var(--accent,#7A3FC4);font:inherit;font-size:14px;font-weight:700;padding:0;height:32px;cursor:pointer}
 .fz-err{margin:0;color:var(--tag-warn);font-size:13px}
-.col-h .fz-add{white-space:nowrap;flex:none}
-@media (max-width:720px){.col-h .fz-add{min-height:36px;padding:0 14px;display:inline-flex;align-items:center}}
+.rv.fz-rv .rv-foot{justify-content:flex-end;position:sticky;bottom:-22px;margin:0 -22px -22px;padding:12px 22px 16px;background:var(--sheet);border-top:1px solid var(--line)}
+@media (max-width:720px){.rv.fz-rv .rv-foot{bottom:-16px;margin:0 -18px -16px;padding:12px 18px 14px}}
