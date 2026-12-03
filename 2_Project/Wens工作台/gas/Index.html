@@ -3654,7 +3654,7 @@ function omNew(m){var b=omBrand(m),d=omShipDate(m),oid=addOrder({source:'shop',p
   omItems(m).filter(function(x){return omIsBread(x.n)}).forEach(function(x){var nm=omCleanName(x.n),sl=/切片|酸種/.test(x.n),g=sl?{cat:'slice',guess:false}:guessCat(nm,'',null);
     items.push({id:nid('i'),name:nm,qty:x.q,cat:g.cat,unit:g.cat==='slice'?'顆':'',guess:g.guess,brand:b,status:'making',order:oid,home:null,price:x.p})});
   omLink(ORDERS[oid],m);return oid}
-function omDetail(o){if(!(o.ono||o.mail||o.url))return '';
+function omDetail(o){if(!(o.ono||o.mail||o.url||o.track))return '';
   var src=OM.filter(function(m){return m.kind==='order'&&m.ono&&m.ono===o.ono})[0],od=src&&src.d,sent=o.sentOn,arr=o.arrived;
   function step(on,now,t){return '<div class="'+(on?'on':now?'now':'')+'"><i></i><span>'+t+'</span></div>'}
   var eta=sent?md(addDays(parseD(sent),2))+'–'+md(addDays(parseD(sent),4)):'寄出後 2–3 天';
@@ -4398,9 +4398,9 @@ function mgName(o){return o.seller||orderLabel(o)||'未命名訂單'}
    Folded, the card shows the most urgent parcel: earliest 取件期限 first, then a parcel already sent. */
 function mgItemRow(it){return '<button type="button" class="oc-it" data-oit="'+it.id+'"><img src="'+catImg(it.cat)+'" alt=""><span class="nm">'+esc(it.name)+'</span><span class="q">'+fmt(it.qty)+' '+iu(it)+'</span></button>'}
 function mgMeta(all,st){var due=all.filter(function(x){return x.due&&x.arrived}).sort(function(a,b){return a.due<b.due?-1:1})[0];
-  if(due)return '<span class="oc-meta go">⏰ '+md(parseD(due.due))+' 前取件'+(all.length>1?'（第 '+(all.indexOf(due)+1)+' 筆）':'')+'</span>';
+  if(due)return '<span class="oc-meta go">⏰ '+md(parseD(due.due))+' 前取件</span>';
   if(st.id==='making'){var s=all.filter(function(x){return x.sentOn&&!meetup(x)}).sort(function(a,b){return a.sentOn<b.sentOn?1:-1})[0];
-    if(s)return '<span class="oc-meta go">🚚 '+(all.length>1?'第 '+(all.indexOf(s)+1)+' 筆 ':'')+md(parseD(s.sentOn))+' 已寄出</span>'}
+    if(s)return '<span class="oc-meta go">🚚 '+md(parseD(s.sentOn))+' 已寄出</span>'}
   return ''}
 var _mgCard=ocardHTML;ocardHTML=function(o,list,st){var h=_mgCard(o,list,st);if(!o||o.id==='none'||oedit===o.id)return h;
   var kids=mgKids(o.id);
@@ -4412,8 +4412,9 @@ var _mgCard=ocardHTML;ocardHTML=function(o,list,st){var h=_mgCard(o,list,st);if(
   if(!oexp[o.id])return h;
   // swap the single 貨態 + item list for one block per parcel
   var old=omDetail(o)+'<div class="oc-items">'+list.map(mgItemRow).join('')+'</div>';
-  var blocks=here.map(function(x){var n=all.indexOf(x)+1,its=list.filter(function(it){return it.order===x.id});
-    return '<section class="mg-par"><div class="mg-ph"><b>📦 第 '+n+' 筆</b>'+(x.ono?'<span>'+esc(x.ono)+'</span>':'')+'</div>'+omDetail(x)+'<div class="oc-items">'+its.map(mgItemRow).join('')+'</div></section>'}).join('');
+  // 12/3 she wants one item list, not split per parcel: each parcel's 貨態 stacked on top, then all items together
+  var blocks=here.map(function(x){return omDetail(x)}).filter(Boolean).map(function(d){return '<section class="mg-par">'+d+'</section>'}).join('')+
+    '<div class="oc-items">'+list.map(mgItemRow).join('')+'</div>';
   if(h.indexOf(old)>=0)h=h.replace(old,blocks);else h=h.slice(0,-6)+blocks+'</div>';
   var row='<div class="mg-row"><div class="mg-info">運費只算一次</div><button type="button" class="mini mg-btn" data-mgopen="'+o.id+'|'+st.id+'"><span class="e" aria-hidden="true">🔗</span> 併單</button>'+
     '<button type="button" class="mini mg-btn" data-mgsplit="'+o.id+'"><span class="e" aria-hidden="true">✂️</span> 拆回 '+all.length+' 筆</button></div>';
@@ -4447,6 +4448,23 @@ addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[
   if(d.mggo){if(mgSel)mgDo(d.mggo,mgSel);return}
   if(d.mgclose!==undefined)mgClose()},true);
 document.addEventListener('keydown',function(e){if(mgBox&&e.key==='Escape'){e.preventDefault();mgClose()}});
+
+/* ---------- 12/3 全家 tracking ----------
+   Some sellers ship by 全家 店到店, not 7-11 交貨便. An order whose 取貨 cell starts with 全家 shows 取貨「全家 …」 (no 7-11 prefix)
+   and its 查貨態 opens the FamiPort query page (copying the number). A 交貨便／物流單號 alone is now enough to show the 貨態 block.
+   One-off: she sent 三明治自己來's 物流編號 16356186259 (全家) on 12/3; put it on that open order until it arrives; a number means it was sent, so 寄出 = the order's 出貨日 if none. Idempotent, so a page
+   left open elsewhere that saves the old row only delays it to the next load; no localStorage needed. */
+var FAMI_URL='https://fmec.famiport.com.tw/FP_Entrance/QueryBox';
+function omFami(o){return /^全家/.test(String(o&&o.store||''))}
+var _omDetF=omDetail;omDetail=function(o){var h=_omDetF(o);if(!h||!omFami(o))return h;
+  return h.replace('<dt>取貨</dt><dd>7-11 ','<dt>取貨</dt><dd>').replace('href="'+TRACK_URL+'"','href="'+FAMI_URL+'"').replace('🔍 查貨態（複製單號）','🔍 查全家貨態（複製單號）').replace('<dt>交貨便單號</dt>','<dt>物流編號</dt>')};
+function famiFill(){if(isoD(TODAY)>'2026-12-20')return 0;var n=0;
+  Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(!o||o.arrived||o.track)return;
+    if(!/三明治自己來|辣三/.test(o.seller||''))return;
+    if(!items.some(function(x){return x.order===k&&x.status==='making'}))return;
+    o.track='16356186259';if(!o.store)o.store='全家';if(!o.sentOn&&o.date&&o.date<=isoD(TODAY))o.sentOn=o.date;n++});
+  return n}
+var _famiImp=importState;importState=function(s){var r=_famiImp.apply(this,arguments);if(famiFill()){try{scheduleSave()}catch(_){}}return r};
 
 /* ===== 12/2 (approved): 待辦細節、待閱讀自動標題、工作日誌只記工作、寄出信件的追蹤 ===== */
 /* ---------- saving: tell the backend which to-dos this page has seen, so a to-do added by the 30-minute mail check survives ---------- */
