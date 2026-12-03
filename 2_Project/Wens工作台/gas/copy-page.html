@@ -30,7 +30,7 @@ textarea{width:100%;height:180px;border:1px solid var(--line);border-radius:10px
 <main>
   <header><h1>🥯 貝果資料庫安裝</h1><p class="lede">把工作台接上你的 Google 試算表。裝一次就好，之後打開網址就能用，所有改動都存進試算表。</p></header>
   <section class="card" style="border-color:var(--em)">
-    <h2 style="font-size:17px;line-height:24px;margin:0 0 12px">📦 12/3 更新：兩個信箱的訂單信都會讀（2 步，要用電腦，不急）</h2>
+    <h2 style="font-size:17px;line-height:24px;margin:0 0 12px">📦 12/4 更新：心得多了加熱方式、可以放 6 張照片，兩個信箱的訂單信都會讀（2 步，要用電腦）</h2>
     <ol class="steps">
       <li><div><b>用 iamsyuanyu.chen 打開 <a href="https://script.google.com/home/projects/1Aa4KQGoqLPyQm8NDsovoOyNBB15WpHl00LNiV_fLnojhOe9pwgVSsD0j/edit">Apps Script 編輯器</a>，按下面的「複製 Code.gs」，到「程式碼.gs」全選刪掉、貼上，按 <span class="kbd">💾 儲存</span></b><small>這次不用執行 setupDesk、也不用重新授權；chocolate 那個每 30 分鐘看訂單信的設定會自動用新程式</small></div></li>
       <li><div><b>右上 <span class="kbd">部署</span> › <span class="kbd">管理部署作業</span> › ✏️ 編輯 › 版本選 <span class="kbd">新版本</span> › <span class="kbd">部署</span></b><small>其他設定不用動，網址不會變。之後寄到 iamsyuanyu.chen 的賣貨便／官網訂單信，也會跟 chocolate 信箱的一起出現在貝果頁</small></div></li>
@@ -45,7 +45,7 @@ var SHEETS = {items: &#x27;品項&#x27;, orders: &#x27;訂單&#x27;, eaten: &#x2
 var COLS = {
   items:   [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;name&#x27;,&#x27;品名&#x27;],[&#x27;brand&#x27;,&#x27;店家&#x27;],[&#x27;qty&#x27;,&#x27;剩幾顆&#x27;],[&#x27;cat&#x27;,&#x27;分類&#x27;],[&#x27;guess&#x27;,&#x27;分類是猜的&#x27;],[&#x27;status&#x27;,&#x27;階段&#x27;],[&#x27;order&#x27;,&#x27;訂單&#x27;],[&#x27;home&#x27;,&#x27;放哪個冷凍庫&#x27;],[&#x27;price&#x27;,&#x27;單價&#x27;],[&#x27;added&#x27;,&#x27;放進冷凍庫日&#x27;],[&#x27;unit&#x27;,&#x27;單位&#x27;]],
   orders:  [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;source&#x27;,&#x27;來源&#x27;],[&#x27;seller&#x27;,&#x27;賣家&#x27;],[&#x27;date&#x27;,&#x27;出貨日&#x27;],[&#x27;pickup&#x27;,&#x27;取貨方式&#x27;],[&#x27;plan&#x27;,&#x27;預計放&#x27;],[&#x27;arrived&#x27;,&#x27;已到店&#x27;],[&#x27;arrivedOn&#x27;,&#x27;到店日&#x27;],[&#x27;platform&#x27;,&#x27;平台&#x27;],[&#x27;fee&#x27;,&#x27;運費&#x27;],[&#x27;ono&#x27;,&#x27;訂單編號&#x27;],[&#x27;track&#x27;,&#x27;交貨便單號&#x27;],[&#x27;sentOn&#x27;,&#x27;寄出日&#x27;],[&#x27;total&#x27;,&#x27;總額&#x27;],[&#x27;store&#x27;,&#x27;取貨門市&#x27;],[&#x27;mail&#x27;,&#x27;原信&#x27;],[&#x27;url&#x27;,&#x27;訂單連結&#x27;],[&#x27;due&#x27;,&#x27;取件期限&#x27;],[&#x27;code&#x27;,&#x27;取貨代碼&#x27;]],
-  eaten:   [[&#x27;d&#x27;,&#x27;日期&#x27;],[&#x27;n&#x27;,&#x27;品名&#x27;],[&#x27;b&#x27;,&#x27;店家&#x27;],[&#x27;per&#x27;,&#x27;吃了多少&#x27;],[&#x27;id&#x27;,&#x27;品項id&#x27;],[&#x27;r&#x27;,&#x27;星等&#x27;],[&#x27;note&#x27;,&#x27;心得&#x27;],[&#x27;gift&#x27;,&#x27;送出&#x27;],[&#x27;rebuy&#x27;,&#x27;回購&#x27;],[&#x27;cat&#x27;,&#x27;分類&#x27;],[&#x27;photo&#x27;,&#x27;照片&#x27;]],
+  eaten:   [[&#x27;d&#x27;,&#x27;日期&#x27;],[&#x27;n&#x27;,&#x27;品名&#x27;],[&#x27;b&#x27;,&#x27;店家&#x27;],[&#x27;per&#x27;,&#x27;吃了多少&#x27;],[&#x27;id&#x27;,&#x27;品項id&#x27;],[&#x27;r&#x27;,&#x27;星等&#x27;],[&#x27;note&#x27;,&#x27;心得&#x27;],[&#x27;gift&#x27;,&#x27;送出&#x27;],[&#x27;rebuy&#x27;,&#x27;回購&#x27;],[&#x27;cat&#x27;,&#x27;分類&#x27;],[&#x27;photo&#x27;,&#x27;照片&#x27;],[&#x27;heat&#x27;,&#x27;加熱方式&#x27;],[&#x27;photo2&#x27;,&#x27;照片2&#x27;],[&#x27;photo3&#x27;,&#x27;照片3&#x27;],[&#x27;photo4&#x27;,&#x27;照片4&#x27;],[&#x27;photo5&#x27;,&#x27;照片5&#x27;],[&#x27;photo6&#x27;,&#x27;照片6&#x27;]],
   cats:    [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;label&#x27;,&#x27;名稱&#x27;],[&#x27;emoji&#x27;,&#x27;emoji&#x27;],[&#x27;color&#x27;,&#x27;顏色&#x27;],[&#x27;per&#x27;,&#x27;一天的量&#x27;],[&#x27;unit&#x27;,&#x27;單位&#x27;]],
   sources: [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;label&#x27;,&#x27;名稱&#x27;],[&#x27;emoji&#x27;,&#x27;emoji&#x27;]],
   brands:  [[&#x27;name&#x27;,&#x27;品牌&#x27;],[&#x27;ig&#x27;,&#x27;IG 帳號&#x27;],[&#x27;url&#x27;,&#x27;網站&#x27;],[&#x27;logo&#x27;,&#x27;logo&#x27;]]
@@ -104,6 +104,7 @@ function getState() {
   var fix = function (b) { return /^yolon$/i.test(b || &#x27;&#x27;) ? &#x27;Yolan&#x27; : b; };
   s.items.forEach(function (it) { it.brand = fix(it.brand); });
   s.eaten.forEach(function (e) { e.b = fix(e.b); });
+  s.cols = &#x27;v17&#x27;; // 12/4: 心得 has 加熱方式 + up to 6 photos; the page only offers them when it sees this
   return s;
 }
 
@@ -226,7 +227,7 @@ function allowStatus_() {
 }
 
 /* checking every tab and header costs a few seconds, so it runs at most once every 6 hours per schema version */
-var SCHEMA_V = &#x27;v16&#x27;;
+var SCHEMA_V = &#x27;v17&#x27;;
 function ensureSheets_(force) {
   var cache = CacheService.getScriptCache();
   if (!force &amp;&amp; cache.get(&#x27;sheetsOk&#x27;) === SCHEMA_V) return;
@@ -983,7 +984,7 @@ function setupOrderMail() {
   --accent:#2f7a4f; --bubble-me:#c9efb4; --bubble-me-ink:#1b2a14; --chat:#dfe8ec;
   --tag-calendar:#2f6db3; --tag-sheet:#1a7a50; --tag-warn:#9c5414;
   --scrim:rgba(20,20,20,.3);
-  --sans:-apple-system,&quot;PingFang TC&quot;,&quot;Noto Sans TC&quot;,&quot;Microsoft JhengHei&quot;,&quot;Noto Color Emoji&quot;,sans-serif;
+  --sans:-apple-system,&quot;PingFang TC&quot;,&quot;Noto Sans TC&quot;,&quot;Microsoft JhengHei&quot;,&quot;Apple Color Emoji&quot;,&quot;Noto Color Emoji&quot;,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme=&quot;light&quot;]){
   --shell:#1a1b1a; --canvas:#111211; --sheet:#1a1b1a; --nav-active:#2a2b2a; --nav-hover:#232423; --shell-line:#2d2f2d; --icon:#d6d9d6;
@@ -1060,7 +1061,7 @@ h1{font-size:28px;line-height:36px;margin:10px 0 0;text-wrap:balance}
 header.ph{padding-bottom:20px;border-bottom:1px solid var(--line)}
 .title{display:flex;align-items:center;gap:12px}
 .emo{width:44px;height:44px;border-radius:12px;background:var(--bg);flex:none;display:inline-flex;align-items:center;justify-content:center;
-  font-family:&quot;Noto Color Emoji&quot;,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif;font-size:26px;line-height:1;font-weight:400}
+  font-family:&quot;Apple Color Emoji&quot;,&quot;Noto Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif;font-size:26px;line-height:1;font-weight:400}
 mark{background:linear-gradient(transparent 60%,var(--mark) 60%);color:var(--ink);padding:0 2px}
 .progress{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
 .progress .track{flex:1;height:8px;border-radius:4px;background:var(--nav-active);overflow:hidden}
@@ -1188,7 +1189,7 @@ a.btn{color:inherit;text-decoration:none}
 .lg:hover{background:var(--nav-hover)}
 .lg[aria-pressed=&quot;true&quot;]{background:var(--hl);color:var(--hl-ink);font-weight:600}
 .lg[aria-pressed=&quot;true&quot;] .n{color:var(--hl-ink)}
-.lg .e,.emoin{font-family:&quot;Noto Color Emoji&quot;,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif}
+.lg .e,.emoin{font-family:&quot;Apple Color Emoji&quot;,&quot;Noto Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif}
 .lg .e{font-size:15px}
 .lg .n{color:var(--muted);font-size:12px}
 .dot{width:10px;height:10px;border-radius:3px;flex:none;display:inline-block}
@@ -1238,7 +1239,7 @@ a.btn{color:inherit;text-decoration:none}
 @media (prefers-color-scheme: dark){:root:not([data-theme=&quot;light&quot;]){--t-making:#4a3220;--t-shipping:#1e3448;--t-arrived:#32285a;--t-fridge:#153e44}}
 :root[data-theme=&quot;dark&quot;]{--t-making:#4a3220;--t-shipping:#1e3448;--t-arrived:#32285a;--t-fridge:#153e44}
 .wrap.wide{max-width:1180px}
-.e{font-family:&quot;Noto Color Emoji&quot;,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif;font-weight:400}
+.e{font-family:&quot;Apple Color Emoji&quot;,&quot;Noto Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif;font-weight:400}
 .nudge{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--t-arrived);color:var(--ink);font-size:14px;font-weight:600}
 .nudge .e{font-size:20px}
 .board-wrap{padding-top:12px}
@@ -1252,7 +1253,7 @@ a.btn{color:inherit;text-decoration:none}
 .col.over,.grp.over{outline-color:var(--em)}
 .col-h{display:flex;align-items:center;gap:10px;padding:2px 2px 6px}
 .st-ico{width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:22px;line-height:1;flex:none;
-  font-family:&quot;Noto Color Emoji&quot;,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif;transition:transform .2s}
+  font-family:&quot;Apple Color Emoji&quot;,&quot;Noto Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif;transition:transform .2s}
 .st-making .st-ico{background:var(--t-making)}.st-shipping .st-ico{background:var(--t-shipping)}.st-arrived .st-ico{background:var(--t-arrived)}.st-fridge .st-ico{background:var(--t-fridge)}
 .col:hover .st-ico,.col.over .st-ico{transform:rotate(-8deg) scale(1.08)}
 .col.over.st-making{background:var(--t-making)}.col.over.st-shipping{background:var(--t-shipping)}.col.over.st-arrived{background:var(--t-arrived)}.col.over.st-fridge{background:var(--t-fridge)}
@@ -1300,7 +1301,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 .mouth.open{transform:translate(-50%,-8px) scale(1.15)}
 .mouth.no{background:var(--nav-active);color:var(--muted)}
 .mouth.yum{animation:yum .5s ease}
-.m-emo{font-size:58px;line-height:1;font-family:&quot;Noto Color Emoji&quot;,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif}
+.m-emo{font-size:58px;line-height:1;font-family:&quot;Apple Color Emoji&quot;,&quot;Noto Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif}
 .m-t{font-size:12px;font-weight:700;line-height:1.2;text-align:center;padding:0 14px}
 @keyframes yum{0%{transform:translate(-50%,0) scale(1.15)}30%{transform:translate(-50%,0) scale(.92)}60%{transform:translate(-50%,0) scale(1.08)}100%{transform:translate(-50%,0) scale(1)}}
 .crumb{position:fixed;z-index:61;width:8px;height:8px;border-radius:50%;pointer-events:none;animation:crumb .75s ease-out forwards}
@@ -1361,7 +1362,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 .srcedit .btn{grid-column:1/-1}
 .bcard{padding:6px 6px 6px 0!important;gap:6px!important;align-items:center}
 .cemo{width:36px;height:36px;border-radius:10px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:21px;line-height:1;
-  font-family:&quot;Noto Color Emoji&quot;,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif}
+  font-family:&quot;Apple Color Emoji&quot;,&quot;Noto Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif}
 .bc-name{display:block!important;font-size:13.5px!important;line-height:18px!important;font-weight:600;overflow:hidden;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .bc-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px!important;line-height:16px!important;padding:0!important;margin-top:3px}
 .bc-sub&gt;span:not(.bchip){display:inline-flex;align-items:center;height:20px;line-height:1!important;white-space:nowrap}
@@ -1406,14 +1407,14 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 .psec-h{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--nav-hover);font-size:13px;font-weight:700;line-height:1.3}
 .prow{display:grid;grid-template-columns:52px 84px minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px 10px;border-top:1px solid var(--line);font-size:13px;line-height:18px}
 .prow input,.prow select{height:30px;border:1px solid var(--line);border-radius:6px;background:var(--sheet);color:var(--ink);font:inherit;font-size:12px;padding:0 6px;min-width:0;width:100%}
-.prow select{font-family:&quot;Noto Color Emoji&quot;,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif;font-size:15px;padding:0 2px}
+.prow select{font-family:&quot;Apple Color Emoji&quot;,&quot;Noto Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif;font-size:15px;padding:0 2px}
 .prow input.unset{border-style:dashed;color:var(--muted)}
 .pq{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .paste-act{display:flex;flex-direction:column;gap:8px}
 .modal-scrim{position:fixed;inset:0;background:var(--scrim);z-index:47}
 .modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:48;background:var(--sheet);border-radius:16px;padding:22px;width:min(320px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.22)}
 .modal b{font-size:16px}
-.modal-emo{font-size:40px;line-height:1;font-family:&quot;Noto Color Emoji&quot;,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif}
+.modal-emo{font-size:40px;line-height:1;font-family:&quot;Apple Color Emoji&quot;,&quot;Noto Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif}
 .modal-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
 .modal-btns .btn{height:48px;font-size:16px}
 
@@ -1588,7 +1589,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 .door.open{opacity:1;transform:rotateY(-72deg);transition:transform .38s cubic-bezier(.22,1,.36,1)}
 .frost-burst{position:absolute;inset:0;border-radius:14px;pointer-events:none;z-index:6;animation:frost .7s ease-out forwards}
 @keyframes frost{0%{box-shadow:inset 0 0 0 0 #b9d6e0;opacity:1}100%{box-shadow:inset 0 0 0 30px transparent;opacity:0}}
-.fly{position:fixed;left:0;top:0;z-index:70;pointer-events:none;font-size:26px;line-height:1;font-family:&quot;Noto Color Emoji&quot;,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif;transition:transform .55s cubic-bezier(.22,1,.36,1)}
+.fly{position:fixed;left:0;top:0;z-index:70;pointer-events:none;font-size:26px;line-height:1;font-family:&quot;Apple Color Emoji&quot;,&quot;Noto Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif;transition:transform .55s cubic-bezier(.22,1,.36,1)}
 .fx-scrim{position:fixed;inset:0;background:var(--scrim);z-index:65}
 .printer{position:fixed;z-index:66;left:50%;top:max(48px,8vh);margin-left:calc(min(340px,100vw - 32px) / -2);width:min(340px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;transition:transform .5s cubic-bezier(.22,1,.36,1),opacity .5s}
 .printer-slot{width:100%;height:28px;border-radius:12px 12px 6px 6px;background:var(--ink);position:relative;z-index:2;display:flex;align-items:center;justify-content:center}
@@ -1605,7 +1606,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 .printer .btn{margin-top:14px;opacity:0;animation:appear .3s ease 1.8s forwards}
 @keyframes appear{to{opacity:1}}
 .yum{position:fixed;z-index:66;left:50%;top:42%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
-.yum .big{font-size:96px;line-height:1;font-family:&quot;Noto Color Emoji&quot;,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif;animation:pop .5s cubic-bezier(.22,1,.36,1)}
+.yum .big{font-size:96px;line-height:1;font-family:&quot;Apple Color Emoji&quot;,&quot;Noto Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif;animation:pop .5s cubic-bezier(.22,1,.36,1)}
 .yum .cap{font-size:15px;font-weight:600;background:var(--sheet);border:1px solid var(--line);padding:6px 14px;border-radius:999px}
 @keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
 .rate-sheet{position:fixed;z-index:67;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 32px));background:var(--sheet);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.22)}
@@ -1671,7 +1672,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 .demo-tag{font-size:12px;line-height:1;color:var(--muted);height:24px;padding:0 10px;border:1px dashed var(--line);border-radius:999px;display:inline-flex;align-items:center}
 /* motion v1 (2026-11-23): springy accents, see mockups/motion-ideas.html */
 :root{--spring:cubic-bezier(.34,1.56,.64,1)}
-.spk{position:fixed;z-index:62;font-size:14px;line-height:1;pointer-events:none;font-family:&quot;Noto Color Emoji&quot;,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif;animation:spk .7s ease-out forwards}
+.spk{position:fixed;z-index:62;font-size:14px;line-height:1;pointer-events:none;font-family:&quot;Apple Color Emoji&quot;,&quot;Noto Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif;animation:spk .7s ease-out forwards}
 .row .box{cursor:pointer}
 @keyframes spk{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1);opacity:0}}
 @keyframes wig{0%{transform:rotate(0) scale(1)}25%{transform:rotate(-14deg) scale(1.18)}50%{transform:rotate(10deg) scale(1.12)}75%{transform:rotate(-4deg) scale(1.04)}100%{transform:rotate(0) scale(1)}}
@@ -1756,7 +1757,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 .sm-stars.none{color:var(--muted);letter-spacing:0;font-size:12px}
 .rv{position:fixed;z-index:67;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--sheet);color:var(--ink);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:18px;box-shadow:0 20px 50px rgba(0,0,0,.22)}
 .rv-head{display:grid;grid-template-columns:64px minmax(0,1fr) 40px;gap:14px;align-items:start}
-.rv-ico{width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:36px;line-height:1;font-family:&quot;Noto Color Emoji&quot;,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif}
+.rv-ico{width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:36px;line-height:1;font-family:&quot;Apple Color Emoji&quot;,&quot;Noto Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif}
 .rv-ico .cimg{width:46px;height:46px}
 .rv-name{font-size:18px;line-height:24px;font-weight:700}
 .rv-brand{font-size:14px;line-height:20px;color:var(--muted);margin-top:2px}
@@ -2452,7 +2453,7 @@ body.odrag [data-mtab].o-ok{outline:2px dashed var(--em2-line);outline-offset:-2
 .hm-mini button{height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;font-size:12px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;white-space:nowrap}
 .hm-mini button:hover{border-color:var(--em)}
 .hm-feel{display:flex;gap:6px;flex-wrap:wrap}
-.hm-feel button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--sheet);font-size:20px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-family:&quot;Noto Color Emoji&quot;,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif}
+.hm-feel button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--sheet);font-size:20px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-family:&quot;Apple Color Emoji&quot;,&quot;Noto Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif}
 .hm-feel button[aria-pressed=&quot;true&quot;]{border:2px solid var(--em);background:var(--em2)}
 #hmNote{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;line-height:22px;background:var(--sheet);color:var(--ink);resize:vertical;min-height:64px}
 .hm-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -2586,7 +2587,7 @@ html.phone .wrap:has(.btabs) .toolbar{display:none!important}
 .printer .paper .rc-bars svg{width:160px;height:34px}
 .printer .btn.rc-pop{opacity:1!important;animation:rcPop .42s cubic-bezier(.3,1.6,.5,1) both!important}
 @keyframes rcPop{0%{transform:scale(1)}30%{transform:scale(.86,.8)}62%{transform:scale(1.12,1.08)}100%{transform:scale(1)}}
-.rc-spark{position:fixed;z-index:200;pointer-events:none;font-size:18px;line-height:1;font-family:&quot;Noto Color Emoji&quot;,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif;animation:rcSpark .65s cubic-bezier(.2,.8,.3,1) forwards}
+.rc-spark{position:fixed;z-index:200;pointer-events:none;font-size:18px;line-height:1;font-family:&quot;Apple Color Emoji&quot;,&quot;Noto Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif;animation:rcSpark .65s cubic-bezier(.2,.8,.3,1) forwards}
 @keyframes rcSpark{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}70%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.15) rotate(var(--r));opacity:0}}
 .st-ico.rc-land,[data-mtab].rc-land{animation:rcLand .7s cubic-bezier(.3,1.7,.5,1)}
 @keyframes rcLand{0%{transform:scale(1)}35%{transform:scale(1.4) rotate(-10deg)}65%{transform:scale(.92) rotate(4deg)}100%{transform:scale(1)}}
@@ -2817,6 +2818,28 @@ button.dx-it:hover,button.dx-t:hover{background:var(--nav-hover)}
 .rd-edfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
 .rd-open{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);color:var(--em);font-weight:600;font-size:14px;line-height:1;text-decoration:none;white-space:nowrap}
 
+/* 12/3 待辦：時間三選一＋自己加分類 */
+.tadd [data-tnew]{flex:1 1 100%}
+.tadd [data-tnewdue]{flex:1 1 140px}
+.tadd [data-tnewcat]{flex:0 1 auto}
+.tdm{display:flex;flex:1 1 100%;min-width:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tdm button{flex:1 1 0;min-width:0;height:34px;display:flex;align-items:center;justify-content:center;padding:0 6px;border:0;border-radius:0;background:var(--sheet);color:var(--ink);font:inherit;font-size:13.5px;line-height:1;white-space:nowrap;cursor:pointer}
+.tdm button+button{border-left:1px solid var(--line)}
+.tdm button[aria-pressed=&quot;true&quot;]{background:var(--ink);color:var(--sheet);font-weight:700}
+.tdm button:focus-visible{outline:2px solid var(--em2,#A7A9F7);outline-offset:-2px}
+.tc-new{height:32px;border:1px solid var(--em2,#A7A9F7);border-radius:8px;padding:0 10px;background:var(--sheet);color:var(--ink);font:inherit;font-size:13.5px;flex:0 1 150px;min-width:110px}
+.trow.edit .mini.danger{color:#fff}
+
+/* 12/3 phone tab bar: press-and-slide magnify (dock.js). Look at rest is unchanged. */
+@media (max-width:720px),(pointer:coarse) and (max-height:520px){
+  .tabbar{align-items:flex-end;touch-action:none}
+  .tabbar a svg{width:50%;height:50%}
+  .tabbar.dk .thumb{transition:opacity .2s}
+  .dk-tip{position:absolute;left:0;bottom:56px;transform:translateX(-50%);height:28px;padding:0 10px;display:flex;align-items:center;border-radius:8px;
+    background:var(--ink);color:var(--sheet);font-size:13px;font-weight:700;line-height:1;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s;z-index:2}
+  .dk-tip.show{opacity:1}
+}
+
 /* ===== 12/3 心得筆記本 as one list (nl- prefix) ===== */
 .nl{display:flex;flex-direction:column;gap:0}
 .nl-bar{display:flex;flex-direction:column;gap:8px;margin-bottom:4px}
@@ -2868,6 +2891,14 @@ button.dx-it:hover,button.dx-t:hover{background:var(--nav-hover)}
 .nl-tag.y{background:color-mix(in srgb,#2f7a4f 15%,var(--sheet));color:color-mix(in srgb,#2f7a4f 80%,var(--ink))}
 .nl-tag.m{background:color-mix(in srgb,#c58a00 16%,var(--sheet));color:color-mix(in srgb,#8a5a00 80%,var(--ink))}
 .nl-tag.n{background:var(--nav-active);color:var(--muted)}
+.nl-tag.x{background:color-mix(in srgb,#c0392b 14%,var(--sheet));color:color-mix(in srgb,#c0392b 80%,var(--ink))}
+/* review sheet: four 回購 answers, two per row on a narrow phone */
+/* review sheet: 回購 laid out like 種類 — label on top, the four answers in one full-width row */
+.rv .rv-rb:has(.rv-rb4){display:block;margin-top:6px}
+.rv .rv-rb:has(.rv-rb4) h3{margin:0 0 8px;height:auto}
+.rv .rv-rb4{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+.rv .rv-rb .rv-rb4 button{min-width:0;height:40px;padding:0 4px;white-space:nowrap;justify-content:center;font-size:14px}
+@media (max-width:340px){.rv .rv-rb4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .nl-note{grid-column:2/4;margin:0;font-size:13px;line-height:19px;color:var(--ink);opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .nl-note.nl-empty{color:var(--muted);opacity:1}
 .nl-thumb{grid-column:4;grid-row:1/4;align-self:start;width:56px;height:56px;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--nav-active);cursor:zoom-in;position:relative}
@@ -2883,6 +2914,97 @@ button.dx-it:hover,button.dx-t:hover{background:var(--nav-hover)}
   .nl-e.ph{grid-template-columns:32px minmax(0,1fr) auto 52px}
   .nl-thumb{width:52px;height:52px}
 }
+.rv-ico.has&gt;img{cursor:zoom-in}
+
+/* 12/4 心得 read view (nr-) */
+.rv.nr{gap:12px}
+.nr-strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;position:relative;margin:0 -2px;padding:0 2px;scrollbar-width:none}
+.nr-strip::-webkit-scrollbar{display:none}
+.nr-pi{flex:0 0 44%;aspect-ratio:4/3;border:0;padding:0;border-radius:12px;overflow:hidden;background:var(--line);scroll-snap-align:start;cursor:zoom-in}
+.nr-strip.one .nr-pi{flex-basis:56%}
+.nr-pi img{width:100%;height:100%;object-fit:cover;display:block}
+.nr-sw{position:relative}
+.nr-cnt{position:absolute;right:8px;bottom:8px;height:24px;padding:0 9px;border-radius:12px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;display:inline-flex;align-items:center;pointer-events:none;font-variant-numeric:tabular-nums}
+.nr-top{display:flex;align-items:center;gap:6px;min-height:34px}
+.nr-meta{flex:1;min-width:0;color:var(--muted);font-size:13px;line-height:18px}
+.nr-ic{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;font-size:14px;line-height:1;padding:0;cursor:pointer}
+.nr-ic:hover{background:var(--nav-hover)}
+.nr-ttl{display:flex;align-items:flex-start;gap:10px;margin-top:-4px}
+.nr-ttl h2{flex:1;min-width:0;margin:0;font-size:19px;line-height:26px;font-weight:800;word-break:break-word}
+.nr-ttl .nl-tag{flex:none;margin-top:1px}
+.nr-rate{display:flex;align-items:center;gap:8px;margin-top:-4px}
+.nr-rate .nb-stars{font-size:16px}
+.nr-num{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.nr-blk{display:flex;flex-direction:column;gap:4px;padding-top:12px;border-top:1px solid var(--line)}
+.nr-blk h3{margin:0;font-size:12px;line-height:16px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.nr-blk p{margin:0;font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+/* editor additions */
+.nr-heat input{width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;background:var(--surface);color:var(--ink)}
+.nr-heat input:disabled{opacity:.55}
+.nr-phs h3 small{font-weight:400;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.nr-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.nr-et{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--line)}
+.nr-et img{width:100%;height:100%;object-fit:cover;display:block}
+.nr-et button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.nr-et button:disabled{display:none}
+.nr-add{aspect-ratio:1;border:1.5px dashed var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);cursor:pointer}
+.nr-add span{font-size:22px;line-height:1}
+.nr-add small{font-size:11px}
+.nr-add.off{opacity:.45;cursor:not-allowed}
+.nr-lock{margin:6px 0 0;font-size:12.5px;color:var(--tag-warn)}
+.rv.nr-edit textarea#rvNote{min-height:96px;resize:none;overflow:hidden}
+/* viewer */
+.nr-vw{position:fixed;inset:0;z-index:80;background:rgba(10,10,12,.94);overflow:hidden;touch-action:pan-y}
+.nr-track{display:flex;height:100%;transition:transform .28s ease}
+.nr-slide{flex:0 0 100%;height:100%;display:flex;align-items:center;justify-content:center;padding:calc(56px + env(safe-area-inset-top,0px)) 12px calc(48px + env(safe-area-inset-bottom,0px))}
+.nr-slide img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+.nr-vx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.nr-va{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0 0 3px}
+.nr-va.l{left:calc(10px + env(safe-area-inset-left,0px))}
+.nr-va.r{right:calc(10px + env(safe-area-inset-right,0px))}
+.nr-va:disabled{opacity:.25;cursor:default}
+.nr-dots{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:7px}
+.nr-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.4)}
+.nr-dots i.on{background:#fff}
+@media (prefers-reduced-motion:reduce){.nr-track{transition:none}}
+
+/* 12/3 併單 */
+.mg-tag{height:22px;padding:0 8px;border-radius:11px;background:color-mix(in srgb,#f2c94c 30%,var(--sheet));color:var(--ink);font-size:12px;font-weight:700;line-height:1;display:inline-flex;align-items:center;flex:none;white-space:nowrap;margin-left:auto}
+.mg-tag+.oc-tag{margin-left:6px}
+.mg-row{display:flex;flex-wrap:wrap;gap:8px;padding-top:8px}
+.mg-info{flex:1 1 100%;font-size:12.5px;color:var(--muted);line-height:1.4}
+.mg-btn{flex:1 1 120px;height:38px;justify-content:center;font-size:13.5px}
+.mg-wrap{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center}
+.mg-scrim{position:absolute;inset:0;background:var(--scrim,rgba(20,20,30,.35))}
+.mg-sh{position:relative;width:min(440px,calc(100vw - 32px));max-height:min(80vh,640px);display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:20px;background:var(--sheet);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.22)}
+.mg-hd{display:flex;align-items:flex-start;gap:8px}
+.mg-hd h3{flex:1;min-width:0;margin:0;font-size:16px;line-height:1.4}
+.mg-x{width:36px;height:36px;flex:none;border:0;border-radius:50%;background:var(--nav-active,#eee);color:var(--ink);font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.mg-list{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}
+.mg-pick{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--sheet);color:var(--ink);font:inherit;cursor:pointer}
+.mg-pick[aria-pressed=&quot;true&quot;]{border-color:var(--em2,#8f8ff0);background:color-mix(in srgb,var(--em2,#A7A9F7) 12%,var(--sheet))}
+.mg-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mg-tx b{font-size:15px}
+.mg-tx small{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mg-same{align-self:flex-start;height:20px;padding:0 6px;border-radius:6px;font-size:11px;font-weight:800;line-height:1;display:inline-flex;align-items:center;color:#7A3FC4;background:color-mix(in srgb,#7A3FC4 14%,var(--sheet))}
+.mg-ck{width:22px;height:22px;flex:none;border:1.5px solid var(--line);border-radius:50%;position:relative}
+.mg-pick[aria-pressed=&quot;true&quot;] .mg-ck{background:var(--ink);border-color:var(--ink)}
+.mg-pick[aria-pressed=&quot;true&quot;] .mg-ck::after{content:&quot;&quot;;position:absolute;left:7px;top:3px;width:5px;height:10px;border:solid var(--sheet);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.mg-go{height:46px;justify-content:center;font-size:15px}
+.mg-go:disabled{opacity:.45;cursor:default}
+.mg-note{margin:0;font-size:12.5px;color:var(--muted)}
+@media (max-width:720px){
+  .mg-wrap{align-items:flex-end}
+  .mg-sh{width:auto;position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-height:80vh}
+}
+/* one block per parcel on a merged card */
+.mg-par{display:flex;flex-direction:column;gap:6px;padding:10px 0 4px;border-top:1px solid var(--line)}
+.mg-ph{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.mg-ph span{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.mg-par .oc-items{border-top:0;padding-top:0;margin-top:0}
+/* 12/3 per-item delete in the ✎ edit form */
+.oe-del{flex:none;width:36px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted);font-size:13px;padding:0;cursor:pointer}
+.oe-del.on{background:#c0392b;border-color:#c0392b;color:#fff;font-weight:700;font-size:12px}
 
 /* ===== 12/3 待閱讀 by topic (rt- prefix) ===== */
 .rt-new{display:flex;gap:8px;margin:4px 0 14px}
@@ -3363,7 +3485,7 @@ function breadPage(){
     var list=st.id===&#x27;fridge&#x27;?FH:inStage(st.id),body=&#x27;&#x27;;
     if(st.id===&#x27;fridge&#x27;){
       body+=&#x27;&lt;div class=&quot;homeseg fv-seg&quot; role=&quot;group&quot; aria-label=&quot;冷凍庫顯示方式&quot;&gt;&lt;button type=&quot;button&quot; data-fv=&quot;basket&quot; aria-pressed=&quot;&#x27;+(fView===&#x27;basket&#x27;)+&#x27;&quot;&gt;🥯 貝果&lt;/button&gt;&lt;button type=&quot;button&quot; data-fv=&quot;list&quot; aria-pressed=&quot;&#x27;+(fView===&#x27;list&#x27;)+&#x27;&quot;&gt;📋 清單&lt;/button&gt;&lt;/div&gt;&#x27;+spaceHTML(FH);
-      if(fView===&#x27;basket&#x27;){body+=&#x27;&lt;div class=&quot;bk&quot; id=&quot;bkBox&quot;&gt;&lt;div class=&quot;bk-frost&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;bk-handle&quot;&gt;&lt;/span&gt;&lt;/div&gt;&lt;span class=&quot;bk-ice a&quot; aria-hidden=&quot;true&quot;&gt;&#x27;+ICE+&#x27;&lt;/span&gt;&lt;span class=&quot;bk-ice b&quot; aria-hidden=&quot;true&quot;&gt;&#x27;+ICE+&#x27;&lt;/span&gt;&lt;span class=&quot;bk-ice c&quot; aria-hidden=&quot;true&quot;&gt;&#x27;+ICE+&#x27;&lt;/span&gt;&lt;canvas id=&quot;bkCv&quot; aria-label=&quot;冷凍庫裡的貝果，可以拖曳&quot;&gt;&lt;/canvas&gt;&lt;div class=&quot;bk-drop&quot;&gt;&lt;span class=&quot;e&quot; aria-hidden=&quot;true&quot;&gt;⤵️&lt;/span&gt;放進&#x27;+here+&#x27;冷凍庫&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;bk-tools&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;mini&quot; data-bk=&quot;dice&quot;&gt;🎲 今天吃哪顆&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;mini&quot; data-bk=&quot;shake&quot;&gt;🫨 搖一搖&lt;/button&gt;&lt;/div&gt;&lt;p class=&quot;bk-hint&quot;&gt;拖出來吃掉／送人／換家 · 點一下改 · 長按抓同品牌&lt;/p&gt;&#x27;}
+      if(fView===&#x27;basket&#x27;){body+=&#x27;&lt;div class=&quot;bk&quot; id=&quot;bkBox&quot;&gt;&lt;div class=&quot;bk-frost&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;bk-handle&quot;&gt;&lt;/span&gt;&lt;/div&gt;&lt;span class=&quot;bk-ice a&quot; aria-hidden=&quot;true&quot;&gt;&#x27;+ICE+&#x27;&lt;/span&gt;&lt;span class=&quot;bk-ice b&quot; aria-hidden=&quot;true&quot;&gt;&#x27;+ICE+&#x27;&lt;/span&gt;&lt;span class=&quot;bk-ice c&quot; aria-hidden=&quot;true&quot;&gt;&#x27;+ICE+&#x27;&lt;/span&gt;&lt;canvas id=&quot;bkCv&quot; aria-label=&quot;冷凍庫裡的貝果，可以拖曳&quot;&gt;&lt;/canvas&gt;&lt;div class=&quot;bk-drop&quot;&gt;&lt;span class=&quot;e&quot; aria-hidden=&quot;true&quot;&gt;⤵️&lt;/span&gt;放進&#x27;+here+&#x27;冷凍庫&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;bk-tools&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;mini&quot; data-bk=&quot;dice&quot;&gt;🎲 今天吃哪顆&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;mini&quot; data-bk=&quot;shake&quot;&gt;📳 搖一搖&lt;/button&gt;&lt;/div&gt;&lt;p class=&quot;bk-hint&quot;&gt;拖出來吃掉／送人／換家 · 點一下改 · 長按抓同品牌&lt;/p&gt;&#x27;}
       else{[here].forEach(function(hm){var g=list.filter(function(it){return it.home===hm}),end=addDays(TODAY,Math.max(0,Math.floor(sum(g))-1));
         var first=true;
         var hf=hm!==here&amp;&amp;!homeOpen[hm];
@@ -3371,7 +3493,7 @@ function breadPage(){
           (g.length?g.map(function(it){var nx=hm===here&amp;&amp;first&amp;&amp;(!catFilter||it.cat===catFilter);var c=card(it,nx);if(c)first=false;return c}).join(&#x27;&#x27;):&#x27;&lt;div class=&quot;empty&quot;&gt;&#x27;+hm+&#x27;的冰箱空空的&lt;/div&gt;&#x27;))+&#x27;&lt;/div&gt;&#x27;});}
     } else {
       if(st.id===&#x27;making&#x27;)body+=omStrip();
-      var seen={};list.forEach(function(it){var k=it.order||&#x27;none&#x27;;if(!seen[k])seen[k]=[];seen[k].push(it)});
+      var seen={};list.forEach(function(it){var k=(it.order&amp;&amp;mgRoot(it.order))||&#x27;none&#x27;;if(!seen[k])seen[k]=[];seen[k].push(it)});
       Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(!o.stage)return;if(items.some(function(x){return x.order===k&amp;&amp;(x.status===&#x27;making&#x27;||x.status===&#x27;shipping&#x27;)})){delete o.stage;return}if(o.stage===st.id&amp;&amp;!seen[k])seen[k]=[]});
       Object.keys(seen).sort(function(a,b){var ea=seen[a].length?1:0,eb=seen[b].length?1:0;if(ea!==eb)return ea-eb;var da=(ORDERS[a]&amp;&amp;ORDERS[a].date)||&#x27;&#x27;,db=(ORDERS[b]&amp;&amp;ORDERS[b].date)||&#x27;&#x27;;return da&lt;db?-1:da&gt;db?1:0}).forEach(function(k){
         var o=ORDERS[k]||{id:&#x27;none&#x27;,source:&#x27;&#x27;,seller:&#x27;&#x27;,date:null,pickup:&#x27;超商&#x27;};body+=k===&#x27;none&#x27;?orderGroup(o,seen[k],st):ocardHTML(o,seen[k],st)});
@@ -4180,7 +4302,7 @@ var FRAC_TXT={&#x27;0.25&#x27;:&#x27;¼&#x27;,&#x27;0.5&#x27;:&#x27;½&#x27;,&#x
    in 管理分類 (e.g. 其他 🥐), drawn as a picture so the freezer and lists use it too (12/1: 其他 used to show a bagel) */
 var CAT_DEF={plain:&#x27;🥯&#x27;,filled:&#x27;🧀&#x27;,slice:&#x27;🍞&#x27;},EMO_IMG={};
 function emojiImg(e){if(EMO_IMG[e])return EMO_IMG[e];try{var c=document.createElement(&#x27;canvas&#x27;);c.width=c.height=112;var x=c.getContext(&#x27;2d&#x27;);
-  x.font=&#x27;92px &quot;Apple Color Emoji&quot;,&quot;Noto Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif&#x27;;x.textAlign=&#x27;center&#x27;;x.textBaseline=&#x27;middle&#x27;;x.fillText(e,56,62);EMO_IMG[e]=c.toDataURL(&#x27;image/png&#x27;)}catch(_){EMO_IMG[e]=CATIMG.plain}return EMO_IMG[e]}
+  x.font=&#x27;92px &quot;Apple Color Emoji&quot;,&quot;Apple Color Emoji&quot;,&quot;Noto Color Emoji&quot;,&quot;Segoe UI Emoji&quot;,sans-serif&#x27;;x.textAlign=&#x27;center&#x27;;x.textBaseline=&#x27;middle&#x27;;x.fillText(e,56,62);EMO_IMG[e]=c.toDataURL(&#x27;image/png&#x27;)}catch(_){EMO_IMG[e]=CATIMG.plain}return EMO_IMG[e]}
 function catImg(id){var c=null;for(var i=0;i&lt;CATS.length;i++)if(CATS[i].id===id)c=CATS[i];
   if(CATIMG[id]&amp;&amp;(!c||!c.emoji||c.emoji===CAT_DEF[id]))return CATIMG[id];return emojiImg((c&amp;&amp;c.emoji)||&#x27;🥯&#x27;)}
 var BK={eng:null,cv:null,ctx:null,W:0,H:0,R:0,walls:[],home:null,img:{},col:{},colAt:0};
@@ -4320,7 +4442,7 @@ function oeditHTML(o,list,st){
     &#x27;&lt;div class=&quot;oce-foot&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;mini&quot; data-osplit=&quot;&#x27;+id+&#x27;&quot;&#x27;+(n&amp;&amp;n&lt;list.length?&#x27;&#x27;:&#x27; disabled&#x27;)+&#x27;&gt;✂️ 勾選的拆成新訂單&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;mini oce-del&#x27;+(odelArm===id?&#x27; danger&#x27;:&#x27;&#x27;)+&#x27;&quot; data-odel=&quot;&#x27;+id+&#x27;&quot;&gt;&#x27;+(odelArm===id?&#x27;確定刪？連同 &#x27;+list.length+&#x27; 項&#x27;:&#x27;🗑 刪掉這筆&#x27;)+&#x27;&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;btn sm primary&quot; data-oedone&gt;完成&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
 }
 var op=null,od=null;
-function oMove(k,from,to,cx,cy){var e={clientX:cx,clientY:cy},its=items.filter(function(x){return x.order===k&amp;&amp;x.status===from});if(!its.length)return;
+function oMove(k,from,to,cx,cy){var e={clientX:cx,clientY:cy},its=items.filter(function(x){return x.order&amp;&amp;mgRoot(x.order)===k&amp;&amp;x.status===from});if(!its.length)return;
 
     if(to===&#x27;fridge&#x27;){putAway(its.map(function(x){return x.id}),here,{x:e.clientX,y:e.clientY});return}
     if(to===&#x27;shipping&#x27;){snap(&#x27;到店 &#x27;+oname(ORDERS[k]||{}));its.forEach(function(x){moveTo(x,&#x27;shipping&#x27;);place(x,null)});var oo=ORDERS[k];if(oo){oo.arrived=true;oo.arrivedOn=isoD(TODAY)}render();toast(&#x27;📦 &#x27;+its.length+&#x27; 項 → 待取貨&#x27;,true);return}
@@ -4562,7 +4684,7 @@ function omNew(m){var b=omBrand(m),d=omShipDate(m),oid=addOrder({source:&#x27;sh
   omItems(m).filter(function(x){return omIsBread(x.n)}).forEach(function(x){var nm=omCleanName(x.n),sl=/切片|酸種/.test(x.n),g=sl?{cat:&#x27;slice&#x27;,guess:false}:guessCat(nm,&#x27;&#x27;,null);
     items.push({id:nid(&#x27;i&#x27;),name:nm,qty:x.q,cat:g.cat,unit:g.cat===&#x27;slice&#x27;?&#x27;顆&#x27;:&#x27;&#x27;,guess:g.guess,brand:b,status:&#x27;making&#x27;,order:oid,home:null,price:x.p})});
   omLink(ORDERS[oid],m);return oid}
-function omDetail(o){if(!(o.ono||o.mail||o.url))return &#x27;&#x27;;
+function omDetail(o){if(!(o.ono||o.mail||o.url||o.track))return &#x27;&#x27;;
   var src=OM.filter(function(m){return m.kind===&#x27;order&#x27;&amp;&amp;m.ono&amp;&amp;m.ono===o.ono})[0],od=src&amp;&amp;src.d,sent=o.sentOn,arr=o.arrived;
   function step(on,now,t){return &#x27;&lt;div class=&quot;&#x27;+(on?&#x27;on&#x27;:now?&#x27;now&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;span&gt;&#x27;+t+&#x27;&lt;/span&gt;&lt;/div&gt;&#x27;}
   var eta=sent?md(addDays(parseD(sent),2))+&#x27;–&#x27;+md(addDays(parseD(sent),4)):&#x27;寄出後 2–3 天&#x27;;
@@ -4680,7 +4802,7 @@ function bkTipHTML(it){var c=cat(it.cat),o=it.order&amp;&amp;ORDERS[it.order],da
   if(+it.price)rows.push([&#x27;單價&#x27;,money(+it.price)]);
   return &#x27;&lt;div class=&quot;tp-h&quot;&gt;&lt;img src=&quot;&#x27;+catImg(it.cat)+&#x27;&quot; alt=&quot;&quot;&gt;&lt;div&gt;&lt;b&gt;&#x27;+esc(it.name)+&#x27;&lt;/b&gt;&#x27;+brandChip(it.brand,1)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;+
     rows.map(function(r){return &#x27;&lt;div class=&quot;tp-r&quot;&gt;&lt;span&gt;&#x27;+r[0]+&#x27;&lt;/span&gt;&lt;span&gt;&#x27;+esc(r[1])+&#x27;&lt;/span&gt;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;)+
-    (bkOld(it)?&#x27;&lt;div class=&quot;tp-warn&quot;&gt;放超過 3 週了，早點吃 🫨&lt;/div&gt;&#x27;:&#x27;&#x27;)+
+    (bkOld(it)?&#x27;&lt;div class=&quot;tp-warn&quot;&gt;放超過 3 週了，早點吃 😬&lt;/div&gt;&#x27;:&#x27;&#x27;)+
     (last?&#x27;&lt;div class=&quot;tp-n&quot;&gt;上次吃：&#x27;+(last.r?&#x27;★&#x27;+fmt(+last.r)+&#x27; &#x27;:&#x27;&#x27;)+(last.note?&#x27;「&#x27;+esc(last.note)+&#x27;」&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;)}
 function tipHide(){if(tipEl){tipEl.remove();tipEl=null}tipBody=null}
 document.addEventListener(&#x27;pointermove&#x27;,function(e){
@@ -4699,9 +4821,9 @@ document.addEventListener(&#x27;click&#x27;,function(e){var t;
   if(t=e.target.closest(&#x27;[data-srcdel]&#x27;)){e.stopPropagation();var k=t.dataset.srcdel;if(srcDelArm!==k){srcDelArm=k;render();return}
     snap(&#x27;刪除來源 &#x27;+SOURCE[k].label);var nm=SOURCE[k].label;Object.keys(ORDERS).forEach(function(o){if(ORDERS[o].source===k)ORDERS[o].source=&#x27;&#x27;});if(form.source===k)form.source=&#x27;shop&#x27;;if(pasteSrc.source===k)pasteSrc.source=&#x27;shop&#x27;;
     delete SOURCE[k];srcEdit=null;srcDelArm=null;render();toast(&#x27;🗑 刪掉來源「&#x27;+nm+&#x27;」&#x27;,true);return}
-  if(t=e.target.closest(&#x27;[data-odel]&#x27;)){e.stopPropagation();var id=t.dataset.odel,its=items.filter(function(x){return x.order===id&amp;&amp;(x.status===&#x27;making&#x27;||x.status===&#x27;shipping&#x27;)});
+  if(t=e.target.closest(&#x27;[data-odel]&#x27;)){e.stopPropagation();var id=t.dataset.odel,its=items.filter(function(x){return x.order&amp;&amp;mgRoot(x.order)===id&amp;&amp;(x.status===&#x27;making&#x27;||x.status===&#x27;shipping&#x27;)});
     if(its.length&amp;&amp;odelArm!==id){odelArm=id;render();return}
-    snap(&#x27;刪掉訂單 &#x27;+id);items=items.filter(function(x){return its.indexOf(x)&lt;0});delete ORDERS[id];oedit=null;odelArm=null;oSel={};render();toast(&#x27;🗑 刪掉這筆訂單&#x27;+(its.length?&#x27;（連同 &#x27;+its.length+&#x27; 項）&#x27;:&#x27;&#x27;),true);return}
+    snap(&#x27;刪掉訂單 &#x27;+id);items=items.filter(function(x){return its.indexOf(x)&lt;0});mgKids(id).forEach(function(c){delete ORDERS[c]});delete ORDERS[id];oedit=null;odelArm=null;oSel={};render();toast(&#x27;🗑 刪掉這筆訂單&#x27;+(its.length?&#x27;（連同 &#x27;+its.length+&#x27; 項）&#x27;:&#x27;&#x27;),true);return}
 },true);
 document.addEventListener(&#x27;input&#x27;,function(e){var t=e.target;if(t.dataset&amp;&amp;t.dataset.f2===&#x27;fee&#x27;){form.fee=t.value;var s=document.getElementById(&#x27;fsum&#x27;);if(s)s.innerHTML=fsum()}});
 document.addEventListener(&#x27;change&#x27;,function(e){var t=e.target;
@@ -4790,7 +4912,19 @@ var WL_SAMPLE=[
  [&#x27;2026-11-03&#x27;,[[&#x27;完成&#x27;,&#x27;回覆子皿：金音獎報價與建檔資料&#x27;,&#x27;mail&#x27;]]]
 ].map(function(d){return {d:d[0],items:d[1].map(function(x){return {s:x[0],t:x[1],src:x[2]}})}});
 var SRCI={me:[&#x27;✍️&#x27;,&#x27;手動&#x27;],cal:[&#x27;📅&#x27;,&#x27;行事曆&#x27;],mail:[&#x27;✉️&#x27;,&#x27;信件&#x27;],desk:[&#x27;💻&#x27;,&#x27;工作台&#x27;]};
-var TCAT={&#x27;工作&#x27;:&#x27;#2f6fd6&#x27;,&#x27;求職&#x27;:&#x27;#7A3FC4&#x27;,&#x27;專案&#x27;:&#x27;#16968a&#x27;,&#x27;生活&#x27;:&#x27;#e0761a&#x27;};
+var TCAT={&#x27;工作&#x27;:&#x27;#2f6fd6&#x27;,&#x27;求職&#x27;:&#x27;#7A3FC4&#x27;,&#x27;專案&#x27;:&#x27;#16968a&#x27;,&#x27;生活&#x27;:&#x27;#e0761a&#x27;,&#x27;有空再做&#x27;:&#x27;#3f8f4f&#x27;};
+var TPAL=[&#x27;#c2477a&#x27;,&#x27;#8a6d1f&#x27;,&#x27;#2b8fb8&#x27;,&#x27;#9b51e0&#x27;,&#x27;#d14d3b&#x27;,&#x27;#4f7a28&#x27;],tNewMode=&#x27;none&#x27;;
+function tColor(c){if(TCAT[c])return TCAT[c];var h=0;c=String(c||&#x27;&#x27;);for(var i=0;i&lt;c.length;i++)h=(h*31+c.charCodeAt(i))&gt;&gt;&gt;0;return TPAL[h%TPAL.length]}
+function tCats(){var a=Object.keys(TCAT);(TD||[]).forEach(function(t){if(!t.done&amp;&amp;t.cat&amp;&amp;a.indexOf(t.cat)&lt;0)a.push(t.cat)});return a}
+function tCatOpts(sel){var a=tCats();if(sel&amp;&amp;a.indexOf(sel)&lt;0)a.push(sel);return a.map(function(c){return &#x27;&lt;option&#x27;+(c===sel?&#x27; selected&#x27;:&#x27;&#x27;)+&#x27;&gt;&#x27;+esc(c)+&#x27;&lt;/option&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;option value=&quot;__new&quot;&gt;＋ 新分類…&lt;/option&gt;&#x27;}
+function tSubObj(t){try{var o=JSON.parse(t.sub||&#x27;&#x27;);return o&amp;&amp;typeof o===&#x27;object&#x27;?o:null}catch(_){return null}}
+function tBy(t){var o=tSubObj(t);return !!(o&amp;&amp;o.by)}
+function tBySet(t,v){var o=tSubObj(t)||{};if(v)o.by=1;else delete o.by;t.sub=Object.keys(o).length?JSON.stringify(o):&#x27;&#x27;}
+function tMode(t){return !t.due?&#x27;none&#x27;:tBy(t)?&#x27;by&#x27;:&#x27;on&#x27;}
+function tNow(t){if(!t.due||t.done)return false;var n=Math.round((parseD(t.due)-TODAY)/864e5);return tBy(t)?n&lt;=2:n&lt;=0}
+function tDueInfo(t){var d=dueInfo(t.due);if(!d||!tBy(t))return d;var n=Math.round((parseD(t.due)-TODAY)/864e5),p=t.due.split(&#x27;-&#x27;);
+  return {cls:n&lt;0?&#x27;late&#x27;:n&lt;=2?&#x27;soon&#x27;:&#x27;far&#x27;,txt:n&lt;0?&#x27;逾期 &#x27;+(-n)+&#x27; 天&#x27;:(+p[1])+&#x27;/&#x27;+(+p[2])+&#x27; 前&#x27;}}
+function tDmSeg(k,m){return &#x27;&lt;div class=&quot;tdm&quot; role=&quot;group&quot; aria-label=&quot;時間&quot; data-tdmk=&quot;&#x27;+k+&#x27;&quot;&gt;&#x27;+[[&#x27;none&#x27;,&#x27;不排時間&#x27;],[&#x27;on&#x27;,&#x27;哪天做&#x27;],[&#x27;by&#x27;,&#x27;幾號前&#x27;]].map(function(x){return &#x27;&lt;button type=&quot;button&quot; data-tdm=&quot;&#x27;+x[0]+&#x27;&quot; aria-pressed=&quot;&#x27;+(m===x[0])+&#x27;&quot;&gt;&#x27;+x[1]+&#x27;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;}
 var RD=[],rdOld=false,TD=[],MAILS=[],WL=[],deskSt=&#x27;&#x27;,deskErr=&#x27;&#x27;,deskMeta={},deskT=null;
 function wlGroup(rows){var by={},order=[];rows.forEach(function(r){if(!by[r.d]){by[r.d]={d:r.d,items:[]};order.push(r.d)}by[r.d].items.push({s:r.s,t:r.t,src:r.src||&#x27;me&#x27;,key:r.key||&#x27;&#x27;,edited:!!r.edited,hide:!!r.hide})});
   order.sort(function(a,b){return a&lt;b?1:a&gt;b?-1:0});return order.map(function(d){return by[d]})}
@@ -4815,7 +4949,7 @@ function wd(iso){return &#x27;日一二三四五六&#x27;[parseD(iso).getDay()]}
 function dueInfo(iso){if(!iso)return null;var n=Math.round((parseD(iso)-TODAY)/864e5),p=iso.split(&#x27;-&#x27;);
   if(n&lt;0)return {cls:&#x27;late&#x27;,txt:&#x27;逾期 &#x27;+(-n)+&#x27; 天&#x27;};if(n===0)return {cls:&#x27;today&#x27;,txt:&#x27;今天&#x27;};if(n===1)return {cls:&#x27;soon&#x27;,txt:&#x27;明天&#x27;};
   if(n&lt;7)return {cls:&#x27;soon&#x27;,txt:&#x27;週&#x27;+wd(iso)};return {cls:&#x27;far&#x27;,txt:(+p[1])+&#x27;/&#x27;+(+p[2])+&#x27;（&#x27;+wd(iso)+&#x27;）&#x27;}}
-function catTag(c){return &#x27;&lt;span class=&quot;tcat&quot; style=&quot;--tc:&#x27;+(TCAT[c]||&#x27;#7d8590&#x27;)+&#x27;&quot;&gt;&#x27;+esc(c)+&#x27;&lt;/span&gt;&#x27;}
+function catTag(c){return &#x27;&lt;span class=&quot;tcat&quot; style=&quot;--tc:&#x27;+tColor(c)+&#x27;&quot;&gt;&#x27;+esc(c)+&#x27;&lt;/span&gt;&#x27;}
 function srcTag(k,extra){var s=SRCI[k]||SRCI.me;return &#x27;&lt;span class=&quot;tsrc&quot; title=&quot;來自&#x27;+s[1]+&#x27;&quot;&gt;&#x27;+s[0]+&#x27;&lt;span&gt;&#x27;+s[1]+(extra?&#x27;・&#x27;+esc(extra):&#x27;&#x27;)+&#x27;&lt;/span&gt;&lt;/span&gt;&#x27;}
 function tTabsHTML(){var nNew=MAILS.filter(function(m){return m.st===&#x27;new&#x27;}).length,open=TD.filter(function(t){return !t.done}).length;
   return &#x27;&lt;div class=&quot;btabs tt&quot; role=&quot;tablist&quot; aria-label=&quot;待辦分頁&quot;&gt;&#x27;+[[&#x27;todo&#x27;,&#x27;✅&#x27;,&#x27;待辦&#x27;,open],[&#x27;mail&#x27;,&#x27;📬&#x27;,&#x27;信件建議&#x27;,nNew]].map(function(t){
@@ -4823,21 +4957,21 @@ function tTabsHTML(){var nNew=MAILS.filter(function(m){return m.st===&#x27;new&#
 
 function todoRow(t){
   if(tEdit===t.id)return &#x27;&lt;div class=&quot;trow edit&quot; data-tid=&quot;&#x27;+t.id+&#x27;&quot;&gt;&lt;input class=&quot;te-t&quot; data-te=&quot;t&quot; value=&quot;&#x27;+esc(t.t)+&#x27;&quot; aria-label=&quot;待辦內容&quot;&gt;&#x27;+
-    &#x27;&lt;div class=&quot;te-bar&quot;&gt;&lt;input type=&quot;date&quot; data-te=&quot;due&quot; value=&quot;&#x27;+t.due+&#x27;&quot; aria-label=&quot;期限&quot;&gt;&lt;select data-te=&quot;cat&quot; aria-label=&quot;分類&quot;&gt;&#x27;+Object.keys(TCAT).map(function(c){return &#x27;&lt;option&#x27;+(c===t.cat?&#x27; selected&#x27;:&#x27;&#x27;)+&#x27;&gt;&#x27;+c+&#x27;&lt;/option&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/select&gt;&#x27;+
+    tDmSeg(t.id,tMode(t))+&#x27;&lt;div class=&quot;te-bar&quot;&gt;&lt;input type=&quot;date&quot; data-te=&quot;due&quot; value=&quot;&#x27;+t.due+&#x27;&quot; aria-label=&quot;日期&quot;&#x27;+(tMode(t)===&#x27;none&#x27;?&#x27; hidden&#x27;:&#x27;&#x27;)+&#x27;&gt;&lt;select data-te=&quot;cat&quot; aria-label=&quot;分類&quot;&gt;&#x27;+tCatOpts(t.cat)+&#x27;&lt;/select&gt;&#x27;+
     &#x27;&lt;span class=&quot;sp&quot;&gt;&lt;/span&gt;&lt;button type=&quot;button&quot; class=&quot;mini danger&quot; data-tdel=&quot;&#x27;+t.id+&#x27;&quot;&gt;刪除&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;mini primary&quot; data-tok&gt;完成編輯&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
-  var d=t.done?null:dueInfo(t.due),m=t.mail&amp;&amp;MAILS.filter(function(x){return x.id===t.mail})[0];
+  var d=t.done?null:tDueInfo(t),m=t.mail&amp;&amp;MAILS.filter(function(x){return x.id===t.mail})[0];
   return &#x27;&lt;div class=&quot;trow&#x27;+(t.done?&#x27; done&#x27;:&#x27;&#x27;)+&#x27;&quot; data-tid=&quot;&#x27;+t.id+&#x27;&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;box&#x27;+(t.done?&#x27; on&#x27;:&#x27;&#x27;)+&#x27;&quot; data-tdone=&quot;&#x27;+t.id+&#x27;&quot; aria-label=&quot;&#x27;+(t.done?&#x27;改回未完成&#x27;:&#x27;標成完成&#x27;)+&#x27;&quot;&gt;&lt;/button&gt;&#x27;+
     &#x27;&lt;div class=&quot;tmain&quot;&gt;&lt;div class=&quot;tt-t&quot;&gt;&#x27;+esc(t.t)+&#x27;&lt;/div&gt;&lt;div class=&quot;tmeta&quot;&gt;&#x27;+catTag(t.cat)+srcTag(t.src,m?m.from.split(&#x27;・&#x27;)[0]:&#x27;&#x27;)+(t.done?&#x27;&lt;span class=&quot;tdone-on&quot;&gt;&#x27;+md(parseD(t.done))+&#x27; 完成&lt;/span&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;+
     (d?&#x27;&lt;span class=&quot;tdue &#x27;+d.cls+&#x27;&quot;&gt;&#x27;+d.txt+&#x27;&lt;/span&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;button type=&quot;button&quot; class=&quot;tedit&quot; data-tedit=&quot;&#x27;+t.id+&#x27;&quot; aria-label=&quot;編輯&quot;&gt;✎&lt;/button&gt;&lt;/div&gt;&#x27;}
-function todoGroups(list){var g=[[&#x27;late&#x27;,&#x27;⏰ 逾期&#x27;],[&#x27;today&#x27;,&#x27;今天&#x27;],[&#x27;week&#x27;,&#x27;這 7 天&#x27;],[&#x27;later&#x27;,&#x27;之後&#x27;],[&#x27;none&#x27;,&#x27;沒有日期&#x27;]],by={};
+function todoGroups(list){var g=[[&#x27;late&#x27;,&#x27;⏰ 逾期&#x27;],[&#x27;today&#x27;,&#x27;今天&#x27;],[&#x27;week&#x27;,&#x27;這 7 天&#x27;],[&#x27;later&#x27;,&#x27;之後&#x27;],[&#x27;none&#x27;,&#x27;有空再做（沒排時間）&#x27;]],by={};
   list.forEach(function(t){var k=&#x27;none&#x27;;if(t.due){var n=Math.round((parseD(t.due)-TODAY)/864e5);k=n&lt;0?&#x27;late&#x27;:n===0?&#x27;today&#x27;:n&lt;7?&#x27;week&#x27;:&#x27;later&#x27;}(by[k]=by[k]||[]).push(t)});
   return g.filter(function(x){return by[x[0]]}).map(function(x){var l=by[x[0]].sort(function(a,b){return (a.due||&#x27;9&#x27;)&lt;(b.due||&#x27;9&#x27;)?-1:1});
     return &#x27;&lt;section class=&quot;tgrp&quot;&gt;&lt;h3&gt;&#x27;+x[1]+&#x27;&lt;span&gt;&#x27;+l.length+&#x27;&lt;/span&gt;&lt;/h3&gt;&lt;div class=&quot;tlist&quot;&gt;&#x27;+l.map(todoRow).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;/section&gt;&#x27;}).join(&#x27;&#x27;)}
 function todoView(){
   var open=TD.filter(function(t){return !t.done&amp;&amp;(tCat===&#x27;全部&#x27;||t.cat===tCat)}),done=TD.filter(function(t){return t.done}),all=TD.filter(function(t){return !t.done});
-  var cats=[&#x27;全部&#x27;].concat(Object.keys(TCAT));
-  return &#x27;&lt;div class=&quot;tadd&quot;&gt;&lt;input data-tnew placeholder=&quot;新增待辦，按 Enter&quot; aria-label=&quot;新增待辦&quot;&gt;&lt;input type=&quot;date&quot; data-tnewdue aria-label=&quot;期限&quot;&gt;&lt;select data-tnewcat aria-label=&quot;分類&quot;&gt;&#x27;+Object.keys(TCAT).map(function(c){return &#x27;&lt;option&gt;&#x27;+c+&#x27;&lt;/option&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/select&gt;&lt;button type=&quot;button&quot; class=&quot;btn primary sm&quot; data-tadd&gt;加入&lt;/button&gt;&lt;/div&gt;&#x27;+
-    &#x27;&lt;div class=&quot;chips tchips&quot;&gt;&#x27;+cats.map(function(c){var n=c===&#x27;全部&#x27;?all.length:all.filter(function(t){return t.cat===c}).length;return &#x27;&lt;button type=&quot;button&quot; class=&quot;chip&quot; data-tcat=&quot;&#x27;+c+&#x27;&quot; aria-pressed=&quot;&#x27;+(tCat===c)+&#x27;&quot;&gt;&#x27;+(c===&#x27;全部&#x27;?&#x27;&#x27;:&#x27;&lt;i style=&quot;background:&#x27;+TCAT[c]+&#x27;&quot;&gt;&lt;/i&gt;&#x27;)+c+&#x27; &lt;span class=&quot;n&quot;&gt;&#x27;+n+&#x27;&lt;/span&gt;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;+
+  var cats=[&#x27;全部&#x27;].concat(tCats());
+  return &#x27;&lt;div class=&quot;tadd&quot;&gt;&lt;input data-tnew placeholder=&quot;新增待辦，按 Enter&quot; aria-label=&quot;新增待辦&quot;&gt;&#x27;+tDmSeg(&#x27;new&#x27;,tNewMode)+&#x27;&lt;input type=&quot;date&quot; data-tnewdue aria-label=&quot;日期&quot;&#x27;+(tNewMode===&#x27;none&#x27;?&#x27; hidden&#x27;:&#x27;&#x27;)+&#x27;&gt;&lt;select data-tnewcat aria-label=&quot;分類&quot;&gt;&#x27;+tCatOpts(tCat!==&#x27;全部&#x27;?tCat:&#x27;&#x27;)+&#x27;&lt;/select&gt;&lt;button type=&quot;button&quot; class=&quot;btn primary sm&quot; data-tadd&gt;加入&lt;/button&gt;&lt;/div&gt;&#x27;+
+    &#x27;&lt;div class=&quot;chips tchips&quot;&gt;&#x27;+cats.map(function(c){var n=c===&#x27;全部&#x27;?all.length:all.filter(function(t){return t.cat===c}).length;return &#x27;&lt;button type=&quot;button&quot; class=&quot;chip&quot; data-tcat=&quot;&#x27;+esc(c)+&#x27;&quot; aria-pressed=&quot;&#x27;+(tCat===c)+&#x27;&quot;&gt;&#x27;+(c===&#x27;全部&#x27;?&#x27;&#x27;:&#x27;&lt;i style=&quot;background:&#x27;+tColor(c)+&#x27;&quot;&gt;&lt;/i&gt;&#x27;)+esc(c)+&#x27; &lt;span class=&quot;n&quot;&gt;&#x27;+n+&#x27;&lt;/span&gt;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;+
     (open.length?todoGroups(open):&#x27;&lt;div class=&quot;tempty&quot;&gt;這個分類沒有待辦 🎉&lt;/div&gt;&#x27;)+
     &#x27;&lt;button type=&quot;button&quot; class=&quot;tdone-tg&quot; data-tshowdone aria-expanded=&quot;&#x27;+tShowDone+&#x27;&quot;&gt;&#x27;+(tShowDone?&#x27;▾&#x27;:&#x27;▸&#x27;)+&#x27; 已完成 &#x27;+done.length+&#x27;&lt;/button&gt;&#x27;+
     (tShowDone?&#x27;&lt;div class=&quot;tlist&quot;&gt;&#x27;+done.map(todoRow).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;)}
@@ -4846,7 +4980,7 @@ function mailCard(m){
   return &#x27;&lt;article class=&quot;mcard st-&#x27;+st+&#x27;&quot; data-mid=&quot;&#x27;+m.id+&#x27;&quot;&gt;&lt;div class=&quot;mtop&quot;&gt;&lt;span class=&quot;mfrom&quot;&gt;&#x27;+esc(m.from)+&#x27;&lt;/span&gt;&#x27;+(m.unread?&#x27;&lt;span class=&quot;mdot&quot; title=&quot;未讀&quot;&gt;&lt;/span&gt;&#x27;:&#x27;&#x27;)+(m.cc?&#x27;&lt;span class=&quot;mcc&quot;&gt;副本&lt;/span&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;span class=&quot;mdate&quot;&gt;&#x27;+md(parseD(m.d))+&#x27;（&#x27;+wd(m.d)+&#x27;）&lt;/span&gt;&lt;/div&gt;&#x27;+
     &#x27;&lt;div class=&quot;msubj&quot;&gt;&#x27;+esc(m.subj)+&#x27;&lt;/div&gt;&lt;p class=&quot;msum&quot;&gt;&#x27;+esc(m.sum)+&#x27;&lt;/p&gt;&#x27;+
     (m.cal?&#x27;&lt;div class=&quot;mcal&quot;&gt;📅 &#x27;+esc(m.cal)+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;)+
-    (st===&#x27;new&#x27;?&#x27;&lt;div class=&quot;msug&quot;&gt;&lt;span class=&quot;msug-l&quot;&gt;建議待辦&lt;/span&gt;&#x27;+(o?&#x27;&lt;input data-msug=&quot;&#x27;+m.id+&#x27;&quot; value=&quot;&#x27;+esc(m.sug)+&#x27;&quot; aria-label=&quot;待辦內容&quot;&gt;&lt;div class=&quot;msug-bar&quot;&gt;&lt;input type=&quot;date&quot; data-mdue=&quot;&#x27;+m.id+&#x27;&quot; value=&quot;&#x27;+m.due+&#x27;&quot; aria-label=&quot;期限&quot;&gt;&lt;select data-mcat=&quot;&#x27;+m.id+&#x27;&quot; aria-label=&quot;分類&quot;&gt;&#x27;+Object.keys(TCAT).map(function(c){return &#x27;&lt;option&#x27;+(c===m.cat?&#x27; selected&#x27;:&#x27;&#x27;)+&#x27;&gt;&#x27;+c+&#x27;&lt;/option&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/select&gt;&lt;/div&gt;&#x27;:&#x27;&lt;b&gt;&#x27;+esc(m.sug)+&#x27;&lt;/b&gt;&#x27;+catTag(m.cat)+&#x27;&lt;button type=&quot;button&quot; class=&quot;mini quiet&quot; data-mopen=&quot;&#x27;+m.id+&#x27;&quot;&gt;✎ 改&lt;/button&gt;&#x27;)+&#x27;&lt;/div&gt;&#x27;+
+    (st===&#x27;new&#x27;?&#x27;&lt;div class=&quot;msug&quot;&gt;&lt;span class=&quot;msug-l&quot;&gt;建議待辦&lt;/span&gt;&#x27;+(o?&#x27;&lt;input data-msug=&quot;&#x27;+m.id+&#x27;&quot; value=&quot;&#x27;+esc(m.sug)+&#x27;&quot; aria-label=&quot;待辦內容&quot;&gt;&lt;div class=&quot;msug-bar&quot;&gt;&lt;input type=&quot;date&quot; data-mdue=&quot;&#x27;+m.id+&#x27;&quot; value=&quot;&#x27;+m.due+&#x27;&quot; aria-label=&quot;期限&quot;&gt;&lt;select data-mcat=&quot;&#x27;+m.id+&#x27;&quot; aria-label=&quot;分類&quot;&gt;&#x27;+tCatOpts(m.cat)+&#x27;&lt;/select&gt;&lt;/div&gt;&#x27;:&#x27;&lt;b&gt;&#x27;+esc(m.sug)+&#x27;&lt;/b&gt;&#x27;+catTag(m.cat)+&#x27;&lt;button type=&quot;button&quot; class=&quot;mini quiet&quot; data-mopen=&quot;&#x27;+m.id+&#x27;&quot;&gt;✎ 改&lt;/button&gt;&#x27;)+&#x27;&lt;/div&gt;&#x27;+
       &#x27;&lt;div class=&quot;mact&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;mini&quot; data-mskip=&quot;&#x27;+m.id+&#x27;&quot;&gt;略過&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;mini&quot; data-mdone=&quot;&#x27;+m.id+&#x27;&quot;&gt;已處理&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;mini primary&quot; data-madd=&quot;&#x27;+m.id+&#x27;&quot;&gt;＋ 加入待辦&lt;/button&gt;&lt;/div&gt;&#x27;:
      &#x27;&lt;div class=&quot;mstate&quot;&gt;&#x27;+(st===&#x27;added&#x27;?&#x27;✅ 已加入待辦&#x27;+(link?&#x27;：&#x27;+esc(link.t):&#x27;&#x27;):st===&#x27;done&#x27;?&#x27;☑️ 已處理&#x27;+(m.why?&#x27;・&#x27;+esc(m.why):&#x27;&#x27;):&#x27;略過了&#x27;)+&#x27;&lt;button type=&quot;button&quot; class=&quot;mini quiet&quot; data-mundo=&quot;&#x27;+m.id+&#x27;&quot;&gt;復原&lt;/button&gt;&lt;/div&gt;&#x27;)+
     (m.url?&#x27;&lt;a class=&quot;mopen&quot; href=&quot;&#x27;+esc(m.url)+&#x27;&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;在 Gmail 開啟 ↗&lt;/a&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/article&gt;&#x27;}
@@ -4861,7 +4995,7 @@ function mailView(){
 function todoPage(){
   deskInit();if(deskSt===&#x27;loading&#x27;||deskSt===&#x27;err&#x27;)return deskWait(&#x27;待辦清單&#x27;,&#x27;✅&#x27;,&#x27;To-do&#x27;);
   return &#x27;&lt;header class=&quot;ph&quot;&gt;&lt;div class=&quot;eyebrow&quot;&gt;To-do&lt;/div&gt;&lt;div class=&quot;head&quot;&gt;&lt;div&gt;&lt;h1 class=&quot;title&quot;&gt;&lt;span class=&quot;emo&quot; aria-hidden=&quot;true&quot;&gt;✅&lt;/span&gt;待辦清單&lt;/h1&gt;&#x27;+tTabsHTML()+&#x27;&lt;/div&gt;&#x27;+
-    &#x27;&lt;div class=&quot;tsum&quot;&gt;&lt;b&gt;&#x27;+TD.filter(function(t){return !t.done&amp;&amp;t.due&amp;&amp;Math.round((parseD(t.due)-TODAY)/864e5)&lt;=0}).length+&#x27;&lt;/b&gt; 件今天要做・&lt;b&gt;&#x27;+TD.filter(function(t){return !t.done}).length+&#x27;&lt;/b&gt; 件沒做完&lt;/div&gt;&lt;/div&gt;&lt;/header&gt;&#x27;+
+    &#x27;&lt;div class=&quot;tsum&quot;&gt;&lt;b&gt;&#x27;+TD.filter(tNow).length+&#x27;&lt;/b&gt; 件今天要做・&lt;b&gt;&#x27;+TD.filter(function(t){return !t.done}).length+&#x27;&lt;/b&gt; 件沒做完&lt;/div&gt;&lt;/div&gt;&lt;/header&gt;&#x27;+
     &#x27;&lt;div class=&quot;tpage&quot;&gt;&#x27;+(tTab===&#x27;todo&#x27;?todoView():mailView())+&#x27;&lt;/div&gt;&#x27;;
 }
 /* --- work log --- */
@@ -4894,9 +5028,9 @@ document.addEventListener(&#x27;click&#x27;,function(e){var t=e.target.closest&a
   else if(d.tcat)tCat=d.tcat;
   else if(d.tdone){var x=tFind(d.tdone);x.done=x.done?&#x27;&#x27;:isoD(TODAY);toast(x.done?&#x27;✅ 完成：&#x27;+x.t:&#x27;改回未完成&#x27;);demoSaved(&#x27;待辦&#x27;)}
   else if(d.tedit)tEdit=d.tedit;
-  else if(d.tok!=null){tEdit=null;demoSaved(&#x27;待辦&#x27;)}
+  else if(d.tok!=null){var xe=tFind(tEdit);if(xe&amp;&amp;!xe.due)tBySet(xe,false);tEdit=null;demoSaved(&#x27;待辦&#x27;)}
   else if(d.tdel){var i=TD.indexOf(tFind(d.tdel));toast(&#x27;🗑 已刪除：&#x27;+TD[i].t);TD.splice(i,1);tEdit=null;demoSaved(&#x27;待辦&#x27;)}
-  else if(d.tadd!=null){var inp=document.querySelector(&#x27;[data-tnew]&#x27;);if(!inp.value.trim()){inp.focus();return}TD.push({id:&#x27;t&#x27;+Date.now().toString(36),t:inp.value.trim(),due:document.querySelector(&#x27;[data-tnewdue]&#x27;).value,cat:document.querySelector(&#x27;[data-tnewcat]&#x27;).value,src:&#x27;me&#x27;});demoSaved(&#x27;待辦&#x27;)}
+  else if(d.tadd!=null){var inp=document.querySelector(&#x27;[data-tnew]&#x27;);if(!inp.value.trim()){inp.focus();return}var ndue=tNewMode===&#x27;none&#x27;?&#x27;&#x27;:document.querySelector(&#x27;[data-tnewdue]&#x27;).value,nt={id:&#x27;t&#x27;+Date.now().toString(36),t:inp.value.trim(),due:ndue,cat:document.querySelector(&#x27;[data-tnewcat]&#x27;).value,src:&#x27;me&#x27;};if(nt.cat===&#x27;__new&#x27;)nt.cat=&#x27;有空再做&#x27;;if(ndue&amp;&amp;tNewMode===&#x27;by&#x27;)tBySet(nt,true);TD.push(nt);tNewMode=&#x27;none&#x27;;demoSaved(&#x27;待辦&#x27;)}
   else if(d.tshowdone!=null)tShowDone=!tShowDone;
   else if(d.madd){var m=mFind(d.madd),si=document.querySelector(&#x27;[data-msug=&quot;&#x27;+m.id+&#x27;&quot;]&#x27;);if(si){m.sug=si.value.trim()||m.sug;m.due=document.querySelector(&#x27;[data-mdue=&quot;&#x27;+m.id+&#x27;&quot;]&#x27;).value;m.cat=document.querySelector(&#x27;[data-mcat=&quot;&#x27;+m.id+&#x27;&quot;]&#x27;).value}
     TD.push({id:&#x27;t&#x27;+Date.now().toString(36),t:m.sug,due:m.due,cat:m.cat,src:&#x27;mail&#x27;,mail:m.id});m.st=&#x27;added&#x27;;mOpen=null;toast(&#x27;✅ 加進待辦：&#x27;+m.sug);if(deskSt===&#x27;ok&#x27;){deskCall(&#x27;setMailState&#x27;,m.id+&#x27;|added&#x27;);deskSave()}}
@@ -5013,7 +5147,7 @@ function hmSet(k,v){try{localStorage.setItem(hmKey(k),v)}catch(_){}}
 function hmRvDone(){var tk=isoD(TODAY),d=WL.filter(function(x){return x.d===tk})[0],it=d&amp;&amp;d.items.filter(function(i){return i.s===&#x27;復盤&#x27;&amp;&amp;!i.hide})[0];return it?it.t:null}
 function hmTd(){return TD.filter(function(t){return !t.done})}
 /* order: overdue → due today → due in 3 days → later → no date */
-function hmRank(t){var tk=isoD(TODAY);if(!t.due)return 4;if(t.due&lt;tk)return 0;if(t.due===tk)return 1;return Math.round((parseD(t.due)-TODAY)/864e5)&lt;=3?2:3}
+function hmRank(t){var tk=isoD(TODAY);if(!t.due)return 4;if(t.due&lt;tk)return 0;if(tBy(t))return tNow(t)?2:3;if(t.due===tk)return 1;return Math.round((parseD(t.due)-TODAY)/864e5)&lt;=3?2:3}
 function hmCands(){return hmTd().slice().sort(function(a,b){return hmRank(a)-hmRank(b)||String(a.due||&#x27;9&#x27;).localeCompare(String(b.due||&#x27;9&#x27;))})}
 function hmEvents(){var y=TODAY.getFullYear(),m=TODAY.getMonth()+1,d=hasGas()?calCache[y+&#x27;-&#x27;+m]:calSample();if(hasGas()&amp;&amp;!d)calLoadYM(y,m);
   if(!d)return null;var byK={};(d.cals||[]).forEach(function(c){byK[c.k]=c});var tk=isoD(TODAY),ev=[],live=[],seen={};
@@ -5032,7 +5166,7 @@ function hmNext(evs){var now=new Date(),done=TD.filter(function(t){return t.done
   var timed=(evs?evs.ev:[]).filter(function(e){return !e.all&amp;&amp;hmMin(e)&gt;now}),nx=timed[0],mins=nx?(hmMin(nx)-now)/6e4:1e9;
   if(nx&amp;&amp;mins&lt;=60&amp;&amp;hmGet(&#x27;seen_&#x27;+nx.s)!==&#x27;1&#x27;)return {k:&#x27;快到了&#x27;,say:nx.s.slice(11,16)+&#x27;「&#x27;+nx.t+&#x27;」&#x27;,why:&#x27;還有 &#x27;+hmDur(mins)+(nx.loc&amp;&amp;!/^https?:/i.test(nx.loc)?&#x27; · &#x27;+nx.loc:&#x27;&#x27;),a:[[&#x27;知道了&#x27;,&#x27;data-hmseen=&quot;&#x27;+esc(nx.s)+&#x27;&quot;&#x27;],[&#x27;看行程&#x27;,&#x27;data-hmgo=&quot;calendar&quot;&#x27;]]};
   var c=hmCands();if(!c.length)return {k:&#x27;下一步&#x27;,say:nx?&#x27;今天的待辦都清空了，下一個是 &#x27;+nx.s.slice(11,16)+&#x27;「&#x27;+nx.t+&#x27;」&#x27;:&#x27;今天的待辦都清空了 🎉&#x27;,why:&#x27;想加新的事，到待辦清單加。&#x27;,a:[[&#x27;看待辦&#x27;,&#x27;data-hmgo=&quot;todo&quot;&#x27;]]};
-  var t=c[hmSkip%c.length],di=dueInfo(t.due),gap=nx?&#x27;，&#x27;+nx.s.slice(11,16)+&#x27; 前還有 &#x27;+hmDur(mins):&#x27;&#x27;;
+  var t=c[hmSkip%c.length],di=tDueInfo(t),gap=nx?&#x27;，&#x27;+nx.s.slice(11,16)+&#x27; 前還有 &#x27;+hmDur(mins):&#x27;&#x27;;
   return {k:&#x27;下一步&#x27;,say:&#x27;先把「&#x27;+t.t+&#x27;」做掉&#x27;,why:(di?(di.cls===&#x27;late&#x27;?&#x27;已經&#x27;+di.txt:di.txt===&#x27;今天&#x27;?&#x27;今天到期&#x27;:di.txt+&#x27;到期&#x27;):&#x27;沒有期限&#x27;)+gap,a:[[&#x27;完成&#x27;,&#x27;data-hmdone=&quot;&#x27;+t.id+&#x27;&quot;&#x27;],c.length&gt;1?[&#x27;換一件&#x27;,&#x27;data-hmskip&#x27;]:null].filter(Boolean),tid:t.id}}
 
 function hmRemind(evs){var out=[],tk=isoD(TODAY),tm=isoD(addDays(TODAY,1));
@@ -5069,7 +5203,7 @@ function homePage(){deskInit();
   /* 今天優先: up to 3, not repeating the one in 下一步 */
   var c=hmCands().filter(function(t){return t.id!==nx.tid}),top=c.slice(0,3),tk=isoD(TODAY);
   var pri=&#x27;&lt;section class=&quot;hm-box hm-pri&quot;&gt;&lt;div class=&quot;hm-h&quot;&gt;&lt;h2&gt;📌 今天優先&lt;/h2&gt;&lt;button type=&quot;button&quot; class=&quot;hm-more&quot; data-hmgo=&quot;todo&quot;&gt;全部待辦 ›&lt;/button&gt;&lt;/div&gt;&#x27;+
-    (top.length?top.map(function(t){var di=dueInfo(t.due);return &#x27;&lt;div class=&quot;hm-todo&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;hm-ck&quot; data-hmdone=&quot;&#x27;+t.id+&#x27;&quot; aria-label=&quot;完成「&#x27;+esc(t.t)+&#x27;」&quot;&gt;&lt;/button&gt;&lt;span class=&quot;hm-t&quot;&gt;&#x27;+esc(t.t)+&#x27;&lt;/span&gt;&#x27;+(di?&#x27;&lt;span class=&quot;hm-pill &#x27;+di.cls+&#x27;&quot;&gt;&#x27;+esc(di.txt)+&#x27;&lt;/span&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;)+(c.length&gt;3?&#x27;&lt;p class=&quot;hm-sub&quot;&gt;還有 &#x27;+(c.length-3)+&#x27; 件&lt;/p&gt;&#x27;:&#x27;&#x27;):&#x27;&lt;p class=&quot;hm-sub&quot;&gt;&#x27;+(nx.tid?&#x27;除了上面那件，沒有別的了。&#x27;:&#x27;沒有待辦。&#x27;)+&#x27;&lt;/p&gt;&#x27;)+&#x27;&lt;/section&gt;&#x27;;
+    (top.length?top.map(function(t){var di=tDueInfo(t);return &#x27;&lt;div class=&quot;hm-todo&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;hm-ck&quot; data-hmdone=&quot;&#x27;+t.id+&#x27;&quot; aria-label=&quot;完成「&#x27;+esc(t.t)+&#x27;」&quot;&gt;&lt;/button&gt;&lt;span class=&quot;hm-t&quot;&gt;&#x27;+esc(t.t)+&#x27;&lt;/span&gt;&#x27;+(di?&#x27;&lt;span class=&quot;hm-pill &#x27;+di.cls+&#x27;&quot;&gt;&#x27;+esc(di.txt)+&#x27;&lt;/span&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;)+(c.length&gt;3?&#x27;&lt;p class=&quot;hm-sub&quot;&gt;還有 &#x27;+(c.length-3)+&#x27; 件&lt;/p&gt;&#x27;:&#x27;&#x27;):&#x27;&lt;p class=&quot;hm-sub&quot;&gt;&#x27;+(nx.tid?&#x27;除了上面那件，沒有別的了。&#x27;:&#x27;沒有待辦。&#x27;)+&#x27;&lt;/p&gt;&#x27;)+&#x27;&lt;/section&gt;&#x27;;
   var rm=hmRemind(evs),rem=rm.length?&#x27;&lt;section class=&quot;hm-box hm-rem&quot;&gt;&lt;div class=&quot;hm-h&quot;&gt;&lt;h2&gt;🔔 提醒&lt;/h2&gt;&lt;/div&gt;&#x27;+rm.map(function(r){return &#x27;&lt;div class=&quot;hm-ri&#x27;+(r.hot?&#x27; hot&#x27;:&#x27;&#x27;)+(r.tix?&#x27; tix&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&lt;span class=&quot;hm-ic&quot;&gt;&#x27;+r.ic+&#x27;&lt;/span&gt;&lt;div class=&quot;hm-rt&quot;&gt;&lt;span&gt;&#x27;+esc(r.t)+&#x27;&lt;/span&gt;&#x27;+(r.s?&#x27;&lt;small&gt;&#x27;+esc(r.s)+&#x27;&lt;/small&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;+(r.act||&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/section&gt;&#x27;:&#x27;&#x27;;
   /* 今天行程 with a 現在 line */
   var now=new Date(),sch=&#x27;&lt;section class=&quot;hm-box hm-sch&quot;&gt;&lt;div class=&quot;hm-h&quot;&gt;&lt;h2&gt;📅 今天行程&lt;/h2&gt;&lt;button type=&quot;button&quot; class=&quot;hm-more&quot; data-hmgo=&quot;calendar&quot;&gt;看本週 ›&lt;/button&gt;&lt;/div&gt;&#x27;;
@@ -5133,7 +5267,7 @@ var _rsNb=reviewSheet;reviewSheet=function(i){_rsNb(i);var e=eaten[i];if(!e||!fx
   deco();fx.addEventListener(&#x27;click&#x27;,function(){setTimeout(deco,0)});
   var stars=fx.querySelector(&#x27;.big-stars&#x27;);var host=stars&amp;&amp;stars.parentNode;if(!host)return;
   var row=document.createElement(&#x27;div&#x27;);row.className=&#x27;rv-cat rv-rb&#x27;;
-  var draw=function(){row.innerHTML=&#x27;&lt;h3&gt;會回購嗎&lt;/h3&gt;&lt;div class=&quot;rv-cats&quot; role=&quot;group&quot; aria-label=&quot;會回購嗎&quot;&gt;&#x27;+[&#x27;會&#x27;,&#x27;再想想&#x27;,&#x27;不會&#x27;].map(function(v){return &#x27;&lt;button type=&quot;button&quot; data-rvrb=&quot;&#x27;+v+&#x27;&quot; aria-pressed=&quot;&#x27;+(e.rebuy===v)+&#x27;&quot;&gt;&#x27;+v+&#x27;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;};
+  var draw=function(){row.innerHTML=&#x27;&lt;h3&gt;回購&lt;/h3&gt;&lt;div class=&quot;rv-cats rv-rb4&quot; role=&quot;group&quot; aria-label=&quot;回購&quot;&gt;&#x27;+NL_RB.map(function(v){return &#x27;&lt;button type=&quot;button&quot; data-rvrb=&quot;&#x27;+v+&#x27;&quot; aria-pressed=&quot;&#x27;+(e.rebuy===v)+&#x27;&quot;&gt;&#x27;+v+&#x27;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;};
   draw();host.parentNode.insertBefore(row,host.nextSibling);
   row.addEventListener(&#x27;click&#x27;,function(ev){var b=ev.target.closest(&#x27;[data-rvrb]&#x27;);if(!b)return;snap(&#x27;回購 &#x27;+e.n);var v=b.dataset.rvrb;e.rebuy=e.rebuy===v?&#x27;&#x27;:v;draw();render()})};
 /* 12/2 a note keeps its own category, so it never depends on the bread still being in the list.
@@ -5210,7 +5344,10 @@ function nlLogo(b){var n=nlShop(b),s=n&amp;&amp;typeof brandLogoSrc===&#x27;func
 // a logo that fails to load falls back to the coloured letter
 document.addEventListener(&#x27;error&#x27;,function(e){var im=e.target;if(!im||im.tagName!==&#x27;IMG&#x27;)return;var w=im.parentNode;if(!w||!w.classList||!w.classList.contains(&#x27;nl-li&#x27;))return;
   w.classList.remove(&#x27;nl-li&#x27;);w.classList.add(&#x27;nl-lt&#x27;);w.style.background=w.dataset.c;w.textContent=w.dataset.ch},true);
-function nlRb(v){return v===&#x27;會&#x27;?&#x27;&lt;span class=&quot;nl-tag y&quot;&gt;會回購&lt;/span&gt;&#x27;:v===&#x27;不會&#x27;?&#x27;&lt;span class=&quot;nl-tag n&quot;&gt;不回購&lt;/span&gt;&#x27;:v===&#x27;再想想&#x27;?&#x27;&lt;span class=&quot;nl-tag m&quot;&gt;再想想&lt;/span&gt;&#x27;:&#x27;&#x27;}
+/* 12/3 回購 has four answers (her words); old 會／再想想／不會 are moved over once on load and saved back */
+var NL_RB=[&#x27;會想補貨&#x27;,&#x27;吃過就好&#x27;,&#x27;沒記憶點&#x27;,&#x27;難吃&#x27;],NL_RB_OLD={&#x27;會&#x27;:&#x27;會想補貨&#x27;,&#x27;再想想&#x27;:&#x27;吃過就好&#x27;,&#x27;不會&#x27;:&#x27;沒記憶點&#x27;},NL_RB_CLS=[&#x27;y&#x27;,&#x27;m&#x27;,&#x27;n&#x27;,&#x27;x&#x27;];
+var _nzRb=normalize;normalize=function(){_nzRb();(eaten||[]).forEach(function(e){if(e.rebuy&amp;&amp;NL_RB_OLD[e.rebuy])e.rebuy=NL_RB_OLD[e.rebuy]})};
+function nlRb(v){var i=NL_RB.indexOf(v);return i&lt;0?&#x27;&#x27;:&#x27;&lt;span class=&quot;nl-tag &#x27;+NL_RB_CLS[i]+&#x27;&quot;&gt;&#x27;+v+&#x27;&lt;/span&gt;&#x27;}
 function nlRow(x){var e=x.e,i=x.i,shop=nlShop(e.b),d=/^\d/.test(e.d||&#x27;&#x27;)?e.d:&#x27;&#x27;,meta=[shop,d,&#x27;吃了 &#x27;+nbAmt(e)].filter(String).join(&#x27; · &#x27;);
   var h=&#x27;&lt;article class=&quot;nl-e&#x27;+(e.photo?&#x27; ph&#x27;:&#x27;&#x27;)+&#x27;&quot; data-review=&quot;&#x27;+i+&#x27;&quot; role=&quot;button&quot; tabindex=&quot;0&quot; aria-label=&quot;&#x27;+esc(nbName(e.n))+&#x27;，打開心得&quot;&gt;&#x27;+nlLogo(e.b)+
     &#x27;&lt;div class=&quot;nl-t&quot;&gt;&lt;b&gt;&#x27;+esc(nbName(e.n))+&#x27;&lt;/b&gt;&lt;span class=&quot;nl-meta&quot;&gt;&#x27;+esc(meta)+&#x27;&lt;/span&gt;&lt;/div&gt;&#x27;+
@@ -5261,6 +5398,233 @@ function nlShow(en){nlClose();nlBox=document.createElement(&#x27;div&#x27;);nlBo
   nlBox.innerHTML=&#x27;&lt;img src=&quot;&#x27;+en.photo+&#x27;&quot; alt=&quot;&#x27;+esc(nbName(en.n))+&#x27;的照片&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;nl-lbx&quot; aria-label=&quot;關閉&quot;&gt;✕&lt;/button&gt;&#x27;;
   nlBox.addEventListener(&#x27;click&#x27;,nlClose);document.body.appendChild(nlBox);nlBox.querySelector(&#x27;.nl-lbx&#x27;).focus()}
 
+/* 12/3 she couldn&#x27;t enlarge her photo: in the open review the photo only opened 換照片.
+   Tapping the photo now shows it large (same viewer as the list thumbnail); the 換照片 strip still changes it. */
+var nlRvI=-1,_nlRs=reviewSheet;reviewSheet=function(i){nlRvI=i;return _nlRs.apply(this,arguments)};
+document.addEventListener(&#x27;click&#x27;,function(ev){var im=ev.target.closest&amp;&amp;ev.target.closest(&#x27;.rv-ico.has&gt;img&#x27;);if(!im)return;
+  var en=eaten[nlRvI];if(!en||!en.photo)return;ev.preventDefault();ev.stopPropagation();nlShow(en)},true);
+
+/* ---------- 12/4 心得: open to READ first, ✎ to edit (approved 12/4, mockup P4RyhaPmBmSoExsn6nKuvN) ----------
+   A note that has anything filled in opens as a read view:
+     photos (a strip of small pictures, swipe for more) → 店家 · 日期 · 吃了多少 with small ✎ ✕ on the right
+     → name with the 回購 tag on its right → small stars → 加熱方式 (subheading) → 心得 (subheading, full text).
+   ✎ opens the existing editor, which now also has 加熱方式 (free text), several photos (add many at once, ✕ each)
+   and a note box that grows with the text. An empty note still opens straight into the editor.
+   Photos live in the 照片, 照片2 … 照片6 columns (each one small enough for one sheet cell), so no Drive files.
+   The backend says it has those columns with s.cols=&#x27;v17&#x27;; before Code.gs is pasted the extra fields are shown but
+   locked with a line saying so, so nothing she types is silently dropped. */
+var NR_MAX = 6, NR_OK = !(window.google &amp;&amp; google.script &amp;&amp; google.script.run);
+var _nrImp = importState; importState = function (s) { if (s &amp;&amp; s.cols) NR_OK = true; return _nrImp.apply(this, arguments) };
+function nrPhotos(e) { if (!e) return []; var a = [e.photo]; for (var k = 2; k &lt;= NR_MAX; k++) a.push(e[&#x27;photo&#x27; + k]); return a.filter(Boolean) }
+function nrSetPhotos(e, a) { a = a.slice(0, NR_MAX); e.photo = a[0] || &#x27;&#x27;; for (var k = 2; k &lt;= NR_MAX; k++) e[&#x27;photo&#x27; + k] = a[k - 1] || &#x27;&#x27; }
+function nrFilled(e) { return !!(e &amp;&amp; (e.note || +e.r || e.rebuy || e.heat || nrPhotos(e).length)) }
+function nrDate(e) { var d = /^\d/.test(e.d || &#x27;&#x27;) ? e.d : &#x27;&#x27;; return d }
+
+/* read view */
+function nrRead(i) {
+  var e = eaten[i]; if (!e) return; nlRvI = i;
+  var ph = nrPhotos(e), meta = [nlShop(e.b), nrDate(e), &#x27;吃了 &#x27; + nbAmt(e)].filter(String).join(&#x27; · &#x27;);
+  var strip = ph.length ? &#x27;&lt;div class=&quot;nr-sw&quot;&gt;&lt;div class=&quot;nr-strip&#x27; + (ph.length === 1 ? &#x27; one&#x27; : &#x27;&#x27;) + &#x27;&quot; aria-label=&quot;&#x27; + ph.length + &#x27; 張照片&quot;&gt;&#x27; +
+    ph.map(function (u, k) { return &#x27;&lt;button type=&quot;button&quot; class=&quot;nr-pi&quot; data-nrph=&quot;&#x27; + k + &#x27;&quot; aria-label=&quot;看第 &#x27; + (k + 1) + &#x27; 張照片&quot;&gt;&lt;img src=&quot;&#x27; + u + &#x27;&quot; alt=&quot;&quot;&gt;&lt;/button&gt;&#x27; }).join(&#x27;&#x27;) +
+    &#x27;&lt;/div&gt;&#x27; + (ph.length &gt; 1 ? &#x27;&lt;span class=&quot;nr-cnt&quot; aria-hidden=&quot;true&quot;&gt;&#x27; + ph.length + &#x27; 張&lt;/span&gt;&#x27; : &#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27; : &#x27;&#x27;;
+  var rb = nlRb(e.rebuy), r = +e.r || 0;
+  var h = &#x27;&lt;div class=&quot;fx-scrim&quot; data-fx=&quot;close&quot;&gt;&lt;/div&gt;&lt;div class=&quot;rv nr&quot; role=&quot;dialog&quot; aria-label=&quot;&#x27; + esc(nbName(e.n)) + &#x27; 的心得&quot;&gt;&#x27; + strip +
+    &#x27;&lt;div class=&quot;nr-top&quot;&gt;&lt;span class=&quot;nr-meta&quot;&gt;&#x27; + esc(meta) + &#x27;&lt;/span&gt;&#x27; +
+    &#x27;&lt;button type=&quot;button&quot; class=&quot;nr-ic&quot; data-nr=&quot;edit&quot; aria-label=&quot;修改這篇心得&quot; title=&quot;修改&quot;&gt;✎&lt;/button&gt;&#x27; +
+    &#x27;&lt;button type=&quot;button&quot; class=&quot;nr-ic&quot; data-fx=&quot;close&quot; aria-label=&quot;關閉&quot; title=&quot;關閉&quot;&gt;✕&lt;/button&gt;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div class=&quot;nr-ttl&quot;&gt;&lt;h2&gt;&#x27; + esc(nbName(e.n)) + &#x27;&lt;/h2&gt;&#x27; + rb + &#x27;&lt;/div&gt;&#x27; +
+    (r ? &#x27;&lt;div class=&quot;nr-rate&quot;&gt;&#x27; + nbStars(r) + &#x27;&lt;span class=&quot;nr-num&quot;&gt;&#x27; + fmt(r) + &#x27;&lt;/span&gt;&lt;/div&gt;&#x27; : &#x27;&lt;div class=&quot;nr-rate&quot;&gt;&lt;span class=&quot;nb-unr&quot;&gt;還沒評分&lt;/span&gt;&lt;/div&gt;&#x27;) +
+    (e.heat ? &#x27;&lt;section class=&quot;nr-blk&quot;&gt;&lt;h3&gt;加熱方式&lt;/h3&gt;&lt;p&gt;&#x27; + esc(e.heat) + &#x27;&lt;/p&gt;&lt;/section&gt;&#x27; : &#x27;&#x27;) +
+    (e.note ? &#x27;&lt;section class=&quot;nr-blk&quot;&gt;&lt;h3&gt;心得&lt;/h3&gt;&lt;p&gt;&#x27; + esc(e.note) + &#x27;&lt;/p&gt;&lt;/section&gt;&#x27; : &#x27;&#x27;) +
+    &#x27;&lt;/div&gt;&#x27;;
+  fxOpen(h);
+  fx.addEventListener(&#x27;click&#x27;, function (ev) {
+    var p = ev.target.closest(&#x27;[data-nrph]&#x27;); if (p) { nrView(nrPhotos(e), +p.dataset.nrph, nbName(e.n)); return }
+    var a = ev.target.closest(&#x27;[data-nr],[data-fx]&#x27;); if (!a) return;
+    if (a.dataset.nr === &#x27;edit&#x27;) { reviewSheet(i, true); return }
+    if (a.dataset.fx === &#x27;close&#x27;) fxClose();
+  });
+  var x = fx.querySelector(&#x27;[data-fx=&quot;close&quot;].nr-ic&#x27;); if (x) x.focus();
+}
+
+/* editor additions */
+var _nrRs = reviewSheet; reviewSheet = function (i, edit) {
+  var e = eaten[i]; if (!edit &amp;&amp; nrFilled(e)) { nrRead(i); return }
+  _nrRs(i); if (!fx || !e) return;
+  var rv = fx.querySelector(&#x27;.rv&#x27;); if (!rv) return; rv.classList.add(&#x27;nr-edit&#x27;);
+  var pend = nrPhotos(e), heat = e.heat || &#x27;&#x27;;
+  var nt = fx.querySelector(&#x27;#rvNote&#x27;), noteBox = nt &amp;&amp; nt.parentNode;
+  // the note box grows with the text
+  if (nt) { var grow = function () { nt.style.height = &#x27;auto&#x27;; nt.style.height = Math.max(96, nt.scrollHeight + 2) + &#x27;px&#x27; }; nt.addEventListener(&#x27;input&#x27;, grow); setTimeout(grow, 0) }
+  var lock = NR_OK ? &#x27;&#x27; : &#x27; disabled&#x27;;
+  var hb = document.createElement(&#x27;div&#x27;); hb.className = &#x27;nr-heat&#x27;;
+  hb.innerHTML = &#x27;&lt;h3&gt;加熱方式&lt;/h3&gt;&lt;input id=&quot;rvHeat&quot; type=&quot;text&quot; maxlength=&quot;200&quot; placeholder=&quot;例如:噴水後氣炸鍋 160 度 4 分鐘&quot; value=&quot;&#x27; + esc(heat) + &#x27;&quot;&#x27; + lock + &#x27;&gt;&#x27;;
+  var pb = document.createElement(&#x27;div&#x27;); pb.className = &#x27;nr-phs&#x27;;
+  function drawPh() {
+    pb.innerHTML = &#x27;&lt;h3&gt;照片 &lt;small&gt;&#x27; + pend.length + &#x27; / &#x27; + NR_MAX + &#x27;&lt;/small&gt;&lt;/h3&gt;&lt;div class=&quot;nr-grid&quot;&gt;&#x27; +
+      pend.map(function (u, k) { return &#x27;&lt;span class=&quot;nr-et&quot;&gt;&lt;img src=&quot;&#x27; + u + &#x27;&quot; alt=&quot;第 &#x27; + (k + 1) + &#x27; 張照片&quot;&gt;&lt;button type=&quot;button&quot; data-nrdel=&quot;&#x27; + k + &#x27;&quot; aria-label=&quot;拿掉第 &#x27; + (k + 1) + &#x27; 張&quot;&#x27; + (NR_OK || k === 0 ? &#x27;&#x27; : &#x27; disabled&#x27;) + &#x27;&gt;✕&lt;/button&gt;&lt;/span&gt;&#x27; }).join(&#x27;&#x27;) +
+      (pend.length &lt; NR_MAX ? &#x27;&lt;label class=&quot;nr-add&#x27; + (NR_OK || !pend.length ? &#x27;&#x27; : &#x27; off&#x27;) + &#x27;&quot;&gt;&lt;span aria-hidden=&quot;true&quot;&gt;+&lt;/span&gt;&lt;small&gt;加照片&lt;/small&gt;&lt;input type=&quot;file&quot; accept=&quot;image/*&quot; multiple hidden&#x27; + (NR_OK || !pend.length ? &#x27;&#x27; : &#x27; disabled&#x27;) + &#x27;&gt;&lt;/label&gt;&#x27; : &#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27; +
+      (NR_OK ? &#x27;&#x27; : &#x27;&lt;p class=&quot;nr-lock&quot;&gt;加熱方式和第 2 張以後的照片，要等新的 Code.gs 貼好、部署後才存得進去。&lt;/p&gt;&#x27;)
+  }
+  drawPh();
+  if (noteBox) { noteBox.parentNode.insertBefore(hb, noteBox); noteBox.parentNode.insertBefore(pb, noteBox.nextSibling) }
+  pb.addEventListener(&#x27;click&#x27;, function (ev) { var b = ev.target.closest(&#x27;[data-nrdel]&#x27;); if (!b) return; pend.splice(+b.dataset.nrdel, 1); drawPh() });
+  pb.addEventListener(&#x27;change&#x27;, function (ev) {
+    var t = ev.target; if (t.type !== &#x27;file&#x27; || !t.files) return;
+    var fs = [].slice.call(t.files, 0, NR_MAX - pend.length); if (!NR_OK) fs = pend.length ? [] : fs.slice(0, 1); t.value = &#x27;&#x27;;
+    fs.forEach(function (f) { var fr = new FileReader(); fr.onload = function () { var im = new Image(); im.onload = function () {
+      var s = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement(&#x27;canvas&#x27;); c.width = im.width * s; c.height = im.height * s;
+      c.getContext(&#x27;2d&#x27;).drawImage(im, 0, 0, c.width, c.height); if (pend.length &lt; NR_MAX) pend.push(fitJpg(c)); drawPh() }; im.src = fr.result }; fr.readAsDataURL(f) });
+  });
+  // the old 換照片 strip on the picture is replaced by the photo row above
+  var cam = fx.querySelector(&#x27;.rv-ico .rv-cam&#x27;); if (cam) cam.remove();
+  var ci = fx.querySelector(&#x27;.rv-ico input[type=file]&#x27;); if (ci) ci.remove();
+  // save: put 加熱方式 and the photos on the note first, then the usual save runs
+  fx.addEventListener(&#x27;click&#x27;, function (ev) {
+    var s = ev.target.closest(&#x27;[data-fx=&quot;save&quot;]&#x27;); if (!s) return;
+    var hv = fx.querySelector(&#x27;#rvHeat&#x27;); if (NR_OK &amp;&amp; hv) e.heat = hv.value.trim();
+    nrSetPhotos(e, NR_OK ? pend : pend.slice(0, 1));
+  }, true);
+};
+
+/* full-screen photo viewer: swipe or ‹ › / arrow keys, ✕ or the dark background closes */
+var nrBox = null;
+function nrViewClose() { if (nrBox) { nrBox.remove(); nrBox = null; document.removeEventListener(&#x27;keydown&#x27;, nrKey, true) } }
+function nrKey(ev) { if (!nrBox) return; if (ev.key === &#x27;Escape&#x27;) { ev.preventDefault(); ev.stopPropagation(); nrViewClose() } else if (ev.key === &#x27;ArrowLeft&#x27;) nrBox._go(-1); else if (ev.key === &#x27;ArrowRight&#x27;) nrBox._go(1) }
+function nrView(list, k, name) {
+  nrViewClose(); if (!list.length) return; k = Math.max(0, Math.min(list.length - 1, k || 0));
+  nrBox = document.createElement(&#x27;div&#x27;); nrBox.className = &#x27;nr-vw&#x27;; nrBox.setAttribute(&#x27;role&#x27;, &#x27;dialog&#x27;); nrBox.setAttribute(&#x27;aria-label&#x27;, (name || &#x27;&#x27;) + &#x27; 的照片&#x27;);
+  var many = list.length &gt; 1;
+  nrBox.innerHTML = &#x27;&lt;div class=&quot;nr-track&quot;&gt;&#x27; + list.map(function (u, j) { return &#x27;&lt;div class=&quot;nr-slide&quot;&gt;&lt;img src=&quot;&#x27; + u + &#x27;&quot; alt=&quot;第 &#x27; + (j + 1) + &#x27; 張照片&quot;&gt;&lt;/div&gt;&#x27; }).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27; +
+    &#x27;&lt;button type=&quot;button&quot; class=&quot;nr-vx&quot; aria-label=&quot;關閉&quot;&gt;✕&lt;/button&gt;&#x27; +
+    (many ? &#x27;&lt;button type=&quot;button&quot; class=&quot;nr-va l&quot; aria-label=&quot;上一張&quot;&gt;‹&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;nr-va r&quot; aria-label=&quot;下一張&quot;&gt;›&lt;/button&gt;&lt;div class=&quot;nr-dots&quot;&gt;&#x27; + list.map(function () { return &#x27;&lt;i&gt;&lt;/i&gt;&#x27; }).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27; : &#x27;&#x27;);
+  document.body.appendChild(nrBox);
+  var tr = nrBox.querySelector(&#x27;.nr-track&#x27;), dots = nrBox.querySelectorAll(&#x27;.nr-dots i&#x27;);
+  function show(n, anim) { k = Math.max(0, Math.min(list.length - 1, n)); tr.style.transition = anim === false ? &#x27;none&#x27; : &#x27;&#x27;; tr.style.transform = &#x27;translateX(&#x27; + (-100 * k) + &#x27;%)&#x27;;
+    [].forEach.call(dots, function (d, j) { d.classList.toggle(&#x27;on&#x27;, j === k) });
+    var l = nrBox.querySelector(&#x27;.nr-va.l&#x27;), r = nrBox.querySelector(&#x27;.nr-va.r&#x27;); if (l) l.disabled = k === 0; if (r) r.disabled = k === list.length - 1 }
+  nrBox._go = function (d) { show(k + d) };
+  show(k, false);
+  nrBox.addEventListener(&#x27;click&#x27;, function (ev) {
+    if (ev.target.closest(&#x27;.nr-va&#x27;)) { ev.stopPropagation(); show(k + (ev.target.closest(&#x27;.nr-va&#x27;).classList.contains(&#x27;l&#x27;) ? -1 : 1)); return }
+    if (ev.target.closest(&#x27;.nr-vx&#x27;) || !ev.target.closest(&#x27;img&#x27;)) nrViewClose();
+  });
+  var x0 = null, y0 = 0, dx = 0;
+  nrBox.addEventListener(&#x27;touchstart&#x27;, function (ev) { if (ev.touches.length !== 1) return; x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; dx = 0; tr.style.transition = &#x27;none&#x27; }, {passive: true});
+  nrBox.addEventListener(&#x27;touchmove&#x27;, function (ev) { if (x0 === null) return; dx = ev.touches[0].clientX - x0; if (Math.abs(dx) &gt; Math.abs(ev.touches[0].clientY - y0)) tr.style.transform = &#x27;translateX(calc(&#x27; + (-100 * k) + &#x27;% + &#x27; + dx + &#x27;px))&#x27; }, {passive: true});
+  nrBox.addEventListener(&#x27;touchend&#x27;, function () { if (x0 === null) return; var w = nrBox.clientWidth || 1; x0 = null; if (Math.abs(dx) &gt; w * 0.18) show(k + (dx &lt; 0 ? 1 : -1)); else show(k); if (Math.abs(dx) &gt; 8) nrBox._swiped = Date.now() });
+  nrBox.addEventListener(&#x27;click&#x27;, function (ev) { if (nrBox &amp;&amp; nrBox._swiped &amp;&amp; Date.now() - nrBox._swiped &lt; 400) { ev.stopPropagation(); ev.preventDefault() } }, true);
+  document.addEventListener(&#x27;keydown&#x27;, nrKey, true);
+  var b = nrBox.querySelector(&#x27;.nr-vx&#x27;); if (b) b.focus();
+}
+// the list thumbnail and the editor picture open the same viewer, with every photo
+nlShow = function (en) { nrView(nrPhotos(en), 0, nbName(en.n)) };
+
+/* ---------- 12/3 併單 (approved 12/3, mockup V8DhR1yJvxxHnLJ2Kw8C9N) ----------
+   Two orders that come together (same shop ordered twice, shipped in one box) show as one card.
+   Nothing is moved: the joined order keeps its own items, 訂單編號, 交貨便單號, 原信 — it only gets a mark in its 平台 cell,
+   「併:&lt;main id&gt;|&lt;its 運費&gt;|&lt;its old 平台&gt;」, so the sheet needs no new column. Cards group items under the main order,
+   到店了／放進冷凍庫／整筆刪除 act on the whole card, 運費 counts once (the joined order&#x27;s 運費 is parked in the mark),
+   and 拆回兩筆 clears the mark and puts 運費／平台 back. */
+function mgOf(o){var p=o&amp;&amp;o.platform;return typeof p===&#x27;string&#x27;&amp;&amp;p.indexOf(&#x27;併:&#x27;)===0?p.slice(2).split(&#x27;|&#x27;)[0]:&#x27;&#x27;}
+function mgRoot(id){var o=ORDERS[id],d=mgOf(o);return d&amp;&amp;ORDERS[d]?d:id}
+function mgKids(id){return Object.keys(ORDERS).filter(function(k){return k!==id&amp;&amp;mgOf(ORDERS[k])===id})}
+function mgPlain(o){if(!mgOf(o))return o;var c={};for(var k in o)c[k]=o[k];c.platform=o.platform.split(&#x27;|&#x27;).slice(2).join(&#x27;|&#x27;);return c}
+function mgUnmark(o){var p=o.platform.split(&#x27;|&#x27;);o.fee=Number(p[1])||0;o.platform=p.slice(2).join(&#x27;|&#x27;)}
+var _mgWho=whoTxt;whoTxt=function(o){return _mgWho(mgPlain(o))};
+var _mgWhoH=whoHTML;whoHTML=function(o){return _mgWhoH(mgPlain(o))};
+// 到店了 on the card marks the joined orders as arrived too
+var _mgMove=oMove;oMove=function(k,from,to,cx,cy){var r=_mgMove.apply(this,arguments);
+  if(to===&#x27;shipping&#x27;){var a=ORDERS[k];mgKids(k).forEach(function(c){var o=ORDERS[c];if(o&amp;&amp;a&amp;&amp;a.arrived){o.arrived=true;o.arrivedOn=a.arrivedOn}})}return r};
+
+function mgLive(k,stage){return items.filter(function(x){return x.order&amp;&amp;mgRoot(x.order)===k&amp;&amp;(stage?x.status===stage:(x.status===&#x27;making&#x27;||x.status===&#x27;shipping&#x27;))})}
+function mgName(o){return o.seller||orderLabel(o)||&#x27;未命名訂單&#x27;}
+/* 12/3 (later) after merging she lost each parcel&#x27;s tracking: the card only drew the main order&#x27;s 貨態.
+   A merged card now shows one block per parcel (第 1 筆／第 2 筆): its own 貨態 steps, 單號, 取件期限, 查貨態 link and its own items.
+   Folded, the card shows the most urgent parcel: earliest 取件期限 first, then a parcel already sent. */
+function mgItemRow(it){return &#x27;&lt;button type=&quot;button&quot; class=&quot;oc-it&quot; data-oit=&quot;&#x27;+it.id+&#x27;&quot;&gt;&lt;img src=&quot;&#x27;+catImg(it.cat)+&#x27;&quot; alt=&quot;&quot;&gt;&lt;span class=&quot;nm&quot;&gt;&#x27;+esc(it.name)+&#x27;&lt;/span&gt;&lt;span class=&quot;q&quot;&gt;&#x27;+fmt(it.qty)+&#x27; &#x27;+iu(it)+&#x27;&lt;/span&gt;&lt;/button&gt;&#x27;}
+function mgMeta(all,st){var due=all.filter(function(x){return x.due&amp;&amp;x.arrived}).sort(function(a,b){return a.due&lt;b.due?-1:1})[0];
+  if(due)return &#x27;&lt;span class=&quot;oc-meta go&quot;&gt;⏰ &#x27;+md(parseD(due.due))+&#x27; 前取件&lt;/span&gt;&#x27;;
+  if(st.id===&#x27;making&#x27;){var s=all.filter(function(x){return x.sentOn&amp;&amp;!meetup(x)}).sort(function(a,b){return a.sentOn&lt;b.sentOn?1:-1})[0];
+    if(s)return &#x27;&lt;span class=&quot;oc-meta go&quot;&gt;🚚 &#x27;+md(parseD(s.sentOn))+&#x27; 已寄出&lt;/span&gt;&#x27;}
+  return &#x27;&#x27;}
+var _mgCard=ocardHTML;ocardHTML=function(o,list,st){var h=_mgCard(o,list,st);if(!o||o.id===&#x27;none&#x27;||oedit===o.id)return h;
+  var kids=mgKids(o.id);
+  if(!kids.length){if(!oexp[o.id])return h;return h.slice(0,-6)+&#x27;&lt;div class=&quot;mg-row&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;mini mg-btn&quot; data-mgopen=&quot;&#x27;+o.id+&#x27;|&#x27;+st.id+&#x27;&quot;&gt;&lt;span class=&quot;e&quot; aria-hidden=&quot;true&quot;&gt;🔗&lt;/span&gt; 併單&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&#x27;}
+  var all=[o].concat(kids.map(function(k){return ORDERS[k]})),here=all.filter(function(x){return list.some(function(it){return it.order===x.id})});
+  h=h.replace(&#x27;&lt;span class=&quot;oc-tag&#x27;,&#x27;&lt;span class=&quot;mg-tag&quot;&gt;併 &#x27;+all.length+&#x27; 筆&lt;/span&gt;&lt;span class=&quot;oc-tag&#x27;);
+  if(!/om-chip/.test(h)&amp;&amp;all.some(function(x){return x.ono||x.mail}))h=h.replace(&#x27;&lt;span class=&quot;mg-tag&quot;&gt;&#x27;,&#x27;&lt;span class=&quot;om-chip&quot;&gt;✉ 已連信&lt;/span&gt;&lt;span class=&quot;mg-tag&quot;&gt;&#x27;);
+  var mm=mgMeta(here.length?here:all,st);if(mm)h=h.replace(/&lt;span class=&quot;oc-meta[^&quot;]*&quot;&gt;[\s\S]*?&lt;\/span&gt;/,mm);
+  if(!oexp[o.id])return h;
+  // swap the single 貨態 + item list for one block per parcel
+  var old=omDetail(o)+&#x27;&lt;div class=&quot;oc-items&quot;&gt;&#x27;+list.map(mgItemRow).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;;
+  // 12/3 she wants one item list, not split per parcel: each parcel&#x27;s 貨態 stacked on top, then all items together
+  var blocks=here.map(function(x){return omDetail(x)}).filter(Boolean).map(function(d){return &#x27;&lt;section class=&quot;mg-par&quot;&gt;&#x27;+d+&#x27;&lt;/section&gt;&#x27;}).join(&#x27;&#x27;)+
+    &#x27;&lt;div class=&quot;oc-items&quot;&gt;&#x27;+list.map(mgItemRow).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;;
+  if(h.indexOf(old)&gt;=0)h=h.replace(old,blocks);else h=h.slice(0,-6)+blocks+&#x27;&lt;/div&gt;&#x27;;
+  var row=&#x27;&lt;div class=&quot;mg-row&quot;&gt;&lt;div class=&quot;mg-info&quot;&gt;運費只算一次&lt;/div&gt;&lt;button type=&quot;button&quot; class=&quot;mini mg-btn&quot; data-mgopen=&quot;&#x27;+o.id+&#x27;|&#x27;+st.id+&#x27;&quot;&gt;&lt;span class=&quot;e&quot; aria-hidden=&quot;true&quot;&gt;🔗&lt;/span&gt; 併單&lt;/button&gt;&#x27;+
+    &#x27;&lt;button type=&quot;button&quot; class=&quot;mini mg-btn&quot; data-mgsplit=&quot;&#x27;+o.id+&#x27;&quot;&gt;&lt;span class=&quot;e&quot; aria-hidden=&quot;true&quot;&gt;✂️&lt;/span&gt; 拆回 &#x27;+all.length+&#x27; 筆&lt;/button&gt;&lt;/div&gt;&#x27;;
+  return h.slice(0,-6)+row+&#x27;&lt;/div&gt;&#x27;};
+
+/* picker: bottom sheet on the phone, centred panel on a computer */
+var mgSel=null,mgBox=null;
+function mgClose(){if(mgBox){mgBox.remove();mgBox=null}mgSel=null}
+function mgPick(k,stage){mgClose();var me=ORDERS[k];if(!me)return;var mb=orderBrand(me);
+  var cand=Object.keys(ORDERS).filter(function(c){return c!==k&amp;&amp;!mgOf(ORDERS[c])&amp;&amp;mgLive(c,stage).length})
+    .sort(function(a,b){return (orderBrand(ORDERS[b])===mb)-(orderBrand(ORDERS[a])===mb)});
+  mgBox=document.createElement(&#x27;div&#x27;);mgBox.className=&#x27;mg-wrap&#x27;;
+  var rows=cand.map(function(c){var o=ORDERS[c],its=mgLive(c,stage),same=orderBrand(o)===mb;
+    return &#x27;&lt;button type=&quot;button&quot; class=&quot;mg-pick&quot; data-mgpick=&quot;&#x27;+c+&#x27;&quot; aria-pressed=&quot;false&quot;&gt;&lt;span class=&quot;mg-tx&quot;&gt;&#x27;+(same?&#x27;&lt;span class=&quot;mg-same&quot;&gt;同一家&lt;/span&gt;&#x27;:&#x27;&#x27;)+
+      &#x27;&lt;b&gt;&#x27;+esc(mgName(o))+&#x27;&lt;/b&gt;&lt;small&gt;&#x27;+esc(its.slice(0,3).map(function(x){return x.name+&#x27; ×&#x27;+fmt(x.qty)}).join(&#x27;、&#x27;)+(its.length&gt;3?&#x27;…&#x27;:&#x27;&#x27;))+(o.date?&#x27; · &#x27;+md(parseD(o.date))+&#x27; 出貨&#x27;:&#x27;&#x27;)+&#x27;&lt;/small&gt;&lt;/span&gt;&lt;span class=&quot;mg-ck&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;);
+  mgBox.innerHTML=&#x27;&lt;div class=&quot;mg-scrim&quot; data-mgclose&gt;&lt;/div&gt;&lt;div class=&quot;mg-sh&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-label=&quot;併單&quot;&gt;&lt;div class=&quot;mg-hd&quot;&gt;&lt;h3&gt;要把哪一筆併進「&#x27;+esc(mgName(me))+&#x27;」？&lt;/h3&gt;&lt;button type=&quot;button&quot; class=&quot;mg-x&quot; data-mgclose aria-label=&quot;關閉&quot;&gt;✕&lt;/button&gt;&lt;/div&gt;&#x27;+
+    (rows?&#x27;&lt;div class=&quot;mg-list&quot;&gt;&#x27;+rows+&#x27;&lt;/div&gt;&lt;button type=&quot;button&quot; class=&quot;btn primary mg-go&quot; data-mggo=&quot;&#x27;+k+&#x27;&quot; disabled&gt;併成一筆&lt;/button&gt;&lt;p class=&quot;mg-note&quot;&gt;只列同一欄（&#x27;+(stage===&#x27;making&#x27;?&#x27;製作中&#x27;:&#x27;待取貨&#x27;)+&#x27;）的訂單。&lt;/p&gt;&#x27;
+      :&#x27;&lt;p class=&quot;mg-note&quot;&gt;同一欄沒有別的訂單可以併。&lt;/p&gt;&#x27;)+&#x27;&lt;/div&gt;&#x27;;
+  document.body.appendChild(mgBox);var f=mgBox.querySelector(&#x27;.mg-pick&#x27;)||mgBox.querySelector(&#x27;.mg-x&#x27;);if(f)f.focus()}
+function mgDo(dst,src){var a=ORDERS[dst],b=ORDERS[src];if(!a||!b||dst===src)return;snap(&#x27;併單 &#x27;+mgName(a));
+  var mark=function(o){o.platform=&#x27;併:&#x27;+dst+&#x27;|&#x27;+(Number(o.fee)||0)+&#x27;|&#x27;+(o.platform||&#x27;&#x27;);o.fee=0};
+  mgKids(src).forEach(function(c){var o=ORDERS[c];mgUnmark(o);mark(o)});mark(b);
+  oexp[dst]=1;mgClose();render();scheduleSave();toast(&#x27;🔗 併成一筆：&#x27;+mgName(a),true)}
+function mgSplit(dst){var kids=mgKids(dst);if(!kids.length)return;snap(&#x27;拆回 &#x27;+mgName(ORDERS[dst]));
+  kids.forEach(function(c){mgUnmark(ORDERS[c])});render();scheduleSave();toast(&#x27;✂️ 拆回 &#x27;+(kids.length+1)+&#x27; 筆&#x27;,true)}
+addEventListener(&#x27;click&#x27;,function(e){var t=e.target.closest&amp;&amp;e.target.closest(&#x27;[data-mgopen],[data-mgsplit],[data-mgpick],[data-mggo],[data-mgclose]&#x27;);if(!t)return;
+  e.preventDefault();e.stopPropagation();var d=t.dataset;
+  if(d.mgopen){var p=d.mgopen.split(&#x27;|&#x27;);mgPick(p[0],p[1]);return}
+  if(d.mgsplit){mgSplit(d.mgsplit);return}
+  if(d.mgpick){mgSel=d.mgpick;[].forEach.call(mgBox.querySelectorAll(&#x27;[data-mgpick]&#x27;),function(b){b.setAttribute(&#x27;aria-pressed&#x27;,String(b===t))});mgBox.querySelector(&#x27;[data-mggo]&#x27;).disabled=false;return}
+  if(d.mggo){if(mgSel)mgDo(d.mggo,mgSel);return}
+  if(d.mgclose!==undefined)mgClose()},true);
+document.addEventListener(&#x27;keydown&#x27;,function(e){if(mgBox&amp;&amp;e.key===&#x27;Escape&#x27;){e.preventDefault();mgClose()}});
+
+/* 12/3 「併單後的品項沒有辦法刪掉」: the ✎ edit form only let her change 數量, with no way to drop one item (only 整筆刪).
+   Each row now ends with 🗑: first tap arms it (「刪？」), second tap removes that item, with 復原 on the toast. Works for any order,
+   merged or not; a merged card&#x27;s form lists both orders&#x27; items, so this deletes from whichever order the item belongs to. */
+var oeDelArm=null;
+var _oeHTML=oeditHTML;oeditHTML=function(o,list,st){var h=_oeHTML(o,list,st);
+  list.forEach(function(it){var a=oeDelArm===it.id;
+    h=h.replace(new RegExp(&#x27;(data-oq=&quot;&#x27;+it.id+&#x27;&quot;[^&gt;]*&gt;&lt;span class=&quot;u&quot;&gt;[^&lt;]*&lt;/span&gt;)&lt;/div&gt;&#x27;),&#x27;$1&lt;button type=&quot;button&quot; class=&quot;oe-del&#x27;+(a?&#x27; on&#x27;:&#x27;&#x27;)+&#x27;&quot; data-oidel=&quot;&#x27;+it.id+&#x27;&quot; aria-label=&quot;&#x27;+(a?&#x27;確定刪掉 &#x27;:&#x27;刪掉 &#x27;)+esc(it.name)+&#x27;&quot;&gt;&#x27;+(a?&#x27;刪？&#x27;:&#x27;🗑&#x27;)+&#x27;&lt;/button&gt;&lt;/div&gt;&#x27;)});
+  return h};
+addEventListener(&#x27;click&#x27;,function(e){var t=e.target.closest&amp;&amp;e.target.closest(&#x27;[data-oidel]&#x27;);if(!t)return;e.preventDefault();e.stopPropagation();
+  var id=t.dataset.oidel,it=byId(id);if(!it)return;
+  if(oeDelArm!==id){oeDelArm=id;render();return}
+  oeDelArm=null;snap(&#x27;刪除 &#x27;+it.name);items.splice(items.indexOf(it),1);delete oSel[id];render();scheduleSave();toast(&#x27;已刪除：&#x27;+it.name,true)},true);
+
+/* ---------- 12/3 全家 tracking ----------
+   Some sellers ship by 全家 店到店, not 7-11 交貨便. An order whose 取貨 cell starts with 全家 shows 取貨「全家 …」 (no 7-11 prefix)
+   and its 查貨態 opens the FamiPort query page (copying the number). A 交貨便／物流單號 alone is now enough to show the 貨態 block.
+   One-off: she sent 三明治自己來&#x27;s 物流編號 16356186259 (全家) on 12/3; put it on that open order until it arrives; a number means it was sent, so 寄出 = the order&#x27;s 出貨日 if none. Idempotent, so a page
+   left open elsewhere that saves the old row only delays it to the next load; no localStorage needed. */
+var FAMI_URL=&#x27;https://fmec.famiport.com.tw/FP_Entrance/QueryBox&#x27;;
+function omFami(o){return /^全家/.test(String(o&amp;&amp;o.store||&#x27;&#x27;))}
+var _omDetF=omDetail;omDetail=function(o){var h=_omDetF(o);if(!h||!omFami(o))return h;
+  return h.replace(&#x27;&lt;dt&gt;取貨&lt;/dt&gt;&lt;dd&gt;7-11 &#x27;,&#x27;&lt;dt&gt;取貨&lt;/dt&gt;&lt;dd&gt;&#x27;).replace(&#x27;href=&quot;&#x27;+TRACK_URL+&#x27;&quot;&#x27;,&#x27;href=&quot;&#x27;+FAMI_URL+&#x27;&quot;&#x27;).replace(&#x27;🔍 查貨態（複製單號）&#x27;,&#x27;🔍 查全家貨態（複製單號）&#x27;).replace(&#x27;&lt;dt&gt;交貨便單號&lt;/dt&gt;&#x27;,&#x27;&lt;dt&gt;物流編號&lt;/dt&gt;&#x27;)};
+function famiFill(){if(isoD(TODAY)&gt;&#x27;2026-12-20&#x27;)return 0;var n=0;
+  Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(!o||o.arrived||o.track)return;
+    if(!/三明治自己來|辣三/.test(o.seller||&#x27;&#x27;))return;
+    if(!items.some(function(x){return x.order===k&amp;&amp;x.status===&#x27;making&#x27;}))return;
+    o.track=&#x27;16356186259&#x27;;if(!o.store)o.store=&#x27;全家&#x27;;if(!o.sentOn&amp;&amp;o.date&amp;&amp;o.date&lt;=isoD(TODAY))o.sentOn=o.date;n++});
+  return n}
+var _famiImp=importState;importState=function(s){var r=_famiImp.apply(this,arguments);if(famiFill()){try{scheduleSave()}catch(_){}}return r};
+
 /* ===== 12/2 (approved): 待辦細節、待閱讀自動標題、工作日誌只記工作、寄出信件的追蹤 ===== */
 /* ---------- saving: tell the backend which to-dos this page has seen, so a to-do added by the 30-minute mail check survives ---------- */
 var TD_SEEN={};
@@ -5271,9 +5635,10 @@ function dxNew(){return !!(deskSt===&#x27;local&#x27;||deskMeta.v16)}
 
 /* ---------- to-do details ---------- */
 function dxParse(s){try{var o=JSON.parse(s||&#x27;&#x27;);return o&amp;&amp;typeof o===&#x27;object&#x27;?o:null}catch(_){return null}}
-function tSub(t){var o=dxParse(t.sub);if(o){o.info=o.info||[];o.secs=o.secs||[];o.note=o.note||&#x27;&#x27;;return o}
+function tHasDet(t){var o=dxParse(t.sub);return !!(o&amp;&amp;(o.info||o.secs||o.note))}
+function tSub(t){var o=dxParse(t.sub);if(o&amp;&amp;!(o.info||o.secs||o.note))o=null;if(o){o.info=o.info||[];o.secs=o.secs||[];o.note=o.note||&#x27;&#x27;;return o}
   var m=t.mail&amp;&amp;mFind(t.mail),d=m&amp;&amp;dxParse(m.det);return {info:d?d.info||[]:[],secs:d?JSON.parse(JSON.stringify(d.secs||[])):[],note:&#x27;&#x27;}}
-function tSubSet(t,o){t.sub=(o.info.length||o.secs.some(function(s){return s.items.length})||o.note)?JSON.stringify(o):&#x27;&#x27;}
+function tSubSet(t,o){var by=tBy(t);delete o.by;if(by)o.by=1;t.sub=(o.info.length||o.secs.some(function(s){return s.items.length})||o.note)?JSON.stringify(o):by?&#x27;{&quot;by&quot;:1}&#x27;:&#x27;&#x27;}
 function tProg(t){var o=tSub(t),n=0,k=0;o.secs.forEach(function(s){s.items.forEach(function(i){n++;if(i.done)k++})});return n?{k:k,n:n}:null}
 var _dxRow=todoRow;todoRow=function(t){var h=_dxRow(t);if(tEdit===t.id)return h;
   var p=tProg(t),o=tSub(t),more=p||o.note||o.info.length;
@@ -5289,7 +5654,7 @@ function dxDraw(){if(!dxOpen)return;var t=tFind(dxOpen);if(!t){dxClose();return}
   var h=&#x27;&lt;div class=&quot;dx-scrim&quot; data-dxclose&gt;&lt;/div&gt;&lt;section class=&quot;dx-sh&quot; tabindex=&quot;-1&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-label=&quot;&#x27;+esc(t.t)+&#x27;&quot;&gt;&#x27;+
     &#x27;&lt;div class=&quot;dx-grab&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;&lt;header class=&quot;dx-h&quot;&gt;&#x27;+(dxEd===&#x27;title&#x27;?&#x27;&lt;input class=&quot;dx-ed dx-ted&quot; data-dxsave=&quot;title&quot; value=&quot;&#x27;+esc(t.t)+&#x27;&quot; aria-label=&quot;待辦標題&quot; enterkeyhint=&quot;done&quot;&gt;&#x27;:&#x27;&lt;button type=&quot;button&quot; class=&quot;dx-t&quot; data-dxedit=&quot;title&quot; aria-label=&quot;改標題：&#x27;+esc(t.t)+&#x27;&quot;&gt;&#x27;+esc(t.t)+&#x27;&lt;span class=&quot;dx-pen&quot; aria-hidden=&quot;true&quot;&gt;✎&lt;/span&gt;&lt;/button&gt;&#x27;)+&#x27;&lt;div class=&quot;tmeta&quot;&gt;&#x27;+catTag(t.cat)+
     (p?&#x27;&lt;span class=&quot;dx-prog&#x27;+(p.k===p.n?&#x27; all&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;準備 &#x27;+p.k+&#x27;/&#x27;+p.n+&#x27;&lt;i&gt;&lt;b style=&quot;width:&#x27;+Math.round(p.k/p.n*100)+&#x27;%&quot;&gt;&lt;/b&gt;&lt;/i&gt;&lt;/span&gt;&#x27;:&#x27;&#x27;)+
-    &#x27;&lt;span class=&quot;tsrc&quot;&gt;&#x27;+s[0]+&#x27;&lt;span&gt;&#x27;+(m?esc(m.from):s[1])+&#x27;&lt;/span&gt;&lt;/span&gt;&#x27;+(t.due?&#x27;&lt;span class=&quot;dx-due&quot;&gt;期限 &#x27;+md(parseD(t.due))+&#x27;（&#x27;+wd(t.due)+&#x27;）&lt;/span&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;+
+    &#x27;&lt;span class=&quot;tsrc&quot;&gt;&#x27;+s[0]+&#x27;&lt;span&gt;&#x27;+(m?esc(m.from):s[1])+&#x27;&lt;/span&gt;&lt;/span&gt;&#x27;+(t.due?&#x27;&lt;span class=&quot;dx-due&quot;&gt;&#x27;+(tBy(t)?md(parseD(t.due))+&#x27;（&#x27;+wd(t.due)+&#x27;）前完成&#x27;:&#x27;哪天做 &#x27;+md(parseD(t.due))+&#x27;（&#x27;+wd(t.due)+&#x27;）&#x27;)+&#x27;&lt;/span&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;+
     &#x27;&lt;button type=&quot;button&quot; class=&quot;dx-x&quot; data-dxclose aria-label=&quot;關閉&quot;&gt;✕&lt;/button&gt;&lt;/header&gt;&lt;div class=&quot;dx-b&quot;&gt;&#x27;;
   if(!dxNew())h+=&#x27;&lt;div class=&quot;dx-old&quot;&gt;後台還是舊版：細節先記在這台裝置，貼上新的 Code.gs 後才會存到試算表。&lt;/div&gt;&#x27;;
   if(o.info.length)h+=&#x27;&lt;div class=&quot;dx-info&quot;&gt;&#x27;+o.info.map(function(x,i){return i?&#x27;&lt;span&gt;&#x27;+esc(x)+&#x27;&lt;/span&gt;&#x27;:&#x27;&lt;b&gt;&#x27;+esc(x)+&#x27;&lt;/b&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;;
@@ -5329,7 +5694,7 @@ var _dxCard=mailCard;mailCard=function(m){var h=_dxCard(m),d=dxParse(m.det);if(!
   var all=[];d.secs.forEach(function(s){s.items.forEach(function(i){all.push(i.t)})});if(!all.length)return h;
   return h.replace(&#x27;&lt;/p&gt;&#x27;,&#x27;&lt;/p&gt;&lt;div class=&quot;mdet&quot;&gt;📋 信裡列了 &#x27;+all.length+&#x27; 項要準備：&#x27;+esc(all.slice(0,3).join(&#x27;、&#x27;))+(all.length&gt;3?&#x27;…&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;)};
 document.addEventListener(&#x27;click&#x27;,function(e){var x=e.target.closest&amp;&amp;e.target.closest(&#x27;[data-madd]&#x27;);if(!x)return;var m=mFind(x.dataset.madd);if(!m||!m.det)return;
-  var t=TD.filter(function(y){return y.mail===m.id&amp;&amp;!y.sub}).pop();if(!t)return;var d=dxParse(m.det);if(d){t.sub=JSON.stringify({info:d.info||[],secs:d.secs||[],note:&#x27;&#x27;});render()}},true);
+  var t=TD.filter(function(y){return y.mail===m.id&amp;&amp;!tHasDet(y)}).pop();if(!t)return;var d=dxParse(m.det);if(d){t.sub=JSON.stringify(tBy(t)?{info:d.info||[],secs:d.secs||[],note:&#x27;&#x27;,by:1}:{info:d.info||[],secs:d.secs||[],note:&#x27;&#x27;});render()}},true);
 
 /* ---------- 待閱讀：title + description from the page itself ---------- */
 var RD_WALLED=/(^|\.)(instagram\.com|threads\.net|threads\.com|facebook\.com|fb\.watch)$/i,dxPeeked={},dxAsk={};
@@ -5460,7 +5825,7 @@ function dxFillFix(){var hit=0;(TD||[]).forEach(function(t){var o=tSub(t);if(!/�
   if(!o.secs||o.v===DX_SYN.v||!o.secs.some(function(s){return /報到當天/.test(s.h)}))return;
   var done={};o.secs.forEach(function(s){s.items.forEach(function(it){if(it.done)done[dxSynKey(it.t)]=1})});
   var n=JSON.parse(JSON.stringify(DX_SYN));n.secs.forEach(function(s){s.items.forEach(function(it){if(done[dxSynKey(it.t)]||/^回覆/.test(it.t))it.done=1})});
-  if(o.note)n.note=o.note;t.sub=JSON.stringify(n);hit=1});if(hit){try{deskSave()}catch(_){}}return hit}
+  if(o.note)n.note=o.note;if(o.by)n.by=1;t.sub=JSON.stringify(n);hit=1});if(hit){try{deskSave()}catch(_){}}return hit}
 var _dxGotF=deskGot;deskGot=function(){var r=_dxGotF.apply(this,arguments);if(dxFillFix())render();return r};
 
 /* 12/2 non-bagel 賣貨便 orders (「不是貝果」, e.g. 外套 12/1) still need tracking: each becomes a to-do 「取件：…」 with a 進度 list
@@ -5488,6 +5853,51 @@ function omTrackSync(){if(typeof OM===&#x27;undefined&#x27;||!OM||!OM.length||ty
 var _omtGot=deskGot;deskGot=function(){var r=_omtGot.apply(this,arguments);if(omTrackSync())render();return r};
 if(typeof importState===&#x27;function&#x27;){var _omtImp=importState;importState=function(){var r=_omtImp.apply(this,arguments);if(omTrackSync())setTimeout(render,0);return r}}
 var _omtSet=typeof omSet===&#x27;function&#x27;?omSet:null;if(_omtSet)omSet=function(m,st){if(st===&#x27;skip&#x27;&amp;&amp;m.kind===&#x27;order&#x27;&amp;&amp;deskSt===&#x27;ok&#x27;){m.st=&#x27;skip&#x27;;if(omTrackSync()){try{toast(&#x27;📦 已加到待辦追蹤，寄出、到店會自己更新&#x27;)}catch(_){}return}}_omtSet(m,st)};
+
+/* 12/3 she deleted 三創數位報到準備 by mistake and had no undo: put it back once, with the full checklist (DX_SYN).
+   Only 回覆報到意願 is ticked: her sent mail (checked 12/3) has only the 11/29 reply, no photo / self-intro mail yet.
+   Runs only on 12/3–12/4 and only while no 三創 to-do exists; a device marks itself done, so a later deliberate delete stays deleted. */
+/* 12/3 second try: the first put-back used the old id &#x27;tx&#x27;, and a page left open on another device still remembered &#x27;tx&#x27; as deleted,
+   so its next save removed it again. A new id (&#x27;tx3c&#x27;) is one no open page has seen, so nothing can drop it. Due 12/7 as 幾號前. */
+function dxRestoreSyn(){if(typeof deskSt===&#x27;undefined&#x27;||deskSt!==&#x27;ok&#x27;||isoD(TODAY)&gt;&#x27;2026-12-07&#x27;)return 0;
+  try{if(localStorage.getItem(&#x27;wd_restore_syn2&#x27;))return 0}catch(_){}
+  var mark=function(){try{localStorage.setItem(&#x27;wd_restore_syn2&#x27;,&#x27;1&#x27;)}catch(_){}};
+  if((TD||[]).some(function(t){return /三創數位報到/.test(t.t)})){mark();return 0}
+  var n=JSON.parse(JSON.stringify(DX_SYN));n.secs[0].items[0].done=1;n.by=1;
+  TD.push({id:&#x27;tx3c&#x27;,t:&#x27;三創數位報到準備&#x27;,due:&#x27;2026-12-07&#x27;,cat:&#x27;求職&#x27;,src:&#x27;mail&#x27;,mail:&#x27;1a21c63905044b0a&#x27;,done:&#x27;&#x27;,sub:JSON.stringify(n)});
+  mark();try{deskSave()}catch(_){}try{toast(&#x27;🔁 三創報到準備放回來了&#x27;,false)}catch(_){}return 1}
+var _dxGotR=deskGot;deskGot=function(){var r=_dxGotR.apply(this,arguments);if(dxRestoreSyn())render();return r};
+
+/* ---------- 12/3 待辦：時間三選一＋自己加分類 (approved 12/3, mockup MqKdSxVitSYAkRYek6ckbA) ----------
+   不排時間 / 哪天做 / 幾號前 switch in place (no re-render, so a half-typed to-do stays); the date box shows only
+   when a time is chosen and is pre-filled (哪天做 = today, 幾號前 = a week from now) so one tap is enough.
+   「＋ 新分類…」 turns the category menu into a small text box; Enter or leaving it adds the name. */
+addEventListener(&#x27;click&#x27;,function(e){var b=e.target.closest&amp;&amp;e.target.closest(&#x27;[data-tdm]&#x27;);if(!b)return;
+  var seg=b.closest(&#x27;.tdm&#x27;),k=seg.dataset.tdmk,m=b.dataset.tdm,box=seg.closest(&#x27;.tadd,.trow&#x27;);if(!box)return;
+  e.preventDefault();e.stopPropagation();
+  [].forEach.call(seg.querySelectorAll(&#x27;[data-tdm]&#x27;),function(x){x.setAttribute(&#x27;aria-pressed&#x27;,String(x===b))});
+  var di=box.querySelector(k===&#x27;new&#x27;?&#x27;[data-tnewdue]&#x27;:&#x27;[data-te=&quot;due&quot;]&#x27;);
+  if(m!==&#x27;none&#x27;&amp;&amp;di&amp;&amp;!di.value)di.value=isoD(m===&#x27;by&#x27;?addDays(TODAY,7):TODAY);
+  if(di)di.hidden=m===&#x27;none&#x27;;
+  if(k===&#x27;new&#x27;){tNewMode=m;return}
+  var x=tFind(k);if(!x)return;x.due=m===&#x27;none&#x27;?&#x27;&#x27;:(di&amp;&amp;di.value)||&#x27;&#x27;;tBySet(x,m===&#x27;by&#x27;&amp;&amp;!!x.due)},true);
+
+function tcNewBox(sel){var prev=sel.dataset.prev||&#x27;&#x27;;var inp=document.createElement(&#x27;input&#x27;);inp.className=&#x27;tc-new&#x27;;inp.placeholder=&#x27;新分類名稱&#x27;;
+  inp.setAttribute(&#x27;aria-label&#x27;,&#x27;新分類名稱&#x27;);inp.setAttribute(&#x27;enterkeyhint&#x27;,&#x27;done&#x27;);inp.maxLength=12;sel.hidden=true;sel.after(inp);inp.focus();
+  var done=false,fin=function(keep){if(done)return;done=true;var v=keep?inp.value.replace(/\s+/g,&#x27; &#x27;).trim():&#x27;&#x27;;
+    if(v&amp;&amp;v!==&#x27;__new&#x27;){if(![].some.call(sel.options,function(o){return o.value===v})){var o=document.createElement(&#x27;option&#x27;);o.textContent=v;sel.insertBefore(o,sel.querySelector(&#x27;[value=&quot;__new&quot;]&#x27;))}sel.value=v}
+    else sel.value=prev&amp;&amp;prev!==&#x27;__new&#x27;?prev:sel.options[0].value;
+    inp.remove();sel.hidden=false;sel.dataset.prev=sel.value;sel.dispatchEvent(new Event(&#x27;change&#x27;,{bubbles:true}));
+    if(v)toast(&#x27;加好分類「&#x27;+v+&#x27;」&#x27;,false)};
+  inp._fin=fin;
+  inp.addEventListener(&#x27;blur&#x27;,function(){fin(true)})}
+// remember what was picked before, so backing out of 新分類 goes back to it
+addEventListener(&#x27;focusin&#x27;,function(e){var s=e.target;if(s&amp;&amp;s.tagName===&#x27;SELECT&#x27;&amp;&amp;s.querySelector(&#x27;option[value=&quot;__new&quot;]&#x27;))s.dataset.prev=s.value},true);
+addEventListener(&#x27;change&#x27;,function(e){var s=e.target;if(!s||s.tagName!==&#x27;SELECT&#x27;||s.value!==&#x27;__new&#x27;)return;
+  e.stopPropagation();e.stopImmediatePropagation();tcNewBox(s)},true);
+// Enter / Esc in the name box: handled here first, so Enter doesn&#x27;t also add or save the to-do
+addEventListener(&#x27;keydown&#x27;,function(e){var i=e.target;if(!i||!i._fin||e.isComposing)return;
+  if(e.key===&#x27;Enter&#x27;){e.preventDefault();e.stopPropagation();i._fin(true)}else if(e.key===&#x27;Escape&#x27;){e.preventDefault();e.stopPropagation();i._fin(false)}},true);
 
 /* ---------- 12/3 待閱讀 by topic (mockup 待閱讀主題示意, approved 12/3) ----------
    - links are grouped into topic cards (the old 分類 is the topic, so nothing moves); each card shows 讀了 k/n
@@ -5604,6 +6014,66 @@ document.addEventListener(&#x27;click&#x27;,function(e){if(!rtEl||!rtEl.contains
   if(d.rtnewc!==undefined){rtNewOpen=true;rtDraw();var n=rtEl.querySelector(&#x27;[data-rtnewin]&#x27;);if(n)n.focus();return}
   if(d.rtnewok!==undefined){rtPanelNew();return}
   if(d.rtdelit!==undefined){var i=RD.indexOf(r),k=rtOf(r);if(i&gt;=0)RD.splice(i,1);rtKeepTopic(k);rtOpen=null;rtClose();toast(&#x27;已刪除：&#x27;+r.t,false)}});
+
+/* ---------- 12/3 復原 for every desk delete (she deleted 三創報到準備 by mistake and had no way back) ----------
+   Same toast + 復原 button the bagel page already has. Just before any delete click runs, the to-do / reading / work-log
+   lists are copied; the delete&#x27;s own toast then shows 復原, and 復原 puts the copies back and saves.
+   window capture runs before every document handler, so the copy is always taken before the delete happens. */
+var DK_SEL=&#x27;[data-tdel],[data-dxtdel],[data-dxdel],[data-wdel],[data-rdel],[data-rtdel],[data-rtdelit],[data-hmmove$=&quot;|x&quot;]&#x27;;
+var dkArm=null,dkHit=false,dkU=null;
+function dkCopy(){return {td:JSON.stringify(TD||[]),rd:JSON.stringify(RD||[]),wl:JSON.stringify(WL||[])}}
+addEventListener(&#x27;click&#x27;,function(e){var t=e.target.closest&amp;&amp;e.target.closest(DK_SEL);if(!t||typeof TD===&#x27;undefined&#x27;)return;
+  dkArm=dkCopy();dkHit=false;setTimeout(function(){dkArm=null;dkHit=false},0)},true);
+// the delete&#x27;s own toast gets 復原; a second message in the same tap (e.g. 「本機預覽」) must not push it away
+var _dkToast=toast;toast=function(msg,canUndo,extra){
+  if(dkArm&amp;&amp;!dkHit&amp;&amp;/刪|收掉/.test(String(msg))){dkU=dkArm;dkHit=true;return _dkToast(msg,true,extra)}
+  if(dkHit)return;
+  dkU=null;return _dkToast(msg,canUndo,extra)};
+var _dkUndo=undo;undo=function(){if(!dkU){_dkUndo();return}var c=dkU;dkU=null;
+  var td=JSON.parse(c.td),rd=JSON.parse(c.rd),wl=JSON.parse(c.wl);
+  TD.length=0;Array.prototype.push.apply(TD,td);RD.length=0;Array.prototype.push.apply(RD,rd);WL.length=0;Array.prototype.push.apply(WL,wl);
+  try{deskSave()}catch(_){}render();try{if(typeof dxOpen!==&#x27;undefined&#x27;&amp;&amp;dxOpen)dxDraw()}catch(_){}
+  toast(&#x27;↩️ 復原了&#x27;,false)};
+
+/* ---------- 12/3 (later) she wants only the sliding, no growing: MAG=1, and while sliding the dark circle moves under the finger.
+   12/3 phone tab bar: press and slide = icons grow a little (Mac dock feel), name shows above (approved 12/3, mockup QSY6zqAuZhhoFgyCKNXtHD, 1.3×) ----------
+   Same floating pill, same icons, same sliding dark circle. A plain tap works exactly as before.
+   While a finger (or mouse) is on the bar, each icon&#x27;s size follows a bell curve around it; icons grow upward
+   and push their neighbours. Letting go after a slide opens the page under the finger. */
+(function(){var nav=document.querySelector(&#x27;.tabbar&#x27;);if(!nav)return;
+  var SIZE=40,MAG=1,DIST=60,reduce=matchMedia(&#x27;(prefers-reduced-motion: reduce)&#x27;).matches;
+  var as=[].slice.call(nav.querySelectorAll(&#x27;a[data-p]&#x27;)),st=as.map(function(){return {x:SIZE,v:0}}),th=nav.querySelector(&#x27;.thumb&#x27;);
+  var tip=document.createElement(&#x27;span&#x27;);tip.className=&#x27;dk-tip&#x27;;tip.setAttribute(&#x27;aria-hidden&#x27;,&#x27;true&#x27;);nav.appendChild(tip);
+  var px=Infinity,down=false,moved=false,sx=0,near=-1,run=false,skipClick=0,tv={x:0,y:0,s:SIZE,vx:0,vy:0,vs:0},tvOn=false;
+  function want(i){if(px===Infinity)return SIZE;var r=as[i].getBoundingClientRect(),d=Math.abs(px-(r.left+r.width/2));return SIZE*((MAG-1)*Math.exp(-d*d/(2*DIST*DIST))+1)}
+  function frame(){var busy=false,nr=nav.getBoundingClientRect();
+    as.forEach(function(a,i){var t=want(i),s=st[i];if(reduce){s.x=t;s.v=0}else{s.v=(s.v+(t-s.x)*0.28)*0.62;s.x+=s.v}
+      if(Math.abs(t-s.x)&gt;0.3||Math.abs(s.v)&gt;0.3)busy=true;else s.x=t;a.style.width=a.style.height=s.x+&#x27;px&#x27;});
+    // dark circle follows the current page&#x27;s icon while sizes change
+    var ca=(down&amp;&amp;moved&amp;&amp;near&gt;=0)?as[near]:nav.querySelector(&#x27;a[aria-current=&quot;page&quot;]&#x27;);
+    if(th&amp;&amp;ca){var ar=ca.getBoundingClientRect(),x=ar.left-nr.left-4,y=ar.top-nr.top-4,s=ar.width;
+      if(!tvOn){var tr=th.getBoundingClientRect();tv={x:tr.left-nr.left-4,y:tr.top-nr.top-4,s:tr.width,vx:0,vy:0,vs:0};tvOn=true}
+      if(reduce){tv.x=x;tv.y=y;tv.s=s}else{tv.vx=(tv.vx+(x-tv.x)*0.24)*0.6;tv.x+=tv.vx;tv.vy=(tv.vy+(y-tv.y)*0.28)*0.62;tv.y+=tv.vy;tv.vs=(tv.vs+(s-tv.s)*0.28)*0.62;tv.s+=tv.vs}
+      if(Math.abs(x-tv.x)&gt;0.3||Math.abs(s-tv.s)&gt;0.3)busy=true;
+      th.style.transform=&#x27;translate(&#x27;+tv.x+&#x27;px,&#x27;+tv.y+&#x27;px)&#x27;;th.style.width=th.style.height=tv.s+&#x27;px&#x27;;th.style.borderRadius=&#x27;50%&#x27;}
+    near=-1;if(px!==Infinity&amp;&amp;px&gt;=nr.left-12&amp;&amp;px&lt;=nr.right+12){var best=1e9;as.forEach(function(a,i){var r=a.getBoundingClientRect(),d=Math.abs(px-(r.left+r.width/2));if(d&lt;best){best=d;near=i}})}
+    if(near&gt;=0){var r=as[near].getBoundingClientRect();tip.textContent=as[near].getAttribute(&#x27;aria-label&#x27;);tip.style.left=(r.left-nr.left+r.width/2)+&#x27;px&#x27;;tip.style.bottom=(nr.bottom-r.top+8)+&#x27;px&#x27;;tip.classList.add(&#x27;show&#x27;);busy=true}
+    else tip.classList.remove(&#x27;show&#x27;);
+    if(busy||px!==Infinity){requestAnimationFrame(frame);return}
+    // settled: hand the circle back to the normal tab code
+    run=false;tvOn=false;nav.classList.remove(&#x27;dk&#x27;);as.forEach(function(a){a.style.width=a.style.height=&#x27;&#x27;});
+    if(th){th.style.width=th.style.height=th.style.borderRadius=&#x27;&#x27;;nav.classList.add(&#x27;still&#x27;);tabThumb(current())}}
+  function start(){if(run)return;run=true;nav.classList.add(&#x27;dk&#x27;);requestAnimationFrame(frame)}
+  nav.addEventListener(&#x27;pointerdown&#x27;,function(e){down=true;moved=false;sx=e.clientX;px=e.clientX;start()});
+  nav.addEventListener(&#x27;pointermove&#x27;,function(e){if(!down&amp;&amp;e.pointerType!==&#x27;mouse&#x27;)return;px=e.clientX;if(down&amp;&amp;!moved&amp;&amp;Math.abs(e.clientX-sx)&gt;8){moved=true;try{nav.setPointerCapture(e.pointerId)}catch(_){}}start()});
+  function end(e,cancel){if(!down)return;down=false;var to=near;if(e.pointerType!==&#x27;mouse&#x27;||cancel)px=Infinity;
+    if(!cancel&amp;&amp;moved&amp;&amp;to&gt;=0){skipClick=Date.now();var p=as[to].dataset.p;if(p!==current())go(p)}}
+  nav.addEventListener(&#x27;pointerup&#x27;,function(e){end(e,false)});
+  nav.addEventListener(&#x27;pointercancel&#x27;,function(e){end(e,true)});
+  nav.addEventListener(&#x27;pointerleave&#x27;,function(e){if(e.pointerType===&#x27;mouse&#x27;&amp;&amp;!down)px=Infinity});
+  // a slide already opened the page; don&#x27;t let the click that follows open the page where the finger started
+  addEventListener(&#x27;click&#x27;,function(e){if(Date.now()-skipClick&lt;500&amp;&amp;nav.contains(e.target)){e.preventDefault();e.stopPropagation()}},true);
+})();
 
 gasInit();
 render();
