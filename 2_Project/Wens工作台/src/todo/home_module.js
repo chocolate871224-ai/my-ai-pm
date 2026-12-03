@@ -5,7 +5,10 @@ function hmKey(k){return 'wd_'+k+'_'+isoD(TODAY)}
 function hmGet(k){try{return localStorage.getItem(hmKey(k))}catch(_){return null}}
 function hmSet(k,v){try{localStorage.setItem(hmKey(k),v)}catch(_){}}
 /* 12/2 review done = today's work log has a 復盤 line (shared by every device), not this browser's memory */
-function hmRvDone(){var tk=isoD(TODAY),d=WL.filter(function(x){return x.d===tk})[0],it=d&&d.items.filter(function(i){return i.s==='復盤'&&!i.hide})[0];return it?it.t:null}
+/* 12/4 she writes the evening review after midnight: before 06:00 the review belongs to the day before */
+function hmRvDay(){var d=new Date();d.setHours(0,0,0,0);if(new Date().getHours()<6)d=addDays(d,-1);return d}
+function hmDay(tk){var d=WL.filter(function(x){return x.d===tk})[0];if(!d){d={d:tk,items:[]};WL.push(d);WL.sort(function(a,b){return a.d<b.d?1:-1})}return d}
+function hmRvDone(){var tk=isoD(hmRvDay()),d=WL.filter(function(x){return x.d===tk})[0],it=d&&d.items.filter(function(i){return i.s==='復盤'&&!i.hide})[0];return it?it.t:null}
 function hmTd(){return TD.filter(function(t){return !t.done})}
 /* order: overdue → due today → due in 3 days → later → no date */
 function hmRank(t){var tk=isoD(TODAY);if(!t.due)return 4;if(t.due<tk)return 0;if(tBy(t))return tNow(t)?2:3;if(t.due===tk)return 1;return Math.round((parseD(t.due)-TODAY)/864e5)<=3?2:3}
@@ -18,12 +21,12 @@ function hmEvents(){var y=TODAY.getFullYear(),m=TODAY.getMonth()+1,d=hasGas()?ca
   ev.sort(function(a,b){return (b.all?1:0)-(a.all?1:0)||(a.s<b.s?-1:1)});return {ev:ev,live:live}}
 function hmMin(e){var p=e.s.slice(11,16).split(':');var d=parseD(e.s.slice(0,10));d.setHours(+p[0],+p[1],0,0);return d}
 function hmHello(){var h=new Date().getHours();return h<5?'晚安':h<11?'早安':h<18?'午安':'晚安'}
-function hmNight(){var h=new Date().getHours();return h>=21||h<4}
+function hmNight(){var h=new Date().getHours();return h>=21||h<6}
 function hmDur(min){var h=Math.floor(min/60),m=Math.round(min%60);return (h?h+' 小時':'')+(m||!h?(h?' ':'')+m+' 分':'')}
 
-function hmNext(evs){var now=new Date(),done=TD.filter(function(t){return t.done===isoD(TODAY)}).length;
+function hmNext(evs){var now=new Date(),rk=isoD(hmRvDay()),done=TD.filter(function(t){return t.done===rk}).length;
   if(hmNight()){if(hmRvDone())return {cls:'night',k:'今天辛苦了',say:'已經收工了，好好休息 🌙',why:'明天打開會從下一件開始。',a:[]};
-    return {cls:'night',k:'收工時間',say:'今天完成 '+done+' 件，花 1 分鐘復盤一下？',why:hmTd().filter(function(t){return t.due&&t.due<=isoD(TODAY)}).length?'還有沒做完的，一起決定要延到哪天。':'看看今天做了什麼，記一句話就好。',a:[['開始復盤','data-hmrv'],['明天再說','data-hmlater']]}}
+    return {cls:'night',k:'收工時間',say:'今天完成 '+done+' 件，花 1 分鐘復盤一下？',why:hmTd().filter(function(t){return t.due&&t.due<=rk}).length?'還有沒做完的，一起決定要延到哪天。':'看看今天做了什麼，記一句話就好。',a:[['開始復盤','data-hmrv'],['明天再說','data-hmlater']]}}
   var timed=(evs?evs.ev:[]).filter(function(e){return !e.all&&hmMin(e)>now}),nx=timed[0],mins=nx?(hmMin(nx)-now)/6e4:1e9;
   if(nx&&mins<=60&&hmGet('seen_'+nx.s)!=='1')return {k:'快到了',say:nx.s.slice(11,16)+'「'+nx.t+'」',why:'還有 '+hmDur(mins)+(nx.loc&&!/^https?:/i.test(nx.loc)?' · '+nx.loc:''),a:[['知道了','data-hmseen="'+esc(nx.s)+'"'],['看行程','data-hmgo="calendar"']]};
   var c=hmCands();if(!c.length)return {k:'下一步',say:nx?'今天的待辦都清空了，下一個是 '+nx.s.slice(11,16)+'「'+nx.t+'」':'今天的待辦都清空了 🎉',why:'想加新的事，到待辦清單加。',a:[['看待辦','data-hmgo="todo"']]};
@@ -40,13 +43,13 @@ function hmRemind(evs){var out=[],tk=isoD(TODAY),tm=isoD(addDays(TODAY,1));
   var nm=MAILS.filter(function(m){return m.st==='new'});if(nm.length)out.push({ic:'✉️',t:nm.length+' 封信可能要加成待辦',s:nm.slice(0,2).map(function(m){return m.from}).join('、'),act:'<button type="button" class="hm-go" data-hmmail>看一下</button>'});
   return out}
 
-function hmReview(evs){var tk=isoD(TODAY),now=new Date();
+function hmReview(evs){var R=hmRvDay(),tk=isoD(R),now=new Date();if(tk!==isoD(TODAY))evs=null;
   if(hmRvDone())return '<section class="hm-box hm-rv done"><h2>🌙 今日復盤</h2><p class="hm-sub">收工了 ✓'+(hmRvDone()==='收工 ✓'?'':' '+esc(hmRvDone()))+'</p></section>';
   var done=TD.filter(function(t){return t.done===tk}).map(function(t){return [t.t,'待辦']});
   if(evs)evs.ev.forEach(function(e){if(!e.all&&hmMin(e)<now)done.push([e.t,'行程'])});
   var wl=WL.filter(function(d){return d.d===tk})[0];if(wl)wl.items.forEach(function(x){if(x.s==='完成'&&!x.hide&&x.src!=='me')done.push([x.t,'日誌'])});
   var left=hmTd().filter(function(t){return t.due&&t.due<=tk});
-  var h='<section class="hm-box hm-rv" id="hmRv"><div class="hm-h"><h2>🌙 今日復盤</h2><small>'+(TODAY.getMonth()+1)+' 月 '+TODAY.getDate()+' 日</small></div>';
+  var h='<section class="hm-box hm-rv" id="hmRv"><div class="hm-h"><h2>🌙 今日復盤</h2><small>'+(R.getMonth()+1)+' 月 '+R.getDate()+' 日</small></div>';
   h+='<div class="hm-rvsec"><b>今天完成了</b>'+(done.length?done.map(function(d){return '<div class="hm-line"><span class="hm-ok">✓</span><span class="hm-t">'+esc(d[0])+'</span><small>'+d[1]+'</small></div>'}).join(''):'<p class="hm-sub">今天還沒有完成的紀錄，沒關係。</p>')+'</div>';
   if(left.length)h+='<div class="hm-rvsec"><b>還沒做的，要怎麼辦？</b>'+left.map(function(t){return '<div class="hm-left"><span class="hm-t">'+esc(t.t)+'</span><span class="hm-mini"><button type="button" data-hmmove="'+t.id+'|1">明天</button><button type="button" data-hmmove="'+t.id+'|w">這週</button><button type="button" data-hmmove="'+t.id+'|x">不做了</button></span></div>'}).join('')+'</div>';
   h+='<div class="hm-rvsec"><b>今天的狀態</b><div class="hm-feel" role="group" aria-label="今天的狀態">'+['😮‍💨','😐','🙂','😄','🔥'].map(function(f){return '<button type="button" data-hmfeel="'+f+'" aria-pressed="'+(hmFeel===f)+'">'+f+'</button>'}).join('')+'</div></div>';
@@ -95,9 +98,9 @@ document.addEventListener('click',function(e){if(current()!=='today')return;var 
   if(d.hmfeel){hmFeel=hmFeel===d.hmfeel?'':d.hmfeel;render();return}
   if(d.hmmove){var p=d.hmmove.split('|'),y=TD.filter(function(q){return q.id===p[0]})[0];if(!y)return;
     if(p[1]==='x'){TD.splice(TD.indexOf(y),1);toast('收掉了：'+y.t,false)}
-    else{var to=p[1]==='1'?addDays(TODAY,1):addDays(TODAY,Math.max(1,6-TODAY.getDay()));y.due=isoD(to);toast('改到 '+md(to)+'：'+y.t,false)}
+    else{var B=hmRvDay(),to=p[1]==='1'?addDays(B,1):addDays(B,Math.max(1,6-B.getDay()));y.due=isoD(to);toast('改到 '+md(to)+'：'+y.t,false)}
     deskSave();render();return}
   if(d.hmsave!==undefined){var nt=document.getElementById('hmNote'),txt=((hmFeel?hmFeel+' ':'')+(nt?nt.value.trim():'')).trim();
-    hmToday().items.push({s:'復盤',t:txt||'收工 ✓',src:'me',key:'',edited:false,hide:false});hmRvOpen=false;deskSave();toast('🌙 收工！今天辛苦了',false);render();return}
+    hmDay(isoD(hmRvDay())).items.push({s:'復盤',t:txt||'收工 ✓',src:'me',key:'',edited:true,hide:false});hmRvOpen=false;deskSave();toast('🌙 收工！今天辛苦了',false);render();return}
 });
 document.addEventListener('input',function(e){if(e.target.id==='hmNote')hmNote=e.target.value});
