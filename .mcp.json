@@ -3,6 +3,10 @@
     "gcal": {
       "command": "node",
       "args": ["./Skills/sync-calendar/scripts/gcal-server.js"]
+    },
+    "chrome-devtools": {
+      "command": "npx",
+      "args": ["-y", "chrome-devtools-mcp@latest"]
     }
   }
 }

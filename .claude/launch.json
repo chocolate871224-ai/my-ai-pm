@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "ticket-seat-preview",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8765", "--bind", "127.0.0.1", "--directory", "99_TEMP/build"],
+      "port": 8765
+    },
+    {
+      "name": "wens-desk-preview",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8766", "--bind", "127.0.0.1", "--directory", "2_Project/Wens工作台"],
+      "port": 8766
+    },
+    {
+      "name": "wens-gas-files",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-I", "99_TEMP/cors_server.py", "8767", "2_Project/Wens工作台/gas"],
+      "port": 8767
+    }
+  ]
+}
