@@ -157,7 +157,7 @@ python3 -I Skills/ship-wens-desk/scripts/ship_check.py \
 
 ## 5. 上傳與收尾
 
-1. 用 Drive 連接器 `create_file` 上傳。檔名要是「Wen's 工作台 · 網頁（Index.html）」，parentId `1xMaBz9hOCJMaqRAQeR33ke5v8s7Q2p7D`，base64Content 用 `sha256:<hash>:<路徑>`。
+1. 用 Drive 連接器 `create_file` 上傳。檔名要是「Wen's 工作台 · 網頁（Index.html）」，parentId `1xMaBz9hOCJMaqRAQeR33ke5v8s7Q2p7D`，base64Content 用 `sha256:<hash>:<路徑>`。**一定要帶 `contentMimeType: text/html`＋`disableConversionToGoogleType: true`**，不然會被轉成空白 Google 文件，網頁讀到最新那個就整頁空白（12/3 發生過）。上傳後看回傳的 mimeType 是 text/html、fileSize 幾十萬，才算成功。
    - 這一步會被 `ship_gate.py` 檢查：沒有今天、同一版、全部打勾的紀錄，就擋下來。
 2. 把「前前一版」移到舊版資料夾 `1rAPaMXY2bS8SGl7HpP2W8LioC6kJMmfz`。
 3. 更新 `2_Project/Wens工作台/README.md` 的最新檔案 id，然後 commit。

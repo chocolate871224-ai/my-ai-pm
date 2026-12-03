@@ -1970,6 +1970,11 @@ button.dx-it:hover,button.dx-t:hover{background:var(--nav-hover)}
   .mg-wrap{align-items:flex-end}
   .mg-sh{width:auto;position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-height:80vh}
 }
+/* one block per parcel on a merged card */
+.mg-par{display:flex;flex-direction:column;gap:6px;padding:10px 0 4px;border-top:1px solid var(--line)}
+.mg-ph{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.mg-ph span{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.mg-par .oc-items{border-top:0;padding-top:0;margin-top:0}
 
 /* ===== 12/3 待閱讀 by topic (rt- prefix) ===== */
 .rt-new{display:flex;gap:8px;margin:4px 0 14px}
@@ -4388,14 +4393,30 @@ var _mgMove=oMove;oMove=function(k,from,to,cx,cy){var r=_mgMove.apply(this,argum
 
 function mgLive(k,stage){return items.filter(function(x){return x.order&&mgRoot(x.order)===k&&(stage?x.status===stage:(x.status==='making'||x.status==='shipping'))})}
 function mgName(o){return o.seller||orderLabel(o)||'未命名訂單'}
+/* 12/3 (later) after merging she lost each parcel's tracking: the card only drew the main order's 貨態.
+   A merged card now shows one block per parcel (第 1 筆／第 2 筆): its own 貨態 steps, 單號, 取件期限, 查貨態 link and its own items.
+   Folded, the card shows the most urgent parcel: earliest 取件期限 first, then a parcel already sent. */
+function mgItemRow(it){return '<button type="button" class="oc-it" data-oit="'+it.id+'"><img src="'+catImg(it.cat)+'" alt=""><span class="nm">'+esc(it.name)+'</span><span class="q">'+fmt(it.qty)+' '+iu(it)+'</span></button>'}
+function mgMeta(all,st){var due=all.filter(function(x){return x.due&&x.arrived}).sort(function(a,b){return a.due<b.due?-1:1})[0];
+  if(due)return '<span class="oc-meta go">⏰ '+md(parseD(due.due))+' 前取件'+(all.length>1?'（第 '+(all.indexOf(due)+1)+' 筆）':'')+'</span>';
+  if(st.id==='making'){var s=all.filter(function(x){return x.sentOn&&!meetup(x)}).sort(function(a,b){return a.sentOn<b.sentOn?1:-1})[0];
+    if(s)return '<span class="oc-meta go">🚚 '+(all.length>1?'第 '+(all.indexOf(s)+1)+' 筆 ':'')+md(parseD(s.sentOn))+' 已寄出</span>'}
+  return ''}
 var _mgCard=ocardHTML;ocardHTML=function(o,list,st){var h=_mgCard(o,list,st);if(!o||o.id==='none'||oedit===o.id)return h;
   var kids=mgKids(o.id);
-  if(kids.length)h=h.replace('<span class="oc-tag','<span class="mg-tag">併 '+(kids.length+1)+' 筆</span><span class="oc-tag');
+  if(!kids.length){if(!oexp[o.id])return h;return h.slice(0,-6)+'<div class="mg-row"><button type="button" class="mini mg-btn" data-mgopen="'+o.id+'|'+st.id+'"><span class="e" aria-hidden="true">🔗</span> 併單</button></div></div>'}
+  var all=[o].concat(kids.map(function(k){return ORDERS[k]})),here=all.filter(function(x){return list.some(function(it){return it.order===x.id})});
+  h=h.replace('<span class="oc-tag','<span class="mg-tag">併 '+all.length+' 筆</span><span class="oc-tag');
+  if(!/om-chip/.test(h)&&all.some(function(x){return x.ono||x.mail}))h=h.replace('<span class="mg-tag">','<span class="om-chip">✉ 已連信</span><span class="mg-tag">');
+  var mm=mgMeta(here.length?here:all,st);if(mm)h=h.replace(/<span class="oc-meta[^"]*">[\s\S]*?<\/span>/,mm);
   if(!oexp[o.id])return h;
-  var nums=[o].concat(kids.map(function(k){return ORDERS[k]})).map(function(x){return x.ono||x.track||''}).filter(Boolean);
-  var row='<div class="mg-row">'+(kids.length?'<div class="mg-info">'+(nums.length?'訂單編號 '+nums.map(esc).join('、')+' · ':'')+'運費只算一次</div>':'')+
-    '<button type="button" class="mini mg-btn" data-mgopen="'+o.id+'|'+st.id+'"><span class="e" aria-hidden="true">🔗</span> 併單</button>'+
-    (kids.length?'<button type="button" class="mini mg-btn" data-mgsplit="'+o.id+'"><span class="e" aria-hidden="true">✂️</span> 拆回 '+(kids.length+1)+' 筆</button>':'')+'</div>';
+  // swap the single 貨態 + item list for one block per parcel
+  var old=omDetail(o)+'<div class="oc-items">'+list.map(mgItemRow).join('')+'</div>';
+  var blocks=here.map(function(x){var n=all.indexOf(x)+1,its=list.filter(function(it){return it.order===x.id});
+    return '<section class="mg-par"><div class="mg-ph"><b>📦 第 '+n+' 筆</b>'+(x.ono?'<span>'+esc(x.ono)+'</span>':'')+'</div>'+omDetail(x)+'<div class="oc-items">'+its.map(mgItemRow).join('')+'</div></section>'}).join('');
+  if(h.indexOf(old)>=0)h=h.replace(old,blocks);else h=h.slice(0,-6)+blocks+'</div>';
+  var row='<div class="mg-row"><div class="mg-info">運費只算一次</div><button type="button" class="mini mg-btn" data-mgopen="'+o.id+'|'+st.id+'"><span class="e" aria-hidden="true">🔗</span> 併單</button>'+
+    '<button type="button" class="mini mg-btn" data-mgsplit="'+o.id+'"><span class="e" aria-hidden="true">✂️</span> 拆回 '+all.length+' 筆</button></div>';
   return h.slice(0,-6)+row+'</div>'};
 
 /* picker: bottom sheet on the phone, centred panel on a computer */
