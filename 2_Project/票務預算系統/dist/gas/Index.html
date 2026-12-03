@@ -598,6 +598,35 @@ h2.oh small{font-weight:500;color:var(--muted);font-size:12.5px}
 .nav .grp::after{content:"";width:7px;height:7px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:rotate(45deg);margin:0 4px 3px 0;transition:transform .2s}
 .nav .grp.shut::after{transform:rotate(-45deg);margin-bottom:0}
 .nav a.gh{display:none!important}
+/* ================= Wen's 版面（電腦版）：上方列＋側欄＋內容頁；配色、底色維持原本 ================= */
+.wtop{display:none}
+@media (min-width:821px){
+  .wtop{display:flex;position:fixed;top:0;left:0;right:0;height:56px;z-index:25;align-items:center;gap:10px;padding:0 20px 0 12px;background:var(--side);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .wt-home{width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink2);flex:none}
+  .wt-home:hover{background:rgba(0,0,0,.04)}
+  .wt-home svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .wtop .brand{display:flex;align-items:center;gap:10px;padding:0;min-width:0}
+  .wtop .brand>div{min-width:0}
+  .wtop .brand .avatar{width:32px;height:32px;border-radius:50%;border:0;box-shadow:0 0 0 1px var(--line)}
+  .wtop .brand b{font-size:15px;line-height:1.2}
+  .wtop .brand small{font-size:11px;line-height:1.2}
+  .wtop .msync{display:none}
+  .wtop .vsel{width:auto;min-width:150px;height:36px;padding:0 12px;margin-left:6px;border:1px solid var(--line);border-radius:10px;font-size:13.5px;font-weight:700;background:var(--surface);color:var(--fg)}
+  .app{grid-template-columns:232px minmax(0,1fr);padding-top:56px}
+  .side{top:56px;height:calc(100vh - 56px);height:calc(100dvh - 56px);padding:12px 8px;gap:6px}
+  .nav a{height:36px;padding:0 10px;border-radius:10px;font-weight:500;font-size:14.5px;gap:12px;color:var(--fg)}
+  .nav a:hover{background:rgba(0,0,0,.03)}
+  .nav a.on{background:var(--surface-2);color:var(--fg);font-weight:500}
+  .nav a svg,.setbtn svg{stroke-width:1.5}
+  .nav .grp{margin:12px 10px 4px}
+  .setbtn{height:36px;padding:0 10px;border-radius:10px;font-weight:500;gap:12px}
+  .main{padding:28px 28px 0}
+  .page{max-width:none;background:var(--surface);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:36px 40px 60px;min-height:calc(100vh - 84px);min-height:calc(100dvh - 84px)}
+  #p-seating.page{padding:24px 24px 40px}
+  .card,.kpi,.scard{border-radius:14px}
+  .dirtybar{top:68px}
+  .mapwrap{height:max(480px,calc(100vh - 270px))!important}
+}
 </style>
 <script>(function(){function init(){var nav=document.getElementById('nav');if(!nav||nav.dataset.fold)return;nav.dataset.fold=1;
 var gs=[].slice.call(nav.querySelectorAll('.grp'));var KEY='navfold';var saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
@@ -608,7 +637,14 @@ gs.forEach(function(g){g.setAttribute('role','button');g.tabIndex=0;var t=functi
 g.addEventListener('click',t);g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();t();}});});
 sync();addEventListener('hashchange',sync);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();setTimeout(init,500);})();</script>
+<script>(function(){function init(){var top=document.getElementById('wtop'),side=document.querySelector('.side');if(!top||!side||top.dataset.ok)return;top.dataset.ok=1;
+var brand=side.querySelector('.brand'),sel=document.getElementById('venueSel'),nav=document.getElementById('nav'),mq=matchMedia('(min-width:821px)');
+// 電腦版：活動名稱和分頁選單放上方列；手機版放回側欄（底部選單）
+function place(){if(mq.matches){top.appendChild(brand);top.appendChild(sel);}else if(brand.parentNode!==side){side.insertBefore(brand,side.firstChild);side.insertBefore(sel,nav);}}
+place();if(mq.addEventListener)mq.addEventListener('change',place);else mq.addListener(place);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();setTimeout(init,500);})();</script>
 <div class="app" id="app">
+  <header class="wtop" id="wtop"><a class="wt-home" href="#overview" aria-label="票房總覽"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4.5 20 11v8a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></a></header>
   <aside class="side">
     <div class="brand">
       <div style="display:flex;align-items:center;gap:11px">
@@ -1438,7 +1474,7 @@ function draw(){if(!W||!P||$('p-seating').hidden)return;const a=assign,z=view.s;
   if(z>=4){ctx.fillStyle=css('--pop');ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=.04;for(let i=0;i<N;i++)if(a[i]!==base[i]||NOTE[i]!==baseNote[i]||NOTETXT[i]!==baseTxt[i]||SST[i]!==SBASE[i]||SWHO[i]!==SWHOB[i]){ctx.beginPath();ctx.arc(X[i]+.8,Y[i]+.2,.16,0,6.3);ctx.fill();ctx.stroke();}}
   if(selCount){ctx.fillStyle=MAPBG();ctx.globalAlpha=.72;for(let i=0;i<N;i++)if(!selArr[i])ctx.fillRect(X[i],Y[i],1,1);ctx.globalAlpha=1;
     ctx.strokeStyle=css('--accent');ctx.lineWidth=Math.max(.12,1.6/z);ctx.beginPath();for(let i=0;i<N;i++)if(selArr[i])ctx.rect(X[i]+g,Y[i]+g,w1,w1);ctx.stroke();}
-  if(HI){const m=HI.s!==undefined?(i=>SST[i]===HI.s):HI.c!==undefined?(i=>a[i]===HI.c):(i=>NOTE[i]===HI.t);let n=0;const dark=HIMODE==='dark';
+  if(HI){const m=HI.s!==undefined?(i=>SST[i]===HI.s):HI.c!==undefined?(CATS[HI.c].white?(i=>a[i]===HI.c&&!NOTE[i]):(i=>a[i]===HI.c)):(i=>NOTE[i]===HI.t);let n=0;const dark=HIMODE==='dark';
     // 其他座位：白底＝淡化；深色＝整片轉深、座位變暗灰
     if(dark){ctx.fillStyle='#24212C';ctx.fillRect(-view.tx/z-2,-view.ty/z-2,W/z+4,H/z+4);ctx.fillStyle='#4A4655';for(let i=0;i<N;i++){if(m(i)){n++;continue;}ctx.fillRect(X[i]+g,Y[i]+g,w1,w1);}}
     else{ctx.fillStyle=MAPBG();ctx.globalAlpha=.86;for(let i=0;i<N;i++){if(m(i)){n++;continue;}ctx.fillRect(X[i],Y[i],1,1);}ctx.globalAlpha=1;
