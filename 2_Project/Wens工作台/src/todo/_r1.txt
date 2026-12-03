@@ -1,0 +1,37 @@
+{
+ "phone mode": true,
+ "touch: panel opens": true,
+ "every item shows ✎": true,
+ "touch item → input focused": true,
+ "touch: item saved": true,
+ "touch: second line focusable": true,
+ "touch: small line saved": true,
+ "touch: title saved": true,
+ "tap row opens edit (not the link)": true,
+ "no new tab opened": true,
+ "打開連結 button there": true,
+ "reading 說明 saved": true,
+ "reading shows new 說明": true,
+ "reading title saved via ✓": true,
+ "audit reading edit light": [],
+ "audit todo panel light": [],
+ "audit reading edit dark": [],
+ "audit todo panel dark": [],
+ "migrate": {
+  "had": true,
+  "keys": [
+   "v",
+   "items",
+   "orders",
+   "eaten",
+   "cats",
+   "brands"
+  ],
+  "left": -1,
+  "now": true,
+  "logo": true,
+  "oldLogo": false
+ },
+ "辣三 renamed everywhere, logo kept": true
+}
+all ok

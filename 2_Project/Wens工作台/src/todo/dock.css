@@ -1,0 +1,9 @@
+/* 12/3 phone tab bar: press-and-slide magnify (dock.js). Look at rest is unchanged. */
+@media (max-width:720px),(pointer:coarse) and (max-height:520px){
+  .tabbar{align-items:flex-end;touch-action:none}
+  .tabbar a svg{width:50%;height:50%}
+  .tabbar.dk .thumb{transition:opacity .2s}
+  .dk-tip{position:absolute;left:0;bottom:56px;transform:translateX(-50%);height:28px;padding:0 10px;display:flex;align-items:center;border-radius:8px;
+    background:var(--ink);color:var(--sheet);font-size:13px;font-weight:700;line-height:1;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s;z-index:2}
+  .dk-tip.show{opacity:1}
+}

@@ -1,0 +1,8 @@
+/* 12/2 phone tab bar: design unchanged (floating pill). The page already meant to keep 96px free at its end
+   (.sheet padding-bottom), but `.sheet:has(.btabs){padding-bottom:16px!important}` (pages with tabs, e.g. todo) overrode it, so the last row sat under the pill. */
+@media (max-width:720px),(pointer:coarse) and (max-height:520px){
+  .canvas .sheet,.canvas .sheet:has(.btabs){padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+  /* 完成 boxes: same look, bigger invisible area for a finger */
+  .hm-ck,button.box{position:relative}
+  .hm-ck::before,button.box::before{content:"";position:absolute;inset:-11px}
+}

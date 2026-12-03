@@ -160,9 +160,11 @@ python3 -I Skills/ship-wens-desk/scripts/ship_check.py \
 1. 用 Drive 連接器 `create_file` 上傳。檔名要是「Wen's 工作台 · 網頁（Index.html）」，parentId `1xMaBz9hOCJMaqRAQeR33ke5v8s7Q2p7D`，base64Content 用 `sha256:<hash>:<路徑>`。**一定要帶 `contentMimeType: text/html`＋`disableConversionToGoogleType: true`**，不然會被轉成空白 Google 文件，網頁讀到最新那個就整頁空白（12/3 發生過）。上傳後看回傳的 mimeType 是 text/html、fileSize 幾十萬，才算成功。
    - 這一步會被 `ship_gate.py` 檢查：沒有今天、同一版、全部打勾的紀錄，就擋下來。
 2. 把「前前一版」移到舊版資料夾 `1rAPaMXY2bS8SGl7HpP2W8LioC6kJMmfz`。
-3. 更新 `2_Project/Wens工作台/README.md` 的最新檔案 id，然後 commit。
-4. 關掉預覽分頁。
-5. 回報時說清楚：
+3. 更新 `2_Project/Wens工作台/README.md` 的最新檔案 id。
+4. 跑 `python3 -I Skills/ship-wens-desk/scripts/backup_src.py`：把 `99_TEMP/` 裡的原始程式複製到 `2_Project/Wens工作台/src/`（`99_TEMP` 不進 git，不跑這步 GitHub 上就沒有程式碼）。
+5. commit，然後 `git push`（12/4 她要求每次更新都要備份到 GitHub）。
+6. 關掉預覽分頁。
+7. 回報時說清楚：
    - 改了什麼。
    - 實際點過什麼。
    - 她要做什麼。例如後台改了要貼 Code.gs、部署新版本，附上步驟頁 https://claude.ai/artifact/5WomcPtQdgTsf9GKV5tLBF。

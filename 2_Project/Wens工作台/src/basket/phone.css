@@ -1,0 +1,75 @@
+/* ===== 11/25 phone UX + no repeated info ===== */
+/* one summary strip instead of four boxes */
+.fsum{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;margin:12px 0 4px}
+.fsum .fs-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.fsum .k{font-size:13px;color:var(--muted);font-weight:700}
+.fsum .fs-n{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.fsum .fs-n b{font-size:22px;line-height:26px;color:var(--ink);font-weight:800}
+.fsum .fs-left{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--muted)}
+.fsum.full .fs-left,.fsum.over .fs-left{color:var(--warn,#d9468f)}
+.fsum .fs-bar{height:8px;border-radius:999px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden}
+.fsum .fs-bar i{display:block;height:100%;border-radius:inherit;background:var(--em2,#A7A9F7)}
+.fsum.full .fs-bar i{background:#f0b23c}.fsum.over .fs-bar i{background:var(--warn,#d9468f)}
+.fsum .fs-facts{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.fsum .fs-facts li{display:flex;justify-content:center;min-width:0;white-space:nowrap;align-items:center;gap:5px;min-height:28px;padding:0 10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 5%,transparent);font-size:12.5px;line-height:1;color:var(--muted)}
+.fsum .fs-facts b{color:var(--ink);font-weight:700}
+.fsum .fs-facts .sub{font-size:11.5px;font-weight:700;padding-left:5px;border-left:1px solid var(--line)}
+.fsum .fs-facts .sub.ok{color:#3c8a2e}.fsum .fs-facts .warn,.fsum .fs-facts .sub.warn{color:var(--warn,#d9468f)}
+.fsum .fs-facts li.warn b{color:inherit}
+/* the strip already says how full it is */
+.wrap:has(.btabs) .st-fridge .stock-alert{display:none!important}
+
+/* tap-a-bagel sheet (touch) */
+.bk-sheet-wrap{position:fixed;inset:0;z-index:95}
+.bk-scrim{position:absolute;inset:0;background:rgba(0,0,0,.35);animation:bkFade .2s}
+.bk-sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:18px 18px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;box-shadow:0 -10px 30px rgba(0,0,0,.2);animation:bkSheetUp .26s cubic-bezier(.2,.9,.3,1)}
+.bk-grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 2px}
+.bk-sh-h{display:flex;align-items:center;gap:12px;min-width:0}
+.bk-sh-h img{width:44px;height:44px;object-fit:contain;flex:none}
+.bk-sh-h b{display:block;font-size:16px;line-height:22px}
+.bk-sh-h small{display:block;font-size:12.5px;color:var(--muted);line-height:18px}
+.bk-sh-seg{align-self:flex-start;max-width:100%}
+.bk-sh-seg button{height:32px;padding:0 12px;white-space:nowrap}
+.bk-sh-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.bk-sh-acts button{min-height:64px;border-radius:14px;border:1px solid var(--line);background:var(--canvas);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+.bk-sh-acts .e{font-size:24px;line-height:1}
+.bk-sh-acts .eat{background:var(--hl);border-color:var(--hl);color:var(--hl-ink)}
+.bk-sh-edit{height:44px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+@keyframes bkSheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes bkFade{from{opacity:0}}
+@media (pointer:coarse){.bk canvas{touch-action:pan-y!important}}
+
+/* phone mode (html.phone: touch screen up to tablet, or narrow window) */
+html.phone body{font-size:14px;line-height:22px}
+html.phone .ph:has(.btabs) h1{font-size:22px;line-height:28px;margin-top:4px}
+html.phone .ph:has(.btabs) .title{gap:10px}
+html.phone .ph:has(.btabs) .title .emo{transform:scale(.8);transform-origin:left center}
+html.phone .ph:has(.btabs) .lede{display:none}
+  /* toolbar: one row, icons for the secondary buttons, words only for 進貨單 */
+html.phone .ph:has(.btabs) .hbtns{flex-wrap:nowrap!important;gap:6px!important;overflow:visible!important}
+html.phone .ph:has(.btabs) .hbtns .btn:not(.primary){font-size:0!important;width:38px;padding:0!important;gap:0}
+html.phone .ph:has(.btabs) .hbtns .btn:not(.primary) .e{font-size:17px;line-height:20px;height:20px;display:inline-flex;align-items:center}
+html.phone .ph:has(.btabs) .hbtns [data-act="undo"]::before{content:'↶';font-size:17px;font-weight:700}
+html.phone .ph:has(.btabs) .hbtns .btn.primary{margin-left:auto;font-size:13.5px;padding:0 14px}
+html.phone .ph:has(.btabs) .hbtns .btn{height:36px}
+html.phone .btabs button{height:34px;font-size:13px;padding:0 10px}
+html.phone .btabs .e{font-size:15px}
+html.phone .fsum{padding:10px 12px;margin-top:10px}
+html.phone .fsum .fs-n b{font-size:20px}
+  /* the stage tab above already names the column and counts it */
+html.phone .wrap:has(.mtabs) .board .col-h>.st-ico,html.phone .wrap:has(.mtabs) .board .col-h>b,html.phone .wrap:has(.mtabs) .board .col-h>.cnt{display:none!important}
+html.phone .fsum .fs-facts{grid-auto-flow:row;grid-template-columns:1fr}
+html.phone .fsum .fs-facts li{justify-content:flex-start;min-height:32px}
+html.phone #savestate,html.phone .demo-tag{display:none!important}
+/* orders: the page scrolls, not a box inside the page */
+html.phone .board .col.st-fridge,html.phone .board .col.st-making,html.phone .board .col.st-shipping{height:auto!important;max-height:none!important;overflow:visible!important}
+html.phone .board .col.st-fridge .col-body,html.phone .board .col.st-making .col-body,html.phone .board .col.st-shipping .col-body{overflow:visible!important;flex:none!important}
+html.phone .ocard{touch-action:auto!important;cursor:pointer}
+.oc-acts{display:none}
+html.phone .oc-acts{display:flex;gap:8px;flex-wrap:wrap;padding-top:4px}
+html.phone .oc-acts .mini{height:36px;padding:0 12px;font-size:13px;flex:1 1 auto;justify-content:center}
+html.phone .bk canvas{touch-action:pan-y!important}
+/* category filter: one row, no empty categories */
+.wrap:has(.btabs) .toolbar .legend{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.wrap:has(.btabs) .toolbar .legend>*{flex:none}
+html.phone .wrap:has(.btabs) .toolbar{display:none!important}
