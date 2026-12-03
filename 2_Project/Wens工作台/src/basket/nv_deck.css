@@ -1,0 +1,44 @@
+/* 12/4 心得 prev / next (nv-) — deeper backdrop + shadow, glass ‹ › on desktop, card deck on phone */
+div:has(> .rv.nr) > .fx-scrim{background:rgba(18,14,26,.46);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) div:has(> .rv.nr) > .fx-scrim{background:rgba(0,0,0,.62)}}
+:root[data-theme="dark"] div:has(> .rv.nr) > .fx-scrim{background:rgba(0,0,0,.62)}
+.rv.nr{box-shadow:0 2px 6px rgba(0,0,0,.08),0 24px 64px rgba(0,0,0,.34)}
+.rv.nr.nv-in-r{animation:nvInR .22s cubic-bezier(.2,.8,.2,1)}
+.rv.nr.nv-in-l{animation:nvInL .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes nvInR{from{transform:translate(-50%,-50%) translateX(28px);opacity:0}to{transform:translate(-50%,-50%);opacity:1}}
+@keyframes nvInL{from{transform:translate(-50%,-50%) translateX(-28px);opacity:0}to{transform:translate(-50%,-50%);opacity:1}}
+
+/* desktop: glass buttons outside the card */
+.nv-btn{position:fixed;z-index:68;top:50%;width:48px;height:48px;margin-top:-24px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.55);
+  background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
+  color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer;
+  transition:background .15s,color .15s}
+.nv-btn svg{width:22px;height:22px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.nv-btn:hover,.nv-btn:focus-visible{background:rgba(255,255,255,.94);color:#1f1c2b;outline:none}
+.nv-tip{position:absolute;top:calc(100% + 10px);height:28px;padding:0 12px;border-radius:14px;background:rgba(255,255,255,.96);color:#1f1c2b;
+  font-size:13px;line-height:1;display:flex;align-items:center;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.18);
+  opacity:0;pointer-events:none;transition:opacity .15s;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.nv-l .nv-tip{right:0}
+.nv-r .nv-tip{left:0}
+.nv-btn:hover .nv-tip,.nv-btn:focus-visible .nv-tip{opacity:1}
+.nv-back{display:none}
+
+@media (max-width:720px){
+  .nv-btn{display:none}
+  .rv.nr,.nv-back{left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;width:calc(100vw - 72px)!important;max-width:318px;
+    max-height:min(68dvh,560px)!important;transform:translate(-50%,-50%)!important}
+  .rv.nr{animation:nvPop .22s cubic-bezier(.2,.8,.2,1)!important;touch-action:pan-y;scrollbar-width:none}
+  .rv.nr::-webkit-scrollbar{display:none}
+  .rv.nr.nv-quiet{animation:none!important}
+  .rv.nr::before{display:none}
+  .nv-on .nv-back{display:flex;flex-direction:column;gap:14px;position:fixed;z-index:66;background:var(--sheet);color:var(--ink);border-radius:24px;
+    padding:26px 18px 16px;overflow:hidden;pointer-events:none;box-sizing:border-box}
+  .nv-back.nv-b1{transform:translate(-50%,-50%) translateY(30px) scale(.94)!important;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+  .nv-back.nv-b2{transform:translate(-50%,-50%) translateY(58px) scale(.88)!important;opacity:.8;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+  :root[data-theme="dark"] .nv-back{border:1px solid rgba(255,255,255,.09)}
+  .nv-back > *{visibility:hidden}
+  .nv-back.nv-show > *{visibility:visible}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nv-back{border:1px solid rgba(255,255,255,.09)}}
+  @keyframes nvPop{from{transform:translate(-50%,-50%) scale(.96);opacity:0}to{transform:translate(-50%,-50%);opacity:1}}
+}
+@media (prefers-reduced-motion:reduce){.rv.nr.nv-in-r,.rv.nr.nv-in-l,.rv.nr{animation:none!important}}

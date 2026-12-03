@@ -35,7 +35,7 @@ textarea{width:100%;height:180px;border:1px solid var(--line);border-radius:10px
 <main>
   <header><h1>🥯 貝果資料庫安裝</h1><p class="lede">把工作台接上你的 Google 試算表。裝一次就好，之後打開網址就能用，所有改動都存進試算表。</p></header>
   <section class="card" style="border-color:var(--em)">
-    <h2 style="font-size:17px;line-height:24px;margin:0 0 12px">📦 12/3 更新：兩個信箱的訂單信都會讀（2 步，要用電腦，不急）</h2>
+    <h2 style="font-size:17px;line-height:24px;margin:0 0 12px">📦 12/4 更新：心得多了加熱方式、可以放 6 張照片；店家和網友分成兩份名單；兩個信箱的訂單信都會讀（2 步，要用電腦）</h2>
     <ol class="steps">
       <li><div><b>用 iamsyuanyu.chen 打開 <a href="https://script.google.com/home/projects/1Aa4KQGoqLPyQm8NDsovoOyNBB15WpHl00LNiV_fLnojhOe9pwgVSsD0j/edit">Apps Script 編輯器</a>，按下面的「複製 Code.gs」，到「程式碼.gs」全選刪掉、貼上，按 <span class="kbd">💾 儲存</span></b><small>這次不用執行 setupDesk、也不用重新授權；chocolate 那個每 30 分鐘看訂單信的設定會自動用新程式</small></div></li>
       <li><div><b>右上 <span class="kbd">部署</span> › <span class="kbd">管理部署作業</span> › ✏️ 編輯 › 版本選 <span class="kbd">新版本</span> › <span class="kbd">部署</span></b><small>其他設定不用動，網址不會變。之後寄到 iamsyuanyu.chen 的賣貨便／官網訂單信，也會跟 chocolate 信箱的一起出現在貝果頁</small></div></li>

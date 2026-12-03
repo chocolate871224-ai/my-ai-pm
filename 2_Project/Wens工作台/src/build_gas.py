@@ -50,5 +50,11 @@ R("function render(){", "function render(){if(mode==='db'){if(typeof omApply==='
 R("function saveLabel(){", "function saveLabel(){if(mode==='cache')return '<span class=\"ss\">同步中…</span>';")
 R("'<span class=\"ss warnc\">互動示範 · 範例資料</span>'", "'<span class=\"ss warnc\">本機預覽 · 不會存到試算表</span>'")
 R("暫時連不到資料庫，等一下再重新整理看看。", "暫時連不到試算表，等一下再重新整理看看。")
+# Drive's upload-by-reference stops at ~750 KB (12/4): drop whole-line /* ... */ notes (CSS and JS), never inline ones,
+# so strings like accept="image/*" are untouched
+import re as _re
+_n0 = len(s.encode())
+s = _re.sub(r'(?m)^[ \t]*/\*(?:(?!\*/)[\s\S])*\*/[ \t]*\n', '', s)
+print('comments stripped', _n0 - len(s.encode()))
 open(out + 'Index.html', 'w', encoding='utf-8').write(s)
 print('ok', len(code), len(s))
