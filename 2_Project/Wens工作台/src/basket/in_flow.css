@@ -32,3 +32,8 @@
 .in-mv.danger{color:#c0392b;border-color:#c0392b}
 .brr{align-items:flex-start}
 .brr .br-av svg{width:100%;height:100%}
+/* 12/4 zoomed-in / narrow columns: ✎ stays pinned top-right, the name keeps room, chips wrap to a second line */
+.oc-top{flex-wrap:wrap;row-gap:6px;position:relative;padding-right:28px}
+.oc-name{flex:1 1 5em;min-width:5em}
+.oc-top>.oc-edit{position:absolute;top:-4px;right:-4px;margin:0}
+.oc-logo.in-av{border-radius:50%;background:hsl(var(--h) 55% 50%);color:#fff;font-size:11px;font-weight:800}

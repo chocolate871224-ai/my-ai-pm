@@ -29,7 +29,7 @@ function mgMeta(all,st){var due=all.filter(function(x){return x.due&&x.arrived})
 var _mgCard=ocardHTML;ocardHTML=function(o,list,st){var h=_mgCard(o,list,st);if(!o||o.id==='none'||oedit===o.id)return h;
   var kids=mgKids(o.id);
   if(!kids.length){if(!oexp[o.id])return h;return h.slice(0,-6)+'<div class="mg-row"><button type="button" class="mini mg-btn" data-mgopen="'+o.id+'|'+st.id+'"><span class="e" aria-hidden="true">🔗</span> 併單</button></div></div>'}
-  var all=[o].concat(kids.map(function(k){return ORDERS[k]})),here=all.filter(function(x){return list.some(function(it){return it.order===x.id})});
+  var all=[o].concat(kids.map(function(k){return ORDERS[k]})),here=all.filter(function(x){return list.some(function(it){return it.order===x.id})||!items.some(function(it){return it.order===x.id})});
   h=h.replace('<span class="oc-tag','<span class="mg-tag">併 '+all.length+' 筆</span><span class="oc-tag');
   if(!/om-chip/.test(h)&&all.some(function(x){return x.ono||x.mail}))h=h.replace('<span class="mg-tag">','<span class="om-chip">✉ 已連信</span><span class="mg-tag">');
   var mm=mgMeta(here.length?here:all,st);if(mm)h=h.replace(/<span class="oc-meta[^"]*">[\s\S]*?<\/span>/,mm);

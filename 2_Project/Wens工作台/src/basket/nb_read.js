@@ -8,7 +8,7 @@
    The backend says it has those columns with s.cols='v17'; before Code.gs is pasted the extra fields are shown but
    locked with a line saying so, so nothing she types is silently dropped. */
 var NR_MAX = 6, NR_OK = !(window.google && google.script && google.script.run);
-var _nrImp = importState; importState = function (s) { if (s && s.cols) NR_OK = true; return _nrImp.apply(this, arguments) };
+var _nrImp = importState; importState = function (s) { if (s && (s.cols || (s.eaten || []).some(function (e) { return e && 'heat' in e }))) NR_OK = true; return _nrImp.apply(this, arguments) };
 function nrPhotos(e) { if (!e) return []; var a = [e.photo]; for (var k = 2; k <= NR_MAX; k++) a.push(e['photo' + k]); return a.filter(Boolean) }
 function nrSetPhotos(e, a) { a = a.slice(0, NR_MAX); e.photo = a[0] || ''; for (var k = 2; k <= NR_MAX; k++) e['photo' + k] = a[k - 1] || '' }
 function nrFilled(e) { return !!(e && (e.note || +e.r || e.rebuy || e.heat || nrPhotos(e).length)) }
@@ -52,13 +52,13 @@ var _nrRs = reviewSheet; reviewSheet = function (i, edit) {
   if (nt) { var grow = function () { nt.style.height = 'auto'; nt.style.height = Math.max(96, nt.scrollHeight + 2) + 'px' }; nt.addEventListener('input', grow); setTimeout(grow, 0) }
   var lock = NR_OK ? '' : ' disabled';
   var hb = document.createElement('div'); hb.className = 'nr-heat';
-  hb.innerHTML = '<h3>加熱方式</h3><input id="rvHeat" type="text" maxlength="200" placeholder="例如:噴水後氣炸鍋 160 度 4 分鐘" value="' + esc(heat) + '"' + lock + '>';
+  hb.innerHTML = '<h3>加熱方式</h3><input id="rvHeat" type="text" maxlength="200" placeholder="例如:噴水後氣炸鍋 160 度 4 分鐘" value="' + esc(heat) + '">';
   var pb = document.createElement('div'); pb.className = 'nr-phs';
   function drawPh() {
     pb.innerHTML = '<h3>照片 <small>' + pend.length + ' / ' + NR_MAX + '</small></h3><div class="nr-grid">' +
       pend.map(function (u, k) { return '<span class="nr-et"><img src="' + u + '" alt="第 ' + (k + 1) + ' 張照片"><button type="button" data-nrdel="' + k + '" aria-label="拿掉第 ' + (k + 1) + ' 張"' + (NR_OK || k === 0 ? '' : ' disabled') + '>✕</button></span>' }).join('') +
       (pend.length < NR_MAX ? '<label class="nr-add' + (NR_OK || !pend.length ? '' : ' off') + '"><span aria-hidden="true">+</span><small>加照片</small><input type="file" accept="image/*" multiple hidden' + (NR_OK || !pend.length ? '' : ' disabled') + '></label>' : '') + '</div>' +
-      (NR_OK ? '' : '<p class="nr-lock">加熱方式和第 2 張以後的照片，要等新的 Code.gs 貼好、部署後才存得進去。</p>')
+      (NR_OK ? '' : '<p class="nr-lock">第 2 張以後的照片，要等新的 Code.gs 貼好、部署後才存得進去。</p>')
   }
   drawPh();
   if (noteBox) { noteBox.parentNode.insertBefore(hb, noteBox); noteBox.parentNode.insertBefore(pb, noteBox.nextSibling) }
@@ -76,7 +76,7 @@ var _nrRs = reviewSheet; reviewSheet = function (i, edit) {
   // save: put 加熱方式 and the photos on the note first, then the usual save runs
   fx.addEventListener('click', function (ev) {
     var s = ev.target.closest('[data-fx="save"]'); if (!s) return;
-    var hv = fx.querySelector('#rvHeat'); if (NR_OK && hv) e.heat = hv.value.trim();
+    var hv = fx.querySelector('#rvHeat'); if (hv) e.heat = hv.value.trim();
     nrSetPhotos(e, NR_OK ? pend : pend.slice(0, 1));
   }, true);
 };
@@ -113,3 +113,16 @@ function nrView(list, k, name) {
 }
 // the list thumbnail and the editor picture open the same viewer, with every photo
 nlShow = function (en) { nrView(nrPhotos(en), 0, nbName(en.n)) };
+
+/* 12/4: 加熱方式 works before Code.gs v17+ is pasted — the old backend has no 加熱方式 column, so it rides as the first line
+   of 心得 (〔加熱〕…) and is taken back out on load. With the new backend it is saved in its own column and the note stays clean. */
+var NR_HEAT = /^〔加熱〕([^\n]*)\n?/;
+var _nrImp2 = importState; importState = function (s) {
+  if (s && s.eaten) s.eaten.forEach(function (e) { var m = NR_HEAT.exec(e.note || ''); if (m) { if (!e.heat) e.heat = m[1].trim(); e.note = (e.note || '').slice(m[0].length) } });
+  return _nrImp2.apply(this, arguments);
+};
+var _nrExp = exportState; exportState = function () {
+  var s = _nrExp.apply(this, arguments); if (NR_OK || !s || !s.eaten) return s;
+  s.eaten = s.eaten.map(function (e) { if (!e.heat) return e; var c = Object.assign({}, e); c.note = '〔加熱〕' + e.heat + '\n' + (e.note || ''); delete c.heat; return c });
+  return s;
+};

@@ -2065,6 +2065,11 @@ button.dx-it:hover,button.dx-t:hover{background:var(--nav-hover)}
 .in-mv.danger{color:#c0392b;border-color:#c0392b}
 .brr{align-items:flex-start}
 .brr .br-av svg{width:100%;height:100%}
+/* 12/4 zoomed-in / narrow columns: ✎ stays pinned top-right, the name keeps room, chips wrap to a second line */
+.oc-top{flex-wrap:wrap;row-gap:6px;position:relative;padding-right:28px}
+.oc-name{flex:1 1 5em;min-width:5em}
+.oc-top>.oc-edit{position:absolute;top:-4px;right:-4px;margin:0}
+.oc-logo.in-av{border-radius:50%;background:hsl(var(--h) 55% 50%);color:#fff;font-size:11px;font-weight:800}
 
 /* ===== 12/3 待閱讀 by topic (rt- prefix) ===== */
 .rt-new{display:flex;gap:8px;margin:4px 0 14px}
@@ -4474,7 +4479,7 @@ document.addEventListener('click',function(ev){var im=ev.target.closest&&ev.targ
    The backend says it has those columns with s.cols='v17'; before Code.gs is pasted the extra fields are shown but
    locked with a line saying so, so nothing she types is silently dropped. */
 var NR_MAX = 6, NR_OK = !(window.google && google.script && google.script.run);
-var _nrImp = importState; importState = function (s) { if (s && s.cols) NR_OK = true; return _nrImp.apply(this, arguments) };
+var _nrImp = importState; importState = function (s) { if (s && (s.cols || (s.eaten || []).some(function (e) { return e && 'heat' in e }))) NR_OK = true; return _nrImp.apply(this, arguments) };
 function nrPhotos(e) { if (!e) return []; var a = [e.photo]; for (var k = 2; k <= NR_MAX; k++) a.push(e['photo' + k]); return a.filter(Boolean) }
 function nrSetPhotos(e, a) { a = a.slice(0, NR_MAX); e.photo = a[0] || ''; for (var k = 2; k <= NR_MAX; k++) e['photo' + k] = a[k - 1] || '' }
 function nrFilled(e) { return !!(e && (e.note || +e.r || e.rebuy || e.heat || nrPhotos(e).length)) }
@@ -4518,13 +4523,13 @@ var _nrRs = reviewSheet; reviewSheet = function (i, edit) {
   if (nt) { var grow = function () { nt.style.height = 'auto'; nt.style.height = Math.max(96, nt.scrollHeight + 2) + 'px' }; nt.addEventListener('input', grow); setTimeout(grow, 0) }
   var lock = NR_OK ? '' : ' disabled';
   var hb = document.createElement('div'); hb.className = 'nr-heat';
-  hb.innerHTML = '<h3>加熱方式</h3><input id="rvHeat" type="text" maxlength="200" placeholder="例如:噴水後氣炸鍋 160 度 4 分鐘" value="' + esc(heat) + '"' + lock + '>';
+  hb.innerHTML = '<h3>加熱方式</h3><input id="rvHeat" type="text" maxlength="200" placeholder="例如:噴水後氣炸鍋 160 度 4 分鐘" value="' + esc(heat) + '">';
   var pb = document.createElement('div'); pb.className = 'nr-phs';
   function drawPh() {
     pb.innerHTML = '<h3>照片 <small>' + pend.length + ' / ' + NR_MAX + '</small></h3><div class="nr-grid">' +
       pend.map(function (u, k) { return '<span class="nr-et"><img src="' + u + '" alt="第 ' + (k + 1) + ' 張照片"><button type="button" data-nrdel="' + k + '" aria-label="拿掉第 ' + (k + 1) + ' 張"' + (NR_OK || k === 0 ? '' : ' disabled') + '>✕</button></span>' }).join('') +
       (pend.length < NR_MAX ? '<label class="nr-add' + (NR_OK || !pend.length ? '' : ' off') + '"><span aria-hidden="true">+</span><small>加照片</small><input type="file" accept="image/*" multiple hidden' + (NR_OK || !pend.length ? '' : ' disabled') + '></label>' : '') + '</div>' +
-      (NR_OK ? '' : '<p class="nr-lock">加熱方式和第 2 張以後的照片，要等新的 Code.gs 貼好、部署後才存得進去。</p>')
+      (NR_OK ? '' : '<p class="nr-lock">第 2 張以後的照片，要等新的 Code.gs 貼好、部署後才存得進去。</p>')
   }
   drawPh();
   if (noteBox) { noteBox.parentNode.insertBefore(hb, noteBox); noteBox.parentNode.insertBefore(pb, noteBox.nextSibling) }
@@ -4542,7 +4547,7 @@ var _nrRs = reviewSheet; reviewSheet = function (i, edit) {
   // save: put 加熱方式 and the photos on the note first, then the usual save runs
   fx.addEventListener('click', function (ev) {
     var s = ev.target.closest('[data-fx="save"]'); if (!s) return;
-    var hv = fx.querySelector('#rvHeat'); if (NR_OK && hv) e.heat = hv.value.trim();
+    var hv = fx.querySelector('#rvHeat'); if (hv) e.heat = hv.value.trim();
     nrSetPhotos(e, NR_OK ? pend : pend.slice(0, 1));
   }, true);
 };
@@ -4580,6 +4585,19 @@ function nrView(list, k, name) {
 // the list thumbnail and the editor picture open the same viewer, with every photo
 nlShow = function (en) { nrView(nrPhotos(en), 0, nbName(en.n)) };
 
+/* 12/4: 加熱方式 works before Code.gs v17+ is pasted — the old backend has no 加熱方式 column, so it rides as the first line
+   of 心得 (〔加熱〕…) and is taken back out on load. With the new backend it is saved in its own column and the note stays clean. */
+var NR_HEAT = /^〔加熱〕([^\n]*)\n?/;
+var _nrImp2 = importState; importState = function (s) {
+  if (s && s.eaten) s.eaten.forEach(function (e) { var m = NR_HEAT.exec(e.note || ''); if (m) { if (!e.heat) e.heat = m[1].trim(); e.note = (e.note || '').slice(m[0].length) } });
+  return _nrImp2.apply(this, arguments);
+};
+var _nrExp = exportState; exportState = function () {
+  var s = _nrExp.apply(this, arguments); if (NR_OK || !s || !s.eaten) return s;
+  s.eaten = s.eaten.map(function (e) { if (!e.heat) return e; var c = Object.assign({}, e); c.note = '〔加熱〕' + e.heat + '\n' + (e.note || ''); delete c.heat; return c });
+  return s;
+};
+
 /* ---------- 12/3 併單 (approved 12/3, mockup V8DhR1yJvxxHnLJ2Kw8C9N) ----------
    Two orders that come together (same shop ordered twice, shipped in one box) show as one card.
    Nothing is moved: the joined order keeps its own items, 訂單編號, 交貨便單號, 原信 — it only gets a mark in its 平台 cell,
@@ -4611,7 +4629,7 @@ function mgMeta(all,st){var due=all.filter(function(x){return x.due&&x.arrived})
 var _mgCard=ocardHTML;ocardHTML=function(o,list,st){var h=_mgCard(o,list,st);if(!o||o.id==='none'||oedit===o.id)return h;
   var kids=mgKids(o.id);
   if(!kids.length){if(!oexp[o.id])return h;return h.slice(0,-6)+'<div class="mg-row"><button type="button" class="mini mg-btn" data-mgopen="'+o.id+'|'+st.id+'"><span class="e" aria-hidden="true">🔗</span> 併單</button></div></div>'}
-  var all=[o].concat(kids.map(function(k){return ORDERS[k]})),here=all.filter(function(x){return list.some(function(it){return it.order===x.id})});
+  var all=[o].concat(kids.map(function(k){return ORDERS[k]})),here=all.filter(function(x){return list.some(function(it){return it.order===x.id})||!items.some(function(it){return it.order===x.id})});
   h=h.replace('<span class="oc-tag','<span class="mg-tag">併 '+all.length+' 筆</span><span class="oc-tag');
   if(!/om-chip/.test(h)&&all.some(function(x){return x.ono||x.mail}))h=h.replace('<span class="mg-tag">','<span class="om-chip">✉ 已連信</span><span class="mg-tag">');
   var mm=mgMeta(here.length?here:all,st);if(mm)h=h.replace(/<span class="oc-meta[^"]*">[\s\S]*?<\/span>/,mm);
@@ -4698,7 +4716,7 @@ SOURCE.coop = SOURCE.coop || {label: '網友合購', emoji: '🧺'};
 SRCS.coop = '合購'; SRC_COL.coop = '#c0567a'; BUILTIN_SRC.coop = 1;
 var IN_SC = [['shop', '🏬', '自己跟店家買', '我直接下單給店家'], ['group', '📣', '網友團主開團', '我跟團，一團一家店'],
   ['coop', '🧺', '跟網友合購', '一起下單、平分運費'], ['resale', '👥', '跟網友收購', '別人下好單，我買過來']];
-var IN_NET0 = ['Yolan', 'riaat', 'Lexi'], IN_PL = ['IG', 'Threads', 'LINE'];
+var IN_NET0 = [], IN_PL = ['IG', 'Threads', 'LINE'];
 function inNetMap() {
   var m = {};
   IN_NET0.forEach(function (n) { m[n] = 1 });
@@ -4742,7 +4760,7 @@ formHTML = function () {
     h += '<label><span class="flabel">店家</span>' + inPick('shop', 'data-f2="seller"', form.seller, '哪一家店，打字可以新增') + '</label>';
     if (sc === 'group') h += '<div><span class="flabel">在哪裡開團</span>' + inPlatBtns(form.platform) + '</div>';
   } else {
-    h += '<label><span class="flabel">' + (sc === 'coop' ? '跟誰合購' : '跟誰收購') + '</span>' + inPick('net', 'data-f2="seller"', form.seller, '網友名字，打字可以新增') + '</label>';
+    h += '<label><span class="flabel">' + (sc === 'coop' ? '跟誰合購' : '跟誰收購') + '</span>' + '<input data-f2="seller" autocomplete="off" value="' + esc(form.seller || '') + '" placeholder="網友名字">' + '</label>';
     h += '<div><span class="flabel">在哪個平台</span>' + inPlatBtns(form.platform) + '</div>';
   }
   // 3. 品項
@@ -4833,9 +4851,10 @@ document.addEventListener('input', function (e) {
 });
 /* ---------- cards: 團購 shows the shop (logo + name) with 「團購 · IG」; 合購 gets its own colour ---------- */
 function inGroupShop(o, list) {
+  var b = {}; list.forEach(function (it) { if (it.brand && it.brand !== '未填' && !inIsNet(it.brand)) b[it.brand] = (b[it.brand] || 0) + 1 }); var k = Object.keys(b);
+  if (k.length === 1) return k[0];
   if (o.seller && !inIsNet(o.seller)) return o.seller;
-  var b = {}; list.forEach(function (it) { if (it.brand && !inIsNet(it.brand)) b[it.brand] = 1 }); var k = Object.keys(b);
-  return k.length === 1 ? k[0] : '';
+  return k.sort(function (x, y) { return b[y] - b[x] })[0] || '';
 }
 var _inCard = ocardHTML; ocardHTML = function (o, list, st) {
   var h = _inCard(o, list, st);
@@ -4843,7 +4862,7 @@ var _inCard = ocardHTML; ocardHTML = function (o, list, st) {
   var shop = inGroupShop(o, list);
   if (shop) {
     var src = brandLogoSrc(shop);
-    h = h.replace(/<span class="oc-logo[^"]*"[^>]*>[\s\S]*?<\/span>/, src ? '<span class="oc-logo"><img class="oc-blogo" src="' + esc(src) + '" alt=""></span>' : '<span class="oc-logo e">📣</span>');
+    h = h.replace(/<span class="oc-logo[^"]*"[^>]*>[\s\S]*?<\/span>/, src ? '<span class="oc-logo"><img class="oc-blogo" src="' + esc(src) + '" alt=""></span>' : '<span class="oc-logo in-av" style="--h:' + brandHue(shop) + '">' + esc(Array.from(shop)[0]) + '</span>');
     h = h.replace(/<span class="oc-name">[\s\S]*?<\/span>/, '<span class="oc-name">' + esc(shop) + '</span>');
   }
   if (o.platform && PLAT[o.platform]) h = h.replace(/(<span class="oc-tag"[^>]*><span class="l">)[^<]*(<\/span><span class="s">)[^<]*/, '$1團購 · ' + esc(o.platform) + '$2團購 · ' + esc(o.platform));
@@ -4852,14 +4871,14 @@ var _inCard = ocardHTML; ocardHTML = function (o, list, st) {
 /* ---------- 店家與網友 panel ---------- */
 var inBrTab = 'shop', inRen = null, inMvArm = null;
 brandsHTML = function () {
+  inBrTab = 'shop';
   var shops = inShops(), nets = inNets(), list = inBrTab === 'net' ? nets : shops;
-  var h = '<div class="drawer-scrim" data-act="brands"></div><aside class="drawer" aria-label="店家與網友"><div class="panel"><div class="drawer-h"><h2><span class="e" aria-hidden="true">🏷️</span> 店家與網友</h2><button type="button" class="icon-x" data-act="brands" aria-label="關閉">✕</button></div>' +
-    '<div class="in-tabs" role="tablist"><button type="button" role="tab" data-inbt="shop" aria-selected="' + (inBrTab === 'shop') + '">🏬 店家 <span class="n">' + shops.length + '</span></button><button type="button" role="tab" data-inbt="net" aria-selected="' + (inBrTab === 'net') + '">👥 網友 <span class="n">' + nets.length + '</span></button></div>' +
-    '<p class="note">' + (inBrTab === 'shop' ? '點「上傳」選圖片，或填 IG 帳號自動抓頭貼。點 ✎ 改名字，用到這個名字的訂單、品項、心得會一起改。' : '點平台換圖示，點 ✎ 改名字。分錯的可以「移到店家」。') + '</p><div class="brl">';
+  var h = '<div class="drawer-scrim" data-act="brands"></div><aside class="drawer" aria-label="店家"><div class="panel"><div class="drawer-h"><h2><span class="e" aria-hidden="true">🏷️</span> 店家</h2><button type="button" class="icon-x" data-act="brands" aria-label="關閉">✕</button></div>' +
+        '<p class="note">' + (inBrTab === 'shop' ? '點「上傳」選圖片，或填 IG 帳號自動抓頭貼。點 ✎ 改名字，用到這個名字的訂單、品項、心得會一起改。不是店家的名字按「不是店家」就不會再出現在這裡和店家選單。' : '點平台換圖示，點 ✎ 改名字。分錯的可以「移到店家」。') + '</p><div class="brl">';
   list.forEach(function (b) {
     var x = BRANDS[b] || {}, s = inBrTab === 'shop' ? brandLogoSrc(b) : '', av = '<span class="br-av" style="--h:' + brandHue(b) + '">' + (s ? '<img src="' + esc(s) + '" alt="" onerror="this.replaceWith(document.createTextNode(\'' + esc(Array.from(b)[0]) + '\'))">' : inBrTab === 'net' && x.plat && PLAT[x.plat] ? PLAT[x.plat].svg : esc(Array.from(b)[0])) + '</span>';
     var name = inRen === b ? '<span class="in-ren"><input data-inrenv="' + esc(b) + '" value="' + esc(b) + '" aria-label="新名字"><button type="button" class="mini primary" data-inrenok="' + esc(b) + '">存</button></span>' : '<span class="in-nm"><b>' + esc(b) + '</b><button type="button" class="in-pen" data-inren="' + esc(b) + '" aria-label="改 ' + esc(b) + ' 的名字">✎</button></span>';
-    var mv = '<button type="button" class="mini in-mv' + (inMvArm === b ? ' danger' : '') + '" data-inmv="' + esc(b) + '">' + (inMvArm === b ? '確定移？' : inBrTab === 'shop' ? '移到網友' : '移到店家') + '</button>';
+    var mv = '<button type="button" class="mini in-mv' + (inMvArm === b ? ' danger' : '') + '" data-inmv="' + esc(b) + '">' + (inMvArm === b ? '確定？' : '不是店家') + '</button>';
     if (inBrTab === 'shop') h += '<div class="brr">' + av + '<div class="br-m">' + name +
       '<div class="br-in"><span class="at">@</span><input data-brig="' + esc(b) + '" value="' + esc(igHandle(x.ig)) + '" placeholder="IG 帳號" autocapitalize="off" aria-label="' + esc(b) + ' IG 帳號">' + (igHandle(x.ig) ? '<a class="br-go" href="https://www.instagram.com/' + esc(igHandle(x.ig)) + '/" target="_blank" rel="noopener">IG ↗</a>' : '') + '</div>' +
       '<input data-brurl="' + esc(b) + '" value="' + esc(x.url || '') + '" placeholder="官網網址（選填）" inputmode="url" aria-label="' + esc(b) + ' 官網網址"></div>' +
@@ -4886,7 +4905,7 @@ document.addEventListener('click', function (e) {
   if (t.dataset.inbt) { inBrTab = t.dataset.inbt; inRen = null; inMvArm = null; render(); return }
   if (t.dataset.inren) { inRen = t.dataset.inren; inMvArm = null; render(); var i = document.querySelector('[data-inrenv]'); if (i) { i.focus(); i.select() } return }
   if (t.dataset.inrenok) { var a = t.dataset.inrenok, inp = document.querySelector('[data-inrenv]'), v = inp ? inp.value.trim() : ''; inRen = null; if (inRename(a, v)) { render(); scheduleSave(); toast('已改名：' + a + ' → ' + v, true) } else render(); return }
-  if (t.dataset.inmv) { var n = t.dataset.inmv; if (inMvArm !== n) { inMvArm = n; render(); return } inMvArm = null; snap('移動 ' + n); BRANDS[n] = BRANDS[n] || {}; BRANDS[n].kind = inIsNet(n) ? '店家' : '網友'; render(); scheduleSave(); toast(n + (BRANDS[n].kind === '網友' ? ' 移到網友' : ' 移到店家'), true); return }
+  if (t.dataset.inmv) { var n = t.dataset.inmv; if (inMvArm !== n) { inMvArm = n; render(); return } inMvArm = null; snap('移動 ' + n); BRANDS[n] = BRANDS[n] || {}; BRANDS[n].kind = inIsNet(n) ? '店家' : '網友'; render(); scheduleSave(); toast(n + ' 不會再出現在店家清單', true); return }
   if (t.dataset.innp) { var p = t.dataset.innp.split('|'), x = BRANDS[p[0]] = BRANDS[p[0]] || {}; snap('平台 ' + p[0]); x.plat = x.plat === p[1] ? '' : p[1]; if (!x.kind) x.kind = '網友'; render(); scheduleSave(); return }
 }, true);
 document.addEventListener('keydown', function (e) {
@@ -4905,9 +4924,21 @@ var _inSrcB = srcButtons; srcButtons = function (attr, cur) {
 };
 ADDSRC = '';
 /* toolbar: 🏷️ 品牌 → 🏷️ 店家與網友 */
-var _inRender = render; render = function () { var r = _inRender.apply(this, arguments); var b = document.querySelector('.btn[data-act="brands"]'); if (b && !b.dataset.inl) { b.dataset.inl = 1; b.innerHTML = '<span class="e" aria-hidden="true">🏷️</span> 店家與網友' } return r };
+var _inRender = render; render = function () { var r = _inRender.apply(this, arguments); var b = document.querySelector('.btn[data-act="brands"]'); if (b && !b.dataset.inl) { b.dataset.inl = 1; b.innerHTML = '<span class="e" aria-hidden="true">🏷️</span> 店家' } return r };
 /* test hook (local preview only, never inside Apps Script) */
-if (!(window.google && google.script)) window.__inT = function () { return {form: form, ORDERS: ORDERS, items: items, BRANDS: BRANDS, inIsNet: inIsNet, showForm: showForm} };
+if (!(window.google && google.script)) window.__inT = function () { return {form: form, ORDERS: ORDERS, items: items, BRANDS: BRANDS, inIsNet: inIsNet, showForm: showForm, setNR: function (v) { NR_OK = v }} };
+
+/* 12/4 obvious junk, fixed where it is shown (and saved back):
+   - a seller that is just a 來源 name (「網友合購」) is not a person → empty
+   - an order linked to a 賣貨便 email (訂單編號／交貨便單號) is not 面交 → 寄貨便, so its 貨態 shows */
+function inTidy() {
+  var labels = {}, ch = false; Object.keys(SOURCE).forEach(function (k) { if (SOURCE[k] && SOURCE[k].label) labels[SOURCE[k].label] = 1 });
+  Object.keys(ORDERS).forEach(function (k) { var o = ORDERS[k];
+    if (o.seller && labels[o.seller]) { o.seller = ''; ch = true }
+    if ((o.ono || o.track) && o.pickup === '面交') { o.pickup = o.source === 'shop' ? '超商' : '寄貨便'; ch = true } });
+  return ch;
+}
+var _inRender2 = render; render = function () { var ch = inTidy(); var r = _inRender2.apply(this, arguments); if (ch && mode !== 'loading') scheduleSave(); return r };
 
 /* ===== 12/2 (approved): 待辦細節、待閱讀自動標題、工作日誌只記工作、寄出信件的追蹤 ===== */
 /* ---------- saving: tell the backend which to-dos this page has seen, so a to-do added by the 30-minute mail check survives ---------- */

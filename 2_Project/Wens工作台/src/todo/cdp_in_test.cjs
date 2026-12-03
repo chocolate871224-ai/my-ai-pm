@@ -29,13 +29,13 @@ async function setVal(sel, v) { return ev(`(()=>{const i=document.querySelector(
     const g = await ev(`(()=>{const c=document.querySelector('.ocard[data-oc="o8"]');if(!c)return null;return {name:c.querySelector('.oc-name').textContent,tag:c.querySelector('.oc-tag .l').textContent}})()`);
     ok(g && g.name === '一碗' && g.tag === '團購 · IG', T + ' 團購 card shows the shop + 團購 · IG ' + JSON.stringify(g));
     const btn = await ev(`(document.querySelector('.btn[data-act="brands"]')||{}).textContent||''`);
-    ok(/店家與網友/.test(btn), T + ' toolbar button says 店家與網友');
+    ok(/店家$/.test(btn.trim()), T + ' toolbar button says 店家');
     // --- 1. shop: new shop on 官網 → 全家
     await tap('[data-act="form"]', mob); await sleep(200);
     const sc = await ev(`[...document.querySelectorAll('.in-sc [data-srcf]')].map(b=>b.querySelector('b').textContent).join()`);
     ok(sc === '自己跟店家買,網友團主開團,跟網友合購,跟網友收購', T + ' four scenarios ' + sc);
     let dd = await typeIn('#inForm [data-f2="seller"]', '');
-    ok(dd && dd.length && !dd.some(x => /Yolan|riaat|Lexi/.test(x)), T + ' 店家 list has no netizens ' + JSON.stringify(dd && dd.slice(0, 6)));
+    ok(dd && dd.length && !dd.some(x => /Lexi/.test(x)), T + ' 店家 list has no made-up names ' + JSON.stringify(dd && dd.slice(0, 6)));
     dd = await typeIn('#inForm [data-f2="seller"]', '寶寶貝果');
     ok(dd && dd.some(x => x === '＋ 新增店家「寶寶貝果」'), T + ' typing a new name offers ＋ 新增店家 ' + JSON.stringify(dd));
     await ev(`(()=>{const b=document.querySelector('.bp .bp-new');b.dispatchEvent(new MouseEvent('mousedown',{bubbles:true}));b.click();return 1})()`); await sleep(200);
@@ -55,13 +55,11 @@ async function setVal(sel, v) { return ev(`(()=>{const i=document.querySelector(
     // --- 2. 合購 with Lexi on LINE, item from 派不賴, 面交, 120 ÷ 3
     if (!await ev(`showForm`)) await tap('[data-act="form"]', mob);
     await tap('[data-srcf="coop"]', mob);
-    ok(await ev(`form.seller===''&&!!document.querySelector('#inForm [data-inkind="net"][data-f2="seller"]')`), T + ' 合購 asks 跟誰合購 (seller cleared)');
-    dd = await typeIn('#inForm [data-f2="seller"]', '');
-    ok(dd && dd.some(x => /Lexi/.test(x)) && !dd.some(x => /派不賴|一碗/.test(x)), T + ' 網友 list has netizens only ' + JSON.stringify(dd));
-    await ev(`(()=>{const b=[...document.querySelectorAll('.bp [data-bp]')].find(x=>x.dataset.bp==='Lexi');b.click();return 1})()`); await sleep(150);
+    ok(await ev(`form.seller===''&&!document.querySelector('#inForm [data-f2="seller"]').hasAttribute('data-inkind')`), T + ' 合購 asks 跟誰合購 in a plain box (seller cleared)');
+    await setVal('#inForm [data-f2="seller"]', 'Lexi');
     await tap('[data-inplat="LINE"]', mob);
     dd = await typeIn('#inForm [data-rk="brand"]', '');
-    ok(dd && dd.some(x => /派不賴/.test(x)) && !dd.some(x => /Yolan|Lexi|riaat/.test(x)), T + ' item 店家 list has shops only');
+    ok(dd && dd.some(x => /派不賴/.test(x)) && !dd.some(x => /Lexi/.test(x)), T + ' item 店家 list has shops, not the 合購 friend');
     await ev(`(()=>{const b=[...document.querySelectorAll('.bp [data-bp]')].find(x=>x.dataset.bp==='派不賴');b.click();return 1})()`); await sleep(150);
     await setVal('#inForm [data-rk="name"]', '測試合購貝果'); await setVal('#inForm [data-rk="price"]', '80');
     const so = await ev(`[...document.querySelectorAll('[data-inship]')].map(b=>b.dataset.inship).join()`);
@@ -85,17 +83,8 @@ async function setVal(sel, v) { return ev(`(()=>{const i=document.querySelector(
     // --- 3. 店家與網友 panel
     await ev(`(()=>{document.querySelectorAll('.toast').forEach(t=>t.style.display='none');return 1})()`);
     await tap('[data-act="brands"]', mob);
-    const tb = await ev(`[...document.querySelectorAll('[data-inbt]')].map(b=>b.textContent.trim()).join('|')`);
-    ok(/店家/.test(tb) && /網友/.test(tb), T + ' panel tabs ' + tb);
+    ok(await ev(`!document.querySelector('[data-inbt]')&&/店家$/.test(document.querySelector('aside[aria-label="店家"] h2').textContent.trim())`), T + ' panel is 店家 only');
     await shot('in-' + T + '-panel');
-    await tap('[data-inbt="net"]', mob);
-    const nets = await ev(`[...document.querySelectorAll('.brr .in-nm b')].map(b=>b.textContent)`);
-    ok(['Yolan', 'riaat', 'Lexi'].every(n => nets.includes(n)) && !nets.includes('派不賴'), T + ' 網友 tab ' + JSON.stringify(nets));
-    ok(await ev(`(BRANDS.Lexi||{}).plat==='LINE'&&!!document.querySelector('[data-innp="Lexi|LINE"][aria-pressed="true"]')`), T + ' Lexi remembers LINE from the 合購 form');
-    await tap('[data-innp="riaat|IG"]', mob);
-    ok(await ev(`(BRANDS.riaat||{}).plat==='IG'`), T + ' netizen platform saved');
-    await shot('in-' + T + '-nets');
-    await tap('[data-inbt="shop"]', mob);
     await ev(`(()=>{document.querySelectorAll('.toast').forEach(t=>t.style.display='none');return 1})()`);
     await tap('[data-inren="寶寶貝果"]', mob);
     await ev(`(()=>{const i=document.querySelector('[data-inrenv]');i.value='寶寶 Bagel';return 1})()`);
@@ -103,9 +92,7 @@ async function setVal(sel, v) { return ev(`(()=>{const i=document.querySelector(
     const rn = await ev(`({o:Object.keys(ORDERS).some(k=>ORDERS[k].seller==='寶寶 Bagel'),i:items.some(i=>i.brand==='寶寶 Bagel'),old:items.some(i=>i.brand==='寶寶貝果')||!!BRANDS['寶寶貝果'],b:!!BRANDS['寶寶 Bagel']})`);
     ok(rn.o && rn.i && !rn.old && rn.b, T + ' rename changes orders + items + list ' + JSON.stringify(rn));
     await tap('[data-inmv="寶寶 Bagel"]', mob); await tap('[data-inmv="寶寶 Bagel"]', mob);
-    ok(await ev(`inIsNet('寶寶 Bagel')`), T + ' 移到網友 (tap twice)');
-    await tap('[data-inbt="net"]', mob); await tap('[data-inmv="寶寶 Bagel"]', mob); await tap('[data-inmv="寶寶 Bagel"]', mob);
-    ok(await ev(`!inIsNet('寶寶 Bagel')`), T + ' and back to 店家');
+    ok(await ev(`inIsNet('寶寶 Bagel')&&!document.querySelector('[data-inren="寶寶 Bagel"]')`), T + ' 不是店家 (tap twice) hides it from the list');
     ok(await ev(`document.documentElement.scrollWidth<=innerWidth`), T + ' panel has no sideways scroll');
     await click('.icon-x[data-act="brands"]'); await sleep(200);
     // --- 4. 簡易版 uses the same four words, no 新增來源

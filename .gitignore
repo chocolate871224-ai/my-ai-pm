@@ -36,3 +36,6 @@ TEMP/
 
 # Claude Code worktrees
 .claude/worktrees/
+
+# her real bagel data pulled from the sheet for local tests
+2_Project/Wens工作台/mockups/live-state.json

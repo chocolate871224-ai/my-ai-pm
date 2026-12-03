@@ -11,7 +11,7 @@ SOURCE.coop = SOURCE.coop || {label: '網友合購', emoji: '🧺'};
 SRCS.coop = '合購'; SRC_COL.coop = '#c0567a'; BUILTIN_SRC.coop = 1;
 var IN_SC = [['shop', '🏬', '自己跟店家買', '我直接下單給店家'], ['group', '📣', '網友團主開團', '我跟團，一團一家店'],
   ['coop', '🧺', '跟網友合購', '一起下單、平分運費'], ['resale', '👥', '跟網友收購', '別人下好單，我買過來']];
-var IN_NET0 = ['Yolan', 'riaat', 'Lexi'], IN_PL = ['IG', 'Threads', 'LINE'];
+var IN_NET0 = [], IN_PL = ['IG', 'Threads', 'LINE'];
 function inNetMap() {
   var m = {};
   IN_NET0.forEach(function (n) { m[n] = 1 });
@@ -55,7 +55,7 @@ formHTML = function () {
     h += '<label><span class="flabel">店家</span>' + inPick('shop', 'data-f2="seller"', form.seller, '哪一家店，打字可以新增') + '</label>';
     if (sc === 'group') h += '<div><span class="flabel">在哪裡開團</span>' + inPlatBtns(form.platform) + '</div>';
   } else {
-    h += '<label><span class="flabel">' + (sc === 'coop' ? '跟誰合購' : '跟誰收購') + '</span>' + inPick('net', 'data-f2="seller"', form.seller, '網友名字，打字可以新增') + '</label>';
+    h += '<label><span class="flabel">' + (sc === 'coop' ? '跟誰合購' : '跟誰收購') + '</span>' + '<input data-f2="seller" autocomplete="off" value="' + esc(form.seller || '') + '" placeholder="網友名字">' + '</label>';
     h += '<div><span class="flabel">在哪個平台</span>' + inPlatBtns(form.platform) + '</div>';
   }
   // 3. 品項
@@ -146,9 +146,10 @@ document.addEventListener('input', function (e) {
 });
 /* ---------- cards: 團購 shows the shop (logo + name) with 「團購 · IG」; 合購 gets its own colour ---------- */
 function inGroupShop(o, list) {
+  var b = {}; list.forEach(function (it) { if (it.brand && it.brand !== '未填' && !inIsNet(it.brand)) b[it.brand] = (b[it.brand] || 0) + 1 }); var k = Object.keys(b);
+  if (k.length === 1) return k[0];
   if (o.seller && !inIsNet(o.seller)) return o.seller;
-  var b = {}; list.forEach(function (it) { if (it.brand && !inIsNet(it.brand)) b[it.brand] = 1 }); var k = Object.keys(b);
-  return k.length === 1 ? k[0] : '';
+  return k.sort(function (x, y) { return b[y] - b[x] })[0] || '';
 }
 var _inCard = ocardHTML; ocardHTML = function (o, list, st) {
   var h = _inCard(o, list, st);
@@ -156,7 +157,7 @@ var _inCard = ocardHTML; ocardHTML = function (o, list, st) {
   var shop = inGroupShop(o, list);
   if (shop) {
     var src = brandLogoSrc(shop);
-    h = h.replace(/<span class="oc-logo[^"]*"[^>]*>[\s\S]*?<\/span>/, src ? '<span class="oc-logo"><img class="oc-blogo" src="' + esc(src) + '" alt=""></span>' : '<span class="oc-logo e">📣</span>');
+    h = h.replace(/<span class="oc-logo[^"]*"[^>]*>[\s\S]*?<\/span>/, src ? '<span class="oc-logo"><img class="oc-blogo" src="' + esc(src) + '" alt=""></span>' : '<span class="oc-logo in-av" style="--h:' + brandHue(shop) + '">' + esc(Array.from(shop)[0]) + '</span>');
     h = h.replace(/<span class="oc-name">[\s\S]*?<\/span>/, '<span class="oc-name">' + esc(shop) + '</span>');
   }
   if (o.platform && PLAT[o.platform]) h = h.replace(/(<span class="oc-tag"[^>]*><span class="l">)[^<]*(<\/span><span class="s">)[^<]*/, '$1團購 · ' + esc(o.platform) + '$2團購 · ' + esc(o.platform));
@@ -165,14 +166,14 @@ var _inCard = ocardHTML; ocardHTML = function (o, list, st) {
 /* ---------- 店家與網友 panel ---------- */
 var inBrTab = 'shop', inRen = null, inMvArm = null;
 brandsHTML = function () {
+  inBrTab = 'shop';
   var shops = inShops(), nets = inNets(), list = inBrTab === 'net' ? nets : shops;
-  var h = '<div class="drawer-scrim" data-act="brands"></div><aside class="drawer" aria-label="店家與網友"><div class="panel"><div class="drawer-h"><h2><span class="e" aria-hidden="true">🏷️</span> 店家與網友</h2><button type="button" class="icon-x" data-act="brands" aria-label="關閉">✕</button></div>' +
-    '<div class="in-tabs" role="tablist"><button type="button" role="tab" data-inbt="shop" aria-selected="' + (inBrTab === 'shop') + '">🏬 店家 <span class="n">' + shops.length + '</span></button><button type="button" role="tab" data-inbt="net" aria-selected="' + (inBrTab === 'net') + '">👥 網友 <span class="n">' + nets.length + '</span></button></div>' +
-    '<p class="note">' + (inBrTab === 'shop' ? '點「上傳」選圖片，或填 IG 帳號自動抓頭貼。點 ✎ 改名字，用到這個名字的訂單、品項、心得會一起改。' : '點平台換圖示，點 ✎ 改名字。分錯的可以「移到店家」。') + '</p><div class="brl">';
+  var h = '<div class="drawer-scrim" data-act="brands"></div><aside class="drawer" aria-label="店家"><div class="panel"><div class="drawer-h"><h2><span class="e" aria-hidden="true">🏷️</span> 店家</h2><button type="button" class="icon-x" data-act="brands" aria-label="關閉">✕</button></div>' +
+        '<p class="note">' + (inBrTab === 'shop' ? '點「上傳」選圖片，或填 IG 帳號自動抓頭貼。點 ✎ 改名字，用到這個名字的訂單、品項、心得會一起改。不是店家的名字按「不是店家」就不會再出現在這裡和店家選單。' : '點平台換圖示，點 ✎ 改名字。分錯的可以「移到店家」。') + '</p><div class="brl">';
   list.forEach(function (b) {
     var x = BRANDS[b] || {}, s = inBrTab === 'shop' ? brandLogoSrc(b) : '', av = '<span class="br-av" style="--h:' + brandHue(b) + '">' + (s ? '<img src="' + esc(s) + '" alt="" onerror="this.replaceWith(document.createTextNode(\'' + esc(Array.from(b)[0]) + '\'))">' : inBrTab === 'net' && x.plat && PLAT[x.plat] ? PLAT[x.plat].svg : esc(Array.from(b)[0])) + '</span>';
     var name = inRen === b ? '<span class="in-ren"><input data-inrenv="' + esc(b) + '" value="' + esc(b) + '" aria-label="新名字"><button type="button" class="mini primary" data-inrenok="' + esc(b) + '">存</button></span>' : '<span class="in-nm"><b>' + esc(b) + '</b><button type="button" class="in-pen" data-inren="' + esc(b) + '" aria-label="改 ' + esc(b) + ' 的名字">✎</button></span>';
-    var mv = '<button type="button" class="mini in-mv' + (inMvArm === b ? ' danger' : '') + '" data-inmv="' + esc(b) + '">' + (inMvArm === b ? '確定移？' : inBrTab === 'shop' ? '移到網友' : '移到店家') + '</button>';
+    var mv = '<button type="button" class="mini in-mv' + (inMvArm === b ? ' danger' : '') + '" data-inmv="' + esc(b) + '">' + (inMvArm === b ? '確定？' : '不是店家') + '</button>';
     if (inBrTab === 'shop') h += '<div class="brr">' + av + '<div class="br-m">' + name +
       '<div class="br-in"><span class="at">@</span><input data-brig="' + esc(b) + '" value="' + esc(igHandle(x.ig)) + '" placeholder="IG 帳號" autocapitalize="off" aria-label="' + esc(b) + ' IG 帳號">' + (igHandle(x.ig) ? '<a class="br-go" href="https://www.instagram.com/' + esc(igHandle(x.ig)) + '/" target="_blank" rel="noopener">IG ↗</a>' : '') + '</div>' +
       '<input data-brurl="' + esc(b) + '" value="' + esc(x.url || '') + '" placeholder="官網網址（選填）" inputmode="url" aria-label="' + esc(b) + ' 官網網址"></div>' +
@@ -199,7 +200,7 @@ document.addEventListener('click', function (e) {
   if (t.dataset.inbt) { inBrTab = t.dataset.inbt; inRen = null; inMvArm = null; render(); return }
   if (t.dataset.inren) { inRen = t.dataset.inren; inMvArm = null; render(); var i = document.querySelector('[data-inrenv]'); if (i) { i.focus(); i.select() } return }
   if (t.dataset.inrenok) { var a = t.dataset.inrenok, inp = document.querySelector('[data-inrenv]'), v = inp ? inp.value.trim() : ''; inRen = null; if (inRename(a, v)) { render(); scheduleSave(); toast('已改名：' + a + ' → ' + v, true) } else render(); return }
-  if (t.dataset.inmv) { var n = t.dataset.inmv; if (inMvArm !== n) { inMvArm = n; render(); return } inMvArm = null; snap('移動 ' + n); BRANDS[n] = BRANDS[n] || {}; BRANDS[n].kind = inIsNet(n) ? '店家' : '網友'; render(); scheduleSave(); toast(n + (BRANDS[n].kind === '網友' ? ' 移到網友' : ' 移到店家'), true); return }
+  if (t.dataset.inmv) { var n = t.dataset.inmv; if (inMvArm !== n) { inMvArm = n; render(); return } inMvArm = null; snap('移動 ' + n); BRANDS[n] = BRANDS[n] || {}; BRANDS[n].kind = inIsNet(n) ? '店家' : '網友'; render(); scheduleSave(); toast(n + ' 不會再出現在店家清單', true); return }
   if (t.dataset.innp) { var p = t.dataset.innp.split('|'), x = BRANDS[p[0]] = BRANDS[p[0]] || {}; snap('平台 ' + p[0]); x.plat = x.plat === p[1] ? '' : p[1]; if (!x.kind) x.kind = '網友'; render(); scheduleSave(); return }
 }, true);
 document.addEventListener('keydown', function (e) {
@@ -218,6 +219,18 @@ var _inSrcB = srcButtons; srcButtons = function (attr, cur) {
 };
 ADDSRC = '';
 /* toolbar: 🏷️ 品牌 → 🏷️ 店家與網友 */
-var _inRender = render; render = function () { var r = _inRender.apply(this, arguments); var b = document.querySelector('.btn[data-act="brands"]'); if (b && !b.dataset.inl) { b.dataset.inl = 1; b.innerHTML = '<span class="e" aria-hidden="true">🏷️</span> 店家與網友' } return r };
+var _inRender = render; render = function () { var r = _inRender.apply(this, arguments); var b = document.querySelector('.btn[data-act="brands"]'); if (b && !b.dataset.inl) { b.dataset.inl = 1; b.innerHTML = '<span class="e" aria-hidden="true">🏷️</span> 店家' } return r };
 /* test hook (local preview only, never inside Apps Script) */
-if (!(window.google && google.script)) window.__inT = function () { return {form: form, ORDERS: ORDERS, items: items, BRANDS: BRANDS, inIsNet: inIsNet, showForm: showForm} };
+if (!(window.google && google.script)) window.__inT = function () { return {form: form, ORDERS: ORDERS, items: items, BRANDS: BRANDS, inIsNet: inIsNet, showForm: showForm, setNR: function (v) { NR_OK = v }} };
+
+/* 12/4 obvious junk, fixed where it is shown (and saved back):
+   - a seller that is just a 來源 name (「網友合購」) is not a person → empty
+   - an order linked to a 賣貨便 email (訂單編號／交貨便單號) is not 面交 → 寄貨便, so its 貨態 shows */
+function inTidy() {
+  var labels = {}, ch = false; Object.keys(SOURCE).forEach(function (k) { if (SOURCE[k] && SOURCE[k].label) labels[SOURCE[k].label] = 1 });
+  Object.keys(ORDERS).forEach(function (k) { var o = ORDERS[k];
+    if (o.seller && labels[o.seller]) { o.seller = ''; ch = true }
+    if ((o.ono || o.track) && o.pickup === '面交') { o.pickup = o.source === 'shop' ? '超商' : '寄貨便'; ch = true } });
+  return ch;
+}
+var _inRender2 = render; render = function () { var ch = inTidy(); var r = _inRender2.apply(this, arguments); if (ch && mode !== 'loading') scheduleSave(); return r };
