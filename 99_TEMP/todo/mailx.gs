@@ -19,7 +19,7 @@ function mxLines_(body) {
   }
   return out;
 }
-function mxClean_(s) { return String(s || '').replace(/https?:\/\/\S+/g, '').replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '').replace(/\s+/g, ' ').replace(/[、，,；;:：\s]+$/, '').trim(); }
+function mxClean_(s) { return String(s || '').replace(/<(https?:|mailto:)[^>]*>/g, '').replace(/https?:\/\/[^\s<>]+/g, '').replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '').replace(/\s+/g, ' ').replace(/[、，,；;:：\s]+$/, '').trim(); }
 function mxCut_(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 
 /* a heading: short text ending with ： (or 「…如下」), or a short "X：(說明…)" line that introduces a list */
@@ -36,14 +36,26 @@ var MX_SKIP_LINE = /^(謝謝|感謝|若有任何問題|如有任何問題|竭誠
 
 function mxDetail_(body) {
   var L = mxLines_(body), info = [], secs = [], cur = null, skip = false, n = 0;
-  for (var i = 0; i < L.length && n < 16; i++) {
+  for (var i = 0; i < L.length && n < 30; i++) {
     var s = L[i].s, raw = L[i].raw.trim();
     if (MX_SKIP_LINE.test(s)) continue;
     if (/^[□☐■☑]/.test(raw)) continue;                  // reply options (□ 會如期報到…), not tasks
-    if (/^※/.test(raw)) continue;                        // fine print
-    if (MX_INFO.test(s)) { var v = mxClean_(s); if (v.length > 4 && info.length < 4) info.push(mxCut_(v, 60)); continue; }
+    if (/^※/.test(raw)) {                                // fine print: 「※ 離職證明：需有公司用印…」 details the item above; a deadline goes to info
+      var fm = /^※\s*([^：:（(]{2,8})[：:]\s*(.+)$/.exec(s), last = cur && cur.items[cur.items.length - 1];
+      if (fm && cur && /^\s{4,}/.test(L[i].raw)) {
+        var ft = mxClean_(fm[1]), fs = mxClean_(fm[2]).replace(/[（(][^)）]*[)）]?/g, '').trim();
+        if (last && !last.fine && last.t.indexOf(ft) >= 0) { cur.items.pop(); n--; }
+        cur.items.push({t: mxCut_(ft, 30), sm: mxCut_(fs, 30), fine: 1}); n++;
+      } else if (/逾期|期限|截止|週內|日內/.test(s) && info.length < 6) info.push(mxCut_(mxClean_(s.replace(/^※\s*/, '')), 60));
+      continue;
+    }
+    if (MX_INFO.test(s)) { var v = mxClean_(s); if (v.length > 4 && info.length < 6) info.push(mxCut_(v, 60)); continue; }
+    if (/電話聯繫|出入口/.test(s) && /^[（(]/.test(s) && info.length < 6) { info.push(mxCut_(mxClean_(s.replace(/^[（(]\s*(提醒您?[，,]?\s*)?(請)?/, '').replace(/[)）]$/, '')), 60)); continue; }
     if (/^(交通資訊|附件請於|醫療院所查詢)/.test(s)) continue;
+    s = s.replace(/\s※.*$/, '');                         // 「…影本一份 ※三創數位 (股)公司統編…」: trailing fine print
+    s = s.replace(/^請參[照閱](連結)?附件\s*[（(]?[一二三四五六七八九十\d]{0,2}[)）]?\s*/, '');   // 「請參照連結附件(三)員工服勤服裝規範」
     var h = mxHead_(s);
+    if (h && /[：:]\s*[（(]/.test(s) && cur && L[i + 1] && mxHead_(L[i + 1].s)) h = '';   // 「生活照電子檔與自我介紹: (請參閱附件02)」 right before the next heading is an item
     if (h) { skip = MX_SKIP_SEC.test(h); if (!skip) { cur = {h: h, items: []}; secs.push(cur); } continue; }
     var bullet0 = MX_BULLET.test(raw) || MX_NUM.test(raw);
     if (skip && !(MX_ASK.test(s) && !bullet0)) continue;
@@ -63,6 +75,7 @@ function mxDetail_(body) {
     cur.items.push({t: mxCut_(t, 30), sm: mxCut_(sm, 30)}); n++;
   }
   secs = secs.filter(function (x) { return x.items.length; });
+  secs.forEach(function (x) { x.items.forEach(function (it) { delete it.fine; it.sm = it.sm.replace(/^請參[照閱](連結)?(附件)\s*(\S+)$/, '看$2$3'); }); });
   secs.forEach(function (x) { x.h = x.h.replace(/^Email\s*繳交$/i, '報到前 Email').replace(/^(報到)?當天繳交$/, '報到當天帶').replace(/^(報到)?當[日天]填寫資料$/, '報到當天填寫'); });
   secs.sort(function (a, b) { return (b.h === '回覆') - (a.h === '回覆'); });
   return {info: info, secs: secs};

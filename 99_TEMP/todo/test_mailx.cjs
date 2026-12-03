@@ -55,6 +55,15 @@ ok(!all.some(t => /體檢項目/.test(t)), 'skips ※ notes');
 ok(d.secs.some(s => s.h === '回覆' && s.items.some(i => /回覆/.test(i.t) && /2日內/.test(i.sm))), '回覆 2日內');
 ok(d.secs.some(s => /Email/.test(s.h)) && d.secs.some(s => /報到當天/.test(s.h)), 'section heads');
 ok(ctx.mxKind_('【三創數位股份有限公司 錄取通知】陳宣瑜') === 'offer', 'kind offer');
+// her real 11/27 三創 offer mail, word for word: nothing she must prepare may be dropped
+const R = ctx.mxDetail_(fs.readFileSync(path.join(__dirname, 'real_offer.txt'), 'utf8'));
+const RA = R.secs.flatMap(s => s.items.map(i => i.t + '｜' + i.sm)).join('\n');
+ok(/生活照電子檔與自我介紹/.test(RA), 'real: 生活照與自我介紹 kept');
+ok(/^台新銀行臺幣活儲帳戶影本一份/m.test(RA) && !/[<>]/.test(RA), 'real: 台新 line clean');
+ok(/離職證明｜需有公司用印完成之正本/.test(RA) && /薪資證明｜前一份工作最後三個月/.test(RA), 'real: 離職／薪資證明 details');
+ok(/員工服勤服裝規範｜看附件03/.test(RA), 'real: 服裝規範 item');
+ok(R.info.some(x => /員工出入口/.test(x)) && R.info.some(x => /兩週內/.test(x)), 'real: entrance + two-week deadline in info');
+ok(R.secs.find(s => s.h === '報到當天填寫').items.length === 4, 'real: 4 forms');
 ok(ctx.mxKind_('應徵 創作者商案業務 — 面試邀約') === 'interview', 'kind interview');
 ok(ctx.mxReportDue_(OFFER) === '2026-12-07', 'report due');
 

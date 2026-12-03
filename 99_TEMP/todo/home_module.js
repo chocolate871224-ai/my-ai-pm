@@ -8,7 +8,7 @@ function hmSet(k,v){try{localStorage.setItem(hmKey(k),v)}catch(_){}}
 function hmRvDone(){var tk=isoD(TODAY),d=WL.filter(function(x){return x.d===tk})[0],it=d&&d.items.filter(function(i){return i.s==='復盤'&&!i.hide})[0];return it?it.t:null}
 function hmTd(){return TD.filter(function(t){return !t.done})}
 /* order: overdue → due today → due in 3 days → later → no date */
-function hmRank(t){var tk=isoD(TODAY);if(!t.due)return 4;if(t.due<tk)return 0;if(t.due===tk)return 1;return Math.round((parseD(t.due)-TODAY)/864e5)<=3?2:3}
+function hmRank(t){var tk=isoD(TODAY);if(!t.due)return 4;if(t.due<tk)return 0;if(tBy(t))return tNow(t)?2:3;if(t.due===tk)return 1;return Math.round((parseD(t.due)-TODAY)/864e5)<=3?2:3}
 function hmCands(){return hmTd().slice().sort(function(a,b){return hmRank(a)-hmRank(b)||String(a.due||'9').localeCompare(String(b.due||'9'))})}
 function hmEvents(){var y=TODAY.getFullYear(),m=TODAY.getMonth()+1,d=hasGas()?calCache[y+'-'+m]:calSample();if(hasGas()&&!d)calLoadYM(y,m);
   if(!d)return null;var byK={};(d.cals||[]).forEach(function(c){byK[c.k]=c});var tk=isoD(TODAY),ev=[],live=[],seen={};
@@ -27,7 +27,7 @@ function hmNext(evs){var now=new Date(),done=TD.filter(function(t){return t.done
   var timed=(evs?evs.ev:[]).filter(function(e){return !e.all&&hmMin(e)>now}),nx=timed[0],mins=nx?(hmMin(nx)-now)/6e4:1e9;
   if(nx&&mins<=60&&hmGet('seen_'+nx.s)!=='1')return {k:'快到了',say:nx.s.slice(11,16)+'「'+nx.t+'」',why:'還有 '+hmDur(mins)+(nx.loc&&!/^https?:/i.test(nx.loc)?' · '+nx.loc:''),a:[['知道了','data-hmseen="'+esc(nx.s)+'"'],['看行程','data-hmgo="calendar"']]};
   var c=hmCands();if(!c.length)return {k:'下一步',say:nx?'今天的待辦都清空了，下一個是 '+nx.s.slice(11,16)+'「'+nx.t+'」':'今天的待辦都清空了 🎉',why:'想加新的事，到待辦清單加。',a:[['看待辦','data-hmgo="todo"']]};
-  var t=c[hmSkip%c.length],di=dueInfo(t.due),gap=nx?'，'+nx.s.slice(11,16)+' 前還有 '+hmDur(mins):'';
+  var t=c[hmSkip%c.length],di=tDueInfo(t),gap=nx?'，'+nx.s.slice(11,16)+' 前還有 '+hmDur(mins):'';
   return {k:'下一步',say:'先把「'+t.t+'」做掉',why:(di?(di.cls==='late'?'已經'+di.txt:di.txt==='今天'?'今天到期':di.txt+'到期'):'沒有期限')+gap,a:[['完成','data-hmdone="'+t.id+'"'],c.length>1?['換一件','data-hmskip']:null].filter(Boolean),tid:t.id}}
 
 function hmRemind(evs){var out=[],tk=isoD(TODAY),tm=isoD(addDays(TODAY,1));
@@ -64,7 +64,7 @@ function homePage(){deskInit();
   /* 今天優先: up to 3, not repeating the one in 下一步 */
   var c=hmCands().filter(function(t){return t.id!==nx.tid}),top=c.slice(0,3),tk=isoD(TODAY);
   var pri='<section class="hm-box hm-pri"><div class="hm-h"><h2>📌 今天優先</h2><button type="button" class="hm-more" data-hmgo="todo">全部待辦 ›</button></div>'+
-    (top.length?top.map(function(t){var di=dueInfo(t.due);return '<div class="hm-todo"><button type="button" class="hm-ck" data-hmdone="'+t.id+'" aria-label="完成「'+esc(t.t)+'」"></button><span class="hm-t">'+esc(t.t)+'</span>'+(di?'<span class="hm-pill '+di.cls+'">'+esc(di.txt)+'</span>':'')+'</div>'}).join('')+(c.length>3?'<p class="hm-sub">還有 '+(c.length-3)+' 件</p>':''):'<p class="hm-sub">'+(nx.tid?'除了上面那件，沒有別的了。':'沒有待辦。')+'</p>')+'</section>';
+    (top.length?top.map(function(t){var di=tDueInfo(t);return '<div class="hm-todo"><button type="button" class="hm-ck" data-hmdone="'+t.id+'" aria-label="完成「'+esc(t.t)+'」"></button><span class="hm-t">'+esc(t.t)+'</span>'+(di?'<span class="hm-pill '+di.cls+'">'+esc(di.txt)+'</span>':'')+'</div>'}).join('')+(c.length>3?'<p class="hm-sub">還有 '+(c.length-3)+' 件</p>':''):'<p class="hm-sub">'+(nx.tid?'除了上面那件，沒有別的了。':'沒有待辦。')+'</p>')+'</section>';
   var rm=hmRemind(evs),rem=rm.length?'<section class="hm-box hm-rem"><div class="hm-h"><h2>🔔 提醒</h2></div>'+rm.map(function(r){return '<div class="hm-ri'+(r.hot?' hot':'')+(r.tix?' tix':'')+'"><span class="hm-ic">'+r.ic+'</span><div class="hm-rt"><span>'+esc(r.t)+'</span>'+(r.s?'<small>'+esc(r.s)+'</small>':'')+'</div>'+(r.act||'')+'</div>'}).join('')+'</section>':'';
   /* 今天行程 with a 現在 line */
   var now=new Date(),sch='<section class="hm-box hm-sch"><div class="hm-h"><h2>📅 今天行程</h2><button type="button" class="hm-more" data-hmgo="calendar">看本週 ›</button></div>';

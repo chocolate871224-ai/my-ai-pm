@@ -46,6 +46,15 @@
             "command": "./Skills/purge-file/scripts/sandbox-guard.sh"
           }
         ]
+      },
+      {
+        "matcher": "mcp__claude_ai_Google_Drive__create_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/Skills/ship-wens-desk/scripts/ship_gate.py\""
+          }
+        ]
       }
     ]
   },

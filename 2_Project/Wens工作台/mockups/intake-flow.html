@@ -1,0 +1,255 @@
+<title>貝果進貨流程</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&family=Noto+Sans+TC:wght@400;600;800&display=swap">
+<style>
+/* layout: one reading column; 4 scenario cards side by side (stack on phone) → one shared pipeline → what doesn't fit today → proposed order of the form */
+:root{
+  --bg:#f4f3f8;--card:#ffffff;--fg:#1d1b24;--mute:#6a6678;--line:#e3e0ec;
+  --acc:#7A3FC4;--acc-soft:#efe6fb;--lime:#d8f24a;--lime-ink:#1d2400;--warn:#a8551a;--warn-soft:#fff1e4;
+  --s1:#7A3FC4;--s2:#2f7a4f;--s3:#c0567a;--s4:#2f6db3;
+  --sans:-apple-system,"PingFang TC","Noto Sans TC","Helvetica Neue",Arial,"Apple Color Emoji","Noto Color Emoji",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141318;--card:#1e1c24;--fg:#ecebf2;--mute:#a19daf;--line:#34313e;
+  --acc:#c9a6f7;--acc-soft:#2e2540;--warn:#f0a76a;--warn-soft:#3a2a1c;
+  --s1:#c9a6f7;--s2:#6cc290;--s3:#ef93b3;--s4:#7fb0ea;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141318;--card:#1e1c24;--fg:#ecebf2;--mute:#a19daf;--line:#34313e;
+  --acc:#c9a6f7;--acc-soft:#2e2540;--warn:#f0a76a;--warn-soft:#3a2a1c;
+  --s1:#c9a6f7;--s2:#6cc290;--s3:#ef93b3;--s4:#7fb0ea;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--sans);font-variant-numeric:tabular-nums}
+.wrap{max-width:1040px;margin:0 auto;padding-block:24px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:36px}
+h1{font-size:24px;margin:0;font-weight:800}
+h2{font-size:18px;margin:0;font-weight:800;text-wrap:balance}
+.lead{margin:6px 0 0;color:var(--mute);max-width:62ch}
+section{display:flex;flex-direction:column;gap:14px}
+.q{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;background:var(--acc-soft);color:var(--acc);font-weight:800;border-radius:999px;height:36px;padding:0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.sc{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:16px;padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.sc h3{margin:0;font-size:16px;display:flex;align-items:center;gap:8px}
+.sc h3 .n{width:26px;height:26px;border-radius:50%;background:var(--c);color:var(--card);display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.sc .who{color:var(--mute);font-size:13px;margin-top:-6px}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:14px}
+dt{color:var(--mute);white-space:nowrap}
+dd{margin:0;min-width:0}
+.chip{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:12px;background:var(--acc-soft);color:var(--fg);font-size:12.5px;margin:0 4px 4px 0;white-space:nowrap}
+.chip.many{background:var(--warn-soft);color:var(--warn);font-weight:700}
+.down{display:flex;justify-content:center;color:var(--mute);font-size:22px;line-height:1}
+.pipe{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:12px;height:44px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.ar{color:var(--mute)}
+.meet{font-size:14px;color:var(--mute);margin:0}
+.meet b{color:var(--fg)}
+.gap-list{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.gap-list li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
+.gap-list .k{font-weight:800;color:var(--warn)}
+.gap-list .t{font-weight:700}
+.gap-list .d{grid-column:2;color:var(--mute);font-size:14px}
+.steps{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 52px;position:relative;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--lime);color:var(--lime-ink);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px}
+.steps b{display:block}
+.steps span{color:var(--mute);font-size:14px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:13px}
+tr:last-child td{border-bottom:0}
+.ask{background:var(--acc-soft);border-radius:14px;padding:14px 16px;margin:0}
+.oc{background:var(--card);border:1.5px solid var(--line);border-left:5px solid var(--c);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.inp{height:44px;border:1.5px solid var(--acc);border-radius:12px;display:flex;align-items:center;padding:0 12px;font-size:15px}
+.cur{display:inline-block;width:1.5px;height:18px;background:var(--fg);margin-left:2px}
+.pick-l{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pl{height:42px;display:flex;align-items:center;padding:0 12px;border-bottom:1px solid var(--line);font-size:14px}
+.pl:last-child{border-bottom:0}
+.pl.add{color:var(--acc);font-weight:700;background:var(--acc-soft)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:3px}
+.seg span{height:34px;display:flex;align-items:center;justify-content:center;border-radius:10px;font-size:14px;font-weight:700;color:var(--mute)}
+.seg span.on{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.mrow{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--line)}
+.mrow:last-of-type{border-bottom:0}
+.lg2{width:36px;height:36px;border-radius:50%;background:var(--acc-soft);color:var(--acc);font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.lg2.on{background:#c9a77c;color:#fff}
+.mt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.mt small{color:var(--mute);font-size:12px}
+.mini2{flex:none;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:10px;display:inline-flex;align-items:center;font-size:13px;font-weight:700}
+.mini2.pri{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+.ic2{flex:none;width:32px;height:32px;border:1px solid var(--line);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.inp.sm{height:36px;font-size:14px}
+.plat3{display:flex;gap:6px}
+.plat3 span{height:28px;padding:0 10px;border:1px solid var(--line);border-radius:14px;display:inline-flex;align-items:center;font-size:12.5px}
+.plat3 span.on{background:var(--acc-soft);border-color:var(--acc);color:var(--acc);font-weight:700}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.oc .meet{margin:-4px 0 0;font-size:13px}
+.oc.new{outline:2px solid var(--lime);outline-offset:2px}
+.oc-top{display:flex;align-items:center;gap:8px;min-width:0}
+.oc-top .lg{width:32px;height:32px;border-radius:50%;background:var(--acc-soft);display:inline-flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.oc-top .nm{flex:1;min-width:0;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oc-top .tg{flex:none;height:26px;padding:0 10px;border-radius:13px;display:inline-flex;align-items:center;font-size:13px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+</style>
+<div class="wrap">
+<header>
+<h1>貝果進貨流程</h1>
+<p class="lead">照妳說的四種情境整理。進貨時先回答「這單是誰開的」，後面要填什麼就跟著決定。最下面列出現在進貨單跟這張圖對不起來的地方。</p>
+</header>
+
+<section>
+<span class="q">❓ 這單是誰開的?</span>
+<div class="grid">
+  <article class="sc" style="--c:var(--s1)">
+    <h3><span class="n">1</span>🏬 自己跟店家買</h3>
+    <div class="who">我直接下單給店家</div>
+    <dl>
+      <dt>對口</dt><dd>店家</dd>
+      <dt>幾家店</dt><dd><span class="chip">1 家</span></dd>
+      <dt>怎麼寄</dt><dd><span class="chip">賣貨便</span><span class="chip">官網自己出貨</span></dd>
+      <dt>運費</dt><dd>我付全部</dd>
+    </dl>
+  </article>
+  <article class="sc" style="--c:var(--s2)">
+    <h3><span class="n">2</span>📣 網友團主開團</h3>
+    <div class="who">社群網友當團主，我跟團</div>
+    <dl>
+      <dt>對口</dt><dd>團主</dd>
+      <dt>幾家店</dt><dd><span class="chip">1 家</span>(一團只開一家)</dd>
+      <dt>怎麼寄</dt><dd><span class="chip">賣貨便</span></dd>
+      <dt>運費</dt><dd>照團主開的</dd>
+    </dl>
+  </article>
+  <article class="sc" style="--c:var(--s3)">
+    <h3><span class="n">3</span>🤝 跟網友合購</h3>
+    <div class="who">一起下單、平分運費</div>
+    <dl>
+      <dt>對口</dt><dd>合購的網友</dd>
+      <dt>幾家店</dt><dd><span class="chip many">1 家或好幾家</span></dd>
+      <dt>怎麼寄</dt><dd><span class="chip">面交</span><span class="chip">賣貨便</span></dd>
+      <dt>運費</dt><dd><b>平分</b>(總運費 ÷ 人數)</dd>
+    </dl>
+  </article>
+  <article class="sc" style="--c:var(--s4)">
+    <h3><span class="n">4</span>👥 跟網友收購</h3>
+    <div class="who">別人已經下好單，我買過來</div>
+    <dl>
+      <dt>對口</dt><dd>賣給我的網友</dd>
+      <dt>幾家店</dt><dd><span class="chip many">1 家或好幾家</span></dd>
+      <dt>怎麼寄</dt><dd><span class="chip">面交</span><span class="chip">賣貨便</span></dd>
+      <dt>運費</dt><dd>照對方說的</dd>
+    </dl>
+  </article>
+</div>
+<div class="down" aria-hidden="true">↓</div>
+<span class="q">🥯 進了工作台之後: 三個大欄位不變</span>
+<div class="pipe">
+  <span class="st">🏭 製作中</span><span class="ar" aria-hidden="true">→</span>
+  <span class="st">📦 待取貨</span><span class="ar" aria-hidden="true">→</span>
+  <span class="st">🧊 冷凍庫存</span>
+</div>
+<p class="meet">「已寄出/運送中」照舊是<b>製作中</b>卡片上的一行字，不是新欄位。<b>面交</b>不用等寄出: 約好日期直接放「待取貨」。<b>同一個人、同一次寄來</b>的好幾筆，用「🔗 併單」合成一張卡。</p>
+</section>
+
+<section>
+<h2>卡片上怎麼看出是哪一種</h2>
+<p class="meet">跟現在一樣用三個地方分辨: 卡片左邊的色條、右上的標籤、左上的圓圖。店家、團購、收購維持現在的顏色，只新增「合購」一種。</p>
+<div class="grid">
+  <div class="oc" style="--c:#7A3FC4">
+    <div class="oc-top"><span class="lg e">🥯</span><b class="nm">派不賴</b><span class="tg">店家</span></div>
+    <dl><dt>色條</dt><dd>紫 (不變)</dd><dt>圓圖</dt><dd>店家 logo(不變)</dd><dt>沒 logo 時</dt><dd>🏬</dd></dl>
+  </div>
+  <div class="oc new" style="--c:#e0761a">
+    <div class="oc-top"><span class="lg e">🥯</span><b class="nm">三明治自己來</b><span class="tg">團購 · IG</span></div>
+    <dl><dt>色條</dt><dd>橘 (不變)</dd><dt>圓圖</dt><dd><b>店家 logo(改)</b>: 一團只有一家店</dd><dt>名字</dt><dd><b>店家名 (改)</b></dd><dt>平台</dt><dd>標籤後面寫在哪開團:IG/Threads/LINE，進貨時選</dd><dt>沒 logo 時</dt><dd>📣</dd></dl>
+  </div>
+  <div class="oc new" style="--c:#c0567a">
+    <div class="oc-top"><span class="lg e">📷</span><b class="nm">小芸</b><span class="tg">合購</span></div>
+    <dl><dt>色條</dt><dd><b>莓果粉 (新)</b></dd><dt>圓圖</dt><dd>合購網友的平台</dd><dt>沒平台時</dt><dd><b>🧺</b>(一起湊一籃)</dd></dl>
+  </div>
+  <div class="oc" style="--c:#16968a">
+    <div class="oc-top"><span class="lg e">📷</span><b class="nm">Lexi</b><span class="tg">收購</span></div>
+    <dl><dt>色條</dt><dd>青綠 (不變)</dd><dt>圓圖</dt><dd>賣家網友的平台 (不變)</dd><dt>沒平台時</dt><dd>👥</dd></dl>
+  </div>
+</div>
+<p class="meet">合購不用 🤝，因為 🤝 已經代表「面交」，放在一起會分不清。合購、收購有好幾家店時，卡片名字寫網友，品項各自帶店家，點開看得到。卡片上的名字是示意。</p>
+</section>
+
+<section>
+<h2>一張表看四種的差別</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>1 自己跟店家</th><th>2 團主開團</th><th>3 合購</th><th>4 收購</th></tr></thead>
+<tbody>
+<tr><td>卡片上的名字</td><td>店家</td><td>店家 (標籤寫在哪個平台開團)</td><td>合購的網友</td><td>賣家網友</td></tr>
+<tr><td>品項的店家</td><td>全部同一家，自動帶</td><td>全部同一家，自動帶</td><td>每項自己選</td><td>每項自己選</td></tr>
+<tr><td>寄送選項</td><td>賣貨便/官網</td><td>賣貨便</td><td>面交/賣貨便</td><td>面交/賣貨便</td></tr>
+<tr><td>運費</td><td>全部</td><td>團主開的</td><td>總運費 ÷ 人數</td><td>對方說的</td></tr>
+<tr><td>看貨態</td><td>賣貨便: 交貨便單號<br>官網: 物流編號 (7-11/全家/宅配)</td><td>交貨便單號</td><td>面交: 日期<br>賣貨便: 交貨便單號</td><td>面交: 日期<br>賣貨便: 交貨便單號</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<h2>現在的進貨單對不起來的地方</h2>
+<ul class="gap-list">
+  <li><span class="k">✕</span><span class="t">沒有「合購」這個選項</span><span class="d">來源只有店家購買、網友收購、社團團購三種，合購只能硬塞進收購，運費也不會平分。</span></li>
+  <li><span class="k">✕</span><span class="t">一張單只能有一個賣家</span><span class="d">合購、收購常常好幾家店，卡片名字和 logo 只能放一家。其實這兩種的「對口」是網友，店家應該跟著每個品項走。</span></li>
+  <li><span class="k">✕</span><span class="t">自己跟店家買時，分不出賣貨便和官網</span><span class="d">取貨只有超商/宅配/面交。官網出貨可能是 7-11、全家或宅配，查貨態的地方都不一樣 (像今天三明治自己來是全家)。</span></li>
+  <li><span class="k">✕</span><span class="t">運費只能填一個總數</span><span class="d">合購要平分時，得自己先算好再填。</span></li>
+  <li><span class="k">✕</span><span class="t">店家清單裡混著網友</span><span class="d">現在品項的「店家」選單，是把所有填過的名字收在一起，所以團主、網友的名字和代號也跑進去，可以被當成店家選。</span></li>
+</ul>
+</section>
+
+<section>
+<h2>店家和網友分成兩份名單</h2>
+<p class="meet">「店家」選單只列真的店家;網友另外一份，只在合購、收購填「對方是誰」時出現。兩份不會混在一起選。</p>
+<div class="grid two">
+  <div class="oc" style="--c:#7A3FC4">
+    <div class="oc-top"><b class="nm">🏬 店家名單</b></div>
+    <p class="meet">給: 品項的店家、自己跟店家買、團購</p>
+    <div><span class="chip">派不賴</span><span class="chip">三明治自己來</span><span class="chip">來口</span><span class="chip">雙日</span><span class="chip">ICF</span><span class="chip">潘樓</span><span class="chip">好享</span><span class="chip">林氏</span><span class="chip">一碗</span><span class="chip">醜醜</span><span class="chip">甜麵匠</span><span class="chip">Phang</span></div>
+  </div>
+  <div class="oc" style="--c:#16968a">
+    <div class="oc-top"><b class="nm">👥 網友名單</b></div>
+    <p class="meet">給: 合購、收購的「對方是誰」</p>
+    <div><span class="chip">Yolan</span><span class="chip">riaat</span><span class="chip">Lexi</span></div>
+  </div>
+</div>
+<h2>新的店家怎麼加</h2>
+<p class="meet">在選店家的地方直接打字。名單裡沒有，最下面就出現「+ 新增店家」，點一下就加進店家名單，下次就選得到。網友名單也一樣。</p>
+<div class="oc new" style="--c:#7A3FC4">
+  <div class="inp">寶寶貝果<span class="cur" aria-hidden="true"></span></div>
+  <div class="pick-l"><span class="pl">派不賴</span><span class="pl">來口</span><span class="pl add">+ 新增店家「寶寶貝果」</span></div>
+  <p class="meet">「寶寶貝果」是示意的名字。新店家沒有 logo 時，圓圖先用店名第一個字，之後在品牌頁補 logo。</p>
+</div>
+<h2>補 logo、改打錯的名字</h2>
+<p class="meet">工作台現在已經有「品牌 logo」面板 (可以上傳圖片，或填 IG 帳號自動抓頭貼)，但不能改名字。改成「店家與網友」面板，分兩頁，每一列都能補 logo、改名字。</p>
+<div class="oc new" style="--c:#7A3FC4">
+  <div class="seg"><span class="on">🏬 店家 12</span><span>👥 網友 3</span></div>
+  <div class="mrow"><span class="lg2">寶</span><div class="mt"><b>寶寶貝果</b><small>還沒有 logo</small></div><span class="mini2">上傳 logo</span><span class="ic2" aria-label="改名字">✎</span></div>
+  <div class="mrow"><span class="lg2 on">派</span><div class="mt"><b>派不賴</b><small>IG @pie_bulai</small></div><span class="mini2">換 logo</span><span class="ic2" aria-label="改名字">✎</span></div>
+  <p class="meet">店家: 點「上傳 logo」選圖片，或在 IG 帳號那格填帳號自動抓頭貼。</p>
+</div>
+<div class="oc new" style="--c:#16968a">
+  <div class="seg"><span>🏬 店家 12</span><span class="on">👥 網友 3</span></div>
+  <div class="mrow"><span class="lg2">Y</span><div class="mt"><b>Yolan</b><small>IG</small></div><span class="ic2" aria-label="改名字">✎</span></div>
+  <div class="mrow edit"><span class="lg2">L</span><div class="mt"><span class="inp sm">Lexi</span><div class="plat3"><span class="on">IG</span><span>Threads</span><span>LINE</span></div></div><span class="mini2 pri">存</span></div>
+  <p class="meet">點 ✎: 名字變成輸入框，改完按「存」。網友這邊同時可以換平台。</p>
+</div>
+<p class="meet">改名字時，用到這個名字的訂單、品項、心得會一起改，不用一筆一筆找。每一列也能「移到網友/移到店家」，分錯的就在這裡換。示意裡的 IG 帳號是假的。</p>
+
+<h2>網友在哪個平台</h2>
+<p class="meet">對，就是 IG、Threads、LINE 這三個。合購、收購填「對方是誰」時，名字旁邊選平台，卡片左上的圓圖就顯示那個平台的圖示。團購也是選這三個，寫在標籤後面 (例如「團購 · IG」)。</p>
+<div class="plats"><span class="chip">IG</span><span class="chip">Threads</span><span class="chip">LINE</span></div>
+<p class="meet">這是照工作台現有的名字先分的。分錯的話，在「品牌」頁點那個名字就能換到另一邊;已經記在網友名字底下的品項，會請妳補上真正的店家。</p>
+</section>
+
+<section>
+<h2>建議的進貨單順序</h2>
+<ol class="steps">
+  <li><b>選情境</b><span>四顆大按鈕: 自己跟店家/團主開團/合購/收購。後面的欄位跟著變。</span></li>
+  <li><b>對方是誰</b><span>情境 1、2 填店家 (團購多選一個平台:IG/Threads/LINE);情境 3、4 填合購的網友或賣家網友。</span></li>
+  <li><b>品項</b><span>情境 1、2 店家自動帶好;情境 3、4 每項選店家 (可以好幾家)。可以直接貼清單自動拆。</span></li>
+  <li><b>怎麼寄</b><span>只出現這個情境會有的選項。官網出貨再選 7-11/全家/宅配。</span></li>
+  <li><b>運費</b><span>合購填總運費和幾個人分，自動算出我的那份;其他照填。</span></li>
+</ol>
+</section>
+
+<p class="ask">哪裡跟妳實際的情況不一樣，直接跟我說。這張圖沒問題的話，我再照「建議的順序」畫新的進貨單畫面給妳看。</p>
+</div>

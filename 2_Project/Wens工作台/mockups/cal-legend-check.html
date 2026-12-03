@@ -1,0 +1,157 @@
+<meta charset="utf-8">
+<title>日曆勾選示意</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap">
+<style>
+:root{--canvas:#f2f2f2;--sheet:#fff;--ink:#1f2421;--muted:#66706a;--line:#dde3de;--hover:#f5f5f5;--chat:#dfe8ec;
+  --em:#7a3fc4;--em-ink:#fff;--em2:#a7a9f7;--em2-ink:#1c1d40;--hl:#d4f53c;--hl-ink:#1f2a00;--warn:#9c5414;
+  --sans:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei","Noto Color Emoji",sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--canvas:#111211;--sheet:#1a1b1a;--ink:#e7ece8;--muted:#9aa59e;--line:#2e3632;--hover:#232423;--chat:#22303a;--em:#c9a6f7;--em-ink:#241040;--warn:#e3a061;color-scheme:dark}}
+:root[data-theme="dark"]{--canvas:#111211;--sheet:#1a1b1a;--ink:#e7ece8;--muted:#9aa59e;--line:#2e3632;--hover:#232423;--chat:#22303a;--em:#c9a6f7;--em-ink:#241040;--warn:#e3a061;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:14px/22px var(--sans)}
+main{max-width:980px;margin:0 auto;padding:32px 16px 64px;display:flex;flex-direction:column;gap:20px}
+h1{font-size:22px;line-height:30px;margin:0}
+h2{font-size:16px;line-height:24px;margin:0}
+.lede{color:var(--muted);margin:4px 0 0}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
+.lbl{font-size:12px;color:var(--muted);margin:0 0 10px;font-weight:600}
+
+/* legend */
+.cl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ck{height:32px;padding:0 10px 0 8px;border-radius:8px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:13px;line-height:1;
+  display:inline-flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap}
+.ck:hover{background:var(--hover)}
+.ck .bx{width:16px;height:16px;border-radius:4px;flex:none;border:2px solid var(--c);background:var(--c);display:inline-flex;align-items:center;justify-content:center}
+.ck .bx svg{width:10px;height:10px;stroke:var(--tick,#fff);stroke-width:3;fill:none}
+.ck[aria-checked="false"] .bx{background:transparent}
+.ck[aria-checked="false"] .bx svg{display:none}
+.ck[aria-checked="false"] .t{color:var(--muted)}
+.ck[aria-checked="mixed"] .bx svg{display:none}
+.ck[aria-checked="mixed"] .bx::after{content:"";width:8px;height:2px;border-radius:1px;background:var(--tick,#fff)}
+.ck.gp{padding:0 6px}
+.grp{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;padding:2px}
+.grp .div{width:1px;height:18px;background:var(--line);margin:0 2px}
+
+/* layout: calendar + side panel */
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);margin-top:16px}
+.cal>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:84px;padding:6px;min-width:0}
+.dn{font-size:12px;color:var(--muted);line-height:16px;display:flex;align-items:center;justify-content:space-between;gap:2px}
+.dn .live{font-size:11px;line-height:1;letter-spacing:-1px}
+.ev{display:block;margin-top:4px;font-size:11px;line-height:16px;padding:1px 6px;border-radius:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hd{font-size:12px;color:var(--muted);text-align:center;min-height:0!important;padding:6px!important}
+@media (max-width:600px){.cal>div{min-height:64px;padding:4px}.ev{font-size:10px;padding:0 4px}}
+
+/* 近期節目 panel */
+.seg{display:inline-flex;background:var(--hover);border-radius:10px;padding:3px;gap:2px;margin:12px 0 4px}
+.seg button{height:30px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--muted);font:inherit;font-size:13px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--em2);color:var(--em2-ink);font-weight:600}
+.gig{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 6px;margin:0 -6px;border-radius:10px;color:inherit;text-decoration:none}
+.gig.link{cursor:pointer}
+.gig.link:hover{background:var(--hover)}
+.gig.link:hover .go{background:var(--em);color:var(--em-ink)}
+.go{height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--line);font-size:12px;font-weight:600;line-height:1;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:var(--em)}
+.go svg{width:10px;height:10px;stroke:currentColor;stroke-width:1.8;fill:none}
+.mh{display:flex;align-items:center;justify-content:space-between;height:32px;margin-top:10px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700;line-height:1}
+.mh small{font-size:12px;font-weight:400;color:var(--muted)}
+.dt{height:52px;border-radius:10px;background:var(--hover);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1}
+.dt b{font-size:18px}.dt small{font-size:11px;color:var(--muted)}
+.gig .nm{font-weight:600;font-size:14px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gig .sub{font-size:12px;line-height:18px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cd{height:20px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:700;line-height:1;display:inline-flex;align-items:center;white-space:nowrap}
+.cd.hot{background:var(--hl);color:var(--hl-ink)}
+.cd.soon{background:var(--em2);color:var(--em2-ink)}
+.cd.far{background:var(--hover);color:var(--muted)}
+.empty{color:var(--muted);font-size:13px;padding:16px 0}
+.notes{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.notes b{font-weight:600}
+</style>
+<main>
+  <header><h1>行程日曆 · 勾選＋近期節目</h1><p class="lede">示意 v2：圖例可勾選；貝果到貨加上 🥯；LIVE王 兩本收成「🎤 演出」「🎫 售票」，另外在右邊多一張「近期節目」清單。都可以點點看。</p></header>
+
+  <div class="wrap">
+    <section class="card">
+      <p class="lbl">行程日曆 · 2026 年 11 月</p>
+      <div class="cl" id="cl"></div>
+      <div class="cal" id="cal"></div>
+    </section>
+    <section class="card" id="gigs"></section>
+  </div>
+
+  <section class="card">
+    <p class="lbl">怎麼運作</p>
+    <ul class="notes">
+      <li><b>圖例</b>：不再寫「LIVE王」，只寫「🎤 演出」「🎫 售票」，用外框收成一組。點組前面的方塊可以兩本一起開或關。</li>
+      <li><b>月曆變乾淨</b>：演出和售票不佔月曆的格子，只在日期旁邊放小小的 🎤／🎫。你自己的行程（Work、個人、Date、貝果）照樣顯示成色條。</li>
+      <li><b>「近期節目」清單</b>：在月曆右邊列出接下來的節目，分「🎫 即將開賣」和「🎤 即將演出」兩頁，依月份分段（只是標題，不用切換）。每一筆都有倒數：3 天內用螢光綠，7 天內用淡紫，再後面用灰色。</li>
+      <li><b>直接去購票</b>：日曆行程裡有附網址的（說明欄或地點欄），那一行右邊會出現「購票 ↗」（演出是「詳情 ↗」），整行都可以點，開新分頁。沒附網址的就不顯示按鈕。</li>
+      <li><b>點月曆上的 🎤／🎫</b>：右邊清單會跳到那一天的節目。</li>
+      <li><b>記住你的選擇</b>：關掉的日曆、看到哪一頁，下次打開工作台都還在。</li>
+    </ul>
+  </section>
+</main>
+<script>
+var tick='<svg viewBox="0 0 12 12"><path d="M2 6.5l2.6 2.5L10 3.5"/></svg>';
+var TODAY=24;
+var C=[
+  {k:'work',t:'💼 Work',c:'#b9c7cf',tick:'#1f2421'},
+  {k:'me',t:'個人',c:'#a7a9f7',tick:'#1c1d40'},
+  {k:'date',t:'🧚💖 Date',c:'#9e69e0'},
+  {k:'bread',t:'🥯 貝果到貨',c:'#d4f53c',tick:'#1f2a00'},
+  {k:'show',t:'🎤 演出',c:'#4f7fe0',g:1},
+  {k:'tix',t:'🎫 售票',c:'#3f9e5e',g:1}];
+var on={};C.forEach(function(c){on[c.k]=true});
+var tab='tix',pick=0;
+var EV={3:[['me','牙醫 10:30']],7:[['me','寄履歷']],10:[['bread','貝果到貨']],12:[['date','晚餐']],14:[['work','面試 14:00']],20:[['me','健身']],21:[['bread','貝果到貨'],['date','看展']],25:[['work','提案']],26:[['me','剪頭髮']],28:[['bread','貝果到貨']]};
+var GIG=[
+  {k:'tix',d:25,m:11,t:'草東沒有派對 巡迴',v:'拓元 · 12:00',url:'https://tixcraft.com/'},
+  {k:'tix',d:27,m:11,t:'落日飛車 Legacy 加場',v:'KKTIX · 11:00',url:'https://kktix.com/'},
+  {k:'show',d:28,m:11,t:'滅火器 秋季專場',v:'Legacy Taipei',url:'https://www.facebook.com/'},
+  {k:'show',d:30,m:11,t:'老王樂隊',v:'Revolver'},
+  {k:'tix',d:2,m:12,t:'deca joins 跨年場',v:'拓元 · 12:00',url:'https://tixcraft.com/'},
+  {k:'show',d:6,m:12,t:'告五人 小巨蛋',v:'台北小巨蛋',url:'https://www.facebook.com/'},
+  {k:'show',d:13,m:12,t:'傷心欲絕',v:'THE WALL'},
+  {k:'tix',d:15,m:12,t:'椅子樂團 春巡',v:'iNDIEVOX · 12:00'},
+  {k:'tix',d:8,m:1,t:'持修 巡迴台北場',v:'KKTIX · 12:00',url:'https://kktix.com/'}];
+function col(k){for(var i=0;i<C.length;i++)if(C[i].k===k)return C[i]}
+function left(g){return (g.m===11?g.d:g.m===12?30+g.d:61+g.d)-TODAY}
+function btn(c,label,state,attr,cls){return '<button class="ck'+(cls?' '+cls:'')+'" role="checkbox" aria-checked="'+state+'" aria-label="'+(label||'演出和售票')+'" '+attr+' style="--c:'+c.c+(c.tick?';--tick:'+c.tick:'')+'"><span class="bx">'+tick+'</span>'+(label?'<span class="t">'+label+'</span>':'')+'</button>'}
+function render(){
+  var h='',g=C.filter(function(c){return c.g});
+  C.forEach(function(c){
+    if(c.g){ if(c!==g[0])return;
+      var n=g.filter(function(x){return on[x.k]}).length,st=n===g.length?'true':n?'mixed':'false';
+      h+='<span class="grp">'+btn({c:'#5b6b8c'},'',st,'data-grp="1"','gp')+'<span class="div"></span>'+g.map(function(x){return btn(x,x.t,on[x.k],'data-k="'+x.k+'"')}).join('')+'</span>';
+    } else h+=btn(c,c.t,on[c.k],'data-k="'+c.k+'"');
+  });
+  document.getElementById('cl').innerHTML=h;
+  var cal='日一二三四五六'.split('').map(function(d){return '<div class="hd">'+d+'</div>'}).join('');
+  for(var i=0;i<0;i++)cal+='<div></div>';
+  for(var d=1;d<=30;d++){
+    var live=GIG.filter(function(x){return x.m===11&&x.d===d&&on[x.k]}).map(function(x){return x.k==='show'?'🎤':'🎫'}).join('');
+    cal+='<div><div class="dn"><span'+(d===TODAY?' style="color:var(--em);font-weight:700"':'')+'>'+d+'</span>'+(live?'<span class="live" role="button" tabindex="0" data-day="'+d+'" style="cursor:pointer">'+live+'</span>':'')+'</div>'+
+    (EV[d]||[]).filter(function(e){return on[e[0]]}).map(function(e){var c=col(e[0]);
+      return '<span class="ev" style="background:color-mix(in srgb,'+c.c+' 30%,var(--sheet))">'+(e[0]==='bread'?'🥯 ':'')+e[1]+'</span>'}).join('')+'</div>'}
+  document.getElementById('cal').innerHTML=cal;
+  var list=GIG.filter(function(x){return x.k===tab&&on[x.k]&&left(x)>=0&&(!pick||x.d===pick&&x.m===11)});
+  var gh='<h2>近期節目</h2><div class="seg"><button data-tab="tix" aria-pressed="'+(tab==='tix')+'">🎫 即將開賣</button><button data-tab="show" aria-pressed="'+(tab==='show')+'">🎤 即將演出</button></div>';
+  if(pick)gh+='<div class="sub" style="font-size:12px;color:var(--muted);margin-top:6px">只看 11/'+pick+' · <a href="#" data-clear style="color:var(--em);font-weight:600">看全部</a></div>';
+  var lastM=0;
+  gh+=list.length?list.map(function(x){var n=left(x),cls=n<=3?'hot':n<=7?'soon':'far',w='日一二三四五六'[new Date(2026,x.m-1,x.d).getDay()];
+    var head='';if(x.m!==lastM){lastM=x.m;var cnt=list.filter(function(y){return y.m===x.m}).length;head='<div class="mh"><span>'+x.m+' 月</span><small>'+cnt+' 場</small></div>'}
+    var inner='<div class="dt"><b>'+x.d+'</b><small>週'+w+'</small></div><div style="min-width:0"><div class="nm">'+x.t+'</div><div class="sub"><span class="cd '+cls+'">'+(n===0?'今天':n===1?'明天':n+' 天後')+(x.k==='tix'?'開賣':'')+'</span>'+x.v+'</div></div>'+
+      (x.url?'<span class="go" aria-hidden="true">'+(x.k==='tix'?'購票':'詳情')+'<svg viewBox="0 0 12 12"><path d="M4 2h6v6M10 2L3 9"/></svg></span>':'<span></span>');
+    return head+(x.url?'<a class="gig link" href="'+x.url+'" target="_blank" rel="noopener">'+inner+'</a>':'<div class="gig">'+inner+'</div>')}).join('')
+    :'<div class="empty">'+(on[tab]?'接下來沒有節目':'這本日曆目前關著')+'</div>';
+  document.getElementById('gigs').innerHTML=gh;
+}
+document.addEventListener('click',function(e){var b=e.target.closest('.ck,[data-tab],[data-day],[data-clear]');if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;pick=0}
+  else if(b.dataset.day){pick=+b.dataset.day;var g=GIG.filter(function(x){return x.d===pick&&x.m===11});if(g.length)tab=g[0].k}
+  else if(b.hasAttribute('data-clear')){e.preventDefault();pick=0}
+  else if(b.dataset.grp){var g2=C.filter(function(c){return c.g}),all=g2.every(function(x){return on[x.k]});g2.forEach(function(x){on[x.k]=!all})}
+  else on[b.dataset.k]=!on[b.dataset.k];render()});
+render();
+</script>

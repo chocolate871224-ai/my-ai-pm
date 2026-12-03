@@ -9,7 +9,7 @@
 系統四部分：
 - **3 個 domain**（資料）：`0_Planner/`（規劃中樞）、`1_Personal/`（個人）、`2_Project/`（專案）
 - **3 個 agent**（角色）：見 Agent Registry
-- **21 個 skill**（能力）：見 Skill Registry
+- **24 個 skill**（能力）：見 Skill Registry
 - **三道安全閘**：內容 / 指令 / 權限
 
 ---
@@ -94,15 +94,18 @@
 | 「更新系統 / 拉最新版 / 掃 GitHub 更新差異 / 同步技能／指令」 | `/update-aipm` |
 | 「commit / 存檔 / 推上去 / push / 接 GitHub / 設 remote」 | `/handle-git` |
 | 「設權限 / 不想每次按允許」 | `/safety-aipm` |
+| 「做提詞 / 歌詞做成 ppt / 改曲序 / 提詞改置頂、置中 / 更新頁碼」 | `build-cue-deck`（the-smith） |
+| 「改工作台 / 貝果頁 / 行程日曆 / 演出售票 / 待閱讀 / 主頁 / 更新網頁 / 上線」 | `ship-wens-desk`（the-assistant）：先重讀訊息、改完全部點過、寫檢查紀錄才上傳 |
+| 「幫我查這家公司 / 面試前做功課 / 這個職缺怎麼樣 / 面試準備 / 面試題庫 / 模擬面試」 | `research-interview`（the-assistant） |
 
 ---
 
-## Skill Registry（21）
+## Skill Registry（24）
 
 **指令層（讀引擎執行的指令）**：`log-work`、`check-now`（讀 `manage-planner`）、`review-weekly`（讀 `review-planner`）
-**Planner 引擎與週邊（the-assistant）**：`manage-planner`（每日操作引擎・操作流程）、`review-planner`（週/月/年回顧引擎）、`track-habits`（習慣追蹤・飲料/運動）、`review-stage`（效率/餘裕階段盤點 → `0_Planner/Reports/`）、`extract-todos`、`sync-calendar`、`update-soul`
+**Planner 引擎與週邊（the-assistant）**：`manage-planner`（每日操作引擎・操作流程）、`review-planner`（週/月/年回顧引擎）、`track-habits`（習慣追蹤・飲料/運動）、`review-stage`（效率/餘裕階段盤點 → `0_Planner/Reports/`）、`extract-todos`、`sync-calendar`、`update-soul`、`research-interview`（面試前公司＋職缺研究）、`ship-wens-desk`（工作台改動→上線防呆，上傳有攔截）
 **進件與安全（the-gatekeeper）**：`purge-file`（含 sandbox-guard）、`ingest-file`、`ingest`、`safety-aipm`
-**工坊加工（the-smith）**：`analyze-skill-quality`、`convert-pdf`、`refine-doc`
+**工坊加工（the-smith）**：`analyze-skill-quality`、`convert-pdf`、`refine-doc`、`build-cue-deck`（演出提詞簡報）
 **啟動/健檢/更新/版控**：`setup-aipm`、`check-aipm`、`update-aipm`、`handle-git`
 
 > **Planner 引擎拆成多支、同一個 the-assistant 操作**：`manage-planner` 只管每日交易操作（拆成操作流程）、

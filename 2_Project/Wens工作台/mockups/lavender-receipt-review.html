@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>紫色收據心得示意</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<style>
+:root{
+  --shell:#ffffff; --canvas:#f2f2f2; --sheet:#ffffff; --nav-active:#f0f0f0; --nav-hover:#f5f5f5; --shell-line:#e4e4e4;
+  --ink:#1f2421; --muted:#66706a; --line:#dde3de; --surface:#ffffff; --bg:#f3f5f2; --tag-warn:#9c5414; --scrim:rgba(20,20,20,.3);
+  --hl:#d4f53c; --hl-ink:#1f2a00; --mark:#ecfaa6;
+  /* old purple */
+  --old:#7a3fc4; --old-ink:#ffffff;
+  /* new lavender: fill / its border / ink on it / text-on-white version */
+  --em:#a7a9f7; --em-line:#8689ee; --em-ink:#1c1d40; --em-tx:#5558d4;
+  --sans:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  --emo:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --shell:#1a1b1a; --canvas:#111211; --sheet:#1a1b1a; --nav-active:#2a2b2a; --nav-hover:#232423; --shell-line:#2d2f2d;
+  --ink:#e7ece8; --muted:#9aa59e; --line:#2e3632; --surface:#1d2320; --bg:#141816; --tag-warn:#e3a061; --scrim:rgba(0,0,0,.5);
+  --hl:#c8ec2e; --hl-ink:#1a2300; --old:#c9a6f7; --old-ink:#241040;
+  --em:#a7a9f7; --em-line:#8689ee; --em-ink:#1c1d40; --em-tx:#b4b6fa; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --shell:#1a1b1a; --canvas:#111211; --sheet:#1a1b1a; --nav-active:#2a2b2a; --nav-hover:#232423; --shell-line:#2d2f2d;
+  --ink:#e7ece8; --muted:#9aa59e; --line:#2e3632; --surface:#1d2320; --bg:#141816; --tag-warn:#e3a061; --scrim:rgba(0,0,0,.5);
+  --hl:#c8ec2e; --hl-ink:#1a2300; --old:#c9a6f7; --old-ink:#241040;
+  --em:#a7a9f7; --em-line:#8689ee; --em-ink:#1c1d40; --em-tx:#b4b6fa; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:15px/24px var(--sans);padding:28px 16px 64px}
+button{font:inherit;color:inherit}
+.e{font-family:var(--emo);font-weight:400;line-height:1}
+.sheet{max-width:920px;margin:0 auto;background:var(--sheet);border:1px solid var(--shell-line);border-radius:16px;padding:36px 40px 56px;display:flex;flex-direction:column;gap:40px}
+@media (max-width:720px){.sheet{padding:24px 16px 40px}}
+.eyebrow{font-size:12px;line-height:1;color:var(--em-tx);font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+h1{font-size:28px;line-height:36px;margin:10px 0 4px}
+.lede{color:var(--muted);margin:0}
+header{padding-bottom:20px;border-bottom:1px solid var(--line)}
+h2{font-size:17px;line-height:24px;margin:0;display:flex;align-items:center;gap:10px}
+.n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--em);color:var(--em-ink);font-size:13px;line-height:1;font-weight:700;flex:none}
+.sec{display:flex;flex-direction:column;gap:12px}
+.note{font-size:13px;line-height:20px;color:var(--muted);margin:0}
+.demo{background:var(--canvas);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px;position:relative}
+.label{font-size:12px;line-height:1;color:var(--muted);font-weight:600}
+
+/* 1 colour compare */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:720px){.cmp{grid-template-columns:1fr}}
+.side{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.side.old{--c:var(--old);--ci:var(--old-ink);--cl:var(--old);--ct:var(--old)}
+.side.new{--c:var(--em);--ci:var(--em-ink);--cl:var(--em-line);--ct:var(--em-tx)}
+.swatch{height:40px;border-radius:10px;background:var(--c);border:1.5px solid var(--cl);display:flex;align-items:center;justify-content:center;color:var(--ci);font-size:13px;font-weight:700;line-height:1}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.av{width:32px;height:32px;border-radius:50%;background:var(--c);color:var(--ci);display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;line-height:1}
+.chip{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--sheet);font-size:13px;line-height:1;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--c);border-color:var(--cl);color:var(--ci);font-weight:600}
+.seg{display:inline-flex;gap:2px;padding:2px;background:var(--sheet);border:1px solid var(--line);border-radius:999px}
+.seg span{height:24px;min-width:44px;padding:0 10px;border-radius:999px;font-size:12px;line-height:1;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
+.seg span.on{background:var(--c);color:var(--ci);font-weight:700;box-shadow:inset 0 0 0 1px var(--cl)}
+.eatb{height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--ct);color:var(--ct);background:transparent;font-size:12px;line-height:1;font-weight:600;display:inline-flex;align-items:center}
+.lk{color:var(--ct);font-size:13px;font-weight:600}
+.box{width:20px;height:20px;border-radius:6px;background:var(--c);border:1.5px solid var(--cl);display:inline-flex;align-items:center;justify-content:center;color:var(--ci)}
+.box::after{content:"";width:9px;height:5px;border:2px solid currentColor;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.eb{font-size:12px;line-height:1;color:var(--ct);font-weight:600;letter-spacing:.14em}
+
+/* buttons */
+.btn{height:36px;padding:0 14px;border-radius:8px;font-size:14px;line-height:1;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--sheet)}
+.btn:hover{background:var(--nav-hover)}
+.btn.primary{background:var(--hl);border-color:var(--hl);color:var(--hl-ink)}
+.btn.lav{background:var(--em);border-color:var(--em-line);color:var(--em-ink)}
+.mini{height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);font-size:12px;font-weight:600;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.tabs{display:inline-flex;gap:2px;padding:3px;background:var(--sheet);border:1px solid var(--line);border-radius:10px;align-self:flex-start}
+.tabs button{height:30px;padding:0 12px;border:0;border-radius:8px;background:transparent;font-size:13px;line-height:1;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center}
+.tabs button[aria-pressed="true"]{background:var(--em);color:var(--em-ink);font-weight:600}
+
+/* 2 receipt */
+.stage{min-height:520px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8px;overflow:hidden;position:relative}
+.printer{width:min(340px,100%);display:flex;flex-direction:column;align-items:center}
+.slot{width:100%;height:26px;border-radius:12px 12px 6px 6px;background:var(--ink);display:flex;align-items:center;justify-content:center;position:relative;z-index:2}
+.slot::after{content:"";width:84%;height:4px;border-radius:2px;background:#000;opacity:.6}
+.clip{width:90%;overflow:hidden;margin-top:-6px;padding-bottom:10px}
+.paper{--z:8px;background:#fff;color:#111;font:14px/22px var(--mono);padding:30px 22px 34px;transform:translateY(-100%);
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.08));
+  -webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/16px 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 51% repeat-x;
+  mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/16px 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 51% repeat-x}
+.paper.go{animation:feed 1.8s steps(18) forwards}
+@keyframes feed{to{transform:translateY(0)}}
+.paper .brand{font:800 26px/1.1 var(--sans);letter-spacing:-.02em;text-align:center}
+.paper .c{text-align:center;color:#777}
+.paper hr{border:0;border-top:1.5px dashed #bbb;margin:12px 0}
+.paper .ln{display:flex;justify-content:space-between;gap:10px}
+.paper .ln span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.paper .tot{font-weight:700}
+.paper .bye{text-align:center;margin-top:4px}
+.paper .muted{color:#888}
+.printer .btn{margin-top:12px;opacity:0}
+.printer .btn.show{animation:appear .3s ease forwards}
+@keyframes appear{to{opacity:1}}
+
+/* 3 eaten list */
+.log{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.log li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px;line-height:20px;cursor:pointer}
+.log li:last-child{border-bottom:0}
+.log li:hover{background:var(--nav-hover)}
+.log .d{color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px}
+.nodate{height:24px;padding:0 8px;border-radius:999px;border:1px dashed var(--tag-warn);color:var(--tag-warn);font-size:12px;line-height:1;font-weight:600;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.log .b{color:var(--muted);font-size:12px;margin-left:4px}
+.log .nt{display:block;color:var(--muted);font-size:12px;line-height:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sm-stars{color:#b8860b;font-size:13px;letter-spacing:1px;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+.sm-stars .none{color:var(--muted);letter-spacing:0;font-size:12px}
+.old-li{grid-template-columns:64px minmax(0,1fr) auto!important;cursor:default!important;opacity:.85}
+.tagold{font-size:12px;line-height:1;color:var(--muted);height:22px;padding:0 8px;border:1px dashed var(--line);border-radius:999px;display:inline-flex;align-items:center;align-self:flex-start}
+
+/* 4 review sheet */
+.scrim{position:absolute;inset:0;background:var(--scrim);border-radius:14px}
+.rv{position:relative;z-index:2;width:min(440px,100%);margin:0 auto;background:var(--sheet);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:18px;box-shadow:0 20px 50px rgba(0,0,0,.22)}
+.rv-head{display:grid;grid-template-columns:64px minmax(0,1fr) 40px;gap:14px;align-items:start}
+.rv-ico{width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:36px}
+.rv-name{font-size:18px;line-height:24px;font-weight:700}
+.rv-brand{font-size:14px;line-height:20px;color:var(--muted);margin-top:2px}
+.rv-src{font-size:13px;line-height:20px;color:var(--muted)}
+.x{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--sheet);display:inline-flex;align-items:center;justify-content:center;font-size:15px;line-height:1;cursor:pointer}
+.rv h3{margin:0 0 8px;font-size:14px;line-height:20px}
+.big-stars{display:inline-flex;gap:4px;padding:6px 8px;border-radius:14px;border:2px solid var(--em-line)}
+.st{position:relative;width:44px;height:44px;cursor:pointer;border:0;background:transparent;padding:0}
+.st svg{position:absolute;inset:0;width:44px;height:44px}
+.st .bg{fill:var(--line)}
+.st .fg{fill:#d19a12;clip-path:inset(0 100% 0 0)}
+.st.full .fg{clip-path:inset(0 0 0 0)}
+.st.half .fg{clip-path:inset(0 50% 0 0)}
+.st.pop{animation:spop .35s var(--spring)}
+@keyframes spop{40%{transform:scale(1.22)}}
+.score{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:13px;line-height:20px;color:var(--muted)}
+.score b{font-size:18px;color:#b8860b}
+.score button{border:0;background:transparent;padding:0;color:var(--ink);text-decoration:underline;font-size:13px;cursor:pointer}
+textarea{width:100%;min-height:120px;resize:vertical;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;line-height:24px;padding:12px 14px}
+.cnt{text-align:right;font-size:12px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
+.date{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--sheet);color:var(--ink);font:inherit;font-size:14px;padding:0 12px}
+.rv-foot{display:flex;align-items:center;gap:10px}
+.rv-foot .del{margin-right:auto;border:0;background:transparent;color:var(--muted);text-decoration:underline;font-size:13px;cursor:pointer;padding:0}
+.pill{height:44px;min-width:96px;padding:0 20px;border-radius:999px;font-size:15px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--line);background:var(--sheet)}
+.pill.save{background:var(--em);border-color:var(--em-line);color:var(--em-ink)}
+.how{border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14px;line-height:22px}
+.how b{display:block;margin-bottom:4px}
+.how ul{margin:0;padding-left:20px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <div class="eyebrow">Mockup</div>
+    <h1>紫色、收據、心得紀錄</h1>
+    <p class="lede">四項改動的示意。版面沿用工作台，只換紫色、加收據和心得頁。</p>
+  </header>
+
+  <!-- 1 -->
+  <section class="sec">
+    <h2><span class="n">1</span>紫色分兩層：主色＋延伸色</h2>
+    <p class="note">原本的紫色保留當主色，截圖那種淡藍紫當延伸色。分工是：<b>主色管「品牌和要你注意的字」</b>，<b>延伸色管「你選了什麼、目前狀態」</b>的底色。淡藍紫比較淺，上面一律放深色字，外框深一階，跟截圖一樣。</p>
+    <div class="cmp">
+      <div class="side old"><span class="label">主色 #7A3FC4：品牌、文字重點</span>
+        <div class="swatch">#7A3FC4</div>
+        <div class="row"><span class="av">W</span><span class="eb">BAGEL LOG</span><span class="eatb">吃掉</span><span class="lk">退回</span></div>
+        <p class="note">頭像、頁面小標、「吃掉」按鈕、「退回」這類連結、進度條。</p>
+      </div>
+      <div class="side new"><span class="label">延伸色 #A7A9F7：選取、狀態</span>
+        <div class="swatch">#A7A9F7</div>
+        <div class="row"><span class="chip on">空貝 3</span><span class="chip">夾餡 2</span><span class="seg"><span class="on">台北</span><span>高雄</span></span><span class="box"></span><span class="pill save" style="height:32px;min-width:0;font-size:13px;padding:0 14px">儲存</span></div>
+        <p class="note">選中的分類、台北／高雄切換、勾選框、心得頁的「儲存」、評分外框、數量小徽章。</p>
+      </div>
+    </div>
+    <p class="note">螢光綠不變：主要行動（進貨單）和最重要的那張數字卡。三個顏色各管一件事，畫面不會亂。</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="sec">
+    <h2><span class="n">2</span>按「＋訂單」也會印收據</h2>
+    <p class="note">收據改成截圖那種樣式：上下鋸齒邊、大標題、單號、日期時間、虛線分隔、最後一句結語。進貨單、貼上清單、＋訂單都用同一張收據。＋訂單剛開時還沒有品項，收據會寫「把卡片拖進來」。</p>
+    <div class="demo">
+      <div class="tabs" role="group" aria-label="收據範例">
+        <button type="button" data-r="new" aria-pressed="true">＋訂單（空的）</button>
+        <button type="button" data-r="intake" aria-pressed="false">進貨單（有品項）</button>
+      </div>
+      <div class="stage" id="stage">
+        <div class="printer">
+          <div class="slot"></div>
+          <div class="clip"><div class="paper" id="paper"></div></div>
+          <button type="button" class="btn primary" id="filed">收進製作中</button>
+        </div>
+      </div>
+      <button type="button" class="btn lav" id="reprint" style="align-self:center">再印一次</button>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="sec">
+    <h2><span class="n">3</span>「吃掉的」中間空白：不是 Emoji 壞掉</h2>
+    <p class="note">那三筆最左邊的「—」是<b>日期</b>欄。它們是從舊資料搬過來的，當時沒記哪天吃的，所以顯示「—」，日期欄又留了固定寬度，看起來就像中間空了一塊。改法：沒日期的顯示「補日期」，點整行打開心得頁就能補；有寫心得的，名字下面會帶出第一句。</p>
+    <div class="demo">
+      <span class="tagold">現在</span>
+      <ul class="log">
+        <li class="old-li"><span class="d">—</span><span>蜂蜜貝果<span class="b">雙日</span></span><span class="sm-stars">☆☆☆☆☆</span></li>
+      </ul>
+      <span class="tagold">改成</span>
+      <ul class="log" id="log">
+        <li data-i="0"><span class="d"><span class="nodate">補日期</span></span><span>蜂蜜貝果<span class="b">雙日</span><span class="nt">蜂蜜香很明顯，外皮有嚼勁</span></span><span class="sm-stars">★★★★½</span></li>
+        <li data-i="1"><span class="d"><span class="nodate">補日期</span></span><span>酸種麵包：可可（1 片）<span class="b">ICF</span></span><span class="sm-stars"><span class="none">還沒評分</span></span></li>
+        <li data-i="2"><span class="d">11/22</span><span>紅烏龍可可（半顆）<span class="b">YOLON</span></span><span class="sm-stars"><span class="none">還沒評分</span></span></li>
+      </ul>
+      <p class="note" style="text-align:center">點任一行，會打開下面那個心得頁</p>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="sec">
+    <h2><span class="n">4</span>心得紀錄頁</h2>
+    <p class="note">照你給的截圖排版：上面是分類圖示、品名、品牌和從哪買的；接著是大星星（點左半邊是半顆）、筆記、吃的日期；最下面是刪除、取消、儲存。吃完最後一顆會自動跳出來，平常點「吃掉的」任一行也能打開來改。</p>
+    <div class="demo" style="padding:28px 16px">
+      <div class="scrim"></div>
+      <div class="rv" role="dialog" aria-label="心得紀錄">
+        <div class="rv-head">
+          <span class="rv-ico e" style="background:#b7791f26">🥯</span>
+          <div><div class="rv-name" id="rvName">蜂蜜貝果</div><div class="rv-brand" id="rvBrand">雙日</div><div class="rv-src">來自「網友收購 · 小麥的冷凍庫」</div></div>
+          <button type="button" class="x" aria-label="關閉">✕</button>
+        </div>
+        <div>
+          <h3>我的評分</h3>
+          <div class="big-stars" id="stars"></div>
+          <div class="score"><b id="scoreT">4.5 / 5 顆星</b><span>點星星左半邊是半顆</span><button type="button" id="clear">清除評分</button></div>
+        </div>
+        <div>
+          <h3>我的筆記</h3>
+          <textarea id="nt" maxlength="2000" placeholder="記下吃起來的口感、喜歡的地方，或下次想不想再買。">蜂蜜香很明顯，外皮有嚼勁，回烤 3 分鐘剛好。</textarea>
+          <div class="cnt"><span id="ntc">0</span> / 2000</div>
+        </div>
+        <div>
+          <h3>哪天吃的</h3>
+          <input class="date" type="date" value="2026-11-20">
+        </div>
+        <div class="rv-foot">
+          <button type="button" class="del">刪除這則紀錄</button>
+          <button type="button" class="pill">取消</button>
+          <button type="button" class="pill save">儲存</button>
+        </div>
+      </div>
+    </div>
+    <p class="note">儲存鍵和評分外框用延伸色淡藍紫（截圖裡是粉紅，換成你的配色）。「刪除這則紀錄」等於現在的「退回」：那顆會回到冰箱。</p>
+  </section>
+
+  <div class="how">
+    <b>確認後我會</b>
+    <ul>
+      <li>主色紫不動，把「選取、狀態」那些地方的底色換成淡藍紫。</li>
+      <li>收據換新樣式，＋訂單也會印。</li>
+      <li>「吃掉的」清單和心得頁照這頁做，評分支援半顆星，資料一樣存進試算表。</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+// receipt
+var R={
+  new:{no:'0005',lines:[['訂單','o5'],['階段','製作中'],['來源','還沒填']],items:null,btn:'收進製作中'},
+  intake:{no:'0006',lines:null,items:[['好丘 原味貝果','3'],['好丘 芝麻貝果','2'],['YOLON 紅烏龍可可','1']],btn:'收進製作中'}
+};
+var cur='new';
+function pad(n){return n<10?'0'+n:n}
+function receipt(k){var r=R[k],d=new Date(),t=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' · '+pad(d.getHours())+':'+pad(d.getMinutes());
+  var h='<div class="brand">Wen\'s Bagel</div><div class="c">bagel shop · No. '+r.no+'</div><div class="c">'+t+'</div><hr>';
+  if(r.items){h+=r.items.map(function(x){return '<div class="ln"><span>'+x[0]+'</span><span>x'+x[1]+'</span></div>'}).join('');
+    var tot=r.items.reduce(function(a,x){return a+(+x[1])},0);h+='<hr><div class="ln tot"><span>BAGELS</span><span>'+tot+'</span></div><hr><div class="ln"><span>放台北</span><span>放得下</span></div>'}
+  else{h+=r.lines.map(function(x){return '<div class="ln"><span>'+x[0]+'</span><span>'+x[1]+'</span></div>'}).join('')+'<hr><div class="c muted">還沒有品項<br>把卡片拖進來就會加入</div>'}
+  h+='<hr><div class="bye">好好吃，下次再來 =^.^=</div><div class="c">wens.desk</div>';
+  return h}
+function print(){var p=document.getElementById('paper'),b=document.getElementById('filed');p.innerHTML=receipt(cur);b.textContent=R[cur].btn;
+  p.classList.remove('go');b.classList.remove('show');void p.offsetWidth;p.classList.add('go');setTimeout(function(){b.classList.add('show')},1800)}
+document.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){cur=b.dataset.r;document.querySelectorAll('[data-r]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});print()}});
+document.getElementById('reprint').onclick=print;
+document.getElementById('filed').onclick=print;
+var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){print();io.disconnect()}});io.observe(document.getElementById('stage'));
+
+// stars with halves
+var val=4.5,starsEl=document.getElementById('stars');
+var P='M22 3.5l5.6 11.4 12.6 1.8-9.1 8.9 2.1 12.5L22 32.2l-11.2 5.9 2.1-12.5-9.1-8.9 12.6-1.8z';
+for(var i=1;i<=5;i++){var b=document.createElement('button');b.type='button';b.className='st';b.dataset.k=i;b.setAttribute('aria-label',i+' 顆星');
+  b.innerHTML='<svg viewBox="0 0 44 44"><path class="bg" d="'+P+'"/></svg><svg viewBox="0 0 44 44"><path class="fg" d="'+P+'"/></svg>';starsEl.appendChild(b)}
+function draw(){starsEl.querySelectorAll('.st').forEach(function(s){var k=+s.dataset.k;s.classList.toggle('full',val>=k);s.classList.toggle('half',val===k-.5)});
+  document.getElementById('scoreT').textContent=(val?val:0)+' / 5 顆星'}
+starsEl.addEventListener('click',function(e){var s=e.target.closest('.st');if(!s)return;var r=s.getBoundingClientRect(),k=+s.dataset.k;
+  val=(e.clientX-r.left<r.width/2)?k-.5:k;draw();s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')});
+document.getElementById('clear').onclick=function(){val=0;draw()};
+draw();
+var nt=document.getElementById('nt'),ntc=document.getElementById('ntc');function cnt(){ntc.textContent=nt.value.length}nt.oninput=cnt;cnt();
+
+// list rows fill the sheet
+var data=[['蜂蜜貝果','雙日',4.5,'蜂蜜香很明顯，外皮有嚼勁，回烤 3 分鐘剛好。'],['酸種麵包：可可（1 片）','ICF',0,''],['紅烏龍可可（半顆）','YOLON',0,'']];
+document.getElementById('log').addEventListener('click',function(e){var li=e.target.closest('li');if(!li)return;var d=data[+li.dataset.i];
+  document.getElementById('rvName').textContent=d[0];document.getElementById('rvBrand').textContent=d[1];val=d[2];nt.value=d[3];draw();cnt();
+  document.querySelector('.rv').scrollIntoView({behavior:'smooth',block:'center'})});
+</script>
+</body>
+</html>

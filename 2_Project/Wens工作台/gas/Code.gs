@@ -7,7 +7,7 @@ var SHEETS = {items: '品項', orders: '訂單', eaten: '吃掉紀錄', cats: '�
 var COLS = {
   items:   [['id','id'],['name','品名'],['brand','店家'],['qty','剩幾顆'],['cat','分類'],['guess','分類是猜的'],['status','階段'],['order','訂單'],['home','放哪個冷凍庫'],['price','單價'],['added','放進冷凍庫日'],['unit','單位']],
   orders:  [['id','id'],['source','來源'],['seller','賣家'],['date','出貨日'],['pickup','取貨方式'],['plan','預計放'],['arrived','已到店'],['arrivedOn','到店日'],['platform','平台'],['fee','運費'],['ono','訂單編號'],['track','交貨便單號'],['sentOn','寄出日'],['total','總額'],['store','取貨門市'],['mail','原信'],['url','訂單連結'],['due','取件期限'],['code','取貨代碼']],
-  eaten:   [['d','日期'],['n','品名'],['b','店家'],['per','吃了多少'],['id','品項id'],['r','星等'],['note','心得'],['gift','送出'],['rebuy','回購'],['cat','分類'],['photo','照片']],
+  eaten:   [['d','日期'],['n','品名'],['b','店家'],['per','吃了多少'],['id','品項id'],['r','星等'],['note','心得'],['gift','送出'],['rebuy','回購'],['cat','分類'],['photo','照片'],['heat','加熱方式'],['photo2','照片2'],['photo3','照片3'],['photo4','照片4'],['photo5','照片5'],['photo6','照片6']],
   cats:    [['id','id'],['label','名稱'],['emoji','emoji'],['color','顏色'],['per','一天的量'],['unit','單位']],
   sources: [['id','id'],['label','名稱'],['emoji','emoji']],
   brands:  [['name','品牌'],['ig','IG 帳號'],['url','網站'],['logo','logo']]
@@ -66,6 +66,7 @@ function getState() {
   var fix = function (b) { return /^yolon$/i.test(b || '') ? 'Yolan' : b; };
   s.items.forEach(function (it) { it.brand = fix(it.brand); });
   s.eaten.forEach(function (e) { e.b = fix(e.b); });
+  s.cols = 'v17'; // 12/4: 心得 has 加熱方式 + up to 6 photos; the page only offers them when it sees this
   return s;
 }
 
@@ -188,7 +189,7 @@ function allowStatus_() {
 }
 
 /* checking every tab and header costs a few seconds, so it runs at most once every 6 hours per schema version */
-var SCHEMA_V = 'v16';
+var SCHEMA_V = 'v17';
 function ensureSheets_(force) {
   var cache = CacheService.getScriptCache();
   if (!force && cache.get('sheetsOk') === SCHEMA_V) return;

@@ -11,7 +11,7 @@
   --accent:#2f7a4f; --bubble-me:#c9efb4; --bubble-me-ink:#1b2a14; --chat:#dfe8ec;
   --tag-calendar:#2f6db3; --tag-sheet:#1a7a50; --tag-warn:#9c5414;
   --scrim:rgba(20,20,20,.3);
-  --sans:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei","Noto Color Emoji",sans-serif;
+  --sans:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei","Apple Color Emoji","Noto Color Emoji",sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --shell:#1a1b1a; --canvas:#111211; --sheet:#1a1b1a; --nav-active:#2a2b2a; --nav-hover:#232423; --shell-line:#2d2f2d; --icon:#d6d9d6;
@@ -88,7 +88,7 @@ h1{font-size:28px;line-height:36px;margin:10px 0 0;text-wrap:balance}
 header.ph{padding-bottom:20px;border-bottom:1px solid var(--line)}
 .title{display:flex;align-items:center;gap:12px}
 .emo{width:44px;height:44px;border-radius:12px;background:var(--bg);flex:none;display:inline-flex;align-items:center;justify-content:center;
-  font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:26px;line-height:1;font-weight:400}
+  font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;font-size:26px;line-height:1;font-weight:400}
 mark{background:linear-gradient(transparent 60%,var(--mark) 60%);color:var(--ink);padding:0 2px}
 .progress{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
 .progress .track{flex:1;height:8px;border-radius:4px;background:var(--nav-active);overflow:hidden}
@@ -216,7 +216,7 @@ a.btn{color:inherit;text-decoration:none}
 .lg:hover{background:var(--nav-hover)}
 .lg[aria-pressed="true"]{background:var(--hl);color:var(--hl-ink);font-weight:600}
 .lg[aria-pressed="true"] .n{color:var(--hl-ink)}
-.lg .e,.emoin{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.lg .e,.emoin{font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif}
 .lg .e{font-size:15px}
 .lg .n{color:var(--muted);font-size:12px}
 .dot{width:10px;height:10px;border-radius:3px;flex:none;display:inline-block}
@@ -266,7 +266,7 @@ a.btn{color:inherit;text-decoration:none}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--t-making:#4a3220;--t-shipping:#1e3448;--t-arrived:#32285a;--t-fridge:#153e44}}
 :root[data-theme="dark"]{--t-making:#4a3220;--t-shipping:#1e3448;--t-arrived:#32285a;--t-fridge:#153e44}
 .wrap.wide{max-width:1180px}
-.e{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;font-weight:400}
+.e{font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;font-weight:400}
 .nudge{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--t-arrived);color:var(--ink);font-size:14px;font-weight:600}
 .nudge .e{font-size:20px}
 .board-wrap{padding-top:12px}
@@ -280,7 +280,7 @@ a.btn{color:inherit;text-decoration:none}
 .col.over,.grp.over{outline-color:var(--em)}
 .col-h{display:flex;align-items:center;gap:10px;padding:2px 2px 6px}
 .st-ico{width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:22px;line-height:1;flex:none;
-  font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;transition:transform .2s}
+  font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;transition:transform .2s}
 .st-making .st-ico{background:var(--t-making)}.st-shipping .st-ico{background:var(--t-shipping)}.st-arrived .st-ico{background:var(--t-arrived)}.st-fridge .st-ico{background:var(--t-fridge)}
 .col:hover .st-ico,.col.over .st-ico{transform:rotate(-8deg) scale(1.08)}
 .col.over.st-making{background:var(--t-making)}.col.over.st-shipping{background:var(--t-shipping)}.col.over.st-arrived{background:var(--t-arrived)}.col.over.st-fridge{background:var(--t-fridge)}
@@ -328,7 +328,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 .mouth.open{transform:translate(-50%,-8px) scale(1.15)}
 .mouth.no{background:var(--nav-active);color:var(--muted)}
 .mouth.yum{animation:yum .5s ease}
-.m-emo{font-size:58px;line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.m-emo{font-size:58px;line-height:1;font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif}
 .m-t{font-size:12px;font-weight:700;line-height:1.2;text-align:center;padding:0 14px}
 @keyframes yum{0%{transform:translate(-50%,0) scale(1.15)}30%{transform:translate(-50%,0) scale(.92)}60%{transform:translate(-50%,0) scale(1.08)}100%{transform:translate(-50%,0) scale(1)}}
 .crumb{position:fixed;z-index:61;width:8px;height:8px;border-radius:50%;pointer-events:none;animation:crumb .75s ease-out forwards}
@@ -389,7 +389,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 .srcedit .btn{grid-column:1/-1}
 .bcard{padding:6px 6px 6px 0!important;gap:6px!important;align-items:center}
 .cemo{width:36px;height:36px;border-radius:10px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:21px;line-height:1;
-  font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+  font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif}
 .bc-name{display:block!important;font-size:13.5px!important;line-height:18px!important;font-weight:600;overflow:hidden;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .bc-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px!important;line-height:16px!important;padding:0!important;margin-top:3px}
 .bc-sub>span:not(.bchip){display:inline-flex;align-items:center;height:20px;line-height:1!important;white-space:nowrap}
@@ -434,14 +434,14 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 .psec-h{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--nav-hover);font-size:13px;font-weight:700;line-height:1.3}
 .prow{display:grid;grid-template-columns:52px 84px minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px 10px;border-top:1px solid var(--line);font-size:13px;line-height:18px}
 .prow input,.prow select{height:30px;border:1px solid var(--line);border-radius:6px;background:var(--sheet);color:var(--ink);font:inherit;font-size:12px;padding:0 6px;min-width:0;width:100%}
-.prow select{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:15px;padding:0 2px}
+.prow select{font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;font-size:15px;padding:0 2px}
 .prow input.unset{border-style:dashed;color:var(--muted)}
 .pq{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .paste-act{display:flex;flex-direction:column;gap:8px}
 .modal-scrim{position:fixed;inset:0;background:var(--scrim);z-index:47}
 .modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:48;background:var(--sheet);border-radius:16px;padding:22px;width:min(320px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.22)}
 .modal b{font-size:16px}
-.modal-emo{font-size:40px;line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.modal-emo{font-size:40px;line-height:1;font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif}
 .modal-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
 .modal-btns .btn{height:48px;font-size:16px}
 
@@ -616,7 +616,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 .door.open{opacity:1;transform:rotateY(-72deg);transition:transform .38s cubic-bezier(.22,1,.36,1)}
 .frost-burst{position:absolute;inset:0;border-radius:14px;pointer-events:none;z-index:6;animation:frost .7s ease-out forwards}
 @keyframes frost{0%{box-shadow:inset 0 0 0 0 #b9d6e0;opacity:1}100%{box-shadow:inset 0 0 0 30px transparent;opacity:0}}
-.fly{position:fixed;left:0;top:0;z-index:70;pointer-events:none;font-size:26px;line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;transition:transform .55s cubic-bezier(.22,1,.36,1)}
+.fly{position:fixed;left:0;top:0;z-index:70;pointer-events:none;font-size:26px;line-height:1;font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;transition:transform .55s cubic-bezier(.22,1,.36,1)}
 .fx-scrim{position:fixed;inset:0;background:var(--scrim);z-index:65}
 .printer{position:fixed;z-index:66;left:50%;top:max(48px,8vh);margin-left:calc(min(340px,100vw - 32px) / -2);width:min(340px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;transition:transform .5s cubic-bezier(.22,1,.36,1),opacity .5s}
 .printer-slot{width:100%;height:28px;border-radius:12px 12px 6px 6px;background:var(--ink);position:relative;z-index:2;display:flex;align-items:center;justify-content:center}
@@ -633,7 +633,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 .printer .btn{margin-top:14px;opacity:0;animation:appear .3s ease 1.8s forwards}
 @keyframes appear{to{opacity:1}}
 .yum{position:fixed;z-index:66;left:50%;top:42%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
-.yum .big{font-size:96px;line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;animation:pop .5s cubic-bezier(.22,1,.36,1)}
+.yum .big{font-size:96px;line-height:1;font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;animation:pop .5s cubic-bezier(.22,1,.36,1)}
 .yum .cap{font-size:15px;font-weight:600;background:var(--sheet);border:1px solid var(--line);padding:6px 14px;border-radius:999px}
 @keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
 .rate-sheet{position:fixed;z-index:67;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 32px));background:var(--sheet);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.22)}
@@ -699,7 +699,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 .demo-tag{font-size:12px;line-height:1;color:var(--muted);height:24px;padding:0 10px;border:1px dashed var(--line);border-radius:999px;display:inline-flex;align-items:center}
 /* motion v1 (2026-11-23): springy accents, see mockups/motion-ideas.html */
 :root{--spring:cubic-bezier(.34,1.56,.64,1)}
-.spk{position:fixed;z-index:62;font-size:14px;line-height:1;pointer-events:none;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;animation:spk .7s ease-out forwards}
+.spk{position:fixed;z-index:62;font-size:14px;line-height:1;pointer-events:none;font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;animation:spk .7s ease-out forwards}
 .row .box{cursor:pointer}
 @keyframes spk{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1);opacity:0}}
 @keyframes wig{0%{transform:rotate(0) scale(1)}25%{transform:rotate(-14deg) scale(1.18)}50%{transform:rotate(10deg) scale(1.12)}75%{transform:rotate(-4deg) scale(1.04)}100%{transform:rotate(0) scale(1)}}
@@ -784,7 +784,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 .sm-stars.none{color:var(--muted);letter-spacing:0;font-size:12px}
 .rv{position:fixed;z-index:67;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--sheet);color:var(--ink);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:18px;box-shadow:0 20px 50px rgba(0,0,0,.22)}
 .rv-head{display:grid;grid-template-columns:64px minmax(0,1fr) 40px;gap:14px;align-items:start}
-.rv-ico{width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:36px;line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.rv-ico{width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:36px;line-height:1;font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif}
 .rv-ico .cimg{width:46px;height:46px}
 .rv-name{font-size:18px;line-height:24px;font-weight:700}
 .rv-brand{font-size:14px;line-height:20px;color:var(--muted);margin-top:2px}
@@ -1480,7 +1480,7 @@ body.odrag [data-mtab].o-ok{outline:2px dashed var(--em2-line);outline-offset:-2
 .hm-mini button{height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;font-size:12px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;white-space:nowrap}
 .hm-mini button:hover{border-color:var(--em)}
 .hm-feel{display:flex;gap:6px;flex-wrap:wrap}
-.hm-feel button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--sheet);font-size:20px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.hm-feel button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--sheet);font-size:20px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif}
 .hm-feel button[aria-pressed="true"]{border:2px solid var(--em);background:var(--em2)}
 #hmNote{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;line-height:22px;background:var(--sheet);color:var(--ink);resize:vertical;min-height:64px}
 .hm-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -1614,7 +1614,7 @@ html.phone .wrap:has(.btabs) .toolbar{display:none!important}
 .printer .paper .rc-bars svg{width:160px;height:34px}
 .printer .btn.rc-pop{opacity:1!important;animation:rcPop .42s cubic-bezier(.3,1.6,.5,1) both!important}
 @keyframes rcPop{0%{transform:scale(1)}30%{transform:scale(.86,.8)}62%{transform:scale(1.12,1.08)}100%{transform:scale(1)}}
-.rc-spark{position:fixed;z-index:200;pointer-events:none;font-size:18px;line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;animation:rcSpark .65s cubic-bezier(.2,.8,.3,1) forwards}
+.rc-spark{position:fixed;z-index:200;pointer-events:none;font-size:18px;line-height:1;font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;animation:rcSpark .65s cubic-bezier(.2,.8,.3,1) forwards}
 @keyframes rcSpark{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}70%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.15) rotate(var(--r));opacity:0}}
 .st-ico.rc-land,[data-mtab].rc-land{animation:rcLand .7s cubic-bezier(.3,1.7,.5,1)}
 @keyframes rcLand{0%{transform:scale(1)}35%{transform:scale(1.4) rotate(-10deg)}65%{transform:scale(.92) rotate(4deg)}100%{transform:scale(1)}}
@@ -1844,6 +1844,262 @@ button.dx-it:hover,button.dx-t:hover{background:var(--nav-hover)}
 
 .rd-edfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
 .rd-open{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);color:var(--em);font-weight:600;font-size:14px;line-height:1;text-decoration:none;white-space:nowrap}
+
+/* 12/3 待辦：時間三選一＋自己加分類 */
+.tadd [data-tnew]{flex:1 1 100%}
+.tadd [data-tnewdue]{flex:1 1 140px}
+.tadd [data-tnewcat]{flex:0 1 auto}
+.tdm{display:flex;flex:1 1 100%;min-width:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tdm button{flex:1 1 0;min-width:0;height:34px;display:flex;align-items:center;justify-content:center;padding:0 6px;border:0;border-radius:0;background:var(--sheet);color:var(--ink);font:inherit;font-size:13.5px;line-height:1;white-space:nowrap;cursor:pointer}
+.tdm button+button{border-left:1px solid var(--line)}
+.tdm button[aria-pressed="true"]{background:var(--ink);color:var(--sheet);font-weight:700}
+.tdm button:focus-visible{outline:2px solid var(--em2,#A7A9F7);outline-offset:-2px}
+.tc-new{height:32px;border:1px solid var(--em2,#A7A9F7);border-radius:8px;padding:0 10px;background:var(--sheet);color:var(--ink);font:inherit;font-size:13.5px;flex:0 1 150px;min-width:110px}
+.trow.edit .mini.danger{color:#fff}
+
+/* 12/3 phone tab bar: press-and-slide magnify (dock.js). Look at rest is unchanged. */
+@media (max-width:720px),(pointer:coarse) and (max-height:520px){
+  .tabbar{align-items:flex-end;touch-action:none}
+  .tabbar a svg{width:50%;height:50%}
+  .tabbar.dk .thumb{transition:opacity .2s}
+  .dk-tip{position:absolute;left:0;bottom:56px;transform:translateX(-50%);height:28px;padding:0 10px;display:flex;align-items:center;border-radius:8px;
+    background:var(--ink);color:var(--sheet);font-size:13px;font-weight:700;line-height:1;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s;z-index:2}
+  .dk-tip.show{opacity:1}
+}
+
+/* ===== 12/3 心得筆記本 as one list (nl- prefix) ===== */
+.nl{display:flex;flex-direction:column;gap:0}
+.nl-bar{display:flex;flex-direction:column;gap:8px;margin-bottom:4px}
+.nl-cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px}
+.nl-cats::-webkit-scrollbar{display:none}
+.nl-cat{flex:none;height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;font-size:13px;font-weight:600;line-height:1;display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}
+.nl-cat i{font-style:normal;font-weight:500;color:var(--muted)}
+.nl-cat .nb-gi{margin-right:0}
+.nl-cat .nb-gi .cimg{width:16px;height:16px}
+.nl-cat[aria-pressed="true"]{background:var(--em);border-color:var(--em);color:var(--em-ink)}
+.nl-cat[aria-pressed="true"] i{color:inherit;opacity:.8}
+.nl-row2{display:flex;gap:8px;align-items:center}
+.nl-q{flex:1;min-width:0;height:36px;border-radius:999px;border:1px solid transparent;background:var(--nav-active);color:var(--ink);font:inherit;font-size:14px;padding:0 14px}
+.nl-q:focus{outline:none;border-color:var(--em)}
+.nl-sortw{position:relative;flex:none}
+.nl-sortb{height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;font-size:13px;font-weight:600;line-height:1;display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}
+.nl-sortb[aria-expanded="true"]{border-color:var(--em)}
+.nl-menu{position:absolute;right:0;top:42px;z-index:30;min-width:168px;padding:6px;border-radius:14px;background:var(--sheet);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.18);display:flex;flex-direction:column}
+.nl-mh{font-size:11px;font-weight:700;color:var(--muted);height:24px;display:flex;align-items:center;padding:0 10px;margin-top:2px}
+.nl-opt{height:40px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:14px;text-align:left;padding:0 10px 0 32px;position:relative;cursor:pointer;display:flex;align-items:center}
+.nl-opt:hover,.nl-opt:focus-visible{background:var(--nav-hover);outline:none}
+.nl-opt[aria-checked="true"]{font-weight:700;color:var(--em)}
+.nl-opt[aria-checked="true"]::before{content:"✓";position:absolute;left:12px;top:0;height:100%;display:flex;align-items:center}
+/* group bar: category colour, sticks while scrolling */
+.nl-sec{position:sticky;top:var(--nl-top,57px);z-index:2;display:flex;align-items:center;gap:8px;margin:14px 0 0;padding:0 12px;height:36px;border-radius:10px;font-size:14px;font-weight:800;line-height:1;
+  background:color-mix(in srgb,var(--c) 16%,var(--sheet));color:color-mix(in srgb,var(--c) 72%,var(--ink));box-shadow:inset 4px 0 0 var(--c)}
+.nl-st{display:inline-flex;align-items:center;gap:6px}
+.nl-st .nb-gi{margin-right:0}
+.nl-st .nb-gi .cimg{width:18px;height:18px}
+.nl-sec small{font-size:11px;font-weight:600;height:20px;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;background:var(--sheet);color:var(--ink)}
+.nl-list{display:grid;grid-template-columns:minmax(0,1fr)}
+@media (min-width:721px){.nl-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}}
+/* one note */
+.nl-e{display:grid;grid-template-columns:32px minmax(0,1fr) auto;column-gap:10px;row-gap:4px;padding:12px 4px;border-top:1px solid var(--line);cursor:pointer;border-radius:4px}
+.nl-list>.nl-e:first-child{border-top:0}
+@media (min-width:721px){.nl-list>.nl-e:nth-child(2){border-top:0}}
+.nl-e:hover{background:var(--nav-hover)}
+.nl-e:focus-visible{outline:2px solid var(--em);outline-offset:-2px}
+.nl-e.ph{grid-template-columns:32px minmax(0,1fr) auto 56px}
+.nl-logo{grid-row:1/3;width:32px;height:32px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;line-height:1;background:var(--nav-active)}
+.nl-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.nl-t{min-width:0;display:flex;flex-direction:column;gap:2px}
+.nl-t b{font-size:15px;line-height:20px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nl-meta{font-size:12px;line-height:16px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nl-r{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.nl-r .nb-stars{font-size:13px}
+.nl-r .nb-unr{font-size:11px;color:var(--muted);height:16px;display:inline-flex;align-items:center}
+.nl-tag{height:20px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:700;line-height:1;display:inline-flex;align-items:center;white-space:nowrap}
+.nl-tag.y{background:color-mix(in srgb,#2f7a4f 15%,var(--sheet));color:color-mix(in srgb,#2f7a4f 80%,var(--ink))}
+.nl-tag.m{background:color-mix(in srgb,#c58a00 16%,var(--sheet));color:color-mix(in srgb,#8a5a00 80%,var(--ink))}
+.nl-tag.n{background:var(--nav-active);color:var(--muted)}
+.nl-tag.x{background:color-mix(in srgb,#c0392b 14%,var(--sheet));color:color-mix(in srgb,#c0392b 80%,var(--ink))}
+/* review sheet: four 回購 answers, two per row on a narrow phone */
+/* review sheet: 回購 laid out like 種類 — label on top, the four answers in one full-width row */
+.rv .rv-rb:has(.rv-rb4){display:block;margin-top:6px}
+.rv .rv-rb:has(.rv-rb4) h3{margin:0 0 8px;height:auto}
+.rv .rv-rb4{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+.rv .rv-rb .rv-rb4 button{min-width:0;height:40px;padding:0 4px;white-space:nowrap;justify-content:center;font-size:14px}
+@media (max-width:340px){.rv .rv-rb4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nl-note{grid-column:2/4;margin:0;font-size:13px;line-height:19px;color:var(--ink);opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.nl-note.nl-empty{color:var(--muted);opacity:1}
+.nl-thumb{grid-column:4;grid-row:1/4;align-self:start;width:56px;height:56px;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--nav-active);cursor:zoom-in;position:relative}
+.nl-thumb::before{content:"";position:absolute;inset:-4px}
+.nl-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.nl-pick{grid-column:1/-1}
+/* photo large */
+.nl-lb{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
+.nl-lb img{max-width:100%;max-height:100%;border-radius:12px;object-fit:contain}
+.nl-lbx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+@media (max-width:720px){
+  .nl-e{padding:10px 2px;column-gap:8px}
+  .nl-e.ph{grid-template-columns:32px minmax(0,1fr) auto 52px}
+  .nl-thumb{width:52px;height:52px}
+}
+.rv-ico.has>img{cursor:zoom-in}
+
+/* 12/4 心得 read view (nr-) */
+.rv.nr{gap:12px}
+.nr-strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;position:relative;margin:0 -2px;padding:0 2px;scrollbar-width:none}
+.nr-strip::-webkit-scrollbar{display:none}
+.nr-pi{flex:0 0 44%;aspect-ratio:4/3;border:0;padding:0;border-radius:12px;overflow:hidden;background:var(--line);scroll-snap-align:start;cursor:zoom-in}
+.nr-strip.one .nr-pi{flex-basis:56%}
+.nr-pi img{width:100%;height:100%;object-fit:cover;display:block}
+.nr-sw{position:relative}
+.nr-cnt{position:absolute;right:8px;bottom:8px;height:24px;padding:0 9px;border-radius:12px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;display:inline-flex;align-items:center;pointer-events:none;font-variant-numeric:tabular-nums}
+.nr-top{display:flex;align-items:center;gap:6px;min-height:34px}
+.nr-meta{flex:1;min-width:0;color:var(--muted);font-size:13px;line-height:18px}
+.nr-ic{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;font-size:14px;line-height:1;padding:0;cursor:pointer}
+.nr-ic:hover{background:var(--nav-hover)}
+.nr-ttl{display:flex;align-items:flex-start;gap:10px;margin-top:-4px}
+.nr-ttl h2{flex:1;min-width:0;margin:0;font-size:19px;line-height:26px;font-weight:800;word-break:break-word}
+.nr-ttl .nl-tag{flex:none;margin-top:1px}
+.nr-rate{display:flex;align-items:center;gap:8px;margin-top:-4px}
+.nr-rate .nb-stars{font-size:16px}
+.nr-num{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.nr-blk{display:flex;flex-direction:column;gap:4px;padding-top:12px;border-top:1px solid var(--line)}
+.nr-blk h3{margin:0;font-size:12px;line-height:16px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.nr-blk p{margin:0;font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+/* editor additions */
+.nr-heat input{width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;background:var(--surface);color:var(--ink)}
+.nr-heat input:disabled{opacity:.55}
+.nr-phs h3 small{font-weight:400;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.nr-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.nr-et{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--line)}
+.nr-et img{width:100%;height:100%;object-fit:cover;display:block}
+.nr-et button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.nr-et button:disabled{display:none}
+.nr-add{aspect-ratio:1;border:1.5px dashed var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);cursor:pointer}
+.nr-add span{font-size:22px;line-height:1}
+.nr-add small{font-size:11px}
+.nr-add.off{opacity:.45;cursor:not-allowed}
+.nr-lock{margin:6px 0 0;font-size:12.5px;color:var(--tag-warn)}
+.rv.nr-edit textarea#rvNote{min-height:96px;resize:none;overflow:hidden}
+/* viewer */
+.nr-vw{position:fixed;inset:0;z-index:80;background:rgba(10,10,12,.94);overflow:hidden;touch-action:pan-y}
+.nr-track{display:flex;height:100%;transition:transform .28s ease}
+.nr-slide{flex:0 0 100%;height:100%;display:flex;align-items:center;justify-content:center;padding:calc(56px + env(safe-area-inset-top,0px)) 12px calc(48px + env(safe-area-inset-bottom,0px))}
+.nr-slide img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+.nr-vx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.nr-va{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0 0 3px}
+.nr-va.l{left:calc(10px + env(safe-area-inset-left,0px))}
+.nr-va.r{right:calc(10px + env(safe-area-inset-right,0px))}
+.nr-va:disabled{opacity:.25;cursor:default}
+.nr-dots{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:7px}
+.nr-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.4)}
+.nr-dots i.on{background:#fff}
+@media (prefers-reduced-motion:reduce){.nr-track{transition:none}}
+
+/* 12/3 併單 */
+.mg-tag{height:22px;padding:0 8px;border-radius:11px;background:color-mix(in srgb,#f2c94c 30%,var(--sheet));color:var(--ink);font-size:12px;font-weight:700;line-height:1;display:inline-flex;align-items:center;flex:none;white-space:nowrap;margin-left:auto}
+.mg-tag+.oc-tag{margin-left:6px}
+.mg-row{display:flex;flex-wrap:wrap;gap:8px;padding-top:8px}
+.mg-info{flex:1 1 100%;font-size:12.5px;color:var(--muted);line-height:1.4}
+.mg-btn{flex:1 1 120px;height:38px;justify-content:center;font-size:13.5px}
+.mg-wrap{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center}
+.mg-scrim{position:absolute;inset:0;background:var(--scrim,rgba(20,20,30,.35))}
+.mg-sh{position:relative;width:min(440px,calc(100vw - 32px));max-height:min(80vh,640px);display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:20px;background:var(--sheet);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.22)}
+.mg-hd{display:flex;align-items:flex-start;gap:8px}
+.mg-hd h3{flex:1;min-width:0;margin:0;font-size:16px;line-height:1.4}
+.mg-x{width:36px;height:36px;flex:none;border:0;border-radius:50%;background:var(--nav-active,#eee);color:var(--ink);font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.mg-list{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}
+.mg-pick{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--sheet);color:var(--ink);font:inherit;cursor:pointer}
+.mg-pick[aria-pressed="true"]{border-color:var(--em2,#8f8ff0);background:color-mix(in srgb,var(--em2,#A7A9F7) 12%,var(--sheet))}
+.mg-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mg-tx b{font-size:15px}
+.mg-tx small{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mg-same{align-self:flex-start;height:20px;padding:0 6px;border-radius:6px;font-size:11px;font-weight:800;line-height:1;display:inline-flex;align-items:center;color:#7A3FC4;background:color-mix(in srgb,#7A3FC4 14%,var(--sheet))}
+.mg-ck{width:22px;height:22px;flex:none;border:1.5px solid var(--line);border-radius:50%;position:relative}
+.mg-pick[aria-pressed="true"] .mg-ck{background:var(--ink);border-color:var(--ink)}
+.mg-pick[aria-pressed="true"] .mg-ck::after{content:"";position:absolute;left:7px;top:3px;width:5px;height:10px;border:solid var(--sheet);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.mg-go{height:46px;justify-content:center;font-size:15px}
+.mg-go:disabled{opacity:.45;cursor:default}
+.mg-note{margin:0;font-size:12.5px;color:var(--muted)}
+@media (max-width:720px){
+  .mg-wrap{align-items:flex-end}
+  .mg-sh{width:auto;position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-height:80vh}
+}
+/* one block per parcel on a merged card */
+.mg-par{display:flex;flex-direction:column;gap:6px;padding:10px 0 4px;border-top:1px solid var(--line)}
+.mg-ph{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.mg-ph span{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.mg-par .oc-items{border-top:0;padding-top:0;margin-top:0}
+/* 12/3 per-item delete in the ✎ edit form */
+.oe-del{flex:none;width:36px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted);font-size:13px;padding:0;cursor:pointer}
+.oe-del.on{background:#c0392b;border-color:#c0392b;color:#fff;font-weight:700;font-size:12px}
+
+/* ===== 12/3 待閱讀 by topic (rt- prefix) ===== */
+.rt-new{display:flex;gap:8px;margin:4px 0 14px}
+.rt-new input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;padding:0 12px}
+.rt-new .btn{flex:none;height:44px;min-width:72px;display:inline-flex;align-items:center;justify-content:center}
+.rt-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;align-items:start}
+@media (max-width:720px){.rt-cards{grid-template-columns:minmax(0,1fr);gap:12px}}
+.rt-card{border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:10px 14px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.rt-ch{display:flex;align-items:center;gap:8px;min-height:40px}
+.rt-name{all:unset;box-sizing:border-box;font-size:18px;font-weight:800;color:var(--em);line-height:1.3;cursor:text;border-radius:8px;padding:4px 6px;margin:0 -6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt-name:hover{background:var(--nav-hover)}
+.rt-name:focus-visible{outline:2px solid var(--em);outline-offset:1px}
+.rt-ren{flex:1;min-width:0;height:36px;border:1px solid var(--em);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;font-weight:700;padding:0 10px}
+.rt-prog{flex:none;height:22px;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;font-size:12px;font-weight:700;line-height:1;color:var(--em);background:color-mix(in srgb,var(--em) 10%,transparent);white-space:nowrap}
+.rt-sp{flex:1}
+.rt-x{flex:none;min-width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 8px}
+.rt-x:hover,.rt-x:focus-visible{background:var(--nav-hover)}
+.rt-delc{flex:none;height:32px;padding:0 10px;border-radius:9px;border:1px solid color-mix(in srgb,#c0392b 45%,transparent);background:transparent;color:#c0392b;font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;white-space:nowrap}
+[data-theme="dark"] .rt-delc,[data-theme="dark"] .rt-del{color:#ef8a7e}
+.rt-it{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:12px;background:var(--nav-hover)}
+.rt-it.sel{box-shadow:inset 0 0 0 2px var(--em)}
+.rt-it .box{flex:none;margin-top:2px}
+.rt-it .box:not(.on){background:var(--surface)}
+.rt-it .box.on{background:var(--em2);border-color:var(--em2-line)}
+.rt-m{all:unset;box-sizing:border-box;flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;cursor:pointer;border-radius:8px;min-height:40px;justify-content:center}
+.rt-m:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+.rt-t{font-size:15px;font-weight:600;line-height:20px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rt-desc{font-size:13px;line-height:18px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.rt-s{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-size:12px;line-height:16px;color:var(--muted);min-height:18px}
+.rt-s .rd-ico{flex:none}
+.rt-has{font-weight:600;color:var(--ink)}
+.rt-ask{font-weight:700;color:var(--em)}
+.rt-it.done .rt-t{color:var(--muted);text-decoration:line-through}
+.rt-empty{margin:2px 2px;font-size:13px;color:var(--muted);min-height:24px;display:flex;align-items:center}
+.rt-donebtn{align-self:flex-start;height:32px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center}
+.rt-donebtn:hover{background:var(--nav-hover)}
+.rt-add{display:flex;gap:8px;margin-top:4px}
+.rt-add input{flex:1;min-width:0;height:44px;border:1.5px dashed var(--line);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:15px;padding:0 12px}
+.rt-add input:focus{border-style:solid;border-color:var(--em);outline:none}
+.rt-plus{flex:none;width:48px;height:44px;padding:0;font-size:22px;display:inline-flex;align-items:center;justify-content:center}
+.rt-hint{margin-top:12px}
+/* panel */
+.rt-h{gap:2px}
+.rt-eb{font-size:13px;font-weight:700;color:var(--em);letter-spacing:.06em;display:flex;align-items:center;min-height:18px}
+.rt-ht{font-size:20px;font-weight:800;color:var(--em);line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rt-in{height:46px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;font-weight:700;padding:0 12px;width:100%}
+.rt-in:focus,.rt-sh textarea:focus{outline:none;border-color:var(--em)}
+.rt-ck{display:flex;align-items:center;gap:10px;height:48px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;text-align:left;width:100%}
+.rt-ck .box{flex:none;pointer-events:none}
+.rt-ck .box.on{background:var(--em2);border-color:var(--em2-line)}
+.rt-ck small{margin-left:auto;font-size:12px;color:var(--muted)}
+.rt-link{display:flex;align-items:center;gap:8px;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:6px 6px 6px 12px}
+.rt-url{flex:1;min-width:0;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt-go{flex:none;height:36px;display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}
+.rt-sdesc{margin:0;font-size:14px;line-height:1.55;overflow-wrap:anywhere;padding:10px 12px;border-radius:12px;background:var(--nav-hover)}
+.rt-sh textarea{min-height:120px}
+.rt-chips{display:flex;flex-wrap:wrap;gap:6px}
+.rt-chip{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;white-space:nowrap}
+.rt-chip[aria-pressed="true"]{background:var(--em);border-color:var(--em);color:var(--em-ink);font-weight:700}
+.rt-plusc{border-style:dashed;color:var(--muted)}
+.rt-newchip{display:inline-flex;gap:6px;align-items:center}
+.rt-newchip input{width:140px;height:36px;border:1px solid var(--em);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;padding:0 12px}
+.rt-newchip .mini{height:36px;min-width:44px}
+.rt-del{color:#c0392b}
+@media (min-width:721px){.rt-wrap .dx-sh{width:min(460px,100vw)}}
+/* phone: the sheet floats with space around it and rounded corners; 完成 always visible */
+@media (max-width:720px){.rt-wrap .dx-sh{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 72px);border-radius:22px}
+  .rt-wrap .dx-f{padding-bottom:12px}}
 
 </style>
 
@@ -2258,7 +2514,7 @@ function breadPage(){
     var list=st.id==='fridge'?FH:inStage(st.id),body='';
     if(st.id==='fridge'){
       body+='<div class="homeseg fv-seg" role="group" aria-label="冷凍庫顯示方式"><button type="button" data-fv="basket" aria-pressed="'+(fView==='basket')+'">🥯 貝果</button><button type="button" data-fv="list" aria-pressed="'+(fView==='list')+'">📋 清單</button></div>'+spaceHTML(FH);
-      if(fView==='basket'){body+='<div class="bk" id="bkBox"><div class="bk-frost" aria-hidden="true"><span class="bk-handle"></span></div><span class="bk-ice a" aria-hidden="true">'+ICE+'</span><span class="bk-ice b" aria-hidden="true">'+ICE+'</span><span class="bk-ice c" aria-hidden="true">'+ICE+'</span><canvas id="bkCv" aria-label="冷凍庫裡的貝果，可以拖曳"></canvas><div class="bk-drop"><span class="e" aria-hidden="true">⤵️</span>放進'+here+'冷凍庫</div></div><div class="bk-tools"><button type="button" class="mini" data-bk="dice">🎲 今天吃哪顆</button><button type="button" class="mini" data-bk="shake">🫨 搖一搖</button></div><p class="bk-hint">拖出來吃掉／送人／換家 · 點一下改 · 長按抓同品牌</p>'}
+      if(fView==='basket'){body+='<div class="bk" id="bkBox"><div class="bk-frost" aria-hidden="true"><span class="bk-handle"></span></div><span class="bk-ice a" aria-hidden="true">'+ICE+'</span><span class="bk-ice b" aria-hidden="true">'+ICE+'</span><span class="bk-ice c" aria-hidden="true">'+ICE+'</span><canvas id="bkCv" aria-label="冷凍庫裡的貝果，可以拖曳"></canvas><div class="bk-drop"><span class="e" aria-hidden="true">⤵️</span>放進'+here+'冷凍庫</div></div><div class="bk-tools"><button type="button" class="mini" data-bk="dice">🎲 今天吃哪顆</button><button type="button" class="mini" data-bk="shake">📳 搖一搖</button></div><p class="bk-hint">拖出來吃掉／送人／換家 · 點一下改 · 長按抓同品牌</p>'}
       else{[here].forEach(function(hm){var g=list.filter(function(it){return it.home===hm}),end=addDays(TODAY,Math.max(0,Math.floor(sum(g))-1));
         var first=true;
         var hf=hm!==here&&!homeOpen[hm];
@@ -2266,7 +2522,7 @@ function breadPage(){
           (g.length?g.map(function(it){var nx=hm===here&&first&&(!catFilter||it.cat===catFilter);var c=card(it,nx);if(c)first=false;return c}).join(''):'<div class="empty">'+hm+'的冰箱空空的</div>'))+'</div>'});}
     } else {
       if(st.id==='making')body+=omStrip();
-      var seen={};list.forEach(function(it){var k=it.order||'none';if(!seen[k])seen[k]=[];seen[k].push(it)});
+      var seen={};list.forEach(function(it){var k=(it.order&&mgRoot(it.order))||'none';if(!seen[k])seen[k]=[];seen[k].push(it)});
       Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(!o.stage)return;if(items.some(function(x){return x.order===k&&(x.status==='making'||x.status==='shipping')})){delete o.stage;return}if(o.stage===st.id&&!seen[k])seen[k]=[]});
       Object.keys(seen).sort(function(a,b){var ea=seen[a].length?1:0,eb=seen[b].length?1:0;if(ea!==eb)return ea-eb;var da=(ORDERS[a]&&ORDERS[a].date)||'',db=(ORDERS[b]&&ORDERS[b].date)||'';return da<db?-1:da>db?1:0}).forEach(function(k){
         var o=ORDERS[k]||{id:'none',source:'',seller:'',date:null,pickup:'超商'};body+=k==='none'?orderGroup(o,seen[k],st):ocardHTML(o,seen[k],st)});
@@ -3048,7 +3304,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')mePopClose()
 
 /* ===== basket v1 (mockup): freezer basket, order cards, review notebook ===== */
 var fView='basket', oexp={}, nbGroup='cat', justDragged=false, bTab='board', oedit=null, oSel={}, nbOpen={};
-function bTabsHTML(){return '<div class="btabs" role="tablist" aria-label="麵包貝果分頁">'+[['board','🧊','冷凍庫與訂單'],['nb','📒','心得筆記本']].map(function(t){return '<button type="button" role="tab" data-btab="'+t[0]+'" aria-selected="'+(bTab===t[0])+'"><span class="e" aria-hidden="true">'+t[1]+'</span>'+t[2]+'</button>'}).join('')+'</div>'}
+function bTabsHTML(){return '<div class="btabs" role="tablist" aria-label="麵包貝果分頁">'+[['board','🧊','庫存'],['nb','📒','心得']].map(function(t){return '<button type="button" role="tab" data-btab="'+t[0]+'" aria-selected="'+(bTab===t[0])+'"><span class="e" aria-hidden="true">'+t[1]+'</span>'+t[2]+'</button>'}).join('')+'</div>'}
 var ICE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3.6 10.4L6.8 9 5.9 5.6M20.4 13.6L17.2 15l.9 3.4M3.6 13.6L6.8 15l-.9 3.4M20.4 10.4L17.2 9l.9-3.4"/></svg>';
 var SRCS={shop:'店家',resale:'收購',group:'團購'};
 /* each source has its own colour: shop purple, resale teal, group-buy orange, custom ones get a stable hue */
@@ -3068,7 +3324,7 @@ var FRAC_TXT={'0.25':'¼','0.5':'½','0.75':'¾'};
    in 管理分類 (e.g. 其他 🥐), drawn as a picture so the freezer and lists use it too (12/1: 其他 used to show a bagel) */
 var CAT_DEF={plain:'🥯',filled:'🧀',slice:'🍞'},EMO_IMG={};
 function emojiImg(e){if(EMO_IMG[e])return EMO_IMG[e];try{var c=document.createElement('canvas');c.width=c.height=112;var x=c.getContext('2d');
-  x.font='92px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,56,62);EMO_IMG[e]=c.toDataURL('image/png')}catch(_){EMO_IMG[e]=CATIMG.plain}return EMO_IMG[e]}
+  x.font='92px "Apple Color Emoji","Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,56,62);EMO_IMG[e]=c.toDataURL('image/png')}catch(_){EMO_IMG[e]=CATIMG.plain}return EMO_IMG[e]}
 function catImg(id){var c=null;for(var i=0;i<CATS.length;i++)if(CATS[i].id===id)c=CATS[i];
   if(CATIMG[id]&&(!c||!c.emoji||c.emoji===CAT_DEF[id]))return CATIMG[id];return emojiImg((c&&c.emoji)||'🥯')}
 var BK={eng:null,cv:null,ctx:null,W:0,H:0,R:0,walls:[],home:null,img:{},col:{},colAt:0};
@@ -3208,7 +3464,7 @@ function oeditHTML(o,list,st){
     '<div class="oce-foot"><button type="button" class="mini" data-osplit="'+id+'"'+(n&&n<list.length?'':' disabled')+'>✂️ 勾選的拆成新訂單</button><button type="button" class="mini oce-del'+(odelArm===id?' danger':'')+'" data-odel="'+id+'">'+(odelArm===id?'確定刪？連同 '+list.length+' 項':'🗑 刪掉這筆')+'</button><button type="button" class="btn sm primary" data-oedone>完成</button></div></div>';
 }
 var op=null,od=null;
-function oMove(k,from,to,cx,cy){var e={clientX:cx,clientY:cy},its=items.filter(function(x){return x.order===k&&x.status===from});if(!its.length)return;
+function oMove(k,from,to,cx,cy){var e={clientX:cx,clientY:cy},its=items.filter(function(x){return x.order&&mgRoot(x.order)===k&&x.status===from});if(!its.length)return;
 
     if(to==='fridge'){putAway(its.map(function(x){return x.id}),here,{x:e.clientX,y:e.clientY});return}
     if(to==='shipping'){snap('到店 '+oname(ORDERS[k]||{}));its.forEach(function(x){moveTo(x,'shipping');place(x,null)});var oo=ORDERS[k];if(oo){oo.arrived=true;oo.arrivedOn=isoD(TODAY)}render();toast('📦 '+its.length+' 項 → 待取貨',true);return}
@@ -3450,7 +3706,7 @@ function omNew(m){var b=omBrand(m),d=omShipDate(m),oid=addOrder({source:'shop',p
   omItems(m).filter(function(x){return omIsBread(x.n)}).forEach(function(x){var nm=omCleanName(x.n),sl=/切片|酸種/.test(x.n),g=sl?{cat:'slice',guess:false}:guessCat(nm,'',null);
     items.push({id:nid('i'),name:nm,qty:x.q,cat:g.cat,unit:g.cat==='slice'?'顆':'',guess:g.guess,brand:b,status:'making',order:oid,home:null,price:x.p})});
   omLink(ORDERS[oid],m);return oid}
-function omDetail(o){if(!(o.ono||o.mail||o.url))return '';
+function omDetail(o){if(!(o.ono||o.mail||o.url||o.track))return '';
   var src=OM.filter(function(m){return m.kind==='order'&&m.ono&&m.ono===o.ono})[0],od=src&&src.d,sent=o.sentOn,arr=o.arrived;
   function step(on,now,t){return '<div class="'+(on?'on':now?'now':'')+'"><i></i><span>'+t+'</span></div>'}
   var eta=sent?md(addDays(parseD(sent),2))+'–'+md(addDays(parseD(sent),4)):'寄出後 2–3 天';
@@ -3568,7 +3824,7 @@ function bkTipHTML(it){var c=cat(it.cat),o=it.order&&ORDERS[it.order],days=it.ad
   if(+it.price)rows.push(['單價',money(+it.price)]);
   return '<div class="tp-h"><img src="'+catImg(it.cat)+'" alt=""><div><b>'+esc(it.name)+'</b>'+brandChip(it.brand,1)+'</div></div>'+
     rows.map(function(r){return '<div class="tp-r"><span>'+r[0]+'</span><span>'+esc(r[1])+'</span></div>'}).join('')+
-    (bkOld(it)?'<div class="tp-warn">放超過 3 週了，早點吃 🫨</div>':'')+
+    (bkOld(it)?'<div class="tp-warn">放超過 3 週了，早點吃 😬</div>':'')+
     (last?'<div class="tp-n">上次吃：'+(last.r?'★'+fmt(+last.r)+' ':'')+(last.note?'「'+esc(last.note)+'」':'')+'</div>':'')}
 function tipHide(){if(tipEl){tipEl.remove();tipEl=null}tipBody=null}
 document.addEventListener('pointermove',function(e){
@@ -3587,9 +3843,9 @@ document.addEventListener('click',function(e){var t;
   if(t=e.target.closest('[data-srcdel]')){e.stopPropagation();var k=t.dataset.srcdel;if(srcDelArm!==k){srcDelArm=k;render();return}
     snap('刪除來源 '+SOURCE[k].label);var nm=SOURCE[k].label;Object.keys(ORDERS).forEach(function(o){if(ORDERS[o].source===k)ORDERS[o].source=''});if(form.source===k)form.source='shop';if(pasteSrc.source===k)pasteSrc.source='shop';
     delete SOURCE[k];srcEdit=null;srcDelArm=null;render();toast('🗑 刪掉來源「'+nm+'」',true);return}
-  if(t=e.target.closest('[data-odel]')){e.stopPropagation();var id=t.dataset.odel,its=items.filter(function(x){return x.order===id&&(x.status==='making'||x.status==='shipping')});
+  if(t=e.target.closest('[data-odel]')){e.stopPropagation();var id=t.dataset.odel,its=items.filter(function(x){return x.order&&mgRoot(x.order)===id&&(x.status==='making'||x.status==='shipping')});
     if(its.length&&odelArm!==id){odelArm=id;render();return}
-    snap('刪掉訂單 '+id);items=items.filter(function(x){return its.indexOf(x)<0});delete ORDERS[id];oedit=null;odelArm=null;oSel={};render();toast('🗑 刪掉這筆訂單'+(its.length?'（連同 '+its.length+' 項）':''),true);return}
+    snap('刪掉訂單 '+id);items=items.filter(function(x){return its.indexOf(x)<0});mgKids(id).forEach(function(c){delete ORDERS[c]});delete ORDERS[id];oedit=null;odelArm=null;oSel={};render();toast('🗑 刪掉這筆訂單'+(its.length?'（連同 '+its.length+' 項）':''),true);return}
 },true);
 document.addEventListener('input',function(e){var t=e.target;if(t.dataset&&t.dataset.f2==='fee'){form.fee=t.value;var s=document.getElementById('fsum');if(s)s.innerHTML=fsum()}});
 document.addEventListener('change',function(e){var t=e.target;
@@ -3678,7 +3934,19 @@ var WL_SAMPLE=[
  ['2026-11-03',[['完成','回覆子皿：金音獎報價與建檔資料','mail']]]
 ].map(function(d){return {d:d[0],items:d[1].map(function(x){return {s:x[0],t:x[1],src:x[2]}})}});
 var SRCI={me:['✍️','手動'],cal:['📅','行事曆'],mail:['✉️','信件'],desk:['💻','工作台']};
-var TCAT={'工作':'#2f6fd6','求職':'#7A3FC4','專案':'#16968a','生活':'#e0761a'};
+var TCAT={'工作':'#2f6fd6','求職':'#7A3FC4','專案':'#16968a','生活':'#e0761a','有空再做':'#3f8f4f'};
+var TPAL=['#c2477a','#8a6d1f','#2b8fb8','#9b51e0','#d14d3b','#4f7a28'],tNewMode='none';
+function tColor(c){if(TCAT[c])return TCAT[c];var h=0;c=String(c||'');for(var i=0;i<c.length;i++)h=(h*31+c.charCodeAt(i))>>>0;return TPAL[h%TPAL.length]}
+function tCats(){var a=Object.keys(TCAT);(TD||[]).forEach(function(t){if(!t.done&&t.cat&&a.indexOf(t.cat)<0)a.push(t.cat)});return a}
+function tCatOpts(sel){var a=tCats();if(sel&&a.indexOf(sel)<0)a.push(sel);return a.map(function(c){return '<option'+(c===sel?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'<option value="__new">＋ 新分類…</option>'}
+function tSubObj(t){try{var o=JSON.parse(t.sub||'');return o&&typeof o==='object'?o:null}catch(_){return null}}
+function tBy(t){var o=tSubObj(t);return !!(o&&o.by)}
+function tBySet(t,v){var o=tSubObj(t)||{};if(v)o.by=1;else delete o.by;t.sub=Object.keys(o).length?JSON.stringify(o):''}
+function tMode(t){return !t.due?'none':tBy(t)?'by':'on'}
+function tNow(t){if(!t.due||t.done)return false;var n=Math.round((parseD(t.due)-TODAY)/864e5);return tBy(t)?n<=2:n<=0}
+function tDueInfo(t){var d=dueInfo(t.due);if(!d||!tBy(t))return d;var n=Math.round((parseD(t.due)-TODAY)/864e5),p=t.due.split('-');
+  return {cls:n<0?'late':n<=2?'soon':'far',txt:n<0?'逾期 '+(-n)+' 天':(+p[1])+'/'+(+p[2])+' 前'}}
+function tDmSeg(k,m){return '<div class="tdm" role="group" aria-label="時間" data-tdmk="'+k+'">'+[['none','不排時間'],['on','哪天做'],['by','幾號前']].map(function(x){return '<button type="button" data-tdm="'+x[0]+'" aria-pressed="'+(m===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>'}
 var RD=[],rdOld=false,TD=[],MAILS=[],WL=[],deskSt='',deskErr='',deskMeta={},deskT=null;
 function wlGroup(rows){var by={},order=[];rows.forEach(function(r){if(!by[r.d]){by[r.d]={d:r.d,items:[]};order.push(r.d)}by[r.d].items.push({s:r.s,t:r.t,src:r.src||'me',key:r.key||'',edited:!!r.edited,hide:!!r.hide})});
   order.sort(function(a,b){return a<b?1:a>b?-1:0});return order.map(function(d){return by[d]})}
@@ -3703,7 +3971,7 @@ function wd(iso){return '日一二三四五六'[parseD(iso).getDay()]}
 function dueInfo(iso){if(!iso)return null;var n=Math.round((parseD(iso)-TODAY)/864e5),p=iso.split('-');
   if(n<0)return {cls:'late',txt:'逾期 '+(-n)+' 天'};if(n===0)return {cls:'today',txt:'今天'};if(n===1)return {cls:'soon',txt:'明天'};
   if(n<7)return {cls:'soon',txt:'週'+wd(iso)};return {cls:'far',txt:(+p[1])+'/'+(+p[2])+'（'+wd(iso)+'）'}}
-function catTag(c){return '<span class="tcat" style="--tc:'+(TCAT[c]||'#7d8590')+'">'+esc(c)+'</span>'}
+function catTag(c){return '<span class="tcat" style="--tc:'+tColor(c)+'">'+esc(c)+'</span>'}
 function srcTag(k,extra){var s=SRCI[k]||SRCI.me;return '<span class="tsrc" title="來自'+s[1]+'">'+s[0]+'<span>'+s[1]+(extra?'・'+esc(extra):'')+'</span></span>'}
 function tTabsHTML(){var nNew=MAILS.filter(function(m){return m.st==='new'}).length,open=TD.filter(function(t){return !t.done}).length;
   return '<div class="btabs tt" role="tablist" aria-label="待辦分頁">'+[['todo','✅','待辦',open],['mail','📬','信件建議',nNew]].map(function(t){
@@ -3711,21 +3979,21 @@ function tTabsHTML(){var nNew=MAILS.filter(function(m){return m.st==='new'}).len
 
 function todoRow(t){
   if(tEdit===t.id)return '<div class="trow edit" data-tid="'+t.id+'"><input class="te-t" data-te="t" value="'+esc(t.t)+'" aria-label="待辦內容">'+
-    '<div class="te-bar"><input type="date" data-te="due" value="'+t.due+'" aria-label="期限"><select data-te="cat" aria-label="分類">'+Object.keys(TCAT).map(function(c){return '<option'+(c===t.cat?' selected':'')+'>'+c+'</option>'}).join('')+'</select>'+
+    tDmSeg(t.id,tMode(t))+'<div class="te-bar"><input type="date" data-te="due" value="'+t.due+'" aria-label="日期"'+(tMode(t)==='none'?' hidden':'')+'><select data-te="cat" aria-label="分類">'+tCatOpts(t.cat)+'</select>'+
     '<span class="sp"></span><button type="button" class="mini danger" data-tdel="'+t.id+'">刪除</button><button type="button" class="mini primary" data-tok>完成編輯</button></div></div>';
-  var d=t.done?null:dueInfo(t.due),m=t.mail&&MAILS.filter(function(x){return x.id===t.mail})[0];
+  var d=t.done?null:tDueInfo(t),m=t.mail&&MAILS.filter(function(x){return x.id===t.mail})[0];
   return '<div class="trow'+(t.done?' done':'')+'" data-tid="'+t.id+'"><button type="button" class="box'+(t.done?' on':'')+'" data-tdone="'+t.id+'" aria-label="'+(t.done?'改回未完成':'標成完成')+'"></button>'+
     '<div class="tmain"><div class="tt-t">'+esc(t.t)+'</div><div class="tmeta">'+catTag(t.cat)+srcTag(t.src,m?m.from.split('・')[0]:'')+(t.done?'<span class="tdone-on">'+md(parseD(t.done))+' 完成</span>':'')+'</div></div>'+
     (d?'<span class="tdue '+d.cls+'">'+d.txt+'</span>':'')+'<button type="button" class="tedit" data-tedit="'+t.id+'" aria-label="編輯">✎</button></div>'}
-function todoGroups(list){var g=[['late','⏰ 逾期'],['today','今天'],['week','這 7 天'],['later','之後'],['none','沒有日期']],by={};
+function todoGroups(list){var g=[['late','⏰ 逾期'],['today','今天'],['week','這 7 天'],['later','之後'],['none','有空再做（沒排時間）']],by={};
   list.forEach(function(t){var k='none';if(t.due){var n=Math.round((parseD(t.due)-TODAY)/864e5);k=n<0?'late':n===0?'today':n<7?'week':'later'}(by[k]=by[k]||[]).push(t)});
   return g.filter(function(x){return by[x[0]]}).map(function(x){var l=by[x[0]].sort(function(a,b){return (a.due||'9')<(b.due||'9')?-1:1});
     return '<section class="tgrp"><h3>'+x[1]+'<span>'+l.length+'</span></h3><div class="tlist">'+l.map(todoRow).join('')+'</div></section>'}).join('')}
 function todoView(){
   var open=TD.filter(function(t){return !t.done&&(tCat==='全部'||t.cat===tCat)}),done=TD.filter(function(t){return t.done}),all=TD.filter(function(t){return !t.done});
-  var cats=['全部'].concat(Object.keys(TCAT));
-  return '<div class="tadd"><input data-tnew placeholder="新增待辦，按 Enter" aria-label="新增待辦"><input type="date" data-tnewdue aria-label="期限"><select data-tnewcat aria-label="分類">'+Object.keys(TCAT).map(function(c){return '<option>'+c+'</option>'}).join('')+'</select><button type="button" class="btn primary sm" data-tadd>加入</button></div>'+
-    '<div class="chips tchips">'+cats.map(function(c){var n=c==='全部'?all.length:all.filter(function(t){return t.cat===c}).length;return '<button type="button" class="chip" data-tcat="'+c+'" aria-pressed="'+(tCat===c)+'">'+(c==='全部'?'':'<i style="background:'+TCAT[c]+'"></i>')+c+' <span class="n">'+n+'</span></button>'}).join('')+'</div>'+
+  var cats=['全部'].concat(tCats());
+  return '<div class="tadd"><input data-tnew placeholder="新增待辦，按 Enter" aria-label="新增待辦">'+tDmSeg('new',tNewMode)+'<input type="date" data-tnewdue aria-label="日期"'+(tNewMode==='none'?' hidden':'')+'><select data-tnewcat aria-label="分類">'+tCatOpts(tCat!=='全部'?tCat:'')+'</select><button type="button" class="btn primary sm" data-tadd>加入</button></div>'+
+    '<div class="chips tchips">'+cats.map(function(c){var n=c==='全部'?all.length:all.filter(function(t){return t.cat===c}).length;return '<button type="button" class="chip" data-tcat="'+esc(c)+'" aria-pressed="'+(tCat===c)+'">'+(c==='全部'?'':'<i style="background:'+tColor(c)+'"></i>')+esc(c)+' <span class="n">'+n+'</span></button>'}).join('')+'</div>'+
     (open.length?todoGroups(open):'<div class="tempty">這個分類沒有待辦 🎉</div>')+
     '<button type="button" class="tdone-tg" data-tshowdone aria-expanded="'+tShowDone+'">'+(tShowDone?'▾':'▸')+' 已完成 '+done.length+'</button>'+
     (tShowDone?'<div class="tlist">'+done.map(todoRow).join('')+'</div>':'')}
@@ -3734,7 +4002,7 @@ function mailCard(m){
   return '<article class="mcard st-'+st+'" data-mid="'+m.id+'"><div class="mtop"><span class="mfrom">'+esc(m.from)+'</span>'+(m.unread?'<span class="mdot" title="未讀"></span>':'')+(m.cc?'<span class="mcc">副本</span>':'')+'<span class="mdate">'+md(parseD(m.d))+'（'+wd(m.d)+'）</span></div>'+
     '<div class="msubj">'+esc(m.subj)+'</div><p class="msum">'+esc(m.sum)+'</p>'+
     (m.cal?'<div class="mcal">📅 '+esc(m.cal)+'</div>':'')+
-    (st==='new'?'<div class="msug"><span class="msug-l">建議待辦</span>'+(o?'<input data-msug="'+m.id+'" value="'+esc(m.sug)+'" aria-label="待辦內容"><div class="msug-bar"><input type="date" data-mdue="'+m.id+'" value="'+m.due+'" aria-label="期限"><select data-mcat="'+m.id+'" aria-label="分類">'+Object.keys(TCAT).map(function(c){return '<option'+(c===m.cat?' selected':'')+'>'+c+'</option>'}).join('')+'</select></div>':'<b>'+esc(m.sug)+'</b>'+catTag(m.cat)+'<button type="button" class="mini quiet" data-mopen="'+m.id+'">✎ 改</button>')+'</div>'+
+    (st==='new'?'<div class="msug"><span class="msug-l">建議待辦</span>'+(o?'<input data-msug="'+m.id+'" value="'+esc(m.sug)+'" aria-label="待辦內容"><div class="msug-bar"><input type="date" data-mdue="'+m.id+'" value="'+m.due+'" aria-label="期限"><select data-mcat="'+m.id+'" aria-label="分類">'+tCatOpts(m.cat)+'</select></div>':'<b>'+esc(m.sug)+'</b>'+catTag(m.cat)+'<button type="button" class="mini quiet" data-mopen="'+m.id+'">✎ 改</button>')+'</div>'+
       '<div class="mact"><button type="button" class="mini" data-mskip="'+m.id+'">略過</button><button type="button" class="mini" data-mdone="'+m.id+'">已處理</button><button type="button" class="mini primary" data-madd="'+m.id+'">＋ 加入待辦</button></div>':
      '<div class="mstate">'+(st==='added'?'✅ 已加入待辦'+(link?'：'+esc(link.t):''):st==='done'?'☑️ 已處理'+(m.why?'・'+esc(m.why):''):'略過了')+'<button type="button" class="mini quiet" data-mundo="'+m.id+'">復原</button></div>')+
     (m.url?'<a class="mopen" href="'+esc(m.url)+'" target="_blank" rel="noopener">在 Gmail 開啟 ↗</a>':'')+'</article>'}
@@ -3749,7 +4017,7 @@ function mailView(){
 function todoPage(){
   deskInit();if(deskSt==='loading'||deskSt==='err')return deskWait('待辦清單','✅','To-do');
   return '<header class="ph"><div class="eyebrow">To-do</div><div class="head"><div><h1 class="title"><span class="emo" aria-hidden="true">✅</span>待辦清單</h1>'+tTabsHTML()+'</div>'+
-    '<div class="tsum"><b>'+TD.filter(function(t){return !t.done&&t.due&&Math.round((parseD(t.due)-TODAY)/864e5)<=0}).length+'</b> 件今天要做・<b>'+TD.filter(function(t){return !t.done}).length+'</b> 件沒做完</div></div></header>'+
+    '<div class="tsum"><b>'+TD.filter(tNow).length+'</b> 件今天要做・<b>'+TD.filter(function(t){return !t.done}).length+'</b> 件沒做完</div></div></header>'+
     '<div class="tpage">'+(tTab==='todo'?todoView():mailView())+'</div>';
 }
 /* --- work log --- */
@@ -3782,9 +4050,9 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
   else if(d.tcat)tCat=d.tcat;
   else if(d.tdone){var x=tFind(d.tdone);x.done=x.done?'':isoD(TODAY);toast(x.done?'✅ 完成：'+x.t:'改回未完成');demoSaved('待辦')}
   else if(d.tedit)tEdit=d.tedit;
-  else if(d.tok!=null){tEdit=null;demoSaved('待辦')}
+  else if(d.tok!=null){var xe=tFind(tEdit);if(xe&&!xe.due)tBySet(xe,false);tEdit=null;demoSaved('待辦')}
   else if(d.tdel){var i=TD.indexOf(tFind(d.tdel));toast('🗑 已刪除：'+TD[i].t);TD.splice(i,1);tEdit=null;demoSaved('待辦')}
-  else if(d.tadd!=null){var inp=document.querySelector('[data-tnew]');if(!inp.value.trim()){inp.focus();return}TD.push({id:'t'+Date.now().toString(36),t:inp.value.trim(),due:document.querySelector('[data-tnewdue]').value,cat:document.querySelector('[data-tnewcat]').value,src:'me'});demoSaved('待辦')}
+  else if(d.tadd!=null){var inp=document.querySelector('[data-tnew]');if(!inp.value.trim()){inp.focus();return}var ndue=tNewMode==='none'?'':document.querySelector('[data-tnewdue]').value,nt={id:'t'+Date.now().toString(36),t:inp.value.trim(),due:ndue,cat:document.querySelector('[data-tnewcat]').value,src:'me'};if(nt.cat==='__new')nt.cat='有空再做';if(ndue&&tNewMode==='by')tBySet(nt,true);TD.push(nt);tNewMode='none';demoSaved('待辦')}
   else if(d.tshowdone!=null)tShowDone=!tShowDone;
   else if(d.madd){var m=mFind(d.madd),si=document.querySelector('[data-msug="'+m.id+'"]');if(si){m.sug=si.value.trim()||m.sug;m.due=document.querySelector('[data-mdue="'+m.id+'"]').value;m.cat=document.querySelector('[data-mcat="'+m.id+'"]').value}
     TD.push({id:'t'+Date.now().toString(36),t:m.sug,due:m.due,cat:m.cat,src:'mail',mail:m.id});m.st='added';mOpen=null;toast('✅ 加進待辦：'+m.sug);if(deskSt==='ok'){deskCall('setMailState',m.id+'|added');deskSave()}}
@@ -3901,7 +4169,7 @@ function hmSet(k,v){try{localStorage.setItem(hmKey(k),v)}catch(_){}}
 function hmRvDone(){var tk=isoD(TODAY),d=WL.filter(function(x){return x.d===tk})[0],it=d&&d.items.filter(function(i){return i.s==='復盤'&&!i.hide})[0];return it?it.t:null}
 function hmTd(){return TD.filter(function(t){return !t.done})}
 /* order: overdue → due today → due in 3 days → later → no date */
-function hmRank(t){var tk=isoD(TODAY);if(!t.due)return 4;if(t.due<tk)return 0;if(t.due===tk)return 1;return Math.round((parseD(t.due)-TODAY)/864e5)<=3?2:3}
+function hmRank(t){var tk=isoD(TODAY);if(!t.due)return 4;if(t.due<tk)return 0;if(tBy(t))return tNow(t)?2:3;if(t.due===tk)return 1;return Math.round((parseD(t.due)-TODAY)/864e5)<=3?2:3}
 function hmCands(){return hmTd().slice().sort(function(a,b){return hmRank(a)-hmRank(b)||String(a.due||'9').localeCompare(String(b.due||'9'))})}
 function hmEvents(){var y=TODAY.getFullYear(),m=TODAY.getMonth()+1,d=hasGas()?calCache[y+'-'+m]:calSample();if(hasGas()&&!d)calLoadYM(y,m);
   if(!d)return null;var byK={};(d.cals||[]).forEach(function(c){byK[c.k]=c});var tk=isoD(TODAY),ev=[],live=[],seen={};
@@ -3920,7 +4188,7 @@ function hmNext(evs){var now=new Date(),done=TD.filter(function(t){return t.done
   var timed=(evs?evs.ev:[]).filter(function(e){return !e.all&&hmMin(e)>now}),nx=timed[0],mins=nx?(hmMin(nx)-now)/6e4:1e9;
   if(nx&&mins<=60&&hmGet('seen_'+nx.s)!=='1')return {k:'快到了',say:nx.s.slice(11,16)+'「'+nx.t+'」',why:'還有 '+hmDur(mins)+(nx.loc&&!/^https?:/i.test(nx.loc)?' · '+nx.loc:''),a:[['知道了','data-hmseen="'+esc(nx.s)+'"'],['看行程','data-hmgo="calendar"']]};
   var c=hmCands();if(!c.length)return {k:'下一步',say:nx?'今天的待辦都清空了，下一個是 '+nx.s.slice(11,16)+'「'+nx.t+'」':'今天的待辦都清空了 🎉',why:'想加新的事，到待辦清單加。',a:[['看待辦','data-hmgo="todo"']]};
-  var t=c[hmSkip%c.length],di=dueInfo(t.due),gap=nx?'，'+nx.s.slice(11,16)+' 前還有 '+hmDur(mins):'';
+  var t=c[hmSkip%c.length],di=tDueInfo(t),gap=nx?'，'+nx.s.slice(11,16)+' 前還有 '+hmDur(mins):'';
   return {k:'下一步',say:'先把「'+t.t+'」做掉',why:(di?(di.cls==='late'?'已經'+di.txt:di.txt==='今天'?'今天到期':di.txt+'到期'):'沒有期限')+gap,a:[['完成','data-hmdone="'+t.id+'"'],c.length>1?['換一件','data-hmskip']:null].filter(Boolean),tid:t.id}}
 
 function hmRemind(evs){var out=[],tk=isoD(TODAY),tm=isoD(addDays(TODAY,1));
@@ -3957,7 +4225,7 @@ function homePage(){deskInit();
   /* 今天優先: up to 3, not repeating the one in 下一步 */
   var c=hmCands().filter(function(t){return t.id!==nx.tid}),top=c.slice(0,3),tk=isoD(TODAY);
   var pri='<section class="hm-box hm-pri"><div class="hm-h"><h2>📌 今天優先</h2><button type="button" class="hm-more" data-hmgo="todo">全部待辦 ›</button></div>'+
-    (top.length?top.map(function(t){var di=dueInfo(t.due);return '<div class="hm-todo"><button type="button" class="hm-ck" data-hmdone="'+t.id+'" aria-label="完成「'+esc(t.t)+'」"></button><span class="hm-t">'+esc(t.t)+'</span>'+(di?'<span class="hm-pill '+di.cls+'">'+esc(di.txt)+'</span>':'')+'</div>'}).join('')+(c.length>3?'<p class="hm-sub">還有 '+(c.length-3)+' 件</p>':''):'<p class="hm-sub">'+(nx.tid?'除了上面那件，沒有別的了。':'沒有待辦。')+'</p>')+'</section>';
+    (top.length?top.map(function(t){var di=tDueInfo(t);return '<div class="hm-todo"><button type="button" class="hm-ck" data-hmdone="'+t.id+'" aria-label="完成「'+esc(t.t)+'」"></button><span class="hm-t">'+esc(t.t)+'</span>'+(di?'<span class="hm-pill '+di.cls+'">'+esc(di.txt)+'</span>':'')+'</div>'}).join('')+(c.length>3?'<p class="hm-sub">還有 '+(c.length-3)+' 件</p>':''):'<p class="hm-sub">'+(nx.tid?'除了上面那件，沒有別的了。':'沒有待辦。')+'</p>')+'</section>';
   var rm=hmRemind(evs),rem=rm.length?'<section class="hm-box hm-rem"><div class="hm-h"><h2>🔔 提醒</h2></div>'+rm.map(function(r){return '<div class="hm-ri'+(r.hot?' hot':'')+(r.tix?' tix':'')+'"><span class="hm-ic">'+r.ic+'</span><div class="hm-rt"><span>'+esc(r.t)+'</span>'+(r.s?'<small>'+esc(r.s)+'</small>':'')+'</div>'+(r.act||'')+'</div>'}).join('')+'</section>':'';
   /* 今天行程 with a 現在 line */
   var now=new Date(),sch='<section class="hm-box hm-sch"><div class="hm-h"><h2>📅 今天行程</h2><button type="button" class="hm-more" data-hmgo="calendar">看本週 ›</button></div>';
@@ -4017,11 +4285,11 @@ var _rsNb=reviewSheet;reviewSheet=function(i){_rsNb(i);var e=eaten[i];if(!e||!fx
   // the picture always follows the category actually saved (it used to guess from the name)
   var ico=fx.querySelector('.rv-ico'),c0=cat(eCat(e));if(ico&&!e.photo){ico.style.background=c0.color+'26';var f0=ico.firstElementChild;if(f0&&!f0.classList.contains('rv-cam')){var tw=document.createElement('div');tw.innerHTML=c0.id==='none'?'<span class="e">❓</span>':catIco(c0);if(tw.firstElementChild)f0.replaceWith(tw.firstElementChild)}}
   // 種類 buttons use the same bagel pictures as the cards (they used plain emoji)
-  var deco=function(){fx.querySelectorAll('[data-rvcat]').forEach(function(b){if(b.querySelector('.nb-pi'))return;var c=cat(b.dataset.rvcat);b.innerHTML='<span class="nb-pi">'+catIco(c)+'</span>'+esc(c.label)})};
+  var deco=function(){if(!fx)return;fx.querySelectorAll('[data-rvcat]').forEach(function(b){if(b.querySelector('.nb-pi'))return;var c=cat(b.dataset.rvcat);b.innerHTML='<span class="nb-pi">'+catIco(c)+'</span>'+esc(c.label)})};
   deco();fx.addEventListener('click',function(){setTimeout(deco,0)});
   var stars=fx.querySelector('.big-stars');var host=stars&&stars.parentNode;if(!host)return;
   var row=document.createElement('div');row.className='rv-cat rv-rb';
-  var draw=function(){row.innerHTML='<h3>會回購嗎</h3><div class="rv-cats" role="group" aria-label="會回購嗎">'+['會','再想想','不會'].map(function(v){return '<button type="button" data-rvrb="'+v+'" aria-pressed="'+(e.rebuy===v)+'">'+v+'</button>'}).join('')+'</div>'};
+  var draw=function(){row.innerHTML='<h3>回購</h3><div class="rv-cats rv-rb4" role="group" aria-label="回購">'+NL_RB.map(function(v){return '<button type="button" data-rvrb="'+v+'" aria-pressed="'+(e.rebuy===v)+'">'+v+'</button>'}).join('')+'</div>'};
   draw();host.parentNode.insertBefore(row,host.nextSibling);
   row.addEventListener('click',function(ev){var b=ev.target.closest('[data-rvrb]');if(!b)return;snap('回購 '+e.n);var v=b.dataset.rvrb;e.rebuy=e.rebuy===v?'':v;draw();render()})};
 /* 12/2 a note keeps its own category, so it never depends on the bread still being in the list.
@@ -4081,6 +4349,304 @@ var _normalize0=normalize;normalize=function(){_normalize0();
   Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(o.seller)o.seller=bpClean(o.seller);if(o.brand)o.brand=bpClean(o.brand)});
   (eaten||[]).forEach(function(e){if(e.brand)e.brand=bpClean(e.brand)})};
 
+/* ---------- 12/3 心得筆記本: one list for phone and desktop (mockup 心得筆記本改版, approved 12/3) ----------
+   - no card frames: one row per note, thin line between rows; desktop shows two columns of the same rows
+   - row = brand logo | name + 「店家 · 日期 · 吃了 X」 | stars + 會回購/再想想/不回購, note clamped to 2 lines, photo as a thumbnail
+   - the three switches (group / sort / card-table) become one 「排序」 button next to search; no table view any more
+   - group titles are a coloured bar in the category colour that sticks to the top while scrolling; no average score
+   - tapping a row opens the existing review sheet (unchanged); tapping the thumbnail shows the photo large */
+var nlMenu=false,nlBox=null;
+var NL_GROUP=[['cat','依種類'],['date','依日期'],['brand','依品牌']],NL_SORT=[['new','最近吃的'],['rate','評分高']];
+var NL_PAL=['#8a6d4b','#5b7f9e','#7a5c9e','#4e8a6a','#a0574f','#6b7280','#8f7a2e','#3f7d8c'];
+function nlHue(s){var h=0;s=String(s||'');for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return NL_PAL[h%NL_PAL.length]}
+function nlShop(b){return typeof bpClean==='function'?bpClean(b):String(b||'').trim()}
+function nlLogo(b){var n=nlShop(b),s=n&&typeof brandLogoSrc==='function'?brandLogoSrc(b):'',ch=esc((n||'?').charAt(0));
+  var fb='<span class="nl-logo nl-lt" style="background:'+nlHue(n)+'" aria-hidden="true">'+ch+'</span>';
+  return s?'<span class="nl-logo nl-li" aria-hidden="true" data-ch="'+ch+'" data-c="'+nlHue(n)+'"><img src="'+esc(s)+'" alt="" loading="lazy" referrerpolicy="no-referrer"></span>':fb}
+// a logo that fails to load falls back to the coloured letter
+document.addEventListener('error',function(e){var im=e.target;if(!im||im.tagName!=='IMG')return;var w=im.parentNode;if(!w||!w.classList||!w.classList.contains('nl-li'))return;
+  w.classList.remove('nl-li');w.classList.add('nl-lt');w.style.background=w.dataset.c;w.textContent=w.dataset.ch},true);
+/* 12/3 回購 has four answers (her words); old 會／再想想／不會 are moved over once on load and saved back */
+var NL_RB=['會想補貨','吃過就好','沒記憶點','難吃'],NL_RB_OLD={'會':'會想補貨','再想想':'吃過就好','不會':'沒記憶點'},NL_RB_CLS=['y','m','n','x'];
+var _nzRb=normalize;normalize=function(){_nzRb();(eaten||[]).forEach(function(e){if(e.rebuy&&NL_RB_OLD[e.rebuy])e.rebuy=NL_RB_OLD[e.rebuy]})};
+function nlRb(v){var i=NL_RB.indexOf(v);return i<0?'':'<span class="nl-tag '+NL_RB_CLS[i]+'">'+v+'</span>'}
+function nlRow(x){var e=x.e,i=x.i,shop=nlShop(e.b),d=/^\d/.test(e.d||'')?e.d:'',meta=[shop,d,'吃了 '+nbAmt(e)].filter(String).join(' · ');
+  var h='<article class="nl-e'+(e.photo?' ph':'')+'" data-review="'+i+'" role="button" tabindex="0" aria-label="'+esc(nbName(e.n))+'，打開心得">'+nlLogo(e.b)+
+    '<div class="nl-t"><b>'+esc(nbName(e.n))+'</b><span class="nl-meta">'+esc(meta)+'</span></div>'+
+    '<div class="nl-r">'+nbStars(e.r)+nlRb(e.rebuy)+'</div>'+
+    (e.note?'<p class="nl-note">'+esc(e.note)+'</p>':'<p class="nl-note nl-empty">✎ 寫幾句心得</p>')+
+    (e.photo?'<button type="button" class="nl-thumb" data-nlph="'+i+'" aria-label="看'+esc(nbName(e.n))+'的照片"><img src="'+e.photo+'" alt=""></button>':'');
+  if(eCat(e)==='none')h+='<div class="nb-pick nl-pick"><span>這篇是哪一種？</span>'+CATS.map(function(c){return '<button type="button" data-nbcat="'+i+'" data-v="'+c.id+'"><span class="nb-pi">'+catIco(c)+'</span>'+esc(c.label)+'</button>'}).join('')+'</div>';
+  return h+'</article>'}
+function nlSortLabel(){var g=NL_GROUP.filter(function(t){return t[0]===nbGroup})[0],s=NL_SORT.filter(function(t){return t[0]===nbSort})[0];return (g?g[1]:'依種類')+' · '+(s?s[1].replace('吃的',''):'最近')}
+function nlMenuHTML(){if(!nlMenu)return '';var opt=function(k,list,cur){return list.map(function(t){return '<button type="button" role="menuitemradio" class="nl-opt" data-nl'+k+'="'+t[0]+'" aria-checked="'+(cur===t[0])+'">'+t[1]+'</button>'}).join('')};
+  return '<div class="nl-menu" role="menu" aria-label="排序"><div class="nl-mh">分組</div>'+opt('g',NL_GROUP,nbGroup)+'<div class="nl-mh">排序</div>'+opt('s',NL_SORT,nbSort)+'</div>'}
+notebookHTML=function(){
+  var all=[];eaten.forEach(function(e,i){if(!e.gift)all.push({e:e,i:i})});
+  var counts={},order=[];all.forEach(function(x){var k=nbKey(x.e);if(!(k in counts)){counts[k]=0;order.push(k)}counts[k]++});
+  if(nbGroup==='cat')order.sort(function(a,b){var ia=CATS.findIndex(function(c){return c.id===a}),ib=CATS.findIndex(function(c){return c.id===b});return (ia<0?99:ia)-(ib<0?99:ib)});
+  else if(nbGroup==='brand')order.sort(function(a,b){return counts[b]-counts[a]});else order.sort(function(a,b){return (+b)-(+a)});
+  if(nbPick!=='all'&&!(nbPick in counts))nbPick='all';
+  var q=nbQ.trim().toLowerCase(),list=all.filter(function(x){return (nbPick==='all'||nbKey(x.e)===nbPick)&&(!q||(x.e.n+x.e.b+(x.e.note||'')).toLowerCase().indexOf(q)>=0)});
+  list.sort(nbSort==='rate'?function(a,b){return (+b.e.r||0)-(+a.e.r||0)||eKey(b.e)-eKey(a.e)}:function(a,b){return eKey(b.e)-eKey(a.e)});
+  var h='<section class="sec nb nl"><div class="nl-bar"><div class="nl-cats" role="group" aria-label="只看">'+
+    '<button type="button" class="nl-cat" data-nbp="all" aria-pressed="'+(nbPick==='all')+'">全部<i>'+all.length+'</i></button>'+
+    order.map(function(k){return '<button type="button" class="nl-cat" data-nbp="'+esc(k)+'" aria-pressed="'+(nbPick===k)+'">'+nbTitle(k)+'<i>'+counts[k]+'</i></button>'}).join('')+'</div>'+
+    '<div class="nl-row2"><input class="nl-q" id="nbQ" type="search" value="'+esc(nbQ)+'" placeholder="🔍 搜尋品名、品牌或心得" aria-label="搜尋心得" enterkeyhint="search">'+
+    '<div class="nl-sortw"><button type="button" class="nl-sortb" data-nlmenu aria-haspopup="menu" aria-expanded="'+nlMenu+'">'+nlSortLabel()+' <span aria-hidden="true">▾</span></button>'+nlMenuHTML()+'</div></div></div>';
+  if(!list.length)return h+'<div class="card note">'+(all.length?'沒有符合的心得。':'還沒有吃掉的紀錄。從冷凍庫把貝果拖到 😋，就會出現在這裡。')+'</div></section>';
+  var groups={},go=[];list.forEach(function(x){var k=nbKey(x.e);if(!groups[k]){groups[k]=[];go.push(k)}groups[k].push(x)});
+  go.sort(function(a,b){return order.indexOf(a)-order.indexOf(b)});
+  go.forEach(function(k){var c=nbGroup==='cat'?cat(k).color:'var(--em)';
+    h+='<div class="nl-grp"><div class="nl-sec" style="--c:'+c+'"><span class="nl-st">'+nbTitle(k)+'</span><small>'+groups[k].length+' 篇</small></div><div class="nl-list">'+groups[k].map(nlRow).join('')+'</div></div>'});
+  setTimeout(nlTop,0);return h+'</section>'};
+// the group bar sticks just under the page's own sticky top bar (header.top), whatever its height on this device
+function nlTop(){var t=document.querySelector('header.top');document.documentElement.style.setProperty('--nl-top',(t?Math.round(t.getBoundingClientRect().height):0)+'px')}
+addEventListener('resize',nlTop);
+// the old phone switch wrapper and card/table toggles are gone; keep sort + group state
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-nlmenu],[data-nlg],[data-nls],[data-nlph]');
+  if(t&&t.dataset.nlph!=null){e.stopPropagation();var en=eaten[+t.dataset.nlph];if(en&&en.photo)nlShow(en);return}
+  if(t&&t.hasAttribute('data-nlmenu')){e.stopPropagation();nlMenu=!nlMenu;render();var m=document.querySelector('.nl-menu [aria-checked="true"]');if(m)m.focus();return}
+  if(t&&t.dataset.nlg){e.stopPropagation();nbGroup=t.dataset.nlg;nbPick='all';nlMenu=false;render();return}
+  if(t&&t.dataset.nls){e.stopPropagation();nbSort=t.dataset.nls;nlMenu=false;render();return}
+  // a tap outside the open menu only closes it (it does not also open a note underneath)
+  if(nlMenu&&!(e.target.closest&&e.target.closest('.nl-menu'))){e.stopPropagation();e.preventDefault();nlMenu=false;render()}},true);
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&nlBox){nlClose();return}
+  if(e.key==='Escape'&&nlMenu){nlMenu=false;render();var b=document.querySelector('[data-nlmenu]');if(b)b.focus();return}
+  var c=e.target.closest&&e.target.closest('.nl-e[data-review]');if(c&&e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();reviewSheet(+c.dataset.review)}});
+function nlClose(){if(nlBox){nlBox.remove();nlBox=null}}
+function nlShow(en){nlClose();nlBox=document.createElement('div');nlBox.className='nl-lb';nlBox.setAttribute('role','dialog');nlBox.setAttribute('aria-label',nbName(en.n)+'的照片');
+  nlBox.innerHTML='<img src="'+en.photo+'" alt="'+esc(nbName(en.n))+'的照片"><button type="button" class="nl-lbx" aria-label="關閉">✕</button>';
+  nlBox.addEventListener('click',nlClose);document.body.appendChild(nlBox);nlBox.querySelector('.nl-lbx').focus()}
+
+/* 12/3 she couldn't enlarge her photo: in the open review the photo only opened 換照片.
+   Tapping the photo now shows it large (same viewer as the list thumbnail); the 換照片 strip still changes it. */
+var nlRvI=-1,_nlRs=reviewSheet;reviewSheet=function(i){nlRvI=i;return _nlRs.apply(this,arguments)};
+document.addEventListener('click',function(ev){var im=ev.target.closest&&ev.target.closest('.rv-ico.has>img');if(!im)return;
+  var en=eaten[nlRvI];if(!en||!en.photo)return;ev.preventDefault();ev.stopPropagation();nlShow(en)},true);
+
+/* ---------- 12/4 心得: open to READ first, ✎ to edit (approved 12/4, mockup P4RyhaPmBmSoExsn6nKuvN) ----------
+   A note that has anything filled in opens as a read view:
+     photos (a strip of small pictures, swipe for more) → 店家 · 日期 · 吃了多少 with small ✎ ✕ on the right
+     → name with the 回購 tag on its right → small stars → 加熱方式 (subheading) → 心得 (subheading, full text).
+   ✎ opens the existing editor, which now also has 加熱方式 (free text), several photos (add many at once, ✕ each)
+   and a note box that grows with the text. An empty note still opens straight into the editor.
+   Photos live in the 照片, 照片2 … 照片6 columns (each one small enough for one sheet cell), so no Drive files.
+   The backend says it has those columns with s.cols='v17'; before Code.gs is pasted the extra fields are shown but
+   locked with a line saying so, so nothing she types is silently dropped. */
+var NR_MAX = 6, NR_OK = !(window.google && google.script && google.script.run);
+var _nrImp = importState; importState = function (s) { if (s && s.cols) NR_OK = true; return _nrImp.apply(this, arguments) };
+function nrPhotos(e) { if (!e) return []; var a = [e.photo]; for (var k = 2; k <= NR_MAX; k++) a.push(e['photo' + k]); return a.filter(Boolean) }
+function nrSetPhotos(e, a) { a = a.slice(0, NR_MAX); e.photo = a[0] || ''; for (var k = 2; k <= NR_MAX; k++) e['photo' + k] = a[k - 1] || '' }
+function nrFilled(e) { return !!(e && (e.note || +e.r || e.rebuy || e.heat || nrPhotos(e).length)) }
+function nrDate(e) { var d = /^\d/.test(e.d || '') ? e.d : ''; return d }
+
+/* read view */
+function nrRead(i) {
+  var e = eaten[i]; if (!e) return; nlRvI = i;
+  var ph = nrPhotos(e), meta = [nlShop(e.b), nrDate(e), '吃了 ' + nbAmt(e)].filter(String).join(' · ');
+  var strip = ph.length ? '<div class="nr-sw"><div class="nr-strip' + (ph.length === 1 ? ' one' : '') + '" aria-label="' + ph.length + ' 張照片">' +
+    ph.map(function (u, k) { return '<button type="button" class="nr-pi" data-nrph="' + k + '" aria-label="看第 ' + (k + 1) + ' 張照片"><img src="' + u + '" alt=""></button>' }).join('') +
+    '</div>' + (ph.length > 1 ? '<span class="nr-cnt" aria-hidden="true">' + ph.length + ' 張</span>' : '') + '</div>' : '';
+  var rb = nlRb(e.rebuy), r = +e.r || 0;
+  var h = '<div class="fx-scrim" data-fx="close"></div><div class="rv nr" role="dialog" aria-label="' + esc(nbName(e.n)) + ' 的心得">' + strip +
+    '<div class="nr-top"><span class="nr-meta">' + esc(meta) + '</span>' +
+    '<button type="button" class="nr-ic" data-nr="edit" aria-label="修改這篇心得" title="修改">✎</button>' +
+    '<button type="button" class="nr-ic" data-fx="close" aria-label="關閉" title="關閉">✕</button></div>' +
+    '<div class="nr-ttl"><h2>' + esc(nbName(e.n)) + '</h2>' + rb + '</div>' +
+    (r ? '<div class="nr-rate">' + nbStars(r) + '<span class="nr-num">' + fmt(r) + '</span></div>' : '<div class="nr-rate"><span class="nb-unr">還沒評分</span></div>') +
+    (e.heat ? '<section class="nr-blk"><h3>加熱方式</h3><p>' + esc(e.heat) + '</p></section>' : '') +
+    (e.note ? '<section class="nr-blk"><h3>心得</h3><p>' + esc(e.note) + '</p></section>' : '') +
+    '</div>';
+  fxOpen(h);
+  fx.addEventListener('click', function (ev) {
+    var p = ev.target.closest('[data-nrph]'); if (p) { nrView(nrPhotos(e), +p.dataset.nrph, nbName(e.n)); return }
+    var a = ev.target.closest('[data-nr],[data-fx]'); if (!a) return;
+    if (a.dataset.nr === 'edit') { reviewSheet(i, true); return }
+    if (a.dataset.fx === 'close') fxClose();
+  });
+  var x = fx.querySelector('[data-fx="close"].nr-ic'); if (x) x.focus();
+}
+
+/* editor additions */
+var _nrRs = reviewSheet; reviewSheet = function (i, edit) {
+  var e = eaten[i]; if (!edit && nrFilled(e)) { nrRead(i); return }
+  _nrRs(i); if (!fx || !e) return;
+  var rv = fx.querySelector('.rv'); if (!rv) return; rv.classList.add('nr-edit');
+  var pend = nrPhotos(e), heat = e.heat || '';
+  var nt = fx.querySelector('#rvNote'), noteBox = nt && nt.parentNode;
+  // the note box grows with the text
+  if (nt) { var grow = function () { nt.style.height = 'auto'; nt.style.height = Math.max(96, nt.scrollHeight + 2) + 'px' }; nt.addEventListener('input', grow); setTimeout(grow, 0) }
+  var lock = NR_OK ? '' : ' disabled';
+  var hb = document.createElement('div'); hb.className = 'nr-heat';
+  hb.innerHTML = '<h3>加熱方式</h3><input id="rvHeat" type="text" maxlength="200" placeholder="例如:噴水後氣炸鍋 160 度 4 分鐘" value="' + esc(heat) + '"' + lock + '>';
+  var pb = document.createElement('div'); pb.className = 'nr-phs';
+  function drawPh() {
+    pb.innerHTML = '<h3>照片 <small>' + pend.length + ' / ' + NR_MAX + '</small></h3><div class="nr-grid">' +
+      pend.map(function (u, k) { return '<span class="nr-et"><img src="' + u + '" alt="第 ' + (k + 1) + ' 張照片"><button type="button" data-nrdel="' + k + '" aria-label="拿掉第 ' + (k + 1) + ' 張"' + (NR_OK || k === 0 ? '' : ' disabled') + '>✕</button></span>' }).join('') +
+      (pend.length < NR_MAX ? '<label class="nr-add' + (NR_OK || !pend.length ? '' : ' off') + '"><span aria-hidden="true">+</span><small>加照片</small><input type="file" accept="image/*" multiple hidden' + (NR_OK || !pend.length ? '' : ' disabled') + '></label>' : '') + '</div>' +
+      (NR_OK ? '' : '<p class="nr-lock">加熱方式和第 2 張以後的照片，要等新的 Code.gs 貼好、部署後才存得進去。</p>')
+  }
+  drawPh();
+  if (noteBox) { noteBox.parentNode.insertBefore(hb, noteBox); noteBox.parentNode.insertBefore(pb, noteBox.nextSibling) }
+  pb.addEventListener('click', function (ev) { var b = ev.target.closest('[data-nrdel]'); if (!b) return; pend.splice(+b.dataset.nrdel, 1); drawPh() });
+  pb.addEventListener('change', function (ev) {
+    var t = ev.target; if (t.type !== 'file' || !t.files) return;
+    var fs = [].slice.call(t.files, 0, NR_MAX - pend.length); if (!NR_OK) fs = pend.length ? [] : fs.slice(0, 1); t.value = '';
+    fs.forEach(function (f) { var fr = new FileReader(); fr.onload = function () { var im = new Image(); im.onload = function () {
+      var s = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * s; c.height = im.height * s;
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); if (pend.length < NR_MAX) pend.push(fitJpg(c)); drawPh() }; im.src = fr.result }; fr.readAsDataURL(f) });
+  });
+  // the old 換照片 strip on the picture is replaced by the photo row above
+  var cam = fx.querySelector('.rv-ico .rv-cam'); if (cam) cam.remove();
+  var ci = fx.querySelector('.rv-ico input[type=file]'); if (ci) ci.remove();
+  // save: put 加熱方式 and the photos on the note first, then the usual save runs
+  fx.addEventListener('click', function (ev) {
+    var s = ev.target.closest('[data-fx="save"]'); if (!s) return;
+    var hv = fx.querySelector('#rvHeat'); if (NR_OK && hv) e.heat = hv.value.trim();
+    nrSetPhotos(e, NR_OK ? pend : pend.slice(0, 1));
+  }, true);
+};
+
+/* full-screen photo viewer: swipe or ‹ › / arrow keys, ✕ or the dark background closes */
+var nrBox = null;
+function nrViewClose() { if (nrBox) { nrBox.remove(); nrBox = null; document.removeEventListener('keydown', nrKey, true) } }
+function nrKey(ev) { if (!nrBox) return; if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); nrViewClose() } else if (ev.key === 'ArrowLeft') nrBox._go(-1); else if (ev.key === 'ArrowRight') nrBox._go(1) }
+function nrView(list, k, name) {
+  nrViewClose(); if (!list.length) return; k = Math.max(0, Math.min(list.length - 1, k || 0));
+  nrBox = document.createElement('div'); nrBox.className = 'nr-vw'; nrBox.setAttribute('role', 'dialog'); nrBox.setAttribute('aria-label', (name || '') + ' 的照片');
+  var many = list.length > 1;
+  nrBox.innerHTML = '<div class="nr-track">' + list.map(function (u, j) { return '<div class="nr-slide"><img src="' + u + '" alt="第 ' + (j + 1) + ' 張照片"></div>' }).join('') + '</div>' +
+    '<button type="button" class="nr-vx" aria-label="關閉">✕</button>' +
+    (many ? '<button type="button" class="nr-va l" aria-label="上一張">‹</button><button type="button" class="nr-va r" aria-label="下一張">›</button><div class="nr-dots">' + list.map(function () { return '<i></i>' }).join('') + '</div>' : '');
+  document.body.appendChild(nrBox);
+  var tr = nrBox.querySelector('.nr-track'), dots = nrBox.querySelectorAll('.nr-dots i');
+  function show(n, anim) { k = Math.max(0, Math.min(list.length - 1, n)); tr.style.transition = anim === false ? 'none' : ''; tr.style.transform = 'translateX(' + (-100 * k) + '%)';
+    [].forEach.call(dots, function (d, j) { d.classList.toggle('on', j === k) });
+    var l = nrBox.querySelector('.nr-va.l'), r = nrBox.querySelector('.nr-va.r'); if (l) l.disabled = k === 0; if (r) r.disabled = k === list.length - 1 }
+  nrBox._go = function (d) { show(k + d) };
+  show(k, false);
+  nrBox.addEventListener('click', function (ev) {
+    if (ev.target.closest('.nr-va')) { ev.stopPropagation(); show(k + (ev.target.closest('.nr-va').classList.contains('l') ? -1 : 1)); return }
+    if (ev.target.closest('.nr-vx') || !ev.target.closest('img')) nrViewClose();
+  });
+  var x0 = null, y0 = 0, dx = 0;
+  nrBox.addEventListener('touchstart', function (ev) { if (ev.touches.length !== 1) return; x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; dx = 0; tr.style.transition = 'none' }, {passive: true});
+  nrBox.addEventListener('touchmove', function (ev) { if (x0 === null) return; dx = ev.touches[0].clientX - x0; if (Math.abs(dx) > Math.abs(ev.touches[0].clientY - y0)) tr.style.transform = 'translateX(calc(' + (-100 * k) + '% + ' + dx + 'px))' }, {passive: true});
+  nrBox.addEventListener('touchend', function () { if (x0 === null) return; var w = nrBox.clientWidth || 1; x0 = null; if (Math.abs(dx) > w * 0.18) show(k + (dx < 0 ? 1 : -1)); else show(k); if (Math.abs(dx) > 8) nrBox._swiped = Date.now() });
+  nrBox.addEventListener('click', function (ev) { if (nrBox && nrBox._swiped && Date.now() - nrBox._swiped < 400) { ev.stopPropagation(); ev.preventDefault() } }, true);
+  document.addEventListener('keydown', nrKey, true);
+  var b = nrBox.querySelector('.nr-vx'); if (b) b.focus();
+}
+// the list thumbnail and the editor picture open the same viewer, with every photo
+nlShow = function (en) { nrView(nrPhotos(en), 0, nbName(en.n)) };
+
+/* ---------- 12/3 併單 (approved 12/3, mockup V8DhR1yJvxxHnLJ2Kw8C9N) ----------
+   Two orders that come together (same shop ordered twice, shipped in one box) show as one card.
+   Nothing is moved: the joined order keeps its own items, 訂單編號, 交貨便單號, 原信 — it only gets a mark in its 平台 cell,
+   「併:<main id>|<its 運費>|<its old 平台>」, so the sheet needs no new column. Cards group items under the main order,
+   到店了／放進冷凍庫／整筆刪除 act on the whole card, 運費 counts once (the joined order's 運費 is parked in the mark),
+   and 拆回兩筆 clears the mark and puts 運費／平台 back. */
+function mgOf(o){var p=o&&o.platform;return typeof p==='string'&&p.indexOf('併:')===0?p.slice(2).split('|')[0]:''}
+function mgRoot(id){var o=ORDERS[id],d=mgOf(o);return d&&ORDERS[d]?d:id}
+function mgKids(id){return Object.keys(ORDERS).filter(function(k){return k!==id&&mgOf(ORDERS[k])===id})}
+function mgPlain(o){if(!mgOf(o))return o;var c={};for(var k in o)c[k]=o[k];c.platform=o.platform.split('|').slice(2).join('|');return c}
+function mgUnmark(o){var p=o.platform.split('|');o.fee=Number(p[1])||0;o.platform=p.slice(2).join('|')}
+var _mgWho=whoTxt;whoTxt=function(o){return _mgWho(mgPlain(o))};
+var _mgWhoH=whoHTML;whoHTML=function(o){return _mgWhoH(mgPlain(o))};
+// 到店了 on the card marks the joined orders as arrived too
+var _mgMove=oMove;oMove=function(k,from,to,cx,cy){var r=_mgMove.apply(this,arguments);
+  if(to==='shipping'){var a=ORDERS[k];mgKids(k).forEach(function(c){var o=ORDERS[c];if(o&&a&&a.arrived){o.arrived=true;o.arrivedOn=a.arrivedOn}})}return r};
+
+function mgLive(k,stage){return items.filter(function(x){return x.order&&mgRoot(x.order)===k&&(stage?x.status===stage:(x.status==='making'||x.status==='shipping'))})}
+function mgName(o){return o.seller||orderLabel(o)||'未命名訂單'}
+/* 12/3 (later) after merging she lost each parcel's tracking: the card only drew the main order's 貨態.
+   A merged card now shows one block per parcel (第 1 筆／第 2 筆): its own 貨態 steps, 單號, 取件期限, 查貨態 link and its own items.
+   Folded, the card shows the most urgent parcel: earliest 取件期限 first, then a parcel already sent. */
+function mgItemRow(it){return '<button type="button" class="oc-it" data-oit="'+it.id+'"><img src="'+catImg(it.cat)+'" alt=""><span class="nm">'+esc(it.name)+'</span><span class="q">'+fmt(it.qty)+' '+iu(it)+'</span></button>'}
+function mgMeta(all,st){var due=all.filter(function(x){return x.due&&x.arrived}).sort(function(a,b){return a.due<b.due?-1:1})[0];
+  if(due)return '<span class="oc-meta go">⏰ '+md(parseD(due.due))+' 前取件</span>';
+  if(st.id==='making'){var s=all.filter(function(x){return x.sentOn&&!meetup(x)}).sort(function(a,b){return a.sentOn<b.sentOn?1:-1})[0];
+    if(s)return '<span class="oc-meta go">🚚 '+md(parseD(s.sentOn))+' 已寄出</span>'}
+  return ''}
+var _mgCard=ocardHTML;ocardHTML=function(o,list,st){var h=_mgCard(o,list,st);if(!o||o.id==='none'||oedit===o.id)return h;
+  var kids=mgKids(o.id);
+  if(!kids.length){if(!oexp[o.id])return h;return h.slice(0,-6)+'<div class="mg-row"><button type="button" class="mini mg-btn" data-mgopen="'+o.id+'|'+st.id+'"><span class="e" aria-hidden="true">🔗</span> 併單</button></div></div>'}
+  var all=[o].concat(kids.map(function(k){return ORDERS[k]})),here=all.filter(function(x){return list.some(function(it){return it.order===x.id})});
+  h=h.replace('<span class="oc-tag','<span class="mg-tag">併 '+all.length+' 筆</span><span class="oc-tag');
+  if(!/om-chip/.test(h)&&all.some(function(x){return x.ono||x.mail}))h=h.replace('<span class="mg-tag">','<span class="om-chip">✉ 已連信</span><span class="mg-tag">');
+  var mm=mgMeta(here.length?here:all,st);if(mm)h=h.replace(/<span class="oc-meta[^"]*">[\s\S]*?<\/span>/,mm);
+  if(!oexp[o.id])return h;
+  // swap the single 貨態 + item list for one block per parcel
+  var old=omDetail(o)+'<div class="oc-items">'+list.map(mgItemRow).join('')+'</div>';
+  // 12/3 she wants one item list, not split per parcel: each parcel's 貨態 stacked on top, then all items together
+  var blocks=here.map(function(x){return omDetail(x)}).filter(Boolean).map(function(d){return '<section class="mg-par">'+d+'</section>'}).join('')+
+    '<div class="oc-items">'+list.map(mgItemRow).join('')+'</div>';
+  if(h.indexOf(old)>=0)h=h.replace(old,blocks);else h=h.slice(0,-6)+blocks+'</div>';
+  var row='<div class="mg-row"><div class="mg-info">運費只算一次</div><button type="button" class="mini mg-btn" data-mgopen="'+o.id+'|'+st.id+'"><span class="e" aria-hidden="true">🔗</span> 併單</button>'+
+    '<button type="button" class="mini mg-btn" data-mgsplit="'+o.id+'"><span class="e" aria-hidden="true">✂️</span> 拆回 '+all.length+' 筆</button></div>';
+  return h.slice(0,-6)+row+'</div>'};
+
+/* picker: bottom sheet on the phone, centred panel on a computer */
+var mgSel=null,mgBox=null;
+function mgClose(){if(mgBox){mgBox.remove();mgBox=null}mgSel=null}
+function mgPick(k,stage){mgClose();var me=ORDERS[k];if(!me)return;var mb=orderBrand(me);
+  var cand=Object.keys(ORDERS).filter(function(c){return c!==k&&!mgOf(ORDERS[c])&&mgLive(c,stage).length})
+    .sort(function(a,b){return (orderBrand(ORDERS[b])===mb)-(orderBrand(ORDERS[a])===mb)});
+  mgBox=document.createElement('div');mgBox.className='mg-wrap';
+  var rows=cand.map(function(c){var o=ORDERS[c],its=mgLive(c,stage),same=orderBrand(o)===mb;
+    return '<button type="button" class="mg-pick" data-mgpick="'+c+'" aria-pressed="false"><span class="mg-tx">'+(same?'<span class="mg-same">同一家</span>':'')+
+      '<b>'+esc(mgName(o))+'</b><small>'+esc(its.slice(0,3).map(function(x){return x.name+' ×'+fmt(x.qty)}).join('、')+(its.length>3?'…':''))+(o.date?' · '+md(parseD(o.date))+' 出貨':'')+'</small></span><span class="mg-ck" aria-hidden="true"></span></button>'}).join('');
+  mgBox.innerHTML='<div class="mg-scrim" data-mgclose></div><div class="mg-sh" role="dialog" aria-modal="true" aria-label="併單"><div class="mg-hd"><h3>要把哪一筆併進「'+esc(mgName(me))+'」？</h3><button type="button" class="mg-x" data-mgclose aria-label="關閉">✕</button></div>'+
+    (rows?'<div class="mg-list">'+rows+'</div><button type="button" class="btn primary mg-go" data-mggo="'+k+'" disabled>併成一筆</button><p class="mg-note">只列同一欄（'+(stage==='making'?'製作中':'待取貨')+'）的訂單。</p>'
+      :'<p class="mg-note">同一欄沒有別的訂單可以併。</p>')+'</div>';
+  document.body.appendChild(mgBox);var f=mgBox.querySelector('.mg-pick')||mgBox.querySelector('.mg-x');if(f)f.focus()}
+function mgDo(dst,src){var a=ORDERS[dst],b=ORDERS[src];if(!a||!b||dst===src)return;snap('併單 '+mgName(a));
+  var mark=function(o){o.platform='併:'+dst+'|'+(Number(o.fee)||0)+'|'+(o.platform||'');o.fee=0};
+  mgKids(src).forEach(function(c){var o=ORDERS[c];mgUnmark(o);mark(o)});mark(b);
+  oexp[dst]=1;mgClose();render();scheduleSave();toast('🔗 併成一筆：'+mgName(a),true)}
+function mgSplit(dst){var kids=mgKids(dst);if(!kids.length)return;snap('拆回 '+mgName(ORDERS[dst]));
+  kids.forEach(function(c){mgUnmark(ORDERS[c])});render();scheduleSave();toast('✂️ 拆回 '+(kids.length+1)+' 筆',true)}
+addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-mgopen],[data-mgsplit],[data-mgpick],[data-mggo],[data-mgclose]');if(!t)return;
+  e.preventDefault();e.stopPropagation();var d=t.dataset;
+  if(d.mgopen){var p=d.mgopen.split('|');mgPick(p[0],p[1]);return}
+  if(d.mgsplit){mgSplit(d.mgsplit);return}
+  if(d.mgpick){mgSel=d.mgpick;[].forEach.call(mgBox.querySelectorAll('[data-mgpick]'),function(b){b.setAttribute('aria-pressed',String(b===t))});mgBox.querySelector('[data-mggo]').disabled=false;return}
+  if(d.mggo){if(mgSel)mgDo(d.mggo,mgSel);return}
+  if(d.mgclose!==undefined)mgClose()},true);
+document.addEventListener('keydown',function(e){if(mgBox&&e.key==='Escape'){e.preventDefault();mgClose()}});
+
+/* 12/3 「併單後的品項沒有辦法刪掉」: the ✎ edit form only let her change 數量, with no way to drop one item (only 整筆刪).
+   Each row now ends with 🗑: first tap arms it (「刪？」), second tap removes that item, with 復原 on the toast. Works for any order,
+   merged or not; a merged card's form lists both orders' items, so this deletes from whichever order the item belongs to. */
+var oeDelArm=null;
+var _oeHTML=oeditHTML;oeditHTML=function(o,list,st){var h=_oeHTML(o,list,st);
+  list.forEach(function(it){var a=oeDelArm===it.id;
+    h=h.replace(new RegExp('(data-oq="'+it.id+'"[^>]*><span class="u">[^<]*</span>)</div>'),'$1<button type="button" class="oe-del'+(a?' on':'')+'" data-oidel="'+it.id+'" aria-label="'+(a?'確定刪掉 ':'刪掉 ')+esc(it.name)+'">'+(a?'刪？':'🗑')+'</button></div>')});
+  return h};
+addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-oidel]');if(!t)return;e.preventDefault();e.stopPropagation();
+  var id=t.dataset.oidel,it=byId(id);if(!it)return;
+  if(oeDelArm!==id){oeDelArm=id;render();return}
+  oeDelArm=null;snap('刪除 '+it.name);items.splice(items.indexOf(it),1);delete oSel[id];render();scheduleSave();toast('已刪除：'+it.name,true)},true);
+
+/* ---------- 12/3 全家 tracking ----------
+   Some sellers ship by 全家 店到店, not 7-11 交貨便. An order whose 取貨 cell starts with 全家 shows 取貨「全家 …」 (no 7-11 prefix)
+   and its 查貨態 opens the FamiPort query page (copying the number). A 交貨便／物流單號 alone is now enough to show the 貨態 block.
+   One-off: she sent 三明治自己來's 物流編號 16356186259 (全家) on 12/3; put it on that open order until it arrives; a number means it was sent, so 寄出 = the order's 出貨日 if none. Idempotent, so a page
+   left open elsewhere that saves the old row only delays it to the next load; no localStorage needed. */
+var FAMI_URL='https://fmec.famiport.com.tw/FP_Entrance/QueryBox';
+function omFami(o){return /^全家/.test(String(o&&o.store||''))}
+var _omDetF=omDetail;omDetail=function(o){var h=_omDetF(o);if(!h||!omFami(o))return h;
+  return h.replace('<dt>取貨</dt><dd>7-11 ','<dt>取貨</dt><dd>').replace('href="'+TRACK_URL+'"','href="'+FAMI_URL+'"').replace('🔍 查貨態（複製單號）','🔍 查全家貨態（複製單號）').replace('<dt>交貨便單號</dt>','<dt>物流編號</dt>')};
+function famiFill(){if(isoD(TODAY)>'2026-12-20')return 0;var n=0;
+  Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(!o||o.arrived||o.track)return;
+    if(!/三明治自己來|辣三/.test(o.seller||''))return;
+    if(!items.some(function(x){return x.order===k&&x.status==='making'}))return;
+    o.track='16356186259';if(!o.store)o.store='全家';if(!o.sentOn&&o.date&&o.date<=isoD(TODAY))o.sentOn=o.date;n++});
+  return n}
+var _famiImp=importState;importState=function(s){var r=_famiImp.apply(this,arguments);if(famiFill()){try{scheduleSave()}catch(_){}}return r};
+
 /* ===== 12/2 (approved): 待辦細節、待閱讀自動標題、工作日誌只記工作、寄出信件的追蹤 ===== */
 /* ---------- saving: tell the backend which to-dos this page has seen, so a to-do added by the 30-minute mail check survives ---------- */
 var TD_SEEN={};
@@ -4091,9 +4657,10 @@ function dxNew(){return !!(deskSt==='local'||deskMeta.v16)}
 
 /* ---------- to-do details ---------- */
 function dxParse(s){try{var o=JSON.parse(s||'');return o&&typeof o==='object'?o:null}catch(_){return null}}
-function tSub(t){var o=dxParse(t.sub);if(o){o.info=o.info||[];o.secs=o.secs||[];o.note=o.note||'';return o}
+function tHasDet(t){var o=dxParse(t.sub);return !!(o&&(o.info||o.secs||o.note))}
+function tSub(t){var o=dxParse(t.sub);if(o&&!(o.info||o.secs||o.note))o=null;if(o){o.info=o.info||[];o.secs=o.secs||[];o.note=o.note||'';return o}
   var m=t.mail&&mFind(t.mail),d=m&&dxParse(m.det);return {info:d?d.info||[]:[],secs:d?JSON.parse(JSON.stringify(d.secs||[])):[],note:''}}
-function tSubSet(t,o){t.sub=(o.info.length||o.secs.some(function(s){return s.items.length})||o.note)?JSON.stringify(o):''}
+function tSubSet(t,o){var by=tBy(t);delete o.by;if(by)o.by=1;t.sub=(o.info.length||o.secs.some(function(s){return s.items.length})||o.note)?JSON.stringify(o):by?'{"by":1}':''}
 function tProg(t){var o=tSub(t),n=0,k=0;o.secs.forEach(function(s){s.items.forEach(function(i){n++;if(i.done)k++})});return n?{k:k,n:n}:null}
 var _dxRow=todoRow;todoRow=function(t){var h=_dxRow(t);if(tEdit===t.id)return h;
   var p=tProg(t),o=tSub(t),more=p||o.note||o.info.length;
@@ -4109,7 +4676,7 @@ function dxDraw(){if(!dxOpen)return;var t=tFind(dxOpen);if(!t){dxClose();return}
   var h='<div class="dx-scrim" data-dxclose></div><section class="dx-sh" tabindex="-1" role="dialog" aria-modal="true" aria-label="'+esc(t.t)+'">'+
     '<div class="dx-grab" aria-hidden="true"></div><header class="dx-h">'+(dxEd==='title'?'<input class="dx-ed dx-ted" data-dxsave="title" value="'+esc(t.t)+'" aria-label="待辦標題" enterkeyhint="done">':'<button type="button" class="dx-t" data-dxedit="title" aria-label="改標題：'+esc(t.t)+'">'+esc(t.t)+'<span class="dx-pen" aria-hidden="true">✎</span></button>')+'<div class="tmeta">'+catTag(t.cat)+
     (p?'<span class="dx-prog'+(p.k===p.n?' all':'')+'">準備 '+p.k+'/'+p.n+'<i><b style="width:'+Math.round(p.k/p.n*100)+'%"></b></i></span>':'')+
-    '<span class="tsrc">'+s[0]+'<span>'+(m?esc(m.from):s[1])+'</span></span>'+(t.due?'<span class="dx-due">期限 '+md(parseD(t.due))+'（'+wd(t.due)+'）</span>':'')+'</div>'+
+    '<span class="tsrc">'+s[0]+'<span>'+(m?esc(m.from):s[1])+'</span></span>'+(t.due?'<span class="dx-due">'+(tBy(t)?md(parseD(t.due))+'（'+wd(t.due)+'）前完成':'哪天做 '+md(parseD(t.due))+'（'+wd(t.due)+'）')+'</span>':'')+'</div>'+
     '<button type="button" class="dx-x" data-dxclose aria-label="關閉">✕</button></header><div class="dx-b">';
   if(!dxNew())h+='<div class="dx-old">後台還是舊版：細節先記在這台裝置，貼上新的 Code.gs 後才會存到試算表。</div>';
   if(o.info.length)h+='<div class="dx-info">'+o.info.map(function(x,i){return i?'<span>'+esc(x)+'</span>':'<b>'+esc(x)+'</b>'}).join('')+'</div>';
@@ -4149,7 +4716,7 @@ var _dxCard=mailCard;mailCard=function(m){var h=_dxCard(m),d=dxParse(m.det);if(!
   var all=[];d.secs.forEach(function(s){s.items.forEach(function(i){all.push(i.t)})});if(!all.length)return h;
   return h.replace('</p>','</p><div class="mdet">📋 信裡列了 '+all.length+' 項要準備：'+esc(all.slice(0,3).join('、'))+(all.length>3?'…':'')+'</div>')};
 document.addEventListener('click',function(e){var x=e.target.closest&&e.target.closest('[data-madd]');if(!x)return;var m=mFind(x.dataset.madd);if(!m||!m.det)return;
-  var t=TD.filter(function(y){return y.mail===m.id&&!y.sub}).pop();if(!t)return;var d=dxParse(m.det);if(d){t.sub=JSON.stringify({info:d.info||[],secs:d.secs||[],note:''});render()}},true);
+  var t=TD.filter(function(y){return y.mail===m.id&&!tHasDet(y)}).pop();if(!t)return;var d=dxParse(m.det);if(d){t.sub=JSON.stringify(tBy(t)?{info:d.info||[],secs:d.secs||[],note:'',by:1}:{info:d.info||[],secs:d.secs||[],note:''});render()}},true);
 
 /* ---------- 待閱讀：title + description from the page itself ---------- */
 var RD_WALLED=/(^|\.)(instagram\.com|threads\.net|threads\.com|facebook\.com|fb\.watch)$/i,dxPeeked={},dxAsk={};
@@ -4280,8 +4847,255 @@ function dxFillFix(){var hit=0;(TD||[]).forEach(function(t){var o=tSub(t);if(!/�
   if(!o.secs||o.v===DX_SYN.v||!o.secs.some(function(s){return /報到當天/.test(s.h)}))return;
   var done={};o.secs.forEach(function(s){s.items.forEach(function(it){if(it.done)done[dxSynKey(it.t)]=1})});
   var n=JSON.parse(JSON.stringify(DX_SYN));n.secs.forEach(function(s){s.items.forEach(function(it){if(done[dxSynKey(it.t)]||/^回覆/.test(it.t))it.done=1})});
-  if(o.note)n.note=o.note;t.sub=JSON.stringify(n);hit=1});if(hit){try{deskSave()}catch(_){}}return hit}
+  if(o.note)n.note=o.note;if(o.by)n.by=1;t.sub=JSON.stringify(n);hit=1});if(hit){try{deskSave()}catch(_){}}return hit}
 var _dxGotF=deskGot;deskGot=function(){var r=_dxGotF.apply(this,arguments);if(dxFillFix())render();return r};
+
+/* 12/2 non-bagel 賣貨便 orders (「不是貝果」, e.g. 外套 12/1) still need tracking: each becomes a to-do 「取件：…」 with a 進度 list
+   (下單 → 賣家寄出 → 到店 → 去取件) that ship / arrive mails with the same order number tick on their own; the arrival sets 期限 = 取件期限.
+   The order-mail row is then marked 'track' (saved in the sheet) so a to-do she deletes is not made again. */
+function omtD(x){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(x||'');return m?(+m[2])+'/'+(+m[3]):''}
+function omtName(m){var n=(typeof omItems==='function'?omItems(m):[]).map(function(x){return typeof omCleanName==='function'?omCleanName(x.n):x.n}).filter(function(n){return n&&(typeof omIsBread!=='function'||omIsBread(n))});
+  var s=n.join('、')||String(m.shop||'').replace(/<[^>]*>|https?:\/\/\S+/g,'').trim()||'包裹';return s.length>16?s.slice(0,15)+'…':s}
+function omtFind(ono){return (TD||[]).filter(function(t){var o=dxParse(t.sub);return o&&o.om===ono})[0]}
+function omTrackSync(){if(typeof OM==='undefined'||!OM||!OM.length||typeof deskSt==='undefined'||deskSt!=='ok')return 0;
+  var ch=0,lim=new Date(TODAY.getTime()-21*864e5).toISOString().slice(0,10);
+  OM.forEach(function(m){if(m.kind!=='order'||m.st!=='skip'||!m.ono||(m.d||'')<lim||omtFind(m.ono))return;
+    var nm=omtName(m),pay=(m.total?'共 $'+m.total:'')+(m.pay?(m.total?'，':'')+m.pay:'');
+    TD.push({id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:'取件：'+nm+'（賣貨便）',due:'',cat:'生活',src:'mail',mail:'',
+      sub:JSON.stringify({om:m.ono,info:['賣貨便訂單 '+m.ono].concat(pay?[pay]:[]).concat(m.store?['取貨：7-ELEVEN '+m.store]:[]),
+        secs:[{h:'進度',items:[{t:'下單',sm:omtD(m.d),done:1},{t:'賣家寄出',sm:''},{t:'到店',sm:''},{t:'去取件',sm:''}]}],note:''})});
+    (typeof _omtSet==='function'?_omtSet:function(x,y){x.st=y})(m,'track');ch=1});
+  (TD||[]).forEach(function(t){var o=dxParse(t.sub);if(!o||!o.om||!o.secs||!o.secs[0])return;var it=o.secs[0].items,k=0;
+    OM.forEach(function(m){if(m.ono!==o.om)return;
+      if(m.kind==='ship'&&it[1]&&!it[1].done){it[1].done=1;it[1].sm=(omtD(m.sent||m.d)+(m.track?' · 交貨便 '+m.track:'')).replace(/^ · /,'');k=1}
+      if(m.kind==='arrive'&&it[2]&&!it[2].done){it[2].done=1;if(it[1])it[1].done=1;it[2].sm=[omtD(m.arr||m.d)+' 到'+(m.store?' '+m.store:''),m.due?omtD(m.due)+' 前取':'',m.code?'代碼 '+m.code:''].filter(String).join(' · ');
+        if(m.due&&!t.done)t.due=m.due;k=1}});
+    if(k){t.sub=JSON.stringify(o);ch=1}});
+  if(ch){try{deskSave()}catch(_){}}return ch}
+var _omtGot=deskGot;deskGot=function(){var r=_omtGot.apply(this,arguments);if(omTrackSync())render();return r};
+if(typeof importState==='function'){var _omtImp=importState;importState=function(){var r=_omtImp.apply(this,arguments);if(omTrackSync())setTimeout(render,0);return r}}
+var _omtSet=typeof omSet==='function'?omSet:null;if(_omtSet)omSet=function(m,st){if(st==='skip'&&m.kind==='order'&&deskSt==='ok'){m.st='skip';if(omTrackSync()){try{toast('📦 已加到待辦追蹤，寄出、到店會自己更新')}catch(_){}return}}_omtSet(m,st)};
+
+/* 12/3 she deleted 三創數位報到準備 by mistake and had no undo: put it back once, with the full checklist (DX_SYN).
+   Only 回覆報到意願 is ticked: her sent mail (checked 12/3) has only the 11/29 reply, no photo / self-intro mail yet.
+   Runs only on 12/3–12/4 and only while no 三創 to-do exists; a device marks itself done, so a later deliberate delete stays deleted. */
+/* 12/3 second try: the first put-back used the old id 'tx', and a page left open on another device still remembered 'tx' as deleted,
+   so its next save removed it again. A new id ('tx3c') is one no open page has seen, so nothing can drop it. Due 12/7 as 幾號前. */
+function dxRestoreSyn(){if(typeof deskSt==='undefined'||deskSt!=='ok'||isoD(TODAY)>'2026-12-07')return 0;
+  try{if(localStorage.getItem('wd_restore_syn2'))return 0}catch(_){}
+  var mark=function(){try{localStorage.setItem('wd_restore_syn2','1')}catch(_){}};
+  if((TD||[]).some(function(t){return /三創數位報到/.test(t.t)})){mark();return 0}
+  var n=JSON.parse(JSON.stringify(DX_SYN));n.secs[0].items[0].done=1;n.by=1;
+  TD.push({id:'tx3c',t:'三創數位報到準備',due:'2026-12-07',cat:'求職',src:'mail',mail:'1a21c63905044b0a',done:'',sub:JSON.stringify(n)});
+  mark();try{deskSave()}catch(_){}try{toast('🔁 三創報到準備放回來了',false)}catch(_){}return 1}
+var _dxGotR=deskGot;deskGot=function(){var r=_dxGotR.apply(this,arguments);if(dxRestoreSyn())render();return r};
+
+/* ---------- 12/3 待辦：時間三選一＋自己加分類 (approved 12/3, mockup MqKdSxVitSYAkRYek6ckbA) ----------
+   不排時間 / 哪天做 / 幾號前 switch in place (no re-render, so a half-typed to-do stays); the date box shows only
+   when a time is chosen and is pre-filled (哪天做 = today, 幾號前 = a week from now) so one tap is enough.
+   「＋ 新分類…」 turns the category menu into a small text box; Enter or leaving it adds the name. */
+addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-tdm]');if(!b)return;
+  var seg=b.closest('.tdm'),k=seg.dataset.tdmk,m=b.dataset.tdm,box=seg.closest('.tadd,.trow');if(!box)return;
+  e.preventDefault();e.stopPropagation();
+  [].forEach.call(seg.querySelectorAll('[data-tdm]'),function(x){x.setAttribute('aria-pressed',String(x===b))});
+  var di=box.querySelector(k==='new'?'[data-tnewdue]':'[data-te="due"]');
+  if(m!=='none'&&di&&!di.value)di.value=isoD(m==='by'?addDays(TODAY,7):TODAY);
+  if(di)di.hidden=m==='none';
+  if(k==='new'){tNewMode=m;return}
+  var x=tFind(k);if(!x)return;x.due=m==='none'?'':(di&&di.value)||'';tBySet(x,m==='by'&&!!x.due)},true);
+
+function tcNewBox(sel){var prev=sel.dataset.prev||'';var inp=document.createElement('input');inp.className='tc-new';inp.placeholder='新分類名稱';
+  inp.setAttribute('aria-label','新分類名稱');inp.setAttribute('enterkeyhint','done');inp.maxLength=12;sel.hidden=true;sel.after(inp);inp.focus();
+  var done=false,fin=function(keep){if(done)return;done=true;var v=keep?inp.value.replace(/\s+/g,' ').trim():'';
+    if(v&&v!=='__new'){if(![].some.call(sel.options,function(o){return o.value===v})){var o=document.createElement('option');o.textContent=v;sel.insertBefore(o,sel.querySelector('[value="__new"]'))}sel.value=v}
+    else sel.value=prev&&prev!=='__new'?prev:sel.options[0].value;
+    inp.remove();sel.hidden=false;sel.dataset.prev=sel.value;sel.dispatchEvent(new Event('change',{bubbles:true}));
+    if(v)toast('加好分類「'+v+'」',false)};
+  inp._fin=fin;
+  inp.addEventListener('blur',function(){fin(true)})}
+// remember what was picked before, so backing out of 新分類 goes back to it
+addEventListener('focusin',function(e){var s=e.target;if(s&&s.tagName==='SELECT'&&s.querySelector('option[value="__new"]'))s.dataset.prev=s.value},true);
+addEventListener('change',function(e){var s=e.target;if(!s||s.tagName!=='SELECT'||s.value!=='__new')return;
+  e.stopPropagation();e.stopImmediatePropagation();tcNewBox(s)},true);
+// Enter / Esc in the name box: handled here first, so Enter doesn't also add or save the to-do
+addEventListener('keydown',function(e){var i=e.target;if(!i||!i._fin||e.isComposing)return;
+  if(e.key==='Enter'){e.preventDefault();e.stopPropagation();i._fin(true)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();i._fin(false)}},true);
+
+/* ---------- 12/3 待閱讀 by topic (mockup 待閱讀主題示意, approved 12/3) ----------
+   - links are grouped into topic cards (the old 分類 is the topic, so nothing moves); each card shows 讀了 k/n
+   - 「＋ 貼上連結」 at the bottom of a card puts the link in that topic; the top box makes a new topic
+   - tapping a link opens 補充資訊 (title, 已讀完, open link, 筆記, change topic): bottom sheet on the phone, right panel on desktop
+   - an empty topic is kept as one row with no link and read='主題' (so it syncs to the other device and is never counted as unread) */
+var RT_MARK='主題',rtOpen=null,rtEl=null,rtShowDone={},rtDelArm=null,rtRen=null,rtNewOpen=false;
+function rtIsTopic(r){return !r.url&&r.read===RT_MARK}
+function rtLinks(){return RD.filter(function(r){return r.url})}
+function rtOf(r){return r.cat||'其他'}
+function rtFind(id){return RD.filter(function(r){return r.id===id})[0]}
+// newest topic first (by the newest link added; ticking 讀完 never moves a card)
+function rtTopics(){var m={};RD.forEach(function(r){var k=rtOf(r),a=r.added||'';if(!(k in m)||a>m[k])m[k]=a});
+  return Object.keys(m).sort(function(a,b){return m[a]<m[b]?1:m[a]>m[b]?-1:a<b?-1:1})}
+function rtD(x){var p=String(x||'').split('-');return p.length===3?(+p[1])+'/'+(+p[2]):''}
+function rtMakeTopic(name){name=String(name||'').trim().slice(0,20);if(!name)return '';
+  if(rtTopics().indexOf(name)<0)RD.push({id:'rt'+Date.now().toString(36),t:'',url:'',site:'',cat:name,note:'',added:isoD(TODAY),read:RT_MARK,desc:''});
+  return name}
+// the topic row is not needed once the topic has a link (and is made again if all links leave)
+function rtTidy(){var has={};RD.forEach(function(r){if(r.url)has[rtOf(r)]=1});
+  for(var i=RD.length-1;i>=0;i--)if(rtIsTopic(RD[i])&&has[rtOf(RD[i])])RD.splice(i,1)}
+function rtKeepTopic(name){if(!RD.some(function(r){return rtOf(r)===name}))RD.push({id:'rt'+Date.now().toString(36),t:'',url:'',site:'',cat:name,note:'',added:isoD(TODAY),read:RT_MARK,desc:''})}
+/* never peek a topic row (it has no link) */
+rBackfill=function(){RD.forEach(function(r){if(r.read||!r.url)return;if((r.t.length>40||/\n/.test(r.t))&&!r.note){r.note=r.t;r.t=r._g=rGuessTitle(r.url)}if(!r.desc&&rPlaceholder(r))rPeek(r)})};
+function rtAdd(topic,inp){if(!inp)return;var raw=inp.value,p=rParse(raw);
+  if(!p){toast('要貼上一個連結（http 開頭）',false);inp.focus();return}
+  if(RD.some(function(r){return r.url===p.url&&!r.read})){toast('這個連結已經在清單裡了',false);inp.value='';return}
+  var note='',t=p.t,g=rGuessTitle(p.url);if(rLong(t)){note=t;t=g}
+  var r={id:'r'+Date.now().toString(36),t:t,url:p.url,site:p.site,cat:topic,note:note,added:isoD(TODAY),read:'',desc:'',_g:g};
+  RD.unshift(r);rtTidy();rNewCat=topic;rPeek(r);deskSave();render();toast('🔖 放進「'+topic+'」，正在讀這個網頁…',false);
+  var n=page.querySelector('[data-rtin="'+CSS.escape(topic)+'"]');if(n)n.focus()}
+function rtRow(r){var site=r.site||rSite(r.url),walled=RD_WALLED.test(site),d=rtD(r.read||r.added),sub=[];
+  if(r.desc)sub.push('<span class="rt-desc">'+esc(r.desc)+'</span>');
+  return '<div class="rt-it'+(r.read?' done':'')+(rtOpen===r.id?' sel':'')+'"><button type="button" class="box'+(r.read?' on':'')+'" data-rdone="'+r.id+'" aria-label="'+(r.read?'改回沒讀：':'讀完了：')+esc(r.t)+'"></button>'+
+    '<button type="button" class="rt-m" data-rtopen="'+r.id+'" aria-label="打開補充資訊：'+esc(r.t)+'"><span class="rt-t">'+(r.peeking?'<span class="rd-load"><i></i>正在讀這個網頁…</span>':esc(r.t))+'</span>'+sub.join('')+
+    '<span class="rt-s">'+rIco(site)+'<span>'+esc(site)+'</span>'+(d?'<span>· '+(r.read?d+' 讀完':d)+'</span>':'')+(r.note?'<span class="rt-has">📝 有筆記</span>':walled&&!r.desc&&!r.read?'<span class="rt-ask">點進去補一句</span>':'')+'</span></button></div>'}
+function rtCard(k){var all=RD.filter(function(r){return r.url&&rtOf(r)===k}),open=all.filter(function(r){return !r.read}).sort(function(a,b){return a.added<b.added?1:-1}),
+    done=all.filter(function(r){return r.read}).sort(function(a,b){return a.read<b.read?1:-1}),arm=rtDelArm===k;
+  var h='<section class="rt-card" aria-label="'+esc(k)+'"><div class="rt-ch">'+
+    (rtRen===k?'<input class="rt-ren" data-rtren="'+esc(k)+'" value="'+esc(k)+'" aria-label="改主題名稱" enterkeyhint="done" maxlength="20">':'<button type="button" class="rt-name" data-rtrenb="'+esc(k)+'" aria-label="改主題名稱：'+esc(k)+'">'+esc(k)+'</button>')+
+    (all.length?'<span class="rt-prog" aria-label="讀了 '+done.length+' 篇，共 '+all.length+' 篇">✓ '+done.length+'/'+all.length+'</span>':'')+'<span class="rt-sp"></span>'+
+    (arm?'<button type="button" class="rt-delc" data-rtdel="'+esc(k)+'">刪掉主題'+(all.length?'和 '+all.length+' 篇':'')+'</button><button type="button" class="rt-x" data-rtdelno aria-label="不刪">取消</button>':
+      '<button type="button" class="rt-x" data-rtdela="'+esc(k)+'" aria-label="刪除主題：'+esc(k)+'">✕</button>')+'</div>';
+  h+=open.map(rtRow).join('');
+  if(!all.length)h+='<p class="rt-empty">還沒有連結，貼到下面就好。</p>';
+  else if(!open.length)h+='<p class="rt-empty">都讀完了 🎉</p>';
+  if(done.length)h+='<button type="button" class="rt-donebtn" data-rtdone="'+esc(k)+'" aria-expanded="'+!!rtShowDone[k]+'">已讀 '+done.length+' 篇 '+(rtShowDone[k]?'▴':'▾')+'</button>'+(rtShowDone[k]?done.map(rtRow).join(''):'');
+  return h+'<div class="rt-add"><input data-rtin="'+esc(k)+'" placeholder="＋ 貼上連結" aria-label="貼上連結到「'+esc(k)+'」" inputmode="url" enterkeyhint="done" autocomplete="off"><button type="button" class="btn primary rt-plus" data-rtadd="'+esc(k)+'" aria-label="加到「'+esc(k)+'」">＋</button></div></section>'}
+readPage=function(){deskInit();
+  if(deskSt==='loading'||deskSt==='err')return deskWait('待閱讀','🔖','Read later');
+  var h='<header class="ph"><div class="eyebrow">Read later</div><div class="head"><div><h1 class="title"><span class="emo" aria-hidden="true">🔖</span>待閱讀</h1><p class="lede">看到想讀的連結先丟進對的主題，有空再讀。'+(deskSt==='local'?' <span class="sample">本機預覽 · 範例</span>':'')+'</p></div></div></header>';
+  if(rdOld)return h+'<div class="card note">後台還是舊版，存不了待閱讀。照步驟頁貼上新的 Code.gs、部署新版本後重新整理就能用。</div>';
+  if(deskSt==='ok'||deskSt==='local')rBackfill();
+  var tops=rtTopics();
+  h+='<div class="rt-new"><input data-rtnew placeholder="新增一個主題，例如：穿搭" aria-label="新增主題" enterkeyhint="done" maxlength="20" autocomplete="off"><button type="button" class="btn primary" data-rtnewb>新增</button></div>';
+  h+=tops.length?'<div class="rt-cards">'+tops.map(rtCard).join('')+'</div>':'<div class="card note">還沒有主題。先在上面新增一個（例如「穿搭」「求職」），再把連結貼進去。</div>';
+  return h+'<p class="note rt-hint">點框框＝讀完 · 點一篇看補充資訊、寫筆記 · 點主題名稱可以改名</p>'};
+PAGES.reading=readPage;
+/* ---- 補充資訊 panel (same sheet as 待辦細節: bottom on the phone, right on desktop) ---- */
+function rtClose(){var was=rtOpen;rtOpen=null;rtNewOpen=false;if(rtEl){rtEl.hidden=true;rtEl.innerHTML=''}document.documentElement.classList.remove('dx-lock');
+  deskSave();if(current()==='reading')render();var b=was&&page.querySelector('[data-rtopen="'+was+'"]');if(b)b.focus()}
+function rtDraw(){var r=rtOpen&&rtFind(rtOpen);if(!r){if(rtEl&&!rtEl.hidden)rtClose();return}
+  if(!rtEl){rtEl=document.createElement('div');rtEl.className='dx-wrap rt-wrap';document.body.appendChild(rtEl)}
+  var keep=rtEl.querySelector('.dx-b'),st=keep?keep.scrollTop:0,site=r.site||rSite(r.url),k=rtOf(r);
+  var h='<div class="dx-scrim" data-rtclose></div><section class="dx-sh rt-sh" tabindex="-1" role="dialog" aria-modal="true" aria-label="補充資訊：'+esc(r.t)+'">'+
+    '<div class="dx-grab" aria-hidden="true"></div><header class="dx-h rt-h"><span class="rt-eb">'+esc(k)+'</span><span class="rt-ht">'+esc(r.t)+'</span>'+
+    '<button type="button" class="dx-x" data-rtclose aria-label="關閉">✕</button></header><div class="dx-b">'+
+    '<label class="dx-lbl" for="rt-title">標題</label><input id="rt-title" class="rt-in" data-rtf="t" value="'+esc(r.t)+'" enterkeyhint="done" autocomplete="off">'+
+    '<button type="button" class="rt-ck'+(r.read?' on':'')+'" data-rtread aria-pressed="'+!!r.read+'"><span class="box'+(r.read?' on':'')+'" aria-hidden="true"></span>已讀完'+(r.read?'<small>'+rtD(r.read)+'</small>':'')+'</button>'+
+    '<div class="dx-lbl">連結</div><div class="rt-link">'+rIco(site)+'<span class="rt-url">'+esc(r.url.replace(/^https?:\/\/(www\.)?/i,''))+'</span><a class="mini rt-go" href="'+esc(r.url)+'" target="_blank" rel="noopener">打開 ↗</a></div>'+
+    (r.desc?'<div class="dx-lbl">網站寫的說明</div><p class="rt-sdesc">'+esc(r.desc)+'</p>':'')+
+    '<label class="dx-lbl" for="rt-note">筆記</label><textarea id="rt-note" data-rtf="note" rows="5" placeholder="寫下為什麼想讀、重點，或補一句這是什麼（IG、Threads 只抓得到帳號）">'+esc(r.note||'')+'</textarea>'+
+    '<div class="dx-lbl">主題</div><div class="rt-chips" role="group" aria-label="換主題">'+rtTopics().map(function(t){return '<button type="button" class="rt-chip" data-rtmove="'+esc(t)+'" aria-pressed="'+(t===k)+'">'+esc(t)+'</button>'}).join('')+
+      (rtNewOpen?'<span class="rt-newchip"><input data-rtnewin placeholder="新主題名稱" aria-label="新主題名稱" enterkeyhint="done" maxlength="20"><button type="button" class="mini primary" data-rtnewok>好</button></span>':'<button type="button" class="rt-chip rt-plusc" data-rtnewc>＋ 新主題</button>')+'</div>'+
+    '</div><footer class="dx-f"><button type="button" class="btn rt-del" data-rtdelit>刪除這篇</button><span class="sp"></span><button type="button" class="btn primary" data-rtclose>完成</button></footer></section>';
+  rtEl.innerHTML=h;rtEl.hidden=false;document.documentElement.classList.add('dx-lock');var b=rtEl.querySelector('.dx-b');if(b)b.scrollTop=st}
+function rtShow(id){rtOpen=id;rtNewOpen=false;rtDraw();var s=rtEl&&rtEl.querySelector('.rt-sh');if(s)s.focus()}
+function rtMove(r,to){if(!to||rtOf(r)===to)return;var from=rtOf(r);r.cat=to;rtTidy();rtKeepTopic(from);rNewCat=to;deskSave();rtDraw();render();toast('移到「'+to+'」',false)}
+/* page clicks */
+document.addEventListener('click',function(e){if(current()!=='reading'||(rtEl&&rtEl.contains(e.target)))return;
+  var t=e.target.closest&&e.target.closest('[data-rtopen],[data-rtadd],[data-rtnewb],[data-rtdone],[data-rtdela],[data-rtdel],[data-rtdelno],[data-rtrenb]');if(!t)return;var d=t.dataset;
+  if(d.rtopen){rtShow(d.rtopen);return}
+  if(d.rtadd){rtAdd(d.rtadd,page.querySelector('[data-rtin="'+CSS.escape(d.rtadd)+'"]'));return}
+  if(d.rtnewb!==undefined){rtNewTopic();return}
+  if(d.rtdone){rtShowDone[d.rtdone]=!rtShowDone[d.rtdone];render();return}
+  if(d.rtdela){rtDelArm=d.rtdela;render();return}
+  if(d.rtdelno!==undefined){rtDelArm=null;render();return}
+  if(d.rtdel){var k=d.rtdel,n=0;for(var i=RD.length-1;i>=0;i--)if(rtOf(RD[i])===k){RD.splice(i,1);n++}rtDelArm=null;deskSave();render();toast('已刪除主題「'+k+'」'+(n>1?'和裡面的連結':''),false);return}
+  if(d.rtrenb){rtRen=d.rtrenb;render();var inp=page.querySelector('[data-rtren]');if(inp){inp.focus();inp.select()}return}});
+function rtNewTopic(){var inp=page.querySelector('[data-rtnew]');if(!inp)return;var v=inp.value.trim();if(!v){inp.focus();toast('先打主題名稱',false);return}
+  if(rtTopics().indexOf(v)>=0){inp.value='';toast('「'+v+'」已經有了',false);var c=page.querySelector('[data-rtin="'+CSS.escape(v)+'"]');if(c)c.focus();return}
+  rtMakeTopic(v);rNewCat=v;deskSave();render();toast('新增主題「'+v+'」',false);var n=page.querySelector('[data-rtin="'+CSS.escape(v)+'"]');if(n)n.focus()}
+function rtRename(inp){var from=inp.dataset.rtren,to=inp.value.trim().slice(0,20);rtRen=null;
+  if(to&&to!==from){RD.forEach(function(r){if(rtOf(r)===from)r.cat=to});rtTidy();if(rNewCat===from)rNewCat=to;rtShowDone[to]=rtShowDone[from];deskSave();toast('主題改名「'+to+'」',false)}render()}
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&rtOpen){e.preventDefault();if(rtNewOpen){rtNewOpen=false;rtDraw();return}rtClose();return}
+  var d=e.target.dataset;if(!d)return;
+  if(e.key==='Escape'&&d.rtren!==undefined){rtRen=null;render();return}
+  if(e.key!=='Enter'||e.isComposing)return;
+  if(d.rtin!==undefined){e.preventDefault();rtAdd(d.rtin,e.target)}
+  else if(d.rtnew!==undefined){e.preventDefault();rtNewTopic()}
+  else if(d.rtren!==undefined){e.preventDefault();rtRename(e.target)}
+  else if(d.rtnewin!==undefined){e.preventDefault();rtPanelNew()}
+  else if(d.rtf==='t'){e.preventDefault();e.target.blur()}});
+document.addEventListener('focusout',function(e){var d=e.target.dataset;if(d&&d.rtren!==undefined&&rtRen)setTimeout(function(){if(rtRen&&document.activeElement!==e.target)rtRename(e.target)},0)});
+/* panel */
+function rtPanelNew(){var r=rtFind(rtOpen),inp=rtEl&&rtEl.querySelector('[data-rtnewin]');if(!r||!inp)return;var v=inp.value.trim();if(!v){inp.focus();return}rtNewOpen=false;rtMove(r,rtMakeTopic(v)||v)}
+document.addEventListener('input',function(e){if(!rtEl||!rtEl.contains(e.target))return;var f=e.target.dataset.rtf,r=rtFind(rtOpen);if(!f||!r)return;
+  if(f==='t'){var v=e.target.value.trim();if(v)r.t=v;var ht=rtEl.querySelector('.rt-ht');if(ht)ht.textContent=r.t}else r.note=e.target.value;deskSave()});
+document.addEventListener('click',function(e){if(!rtEl||!rtEl.contains(e.target))return;var t=e.target.closest('[data-rtclose],[data-rtread],[data-rtmove],[data-rtnewc],[data-rtnewok],[data-rtdelit]');if(!t)return;
+  var r=rtFind(rtOpen),d=t.dataset;if(d.rtclose!==undefined||!r){rtClose();return}
+  if(d.rtread!==undefined){r.read=r.read?'':isoD(TODAY);deskSave();rtDraw();render();if(r.read)toast('✓ 讀完：'+r.t,false);return}
+  if(d.rtmove){rtMove(r,d.rtmove);return}
+  if(d.rtnewc!==undefined){rtNewOpen=true;rtDraw();var n=rtEl.querySelector('[data-rtnewin]');if(n)n.focus();return}
+  if(d.rtnewok!==undefined){rtPanelNew();return}
+  if(d.rtdelit!==undefined){var i=RD.indexOf(r),k=rtOf(r);if(i>=0)RD.splice(i,1);rtKeepTopic(k);rtOpen=null;rtClose();toast('已刪除：'+r.t,false)}});
+
+/* ---------- 12/3 復原 for every desk delete (she deleted 三創報到準備 by mistake and had no way back) ----------
+   Same toast + 復原 button the bagel page already has. Just before any delete click runs, the to-do / reading / work-log
+   lists are copied; the delete's own toast then shows 復原, and 復原 puts the copies back and saves.
+   window capture runs before every document handler, so the copy is always taken before the delete happens. */
+var DK_SEL='[data-tdel],[data-dxtdel],[data-dxdel],[data-wdel],[data-rdel],[data-rtdel],[data-rtdelit],[data-hmmove$="|x"]';
+var dkArm=null,dkHit=false,dkU=null;
+function dkCopy(){return {td:JSON.stringify(TD||[]),rd:JSON.stringify(RD||[]),wl:JSON.stringify(WL||[])}}
+addEventListener('click',function(e){var t=e.target.closest&&e.target.closest(DK_SEL);if(!t||typeof TD==='undefined')return;
+  dkArm=dkCopy();dkHit=false;setTimeout(function(){dkArm=null;dkHit=false},0)},true);
+// the delete's own toast gets 復原; a second message in the same tap (e.g. 「本機預覽」) must not push it away
+var _dkToast=toast;toast=function(msg,canUndo,extra){
+  if(dkArm&&!dkHit&&/刪|收掉/.test(String(msg))){dkU=dkArm;dkHit=true;return _dkToast(msg,true,extra)}
+  if(dkHit)return;
+  dkU=null;return _dkToast(msg,canUndo,extra)};
+var _dkUndo=undo;undo=function(){if(!dkU){_dkUndo();return}var c=dkU;dkU=null;
+  var td=JSON.parse(c.td),rd=JSON.parse(c.rd),wl=JSON.parse(c.wl);
+  TD.length=0;Array.prototype.push.apply(TD,td);RD.length=0;Array.prototype.push.apply(RD,rd);WL.length=0;Array.prototype.push.apply(WL,wl);
+  try{deskSave()}catch(_){}render();try{if(typeof dxOpen!=='undefined'&&dxOpen)dxDraw()}catch(_){}
+  toast('↩️ 復原了',false)};
+
+/* ---------- 12/3 (later) she wants only the sliding, no growing: MAG=1, and while sliding the dark circle moves under the finger.
+   12/3 phone tab bar: press and slide = icons grow a little (Mac dock feel), name shows above (approved 12/3, mockup QSY6zqAuZhhoFgyCKNXtHD, 1.3×) ----------
+   Same floating pill, same icons, same sliding dark circle. A plain tap works exactly as before.
+   While a finger (or mouse) is on the bar, each icon's size follows a bell curve around it; icons grow upward
+   and push their neighbours. Letting go after a slide opens the page under the finger. */
+(function(){var nav=document.querySelector('.tabbar');if(!nav)return;
+  var SIZE=40,MAG=1,DIST=60,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var as=[].slice.call(nav.querySelectorAll('a[data-p]')),st=as.map(function(){return {x:SIZE,v:0}}),th=nav.querySelector('.thumb');
+  var tip=document.createElement('span');tip.className='dk-tip';tip.setAttribute('aria-hidden','true');nav.appendChild(tip);
+  var px=Infinity,down=false,moved=false,sx=0,near=-1,run=false,skipClick=0,tv={x:0,y:0,s:SIZE,vx:0,vy:0,vs:0},tvOn=false;
+  function want(i){if(px===Infinity)return SIZE;var r=as[i].getBoundingClientRect(),d=Math.abs(px-(r.left+r.width/2));return SIZE*((MAG-1)*Math.exp(-d*d/(2*DIST*DIST))+1)}
+  function frame(){var busy=false,nr=nav.getBoundingClientRect();
+    as.forEach(function(a,i){var t=want(i),s=st[i];if(reduce){s.x=t;s.v=0}else{s.v=(s.v+(t-s.x)*0.28)*0.62;s.x+=s.v}
+      if(Math.abs(t-s.x)>0.3||Math.abs(s.v)>0.3)busy=true;else s.x=t;a.style.width=a.style.height=s.x+'px'});
+    // dark circle follows the current page's icon while sizes change
+    var ca=(down&&moved&&near>=0)?as[near]:nav.querySelector('a[aria-current="page"]');
+    if(th&&ca){var ar=ca.getBoundingClientRect(),x=ar.left-nr.left-4,y=ar.top-nr.top-4,s=ar.width;
+      if(!tvOn){var tr=th.getBoundingClientRect();tv={x:tr.left-nr.left-4,y:tr.top-nr.top-4,s:tr.width,vx:0,vy:0,vs:0};tvOn=true}
+      if(reduce){tv.x=x;tv.y=y;tv.s=s}else{tv.vx=(tv.vx+(x-tv.x)*0.24)*0.6;tv.x+=tv.vx;tv.vy=(tv.vy+(y-tv.y)*0.28)*0.62;tv.y+=tv.vy;tv.vs=(tv.vs+(s-tv.s)*0.28)*0.62;tv.s+=tv.vs}
+      if(Math.abs(x-tv.x)>0.3||Math.abs(s-tv.s)>0.3)busy=true;
+      th.style.transform='translate('+tv.x+'px,'+tv.y+'px)';th.style.width=th.style.height=tv.s+'px';th.style.borderRadius='50%'}
+    near=-1;if(px!==Infinity&&px>=nr.left-12&&px<=nr.right+12){var best=1e9;as.forEach(function(a,i){var r=a.getBoundingClientRect(),d=Math.abs(px-(r.left+r.width/2));if(d<best){best=d;near=i}})}
+    if(near>=0){var r=as[near].getBoundingClientRect();tip.textContent=as[near].getAttribute('aria-label');tip.style.left=(r.left-nr.left+r.width/2)+'px';tip.style.bottom=(nr.bottom-r.top+8)+'px';tip.classList.add('show');busy=true}
+    else tip.classList.remove('show');
+    if(busy||px!==Infinity){requestAnimationFrame(frame);return}
+    // settled: hand the circle back to the normal tab code
+    run=false;tvOn=false;nav.classList.remove('dk');as.forEach(function(a){a.style.width=a.style.height=''});
+    if(th){th.style.width=th.style.height=th.style.borderRadius='';nav.classList.add('still');tabThumb(current())}}
+  function start(){if(run)return;run=true;nav.classList.add('dk');requestAnimationFrame(frame)}
+  nav.addEventListener('pointerdown',function(e){down=true;moved=false;sx=e.clientX;px=e.clientX;start()});
+  nav.addEventListener('pointermove',function(e){if(!down&&e.pointerType!=='mouse')return;px=e.clientX;if(down&&!moved&&Math.abs(e.clientX-sx)>8){moved=true;try{nav.setPointerCapture(e.pointerId)}catch(_){}}start()});
+  function end(e,cancel){if(!down)return;down=false;var to=near;if(e.pointerType!=='mouse'||cancel)px=Infinity;
+    if(!cancel&&moved&&to>=0){skipClick=Date.now();var p=as[to].dataset.p;if(p!==current())go(p)}}
+  nav.addEventListener('pointerup',function(e){end(e,false)});
+  nav.addEventListener('pointercancel',function(e){end(e,true)});
+  nav.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse'&&!down)px=Infinity});
+  // a slide already opened the page; don't let the click that follows open the page where the finger started
+  addEventListener('click',function(e){if(Date.now()-skipClick<500&&nav.contains(e.target)){e.preventDefault();e.stopPropagation()}},true);
+})();
 
 localMode();
 render();

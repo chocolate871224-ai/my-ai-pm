@@ -1,0 +1,99 @@
+<title>貝果併單</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: one phone-width column; each change = one line + the card as it would look (current card = real screenshot) */
+:root{--bg:#f3f3f6;--fg:#1d1d24;--mute:#6b6b78;--line:#e2e2ea;--card:#fff;--acc:#7A3FC4;--pill:#ece4fb;--go:#2e7d4f;--lime:#d8f24a;--sheet:#fff;--scrim:rgba(20,20,30,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15151a;--fg:#ececf2;--mute:#9a9aa8;--line:#34343e;--card:#1f1f26;--pill:#33264a;--go:#6fcf97;--sheet:#24242c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15151a;--fg:#ececf2;--mute:#9a9aa8;--line:#34343e;--card:#1f1f26;--pill:#33264a;--go:#6fcf97;--sheet:#24242c;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+.e,.mn{font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif}
+.wrap{max-width:420px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1{font-size:20px;margin:0}
+.lead{margin:6px 0 0;color:var(--mute);font-size:14px}
+.chg{display:flex;flex-direction:column;gap:10px}
+.chg h2{font-size:16px;margin:0;text-wrap:balance}
+.lbl{font-size:12px;color:var(--mute);font-weight:600}
+.shot{width:100%;max-width:390px;border-radius:12px;border:1px solid var(--line);overflow:hidden;background:#fff;aspect-ratio:390/206}
+.shot img{display:block;width:100%;max-width:none}
+.oc{background:var(--card);border:1.5px solid var(--line);border-left:5px solid var(--acc);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.oc.open{border-color:#8f8ff0;border-left-color:#8f8ff0}
+.top{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:50%;background:#c9a77c;flex:none;display:flex;align-items:center;justify-content:center;font-size:16px}
+.nm{font-weight:800;font-size:18px;flex:1;min-width:0}
+.pill{height:28px;padding:0 12px;border-radius:14px;background:var(--pill);color:var(--acc);font-weight:700;font-size:14px;display:flex;align-items:center;flex:none}
+.mg{height:24px;padding:0 8px;border-radius:12px;background:#fff3c4;color:#7a5a00;font-weight:700;font-size:12px;display:flex;align-items:center;flex:none}
+.bot{display:flex;align-items:center;justify-content:space-between}
+.mn{font-size:20px;letter-spacing:-2px}
+.go{color:var(--go);font-weight:800}
+.items{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:2px}
+.it{display:flex;align-items:center;gap:10px;height:40px}
+.it .n{flex:1;min-width:0}
+.it .q{color:var(--mute)}
+.from{font-size:12px;color:var(--mute);margin-top:4px}
+.acts{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.b{height:44px;border:1.5px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;background:var(--card);color:var(--fg);font-size:15px}
+.b.wide{grid-column:1/-1}
+.b.new{outline:2px solid var(--lime);outline-offset:2px}
+.sheet{background:var(--sheet);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.18);border:1px solid var(--line)}
+.sheet h3{margin:0;font-size:16px}
+.pick{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.pick .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.pick small{color:var(--mute)}
+.same{font-size:11px;font-weight:800;color:var(--acc);background:var(--pill);border-radius:8px;padding:2px 6px;width:max-content}
+.cta{height:46px;border-radius:12px;background:var(--lime);color:#1d1d24;font-weight:800;display:flex;align-items:center;justify-content:center}
+.toast{background:#1d1d24;color:#fff;border-radius:14px;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px;font-size:14px}
+.toast b{background:var(--lime);color:#1d1d24;border-radius:10px;height:34px;padding:0 14px;display:flex;align-items:center}
+.note{font-size:13px;color:var(--mute);margin:0}
+.ex{font-size:11px;color:var(--mute);font-weight:600}
+.ask{font-size:14.5px;margin:0}
+</style>
+<div class="wrap">
+<header>
+<h1>貝果訂單：併單</h1>
+<p class="lead">同一家店分兩次下單、一起寄來時，把兩筆合成一張卡。只畫會改的地方，第二筆的品項是示意。</p>
+</header>
+
+<section class="chg">
+<h2>① 點開訂單，下面多一顆「🔗 併單」</h2>
+<div class="lbl">現在（你的真實畫面）</div>
+<div class="shot"><img src="__IMG__" alt="派不賴訂單展開的真實畫面"></div>
+<div class="lbl">改完</div>
+<div class="oc open">
+  <div class="top"><span class="logo e">🥐</span><span class="nm">派不賴</span><span class="pill">店家</span></div>
+  <div class="bot"><span class="mn">🍞🥐</span><span class="go"><span class="e">🚚</span> 運送中</span></div>
+  <div class="items"><div class="it"><span class="e">🍞</span><span class="n">蘭姆無花果可可酸種</span><span class="q">1 片</span></div><div class="it"><span class="e">🥐</span><span class="n">薰衣草桑椹魔杖</span><span class="q">1 個</span></div></div>
+  <div class="acts"><span class="b"><span class="e">📦</span>到店了</span><span class="b"><span class="e">🧊</span>放進台北冷凍庫</span><span class="b wide new"><span class="e">🔗</span>併單</span></div>
+</div>
+</section>
+
+<section class="chg">
+<h2>② 跳出底部面板：挑要併進來的那一筆，同一家店排最前面</h2>
+<div class="sheet">
+  <h3>要把哪一筆併進「派不賴」？</h3>
+  <div class="pick" style="border-color:#8f8ff0"><span class="logo e">🥐</span><span class="tx"><span class="same">同一家</span><b>派不賴</b><small>伯爵奶茶貝果 ×2 · 12/1 下單 <span class="ex">（示意）</span></small></span><span class="e">✓</span></div>
+  <div class="pick"><span class="logo e" style="background:#1b2a3a">☕</span><span class="tx"><b>來口</b><small>貝果 ×4 · 11/27 面交</small></span></div>
+  <div class="pick"><span class="logo e" style="background:#c9e07a">🥪</span><span class="tx"><b>三明治自己來</b><small>貝果 ×4 · 運送中</small></span></div>
+  <span class="cta">併成一筆</span>
+  <p class="note">只列同一欄（製作中／待取貨）的訂單。</p>
+</div>
+</section>
+
+<section class="chg">
+<h2>③ 併完：一張卡、品項合在一起，卡上標「併 2 筆」</h2>
+<div class="oc open">
+  <div class="top"><span class="logo e">🥐</span><span class="nm">派不賴</span><span class="mg">併 2 筆</span><span class="pill">店家</span></div>
+  <div class="bot"><span class="mn">🍞🥐🥯🥯</span><span class="go"><span class="e">🚚</span> 運送中</span></div>
+  <div class="items"><div class="it"><span class="e">🍞</span><span class="n">蘭姆無花果可可酸種</span><span class="q">1 片</span></div><div class="it"><span class="e">🥐</span><span class="n">薰衣草桑椹魔杖</span><span class="q">1 個</span></div><div class="it"><span class="e">🥯</span><span class="n">伯爵奶茶貝果 <span class="ex">（示意）</span></span><span class="q">2 顆</span></div>
+  <div class="from">訂單編號、寄件單號兩筆都留著；運費只算一次。</div></div>
+  <div class="acts"><span class="b"><span class="e">📦</span>到店了</span><span class="b"><span class="e">🧊</span>放進台北冷凍庫</span><span class="b wide"><span class="e">✂️</span>拆回兩筆</span></div>
+</div>
+<p class="note">到店、放冷凍庫都一次處理整張卡。</p>
+</section>
+
+<section class="chg">
+<h2>④ 併錯了：下方提示可以馬上「復原」，之後也能「拆回兩筆」</h2>
+<div class="toast"><span><span class="e">🔗</span> 併成一筆：派不賴</span><b>復原</b></div>
+</section>
+
+<p class="ask">可以的話回我「好」，我就做到正式的工作台。哪裡想改也直接說。</p>
+</div>
