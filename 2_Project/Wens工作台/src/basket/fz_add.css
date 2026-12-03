@@ -1,0 +1,7 @@
+/* 12/4 冷凍庫「＋ 加入」 (fz-) */
+.fz-sub{margin:-4px 0 4px;color:var(--muted);font-size:13px;line-height:1.5}
+.fz-form .fz-cats{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.fz-form .fz-cats button{min-width:0;padding-left:4px;padding-right:4px}
+.fz-err{margin:0;color:var(--tag-warn);font-size:13px}
+.col-h .fz-add{white-space:nowrap;flex:none}
+@media (max-width:720px){.col-h .fz-add{min-height:36px;padding:0 14px;display:inline-flex;align-items:center}}

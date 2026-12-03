@@ -1,0 +1,48 @@
+<title>冷凍庫加入</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* real renders with her data: the new 「＋ 加入」 button (orange dashed = new) and the small 加進冷凍庫 sheet; phone first, then desktop */
+:root{--bg:#f4f3f8;--card:#fff;--ink:#1f1c2b;--muted:#6b6780;--line:#e3e0ec;
+  --font:"PingFang TC","Noto Sans TC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif,"Apple Color Emoji","Noto Color Emoji"}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#15131c;--card:#1f1c29;--ink:#ece9f5;--muted:#a29db6;--line:#34304a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15131c;--card:#1f1c29;--ink:#ece9f5;--muted:#a29db6;--line:#34304a;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1{margin:0;font-size:24px;line-height:1.3}
+.lead{margin:6px 0 0;color:var(--muted)}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+h2{margin:0;font-size:18px;line-height:1.4}
+ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.shot{border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.shot img{display:block;width:100%;height:auto}
+.phones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:560px}
+.cap{font-size:13px;color:var(--muted);margin:6px 0 0;text-align:center}
+</style>
+<div class="wrap">
+  <header>
+    <h1>冷凍庫：＋ 加入</h1>
+    <p class="lead">別人送的貝果，直接放進冷凍庫，不用建訂單。橘色虛線是新加的按鈕，畫面是妳的真實資料。</p>
+  </header>
+  <section>
+    <h2>手機</h2>
+    <div class="phones">
+      <div><div class="shot"><img src="img/fz-btn-390.png" alt="冷凍庫右上多一顆＋加入"></div><p class="cap">1. 冷凍庫右上角多一顆「＋ 加入」</p></div>
+      <div><div class="shot"><img src="img/fz-form-390.png" alt="加進冷凍庫的表單"></div><p class="cap">2. 填品名，按「放進冷凍庫」</p></div>
+    </div>
+  </section>
+  <section>
+    <h2>電腦</h2>
+    <div class="shot"><img src="img/fz-btn-1440.png" alt="電腦版冷凍庫欄位多一顆＋加入"></div>
+    <div class="shot"><img src="img/fz-form-1440.png" alt="電腦版右側的加進冷凍庫表單"></div>
+  </section>
+  <section>
+    <h2>表單怎麼用</h2>
+    <ol>
+      <li>只有品名一定要填；店家不知道可以空著。</li>
+      <li>分類預設夾餡（妳冷凍庫最多的），打品名時會自動猜，猜錯點一下改。</li>
+      <li>幾顆可以填 0.5；放哪預設是妳現在選的冷凍庫（台北／高雄）。</li>
+      <li>一次收到好幾樣，按「＋ 再加一樣」。</li>
+      <li>放進去的貝果跟其他的一樣：可以拖去吃掉、寫心得、送人。</li>
+    </ol>
+  </section>
+</div>
