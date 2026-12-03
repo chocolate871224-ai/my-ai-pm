@@ -9,7 +9,7 @@
   --accent:#2f7a4f; --bubble-me:#c9efb4; --bubble-me-ink:#1b2a14; --chat:#dfe8ec;
   --tag-calendar:#2f6db3; --tag-sheet:#1a7a50; --tag-warn:#9c5414;
   --scrim:rgba(20,20,20,.3);
-  --sans:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei","Noto Color Emoji",sans-serif;
+  --sans:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei","Apple Color Emoji","Noto Color Emoji",sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --shell:#1a1b1a; --canvas:#111211; --sheet:#1a1b1a; --nav-active:#2a2b2a; --nav-hover:#232423; --shell-line:#2d2f2d; --icon:#d6d9d6;
@@ -86,7 +86,7 @@ h1{font-size:28px;line-height:36px;margin:10px 0 0;text-wrap:balance}
 header.ph{padding-bottom:20px;border-bottom:1px solid var(--line)}
 .title{display:flex;align-items:center;gap:12px}
 .emo{width:44px;height:44px;border-radius:12px;background:var(--bg);flex:none;display:inline-flex;align-items:center;justify-content:center;
-  font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:26px;line-height:1;font-weight:400}
+  font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;font-size:26px;line-height:1;font-weight:400}
 mark{background:linear-gradient(transparent 60%,var(--mark) 60%);color:var(--ink);padding:0 2px}
 .progress{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
 .progress .track{flex:1;height:8px;border-radius:4px;background:var(--nav-active);overflow:hidden}
@@ -214,7 +214,7 @@ a.btn{color:inherit;text-decoration:none}
 .lg:hover{background:var(--nav-hover)}
 .lg[aria-pressed="true"]{background:var(--hl);color:var(--hl-ink);font-weight:600}
 .lg[aria-pressed="true"] .n{color:var(--hl-ink)}
-.lg .e,.emoin{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.lg .e,.emoin{font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif}
 .lg .e{font-size:15px}
 .lg .n{color:var(--muted);font-size:12px}
 .dot{width:10px;height:10px;border-radius:3px;flex:none;display:inline-block}
@@ -264,7 +264,7 @@ a.btn{color:inherit;text-decoration:none}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--t-making:#4a3220;--t-shipping:#1e3448;--t-arrived:#32285a;--t-fridge:#153e44}}
 :root[data-theme="dark"]{--t-making:#4a3220;--t-shipping:#1e3448;--t-arrived:#32285a;--t-fridge:#153e44}
 .wrap.wide{max-width:1180px}
-.e{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;font-weight:400}
+.e{font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;font-weight:400}
 .nudge{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--t-arrived);color:var(--ink);font-size:14px;font-weight:600}
 .nudge .e{font-size:20px}
 .board-wrap{padding-top:12px}
@@ -278,7 +278,7 @@ a.btn{color:inherit;text-decoration:none}
 .col.over,.grp.over{outline-color:var(--em)}
 .col-h{display:flex;align-items:center;gap:10px;padding:2px 2px 6px}
 .st-ico{width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:22px;line-height:1;flex:none;
-  font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;transition:transform .2s}
+  font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;transition:transform .2s}
 .st-making .st-ico{background:var(--t-making)}.st-shipping .st-ico{background:var(--t-shipping)}.st-arrived .st-ico{background:var(--t-arrived)}.st-fridge .st-ico{background:var(--t-fridge)}
 .col:hover .st-ico,.col.over .st-ico{transform:rotate(-8deg) scale(1.08)}
 .col.over.st-making{background:var(--t-making)}.col.over.st-shipping{background:var(--t-shipping)}.col.over.st-arrived{background:var(--t-arrived)}.col.over.st-fridge{background:var(--t-fridge)}
@@ -326,7 +326,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 .mouth.open{transform:translate(-50%,-8px) scale(1.15)}
 .mouth.no{background:var(--nav-active);color:var(--muted)}
 .mouth.yum{animation:yum .5s ease}
-.m-emo{font-size:58px;line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.m-emo{font-size:58px;line-height:1;font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif}
 .m-t{font-size:12px;font-weight:700;line-height:1.2;text-align:center;padding:0 14px}
 @keyframes yum{0%{transform:translate(-50%,0) scale(1.15)}30%{transform:translate(-50%,0) scale(.92)}60%{transform:translate(-50%,0) scale(1.08)}100%{transform:translate(-50%,0) scale(1)}}
 .crumb{position:fixed;z-index:61;width:8px;height:8px;border-radius:50%;pointer-events:none;animation:crumb .75s ease-out forwards}
@@ -387,7 +387,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 .srcedit .btn{grid-column:1/-1}
 .bcard{padding:6px 6px 6px 0!important;gap:6px!important;align-items:center}
 .cemo{width:36px;height:36px;border-radius:10px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:21px;line-height:1;
-  font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+  font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif}
 .bc-name{display:block!important;font-size:13.5px!important;line-height:18px!important;font-weight:600;overflow:hidden;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .bc-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px!important;line-height:16px!important;padding:0!important;margin-top:3px}
 .bc-sub>span:not(.bchip){display:inline-flex;align-items:center;height:20px;line-height:1!important;white-space:nowrap}
@@ -432,14 +432,14 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 .psec-h{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--nav-hover);font-size:13px;font-weight:700;line-height:1.3}
 .prow{display:grid;grid-template-columns:52px 84px minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px 10px;border-top:1px solid var(--line);font-size:13px;line-height:18px}
 .prow input,.prow select{height:30px;border:1px solid var(--line);border-radius:6px;background:var(--sheet);color:var(--ink);font:inherit;font-size:12px;padding:0 6px;min-width:0;width:100%}
-.prow select{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:15px;padding:0 2px}
+.prow select{font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;font-size:15px;padding:0 2px}
 .prow input.unset{border-style:dashed;color:var(--muted)}
 .pq{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .paste-act{display:flex;flex-direction:column;gap:8px}
 .modal-scrim{position:fixed;inset:0;background:var(--scrim);z-index:47}
 .modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:48;background:var(--sheet);border-radius:16px;padding:22px;width:min(320px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.22)}
 .modal b{font-size:16px}
-.modal-emo{font-size:40px;line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.modal-emo{font-size:40px;line-height:1;font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif}
 .modal-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
 .modal-btns .btn{height:48px;font-size:16px}
 
@@ -614,7 +614,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 .door.open{opacity:1;transform:rotateY(-72deg);transition:transform .38s cubic-bezier(.22,1,.36,1)}
 .frost-burst{position:absolute;inset:0;border-radius:14px;pointer-events:none;z-index:6;animation:frost .7s ease-out forwards}
 @keyframes frost{0%{box-shadow:inset 0 0 0 0 #b9d6e0;opacity:1}100%{box-shadow:inset 0 0 0 30px transparent;opacity:0}}
-.fly{position:fixed;left:0;top:0;z-index:70;pointer-events:none;font-size:26px;line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;transition:transform .55s cubic-bezier(.22,1,.36,1)}
+.fly{position:fixed;left:0;top:0;z-index:70;pointer-events:none;font-size:26px;line-height:1;font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;transition:transform .55s cubic-bezier(.22,1,.36,1)}
 .fx-scrim{position:fixed;inset:0;background:var(--scrim);z-index:65}
 .printer{position:fixed;z-index:66;left:50%;top:max(48px,8vh);margin-left:calc(min(340px,100vw - 32px) / -2);width:min(340px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;transition:transform .5s cubic-bezier(.22,1,.36,1),opacity .5s}
 .printer-slot{width:100%;height:28px;border-radius:12px 12px 6px 6px;background:var(--ink);position:relative;z-index:2;display:flex;align-items:center;justify-content:center}
@@ -631,7 +631,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 .printer .btn{margin-top:14px;opacity:0;animation:appear .3s ease 1.8s forwards}
 @keyframes appear{to{opacity:1}}
 .yum{position:fixed;z-index:66;left:50%;top:42%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
-.yum .big{font-size:96px;line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;animation:pop .5s cubic-bezier(.22,1,.36,1)}
+.yum .big{font-size:96px;line-height:1;font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;animation:pop .5s cubic-bezier(.22,1,.36,1)}
 .yum .cap{font-size:15px;font-weight:600;background:var(--sheet);border:1px solid var(--line);padding:6px 14px;border-radius:999px}
 @keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
 .rate-sheet{position:fixed;z-index:67;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 32px));background:var(--sheet);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.22)}
@@ -697,7 +697,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 .demo-tag{font-size:12px;line-height:1;color:var(--muted);height:24px;padding:0 10px;border:1px dashed var(--line);border-radius:999px;display:inline-flex;align-items:center}
 /* motion v1 (2026-11-23): springy accents, see mockups/motion-ideas.html */
 :root{--spring:cubic-bezier(.34,1.56,.64,1)}
-.spk{position:fixed;z-index:62;font-size:14px;line-height:1;pointer-events:none;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;animation:spk .7s ease-out forwards}
+.spk{position:fixed;z-index:62;font-size:14px;line-height:1;pointer-events:none;font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;animation:spk .7s ease-out forwards}
 .row .box{cursor:pointer}
 @keyframes spk{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1);opacity:0}}
 @keyframes wig{0%{transform:rotate(0) scale(1)}25%{transform:rotate(-14deg) scale(1.18)}50%{transform:rotate(10deg) scale(1.12)}75%{transform:rotate(-4deg) scale(1.04)}100%{transform:rotate(0) scale(1)}}
@@ -782,7 +782,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 .sm-stars.none{color:var(--muted);letter-spacing:0;font-size:12px}
 .rv{position:fixed;z-index:67;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--sheet);color:var(--ink);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:18px;box-shadow:0 20px 50px rgba(0,0,0,.22)}
 .rv-head{display:grid;grid-template-columns:64px minmax(0,1fr) 40px;gap:14px;align-items:start}
-.rv-ico{width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:36px;line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.rv-ico{width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:36px;line-height:1;font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif}
 .rv-ico .cimg{width:46px;height:46px}
 .rv-name{font-size:18px;line-height:24px;font-weight:700}
 .rv-brand{font-size:14px;line-height:20px;color:var(--muted);margin-top:2px}
@@ -1478,7 +1478,7 @@ body.odrag [data-mtab].o-ok{outline:2px dashed var(--em2-line);outline-offset:-2
 .hm-mini button{height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;font-size:12px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;white-space:nowrap}
 .hm-mini button:hover{border-color:var(--em)}
 .hm-feel{display:flex;gap:6px;flex-wrap:wrap}
-.hm-feel button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--sheet);font-size:20px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.hm-feel button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--sheet);font-size:20px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif}
 .hm-feel button[aria-pressed="true"]{border:2px solid var(--em);background:var(--em2)}
 #hmNote{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;line-height:22px;background:var(--sheet);color:var(--ink);resize:vertical;min-height:64px}
 .hm-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -1612,7 +1612,7 @@ html.phone .wrap:has(.btabs) .toolbar{display:none!important}
 .printer .paper .rc-bars svg{width:160px;height:34px}
 .printer .btn.rc-pop{opacity:1!important;animation:rcPop .42s cubic-bezier(.3,1.6,.5,1) both!important}
 @keyframes rcPop{0%{transform:scale(1)}30%{transform:scale(.86,.8)}62%{transform:scale(1.12,1.08)}100%{transform:scale(1)}}
-.rc-spark{position:fixed;z-index:200;pointer-events:none;font-size:18px;line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;animation:rcSpark .65s cubic-bezier(.2,.8,.3,1) forwards}
+.rc-spark{position:fixed;z-index:200;pointer-events:none;font-size:18px;line-height:1;font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;animation:rcSpark .65s cubic-bezier(.2,.8,.3,1) forwards}
 @keyframes rcSpark{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}70%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.15) rotate(var(--r));opacity:0}}
 .st-ico.rc-land,[data-mtab].rc-land{animation:rcLand .7s cubic-bezier(.3,1.7,.5,1)}
 @keyframes rcLand{0%{transform:scale(1)}35%{transform:scale(1.4) rotate(-10deg)}65%{transform:scale(.92) rotate(4deg)}100%{transform:scale(1)}}
@@ -2420,7 +2420,7 @@ function breadPage(){
     var list=st.id==='fridge'?FH:inStage(st.id),body='';
     if(st.id==='fridge'){
       body+='<div class="homeseg fv-seg" role="group" aria-label="冷凍庫顯示方式"><button type="button" data-fv="basket" aria-pressed="'+(fView==='basket')+'">🥯 貝果</button><button type="button" data-fv="list" aria-pressed="'+(fView==='list')+'">📋 清單</button></div>'+spaceHTML(FH);
-      if(fView==='basket'){body+='<div class="bk" id="bkBox"><div class="bk-frost" aria-hidden="true"><span class="bk-handle"></span></div><span class="bk-ice a" aria-hidden="true">'+ICE+'</span><span class="bk-ice b" aria-hidden="true">'+ICE+'</span><span class="bk-ice c" aria-hidden="true">'+ICE+'</span><canvas id="bkCv" aria-label="冷凍庫裡的貝果，可以拖曳"></canvas><div class="bk-drop"><span class="e" aria-hidden="true">⤵️</span>放進'+here+'冷凍庫</div></div><div class="bk-tools"><button type="button" class="mini" data-bk="dice">🎲 今天吃哪顆</button><button type="button" class="mini" data-bk="shake">🫨 搖一搖</button></div><p class="bk-hint">拖出來吃掉／送人／換家 · 點一下改 · 長按抓同品牌</p>'}
+      if(fView==='basket'){body+='<div class="bk" id="bkBox"><div class="bk-frost" aria-hidden="true"><span class="bk-handle"></span></div><span class="bk-ice a" aria-hidden="true">'+ICE+'</span><span class="bk-ice b" aria-hidden="true">'+ICE+'</span><span class="bk-ice c" aria-hidden="true">'+ICE+'</span><canvas id="bkCv" aria-label="冷凍庫裡的貝果，可以拖曳"></canvas><div class="bk-drop"><span class="e" aria-hidden="true">⤵️</span>放進'+here+'冷凍庫</div></div><div class="bk-tools"><button type="button" class="mini" data-bk="dice">🎲 今天吃哪顆</button><button type="button" class="mini" data-bk="shake">📳 搖一搖</button></div><p class="bk-hint">拖出來吃掉／送人／換家 · 點一下改 · 長按抓同品牌</p>'}
       else{[here].forEach(function(hm){var g=list.filter(function(it){return it.home===hm}),end=addDays(TODAY,Math.max(0,Math.floor(sum(g))-1));
         var first=true;
         var hf=hm!==here&&!homeOpen[hm];
@@ -3237,7 +3237,7 @@ var FRAC_TXT={'0.25':'¼','0.5':'½','0.75':'¾'};
    in 管理分類 (e.g. 其他 🥐), drawn as a picture so the freezer and lists use it too (12/1: 其他 used to show a bagel) */
 var CAT_DEF={plain:'🥯',filled:'🧀',slice:'🍞'},EMO_IMG={};
 function emojiImg(e){if(EMO_IMG[e])return EMO_IMG[e];try{var c=document.createElement('canvas');c.width=c.height=112;var x=c.getContext('2d');
-  x.font='92px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,56,62);EMO_IMG[e]=c.toDataURL('image/png')}catch(_){EMO_IMG[e]=CATIMG.plain}return EMO_IMG[e]}
+  x.font='92px "Apple Color Emoji","Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,56,62);EMO_IMG[e]=c.toDataURL('image/png')}catch(_){EMO_IMG[e]=CATIMG.plain}return EMO_IMG[e]}
 function catImg(id){var c=null;for(var i=0;i<CATS.length;i++)if(CATS[i].id===id)c=CATS[i];
   if(CATIMG[id]&&(!c||!c.emoji||c.emoji===CAT_DEF[id]))return CATIMG[id];return emojiImg((c&&c.emoji)||'🥯')}
 var BK={eng:null,cv:null,ctx:null,W:0,H:0,R:0,walls:[],home:null,img:{},col:{},colAt:0};
@@ -3737,7 +3737,7 @@ function bkTipHTML(it){var c=cat(it.cat),o=it.order&&ORDERS[it.order],days=it.ad
   if(+it.price)rows.push(['單價',money(+it.price)]);
   return '<div class="tp-h"><img src="'+catImg(it.cat)+'" alt=""><div><b>'+esc(it.name)+'</b>'+brandChip(it.brand,1)+'</div></div>'+
     rows.map(function(r){return '<div class="tp-r"><span>'+r[0]+'</span><span>'+esc(r[1])+'</span></div>'}).join('')+
-    (bkOld(it)?'<div class="tp-warn">放超過 3 週了，早點吃 🫨</div>':'')+
+    (bkOld(it)?'<div class="tp-warn">放超過 3 週了，早點吃 😬</div>':'')+
     (last?'<div class="tp-n">上次吃：'+(last.r?'★'+fmt(+last.r)+' ':'')+(last.note?'「'+esc(last.note)+'」':'')+'</div>':'')}
 function tipHide(){if(tipEl){tipEl.remove();tipEl=null}tipBody=null}
 document.addEventListener('pointermove',function(e){
@@ -4571,12 +4571,14 @@ var _omtSet=typeof omSet==='function'?omSet:null;if(_omtSet)omSet=function(m,st)
 /* 12/3 she deleted 三創數位報到準備 by mistake and had no undo: put it back once, with the full checklist (DX_SYN).
    Only 回覆報到意願 is ticked: her sent mail (checked 12/3) has only the 11/29 reply, no photo / self-intro mail yet.
    Runs only on 12/3–12/4 and only while no 三創 to-do exists; a device marks itself done, so a later deliberate delete stays deleted. */
-function dxRestoreSyn(){if(typeof deskSt==='undefined'||deskSt!=='ok'||isoD(TODAY)>'2026-12-04')return 0;
-  try{if(localStorage.getItem('wd_restore_syn'))return 0}catch(_){}
-  var mark=function(){try{localStorage.setItem('wd_restore_syn','1')}catch(_){}};
-  if((TD||[]).some(function(t){return /三創/.test(t.t)})){mark();return 0}
-  var n=JSON.parse(JSON.stringify(DX_SYN));n.secs[0].items[0].done=1;
-  TD.push({id:'tx',t:'三創數位報到準備',due:'2026-12-07',cat:'求職',src:'mail',mail:'1a21c63905044b0a',done:'',sub:JSON.stringify(n)});
+/* 12/3 second try: the first put-back used the old id 'tx', and a page left open on another device still remembered 'tx' as deleted,
+   so its next save removed it again. A new id ('tx3c') is one no open page has seen, so nothing can drop it. Due 12/7 as 幾號前. */
+function dxRestoreSyn(){if(typeof deskSt==='undefined'||deskSt!=='ok'||isoD(TODAY)>'2026-12-07')return 0;
+  try{if(localStorage.getItem('wd_restore_syn2'))return 0}catch(_){}
+  var mark=function(){try{localStorage.setItem('wd_restore_syn2','1')}catch(_){}};
+  if((TD||[]).some(function(t){return /三創數位報到/.test(t.t)})){mark();return 0}
+  var n=JSON.parse(JSON.stringify(DX_SYN));n.secs[0].items[0].done=1;n.by=1;
+  TD.push({id:'tx3c',t:'三創數位報到準備',due:'2026-12-07',cat:'求職',src:'mail',mail:'1a21c63905044b0a',done:'',sub:JSON.stringify(n)});
   mark();try{deskSave()}catch(_){}try{toast('🔁 三創報到準備放回來了',false)}catch(_){}return 1}
 var _dxGotR=deskGot;deskGot=function(){var r=_dxGotR.apply(this,arguments);if(dxRestoreSyn())render();return r};
 
@@ -4747,12 +4749,13 @@ var _dkUndo=undo;undo=function(){if(!dkU){_dkUndo();return}var c=dkU;dkU=null;
   try{deskSave()}catch(_){}render();try{if(typeof dxOpen!=='undefined'&&dxOpen)dxDraw()}catch(_){}
   toast('↩️ 復原了',false)};
 
-/* ---------- 12/3 phone tab bar: press and slide = icons grow a little (Mac dock feel), name shows above (approved 12/3, mockup QSY6zqAuZhhoFgyCKNXtHD, 1.3×) ----------
+/* ---------- 12/3 (later) she wants only the sliding, no growing: MAG=1, and while sliding the dark circle moves under the finger.
+   12/3 phone tab bar: press and slide = icons grow a little (Mac dock feel), name shows above (approved 12/3, mockup QSY6zqAuZhhoFgyCKNXtHD, 1.3×) ----------
    Same floating pill, same icons, same sliding dark circle. A plain tap works exactly as before.
    While a finger (or mouse) is on the bar, each icon's size follows a bell curve around it; icons grow upward
    and push their neighbours. Letting go after a slide opens the page under the finger. */
 (function(){var nav=document.querySelector('.tabbar');if(!nav)return;
-  var SIZE=40,MAG=1.3,DIST=60,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var SIZE=40,MAG=1,DIST=60,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   var as=[].slice.call(nav.querySelectorAll('a[data-p]')),st=as.map(function(){return {x:SIZE,v:0}}),th=nav.querySelector('.thumb');
   var tip=document.createElement('span');tip.className='dk-tip';tip.setAttribute('aria-hidden','true');nav.appendChild(tip);
   var px=Infinity,down=false,moved=false,sx=0,near=-1,run=false,skipClick=0,tv={x:0,y:0,s:SIZE,vx:0,vy:0,vs:0},tvOn=false;
@@ -4761,7 +4764,7 @@ var _dkUndo=undo;undo=function(){if(!dkU){_dkUndo();return}var c=dkU;dkU=null;
     as.forEach(function(a,i){var t=want(i),s=st[i];if(reduce){s.x=t;s.v=0}else{s.v=(s.v+(t-s.x)*0.28)*0.62;s.x+=s.v}
       if(Math.abs(t-s.x)>0.3||Math.abs(s.v)>0.3)busy=true;else s.x=t;a.style.width=a.style.height=s.x+'px'});
     // dark circle follows the current page's icon while sizes change
-    var ca=nav.querySelector('a[aria-current="page"]');
+    var ca=(down&&moved&&near>=0)?as[near]:nav.querySelector('a[aria-current="page"]');
     if(th&&ca){var ar=ca.getBoundingClientRect(),x=ar.left-nr.left-4,y=ar.top-nr.top-4,s=ar.width;
       if(!tvOn){var tr=th.getBoundingClientRect();tv={x:tr.left-nr.left-4,y:tr.top-nr.top-4,s:tr.width,vx:0,vy:0,vs:0};tvOn=true}
       if(reduce){tv.x=x;tv.y=y;tv.s=s}else{tv.vx=(tv.vx+(x-tv.x)*0.24)*0.6;tv.x+=tv.vx;tv.vy=(tv.vy+(y-tv.y)*0.28)*0.62;tv.y+=tv.vy;tv.vs=(tv.vs+(s-tv.s)*0.28)*0.62;tv.s+=tv.vs}
