@@ -1975,6 +1975,9 @@ button.dx-it:hover,button.dx-t:hover{background:var(--nav-hover)}
 .mg-ph{display:flex;align-items:center;gap:8px;font-size:13.5px}
 .mg-ph span{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .mg-par .oc-items{border-top:0;padding-top:0;margin-top:0}
+/* 12/3 per-item delete in the ✎ edit form */
+.oe-del{flex:none;width:36px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted);font-size:13px;padding:0;cursor:pointer}
+.oe-del.on{background:#c0392b;border-color:#c0392b;color:#fff;font-weight:700;font-size:12px}
 
 /* ===== 12/3 待閱讀 by topic (rt- prefix) ===== */
 .rt-new{display:flex;gap:8px;margin:4px 0 14px}
@@ -4448,6 +4451,19 @@ addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[
   if(d.mggo){if(mgSel)mgDo(d.mggo,mgSel);return}
   if(d.mgclose!==undefined)mgClose()},true);
 document.addEventListener('keydown',function(e){if(mgBox&&e.key==='Escape'){e.preventDefault();mgClose()}});
+
+/* 12/3 「併單後的品項沒有辦法刪掉」: the ✎ edit form only let her change 數量, with no way to drop one item (only 整筆刪).
+   Each row now ends with 🗑: first tap arms it (「刪？」), second tap removes that item, with 復原 on the toast. Works for any order,
+   merged or not; a merged card's form lists both orders' items, so this deletes from whichever order the item belongs to. */
+var oeDelArm=null;
+var _oeHTML=oeditHTML;oeditHTML=function(o,list,st){var h=_oeHTML(o,list,st);
+  list.forEach(function(it){var a=oeDelArm===it.id;
+    h=h.replace(new RegExp('(data-oq="'+it.id+'"[^>]*><span class="u">[^<]*</span>)</div>'),'$1<button type="button" class="oe-del'+(a?' on':'')+'" data-oidel="'+it.id+'" aria-label="'+(a?'確定刪掉 ':'刪掉 ')+esc(it.name)+'">'+(a?'刪？':'🗑')+'</button></div>')});
+  return h};
+addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-oidel]');if(!t)return;e.preventDefault();e.stopPropagation();
+  var id=t.dataset.oidel,it=byId(id);if(!it)return;
+  if(oeDelArm!==id){oeDelArm=id;render();return}
+  oeDelArm=null;snap('刪除 '+it.name);items.splice(items.indexOf(it),1);delete oSel[id];render();scheduleSave();toast('已刪除：'+it.name,true)},true);
 
 /* ---------- 12/3 全家 tracking ----------
    Some sellers ship by 全家 店到店, not 7-11 交貨便. An order whose 取貨 cell starts with 全家 shows 取貨「全家 …」 (no 7-11 prefix)
