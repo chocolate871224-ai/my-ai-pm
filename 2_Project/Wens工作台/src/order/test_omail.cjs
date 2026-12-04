@@ -55,4 +55,5 @@ ok(r && r.kind === 'order', 'shop order mail');
 ok(ctx.omShopMail_('momo <x@momo.com>', '您的訂單已到店', '衛生紙', B) === null, 'other shops ignored');
 ok(ctx.omShopMail_('三明治自己來', '12月新品上市', '好吃', B) === null, 'newsletter from the brand ignored');
 ok(ctx.omShopMail_('三明治自己來', '訂單取消通知', '已取消', B).kind === 'cancel', 'cancel');
+ok(ctx.omShopMail_('三明治自己來 <no-reply@bvshop.tw>', '三明治自己來 訂單查詢驗證碼', '您好！您正在 三明治自己來 查詢訂單，請在查詢頁輸入下方驗證碼：866558', B) === null, '12/4 order-lookup code mail is not an order (her real mail)');
 process.exit(fail ? 1 : 0);

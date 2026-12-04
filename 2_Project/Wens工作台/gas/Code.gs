@@ -866,6 +866,8 @@ var OM_SHOP_Q = 'newer_than:45d -from:sp88.com -from:me subject:(訂單 OR 訂�
 
 /* a shop-site mail -> row (or null): brand from sender / subject / top of the body, kind from subject + top of body */
 function omShopMail_(from, subj, body, brands) {
+  /* 12/4: a shop's 訂單查詢驗證碼 mail (one-time code to look an order up) is not an order */
+  if (/驗證碼|驗證信|verification|verify|OTP|一次性密碼/i.test(String(subj || ''))) return null;
   var top = String(body || '').slice(0, 600), who = String(from || '') + ' ' + String(subj || ''), b = '';
   brands.forEach(function (n) { if (!b && who.indexOf(n) >= 0) b = n; });
   brands.forEach(function (n) { if (!b && top.indexOf(n) >= 0) b = n; });

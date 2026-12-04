@@ -1,4 +1,4 @@
-// live-state copy (12/4): o2 was already in 待取貨 (arrived); o6 keeps its own 7-11 number
+// live-state copy (12/4; mail link to the 驗證碼 mail removed): o2 was already in 待取貨 (arrived); o6 keeps its own 7-11 number
 // 12/3 三明治自己來 全家 物流編號 16356186259: real data → order gets track + 全家, card shows 貨態 block, 取貨 全家, link to FamiPort; saves; 7-11 orders unchanged.
 const fs = require('fs'), path = require('path'); const MOCK = path.join(__dirname, '..', '..', '2_Project', 'Wens工作台', 'mockups');
 const sleep = ms => new Promise(r => setTimeout(r, ms)); let ws, seq = 0; const wait = {}, errs = [];
@@ -16,7 +16,7 @@ async function shot(n) { const r = await send('Page.captureScreenshot', {format:
     await send('Page.navigate', {url: 'http://localhost:8765/_preview_tmp.html?' + Date.now() + '#bread'}); await sleep(1500);
     await ev(`(async()=>{const s=await fetch('live-state.json').then(r=>r.json());window.__imp(s);document.documentElement.setAttribute('data-theme','${th}');return 1})()`); await sleep(400);
     const o = await ev(`(()=>{const x=window.__exp();const k=Object.keys(x.orders).find(k=>/三明治自己來/.test(x.orders[k].seller||''));return {k,o:x.orders[k],o6:x.orders.o6&&x.orders.o6.track||''}})()`);
-    ok(o.o && o.o.track === '16356186259' && /^全家/.test(o.o.store) && o.o6 === 'J0265158', T + ' 三明治自己來 order has the 全家 number; others untouched ' + JSON.stringify(o));
+    ok(o.o && o.o.track === '16356186259' && !o.o.mail && /^全家/.test(o.o.store) && o.o6 === 'J0265158', T + ' 三明治自己來 order has the 全家 number; others untouched ' + JSON.stringify(o));
     await ev(`(()=>{const t=document.querySelector('[data-mtab="making"]');if(t&&t.offsetHeight)t.click();return 1})()`); await sleep(250);
     await ev(`(()=>{const c=document.querySelector('.ocard[data-oc="${o.k}"]');c.scrollIntoView({block:'center'});c.click();return 1})()`); await sleep(350);
     const d = await ev(`(()=>{const c=document.querySelector('.ocard[data-oc="${o.k}"]');const a=c.querySelector('[data-cp]');return {steps:c.querySelectorAll('.om-tr>div').length,num:/16356186259/.test(c.textContent),store:/取貨全家/.test(c.querySelector('.om-kv').textContent.replace(/\\s/g,'')),href:a&&a.getAttribute('href'),cp:a&&a.dataset.cp,label:a&&a.textContent}})()`);
