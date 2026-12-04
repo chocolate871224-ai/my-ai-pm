@@ -1,9 +1,16 @@
-/* 12/3 phone tab bar: press-and-slide magnify (dock.js). Look at rest is unchanged. */
+/* 12/5 Sliding Nav Highlight (dock.js): same floating pill, same dark capsule, same colours (--ink capsule, --sheet icon on it). */
 @media (max-width:720px),(pointer:coarse) and (max-height:520px){
-  .tabbar{align-items:flex-end;touch-action:none}
-  .tabbar a svg{width:50%;height:50%}
-  .tabbar.dk .thumb{transition:opacity .2s}
+  .tabbar{touch-action:none}
+  .tabbar .thumb{border-radius:999px;transition:transform .4s cubic-bezier(.2,.9,.3,1.1),width .4s cubic-bezier(.2,.9,.3,1.1),opacity .2s}
+  .tabbar.moving .thumb{width:40px}
+  .tabbar a{transition:color .25s ease}
+  /* while the capsule sits on another item, that item gets the contrast colour and the current page goes back to plain */
+  .tabbar a.ns-hot{color:var(--sheet)}
+  .tabbar.ns-on a[aria-current="page"]:not(.ns-hot){color:var(--muted)}
+  @media (prefers-reduced-motion:reduce){.tabbar .thumb,.tabbar a{transition:none}}
   .dk-tip{position:absolute;left:0;bottom:56px;transform:translateX(-50%);height:28px;padding:0 10px;display:flex;align-items:center;border-radius:8px;
     background:var(--ink);color:var(--sheet);font-size:13px;font-weight:700;line-height:1;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s;z-index:2}
   .dk-tip.show{opacity:1}
 }
+/* 12/5 phone: swiping from the screen edge must not go back to the previous tab (tabs no longer add history steps, see go()) */
+html,body{overscroll-behavior-x:none}

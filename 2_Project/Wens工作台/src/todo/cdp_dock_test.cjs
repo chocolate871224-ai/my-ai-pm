@@ -9,7 +9,7 @@ const touch = (type, x, y) => send('Input.dispatchTouchEvent', {type, touchPoint
 const iconAt = p => ev(`(()=>{const r=document.querySelector('.tabbar a[data-p="${p}"]').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()`);
 const state = `(()=>{const n=document.querySelector('.tabbar'),as=[...n.querySelectorAll('a[data-p]')],th=n.querySelector('.thumb').getBoundingClientRect(),ca=n.querySelector('a[aria-current="page"]'),cr=ca?ca.getBoundingClientRect():null;
   return {page:location.hash.slice(1)||'',cur:ca&&ca.dataset.p,w:as.map(a=>Math.round(a.getBoundingClientRect().width)),dk:n.classList.contains('dk'),
-    thumbOn:cr?Math.abs(th.left-cr.left)<1.5&&Math.abs(th.width-cr.width)<1.5:false,tip:(n.querySelector('.dk-tip.show')||{}).textContent||'',circleOn:(as.find(a=>{const r=a.getBoundingClientRect();return Math.abs(r.left+r.width/2-(th.left+th.width/2))<6})||{dataset:{}}).dataset.p,
+    thumbOn:cr?Math.abs(th.left-cr.left)<1.5&&Math.abs(th.width-cr.width)<1.5:false,tip:(n.querySelector('.dk-tip.show')||{}).textContent||'',hot:(n.querySelector('a.ns-hot')||{dataset:{}}).dataset.p||'',circleOn:(as.find(a=>{const r=a.getBoundingClientRect();return Math.abs(r.left+r.width/2-(th.left+th.width/2))<6})||{dataset:{}}).dataset.p,
     inScreen:n.getBoundingClientRect().left>=0&&n.getBoundingClientRect().right<=innerWidth,hs:document.documentElement.scrollWidth<=innerWidth}})()`;
 (async () => {
   const list = await (await fetch('http://127.0.0.1:9333/json/list')).json(); ws = new WebSocket(list.find(p => p.type === 'page').webSocketDebuggerUrl);
@@ -34,7 +34,7 @@ const state = `(()=>{const n=document.querySelector('.tabbar'),as=[...n.querySel
     for (let i = 1; i <= 12; i++) { const x = c.x + (e.x - c.x) * i / 12; await touch('touchMove', x, c.y); await sleep(40); const m = await ev(state); peak = Math.max(peak, ...m.w); if (i === 6) mid = m; }
     await sleep(250); const atEnd = await ev(state); await shot('dock-' + T + '-slide');
     ok(peak === 40, T + ' slide: icons stay 40px, no growing (peak ' + peak + 'px)');
-    ok(mid && mid.circleOn === 'worklog' && atEnd.circleOn === 'bread', T + ' dark circle slides under the finger: ' + (mid && mid.circleOn) + ' → ' + atEnd.circleOn);
+    ok(mid && mid.hot === 'worklog' && atEnd.circleOn === 'bread', T + ' capsule heads for the item under the finger (0.4s glide): ' + (mid && mid.hot) + ' → ' + atEnd.circleOn);
     ok(mid && mid.tip === '工作日誌' && atEnd.tip === '麵包貝果', T + ' name above the finger: ' + (mid && mid.tip) + ' → ' + atEnd.tip);
     ok(atEnd.inScreen && atEnd.hs, T + ' bar stays on screen, no sideways scroll ' + JSON.stringify(atEnd.w));
     await touch('touchEnd'); await sleep(1100);
