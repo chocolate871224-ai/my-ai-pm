@@ -80,8 +80,9 @@ function homePage(){deskInit();
     if(tm.length&&!put)sch+='<div class="hm-now"><span>現在</span><i></i></div>';
     if(!all.length&&!tm.length&&!bread.length)sch+='<p class="hm-sub">今天沒有行程。</p>'}
   sch+='</section>';
-  var ur=RD.filter(function(r){return !r.read}).sort(function(a,b){return a.added<b.added?1:-1}).slice(0,2);
-  var rd=ur.length?'<section class="hm-box hm-rd"><div class="hm-h"><h2>🔖 待閱讀</h2><button type="button" class="hm-more" data-hmgo="reading">全部 ›</button></div>'+ur.map(function(r){return '<a class="hm-link" href="'+esc(r.url)+'" target="_blank" rel="noopener"><span class="hm-t">'+esc(r.t)+'</span><small>'+esc(r.site||'')+'</small></a>'}).join('')+'</section>':'';
+  var rpS=function(r){var d=typeof rtMeta==='function'?rtMeta(r).due:'',n=d?rpDays(d):null;return n!=null&&n<=3?n:99};/* 12/4: links that expire within 3 days come first, with their 期限 */
+  var ur=RD.filter(function(r){return !r.read&&r.url}).sort(function(a,b){var x=rpS(a),y=rpS(b);return x!==y?x-y:a.added<b.added?1:-1}).slice(0,2);
+  var rd=ur.length?'<section class="hm-box hm-rd"><div class="hm-h"><h2>🔖 待閱讀</h2><button type="button" class="hm-more" data-hmgo="reading">全部 ›</button></div>'+ur.map(function(r){return '<a class="hm-link" href="'+esc(r.url)+'" target="_blank" rel="noopener"><span class="hm-t">'+esc(r.t)+'</span><small>'+(rpS(r)<99?'<b class="rp-tag rp-tw'+(rpS(r)<=2?' soon':'')+'">'+esc(rpDueTxt(rtMeta(r).due))+'</b> ':'')+esc(r.site||'')+'</small></a>'}).join('')+'</section>':'';
   return h+'<div class="hm-grid">'+pri+rem+sch+rd+'</div>'}
 PAGES.today=homePage;
 

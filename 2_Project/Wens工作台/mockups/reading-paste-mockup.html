@@ -1,0 +1,146 @@
+<title>待閱讀貼訊息示意</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: three phone frames side by side (stack on phone); each frame = only the part that changes, in the desk's own look */
+:root{--bg:#f2f2f2;--sheet:#ffffff;--ink:#1f2421;--muted:#66706a;--line:#dde3de;--soft:#f3f3f3;--em:#7a3fc4;--em-ink:#ffffff;--em2:#a7a9f7;--em2-soft:#efe8fb;
+  --hl:#d4f53c;--hl-ink:#1f2a00;--warn:#c2410c;--warn-soft:#fff1e8;--scrim:rgba(18,14,26,.38);
+  --sans:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111211;--sheet:#1a1b1a;--ink:#e7ece8;--muted:#9aa59e;--line:#2e3632;--soft:#232523;--em:#c9a6f7;--em-ink:#241040;--em2:#8f91e8;--em2-soft:#2a2238;
+  --hl:#c8ec2e;--hl-ink:#1a2300;--warn:#fb923c;--warn-soft:#3a2418;--scrim:rgba(0,0,0,.55);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111211;--sheet:#1a1b1a;--ink:#e7ece8;--muted:#9aa59e;--line:#2e3632;--soft:#232523;--em:#c9a6f7;--em-ink:#241040;--em2:#8f91e8;--em2-soft:#2a2238;
+  --hl:#c8ec2e;--hl-ink:#1a2300;--warn:#fb923c;--warn-soft:#3a2418;--scrim:rgba(0,0,0,.55);color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);margin:0}
+main{max-width:1180px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:24px}
+h1{font-size:24px;line-height:32px;margin:0;text-wrap:balance}
+.lede{margin:4px 0 0;color:var(--muted)}
+.changes{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.changes li{display:flex;gap:10px;align-items:flex-start}
+.changes b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--em);color:var(--em-ink);font-size:13px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+@media (max-width:980px){.row{grid-template-columns:minmax(0,1fr)}}
+.fig{display:flex;flex-direction:column;gap:10px;min-width:0}
+.cap{font-size:14px;font-weight:700}
+.cap small{display:block;font-weight:400;color:var(--muted);font-size:13px;line-height:1.5}
+.phone{width:100%;max-width:390px;border-radius:28px;background:var(--scrim);padding:56px 0 0;overflow:hidden;border:1px solid var(--line)}
+.phone.plain{background:var(--bg);padding:16px}
+.sheet{background:var(--sheet);border-radius:24px 24px 0 0;padding:14px 18px 18px;display:flex;flex-direction:column;gap:14px}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);align-self:center}
+.sh-h{display:flex;align-items:center;justify-content:space-between}
+.sh-h .k{font-size:13px;color:var(--em);font-weight:700}
+.sh-h .t{font-size:20px;font-weight:800;color:var(--em);line-height:28px}
+.x{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);font-size:18px}
+.lab{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.paste{border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.55;color:var(--muted);background:var(--soft);max-height:118px;overflow:hidden;position:relative;white-space:pre-line}
+.paste::after{content:"";position:absolute;inset:auto 0 0;height:28px;background:linear-gradient(transparent,var(--soft))}
+.found{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.found .n{height:24px;padding:0 10px;border-radius:12px;background:var(--em2-soft);color:var(--em);font-size:13px;display:inline-flex;align-items:center}
+.lk{border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px 10px;align-items:center}
+.cb{width:22px;height:22px;border-radius:6px;background:var(--em);color:var(--em-ink);display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.ti{height:36px;border:1px solid var(--line);border-radius:10px;padding:0 10px;display:flex;align-items:center;font-weight:700;font-size:15px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.site{grid-column:2;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;min-width:0}
+.fav{flex:none;width:16px;height:16px;border-radius:4px;color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.site span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.chip{height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--line);font-size:13px;display:inline-flex;align-items:center;gap:4px}
+.chip.on{background:var(--em);border-color:var(--em);color:var(--em-ink);font-weight:700}
+.chip.warn{border-color:transparent;background:var(--warn-soft);color:var(--warn);font-weight:700}
+.chip.from{background:var(--soft);border-color:transparent}
+.foot{display:flex;justify-content:flex-end;gap:10px;border-top:1px solid var(--line);margin:0 -18px;padding:12px 18px 0}
+.btn{height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);font-weight:700;font-size:15px;display:inline-flex;align-items:center;background:var(--sheet);color:var(--ink)}
+.btn.pri{background:var(--hl);border-color:var(--hl);color:var(--hl-ink)}
+.new{outline:2px dashed var(--em);outline-offset:3px;border-radius:14px}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:22px;padding:16px 14px;display:flex;flex-direction:column;gap:10px}
+.card-h{display:flex;align-items:center;gap:8px;padding:0 4px}
+.card-h .nm{font-size:20px;font-weight:800;color:var(--em)}
+.card-h .pg{height:26px;padding:0 10px;border-radius:13px;background:var(--em2-soft);color:var(--em);font-size:13px;font-weight:700;display:inline-flex;align-items:center}
+.it{background:var(--soft);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:24px minmax(0,1fr);gap:2px 10px;align-items:start}
+.box{width:22px;height:22px;border:2px solid var(--muted);border-radius:6px;margin-top:3px}
+.it .tt{font-weight:700;font-size:15px;line-height:1.45}
+.it .sub{grid-column:2;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.tag{height:22px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:700;display:inline-flex;align-items:center}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.from{background:var(--em2-soft);color:var(--em)}
+.addrow{border:1.5px dashed var(--line);border-radius:14px;height:48px;display:flex;align-items:center;padding:0 14px;color:var(--muted);font-size:15px}
+.note{font-size:13px;color:var(--muted);line-height:1.6;margin:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<main>
+  <header>
+    <h1>待閱讀：整段訊息直接貼</h1>
+    <p class="lede">只畫要改的地方。例子用的是妳貼給我的兩則訊息。</p>
+  </header>
+  <ol class="changes">
+    <li><b>1</b><span>「＋ 貼上連結」改成「＋ 貼上訊息」：整段訊息貼進來就好，不用自己挑網址。</span></li>
+    <li><b>2</b><span>一則訊息裡有幾個網址，就變成幾篇，每篇的標題從網址前面那句話抓，可以直接改；不要的取消勾選。</span></li>
+    <li><b>3</b><span>整段原文存成每篇的筆記，不會不見；簽名（心如 · JUNORI）變成「誰給的」。</span></li>
+    <li><b>4</b><span>訊息寫「一週後失效」這種話，就標「12/11 前下載」，清單上顯示橘色期限。</span></li>
+  </ol>
+
+  <div class="row">
+    <figure class="fig" style="margin:0">
+      <figcaption class="cap">貼上心如的訊息<small>2 個網址 → 2 篇，標題自動抓、可改</small></figcaption>
+      <div class="phone">
+        <div class="sheet">
+          <span class="grab"></span>
+          <div class="sh-h"><div><div class="k">工具</div><div class="t">貼上訊息</div></div><span class="x">✕</span></div>
+          <div><div class="lab">妳貼的訊息</div>
+            <div class="paste">嗨嗨，我來分享給你囉～
+1. Skel Sans 的三軸完整版檔案比較大，如果想連字寬和傾斜角度都一起調，可以到作者的下載頁…
+https://github.com/pacpapapa/skel-sans/releases/latest
+2. 貼文裡的五款字體，我都打包在這裡了！…</div></div>
+          <div class="found">找到的連結 <span class="n">2 個 → 2 篇</span></div>
+          <div class="lk"><span class="cb">✓</span><div class="ti">Skel Sans 三軸完整版（作者下載頁）</div>
+            <div class="site"><span class="fav" style="background:#24292f">G</span><span>github.com/pacpapapa/skel-sans</span></div></div>
+          <div class="lk"><span class="cb">✓</span><div class="ti">貼文裡的五款字體（打包）</div>
+            <div class="site"><span class="fav" style="background:#1a73e8">D</span><span>drive.google.com · 雲端檔案</span></div></div>
+          <div><div class="lab">誰給的</div><div class="meta"><span class="chip from">心如 · JUNORI Design Studio</span></div></div>
+          <div><div class="lab">放進主題</div><div class="meta"><span class="chip">工具</span><span class="chip on">設計</span><span class="chip">＋ 新主題</span></div></div>
+          <div class="foot"><span class="btn">取消</span><span class="btn pri">放進 2 篇</span></div>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="fig" style="margin:0">
+      <figcaption class="cap">貼上會過期的訊息<small>「連結一週後失效」→ 期限 12/11</small></figcaption>
+      <div class="phone">
+        <div class="sheet">
+          <span class="grab"></span>
+          <div class="sh-h"><div><div class="k">工具</div><div class="t">貼上訊息</div></div><span class="x">✕</span></div>
+          <div><div class="lab">妳貼的訊息</div>
+            <div class="paste">你好～～升級版專案管理進度表在這邊！(連結一週後失效 請儘快下載唷)
+這是我花很多時間製作分享給追蹤者的資源，麻煩不要外傳連結給別人…
+https://user317842.psee.io/9xl5g6</div></div>
+          <div class="found">找到的連結 <span class="n">1 個</span></div>
+          <div class="lk"><span class="cb">✓</span><div class="ti">升級版專案管理進度表</div>
+            <div class="site"><span class="fav" style="background:#0f766e">P</span><span>user317842.psee.io</span></div></div>
+          <div><div class="lab">期限</div><div class="meta"><span class="chip warn">⏰ 12/11 前下載</span><span class="chip">改日期</span><span class="chip">不用期限</span></div></div>
+          <div><div class="lab">放進主題</div><div class="meta"><span class="chip on">工具</span><span class="chip">設計</span><span class="chip">＋ 新主題</span></div></div>
+          <div class="foot"><span class="btn">取消</span><span class="btn pri">放進待閱讀</span></div>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="fig" style="margin:0">
+      <figcaption class="cap">放進去之後的清單<small>虛線框＝這次新增的樣子</small></figcaption>
+      <div class="phone plain">
+        <div class="card">
+          <div class="card-h"><span class="nm">工具</span><span class="pg">✓ 0/1</span></div>
+          <div class="it new"><span class="box"></span><div class="tt">升級版專案管理進度表</div>
+            <div class="sub"><span class="tag warn">⏰ 12/11 前下載・還有 7 天</span><span>psee.io · 12/4</span></div></div>
+          <div class="addrow">＋ 貼上訊息</div>
+        </div>
+        <div style="height:14px"></div>
+        <div class="card">
+          <div class="card-h"><span class="nm">設計</span><span class="pg">✓ 0/2</span></div>
+          <div class="it new"><span class="box"></span><div class="tt">Skel Sans 三軸完整版（作者下載頁）</div>
+            <div class="sub"><span class="tag from">心如</span><span>github.com · 12/4</span></div></div>
+          <div class="it new"><span class="box"></span><div class="tt">貼文裡的五款字體（打包）</div>
+            <div class="sub"><span class="tag from">心如</span><span>drive.google.com · 12/4</span></div></div>
+          <div class="addrow">＋ 貼上訊息</div>
+        </div>
+      </div>
+      <p class="note">點進任一篇，筆記裡就是心如那整段原文。期限快到時，今天頁也會提醒。</p>
+    </figure>
+  </div>
+</main>
