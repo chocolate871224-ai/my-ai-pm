@@ -1548,7 +1548,7 @@ function omApply(){if(omDone===OM)return;omDone=OM;OM.forEach(function(m){if(m.k
   var hit=m.ono?Object.keys(ORDERS).filter(function(k){return ORDERS[k].ono===m.ono}):[];if(!hit.length){var so=omShopOrder(m);if(so)hit=[so]}
   hit.forEach(function(k){var o=ORDERS[k];
   if(m.kind==='ship'&&!o.track){o.track=m.track;o.sentOn=m.sent}
-  if(m.kind==='arrive'&&!o.code){o.code=m.code;o.due=m.due;if(!o.arrived){o.arrived=true;o.arrivedOn=m.arr||isoD(TODAY);items.forEach(function(it){if(it.order===o.id&&it.status==='making')it.status='shipping'})}}})})}
+  if(m.kind==='arrive'&&m.arr&&o.arrived&&o.arrivedOn!==m.arr&&!(o.date&&m.arr<o.date))o.arrivedOn=m.arr;/* 12/4: the arrival mail is the real 到店日, even if the card was moved by hand earlier */if(m.kind==='arrive'&&!o.code){o.code=m.code;o.due=m.due;if(!o.arrived){o.arrived=true;o.arrivedOn=m.arr||isoD(TODAY);items.forEach(function(it){if(it.order===o.id&&it.status==='making')it.status='shipping'})}}})})}
 function omSet(m,st){m.st=st;if(window.google&&google.script&&google.script.run)google.script.run.withFailureHandler(function(){toast('訂單信狀態沒存到，等一下再試')}).setOrderMail(m.id+'|'+st)}
 function omLink(o,m){o.ono=m.ono;o.mail=m.link;o.url=m.url;o.total=m.total;o.store=m.store;if(!(+o.fee)&&m.fee)o.fee=m.fee;if(!o.source)o.source='shop';if(!o.seller)o.seller=omBrand(m);omDone=null;omApply()}
 function omStrip(){omApply();
@@ -2511,13 +2511,14 @@ addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[
    One-off: she sent 三明治自己來's 物流編號 16356186259 (全家) on 12/3; put it on that open order until it arrives; a number means it was sent, so 寄出 = the order's 出貨日 if none. Idempotent, so a page
    left open elsewhere that saves the old row only delays it to the next load; no localStorage needed.
    12/4: she had already moved it to 待取貨 (arrived) on 12/2, so the number never attached; now also fills orders waiting at the store.
-   12/4: its ✉ link pointed at the shop's 訂單查詢驗證碼 mail (no order number in it) — unlink that one mail. */
+   12/4: its ✉ link pointed at the shop's 訂單查詢驗證碼 mail (no order number in it) — unlink that one mail.
+   12/4: its 到店日 said 12/2 (= 出貨日, from moving the card by hand); she says the 全家 到店 notice came 12/4 → 12/4. */
 var FAMI_URL='https://fmec.famiport.com.tw/FP_Entrance/QueryBox';
 function omFami(o){return /^全家/.test(String(o&&o.store||''))}
 var _omDetF=omDetail;omDetail=function(o){var h=_omDetF(o);if(!h||!omFami(o))return h;
   return h.replace('<dt>取貨</dt><dd>7-11 ','<dt>取貨</dt><dd>').replace('href="'+TRACK_URL+'"','href="'+FAMI_URL+'"').replace('🔍 查貨態（複製單號）','🔍 查全家貨態（複製單號）').replace('<dt>交貨便單號</dt>','<dt>物流編號</dt>')};
 function famiFill(){if(isoD(TODAY)>'2026-12-20')return 0;var n=0;
-  Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(!o)return;if(/三明治自己來|辣三/.test(o.seller||'')&&/ACUX6DP9zmCVEC7APEKFNibPmE2d9CIjxPFObmQ/.test(o.mail||'')){o.mail='';n++}if(o.track)return;
+  Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(!o)return;if(/三明治自己來|辣三/.test(o.seller||'')&&o.arrived&&o.arrivedOn==='2026-12-02'&&o.date==='2026-12-02'){o.arrivedOn='2026-12-04';n++}if(/三明治自己來|辣三/.test(o.seller||'')&&/ACUX6DP9zmCVEC7APEKFNibPmE2d9CIjxPFObmQ/.test(o.mail||'')){o.mail='';n++}if(o.track)return;
     if(!/三明治自己來|辣三/.test(o.seller||''))return;
     if(!items.some(function(x){return x.order===k&&(x.status==='making'||x.status==='shipping')}))return;
     o.track='16356186259';if(!o.store)o.store='全家';if(!o.sentOn&&o.date&&o.date<=isoD(TODAY))o.sentOn=o.date;n++});
