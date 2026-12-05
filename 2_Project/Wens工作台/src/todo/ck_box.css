@@ -1,0 +1,18 @@
+/* 12/5 Animated Checkbox (ck_box.js). Same box size/colours as before: --muted outline, --em fill, --em-ink tick. */
+.ck{position:relative;width:22px;height:22px;border-radius:7px;border:2px solid var(--muted);background:transparent;cursor:pointer;flex:none;padding:0;
+  display:inline-flex;align-items:center;justify-content:center;transition:background-color .2s ease,border-color .2s ease}
+.ck:hover{border-color:var(--em)}
+.ck:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+.ck svg{width:16px;height:16px;fill:none;stroke:var(--em-ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.ck svg path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .28s cubic-bezier(.6,0,.4,1)}
+.ck[aria-pressed="true"]{background:var(--em);border-color:var(--em)}
+.ck[aria-pressed="true"] svg path{stroke-dashoffset:0;transition-delay:.12s}
+.ck.ck-pop{animation:ckPop .4s cubic-bezier(.3,1.4,.5,1)}
+.ck.ck-unpop{animation:ckUnpop .32s ease}
+@keyframes ckPop{0%{transform:scale(1)}30%{transform:scale(.8)}70%{transform:scale(1.14)}100%{transform:scale(1)}}
+@keyframes ckUnpop{0%{transform:scale(1)}40%{transform:scale(.86)}100%{transform:scale(1)}}
+.ck-t{background:linear-gradient(currentColor,currentColor) 0 55%/0 1.5px no-repeat;transition:color .3s ease,background-size .35s cubic-bezier(.6,0,.4,1);text-decoration:none}
+.ck-on .ck-t{color:var(--muted);background-size:100% 1.5px}
+@media (prefers-reduced-motion:reduce){.ck,.ck svg path,.ck-t{transition:none}.ck.ck-pop,.ck.ck-unpop{animation:none}}
+/* a finger gets a bigger invisible area (same as the old box) */
+@media (max-width:720px),(pointer:coarse) and (max-height:520px){.ck::before{content:"";position:absolute;inset:-11px}}

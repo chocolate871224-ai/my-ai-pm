@@ -1,0 +1,24 @@
+/* 12/5 Collapsible Sidebar (sb_fold.js), desktop only. Same frosted panel, same icons, same current-page pill. */
+.sf-btn{display:none}
+@media (min-width:721px) and (not ((pointer:coarse) and (max-height:520px))){
+  .sf-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:32px;margin:0 0 -2px;padding:0;border:0;border-radius:12px;
+    background:transparent;color:var(--muted);cursor:pointer;transition:background-color .2s,color .2s}
+  .sf-btn:hover{background:var(--nav-hover);color:var(--ink)}
+  .sf-btn:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+  .sf-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .sf-btn .sf-ar{transform-origin:12.2px 10px;transition:transform .45s cubic-bezier(.6,0,.2,1)}
+  .app.sf-mini .sf-btn .sf-ar{transform:scaleX(-1)}
+  .app{transition:grid-template-columns .45s cubic-bezier(.6,0,.2,1)}
+  .app .side{transition:width .45s cubic-bezier(.6,0,.2,1),padding .45s cubic-bezier(.6,0,.2,1);overflow-x:hidden}
+  .app.sf-mini{grid-template-columns:72px minmax(0,1fr)}
+  .app.sf-mini .side{width:56px}
+  .app.sf-still,.app.sf-still .side,.app.sf-still .side *{transition:none!important}
+  /* labels: one line, clipped, fade out to the left */
+  .side .nav-item{overflow:hidden}
+  .side .nav-t,.side .nav-n,.side .me-nm,.side .me>.ic,.side .search input{white-space:nowrap;transition:opacity .25s ease,transform .45s cubic-bezier(.6,0,.2,1)}
+  .app.sf-mini .side .nav-t,.app.sf-mini .side .nav-n,.app.sf-mini .side .me-nm,.app.sf-mini .side .me>.ic{opacity:0;transform:translateX(-10px);pointer-events:none}
+  .app.sf-mini .side .search{overflow:hidden;cursor:pointer}
+  .app.sf-mini .side .search input{opacity:0;pointer-events:none}
+  .side .me{overflow:hidden}
+  @media (prefers-reduced-motion:reduce){.app,.app .side,.side .nav-t,.side .nav-n,.side .me-nm,.side .search input,.sf-btn .sf-ar{transition:none}}
+}

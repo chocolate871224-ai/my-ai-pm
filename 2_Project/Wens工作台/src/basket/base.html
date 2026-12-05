@@ -1756,7 +1756,7 @@ document.getElementById('nav1').innerHTML=navHTML(NAV1);
 document.getElementById('nav2').innerHTML=navHTML(NAV2);
 /* phone: small frosted tab bar at the bottom, icons only (12/1); the ☰ drawer keeps every page, settings and colours */
 (function(){var nav=document.createElement('nav');nav.className='tabbar';nav.setAttribute('aria-label','常用頁面');
-  nav.innerHTML=[['today','今天','i-home'],['todo','待辦清單','i-todo'],['calendar','行程日曆','i-cal'],['worklog','工作日誌','i-log'],['bread','麵包貝果','i-bread']].map(function(n){return '<a href="#'+n[0]+'" data-p="'+n[0]+'" aria-label="'+n[1]+'"><svg viewBox="0 0 20 20"><use href="#'+n[2]+'"/></svg></a>'}).join('')+'';
+  nav.innerHTML=[['todo','待辦清單','i-todo'],['calendar','行程日曆','i-cal'],['today','今天','i-home'],['worklog','工作日誌','i-log'],['bread','麵包貝果','i-bread']].map(function(n){return '<a href="#'+n[0]+'" data-p="'+n[0]+'" aria-label="'+n[1]+'"><svg viewBox="0 0 20 20"><use href="#'+n[2]+'"/></svg></a>'}).join('')+'';
   nav.insertAdjacentHTML('afterbegin','<span class="thumb" aria-hidden="true"></span>');nav.classList.add('still');
   document.body.appendChild(nav);
   var last=window.scrollY||0;
@@ -1773,7 +1773,7 @@ var curPage=location.hash.slice(1);
 function current(){return PAGES[curPage]?curPage:'today'}
 function gasNav(){return !!(window.google&&google.script&&google.script.history&&google.script.url)}
 /* phone: the page slides in from the side of the tapped icon (tab order left→right) */
-var TAB_ORDER=['today','todo','calendar','worklog','bread'];
+var TAB_ORDER=['todo','calendar','today','worklog','bread'];/* 12/5 她：今天放中間 */
 function slideIn(from,to){try{var a=TAB_ORDER.indexOf(from),b=TAB_ORDER.indexOf(to);if(a<0||b<0||a===b||!page.animate)return;
   if(!matchMedia('(max-width:720px),(pointer:coarse) and (max-height:520px)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   page.animate([{transform:'translateX('+(b>a?28:-28)+'%)',opacity:0},{transform:'translateX(0)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,.8,.3,1)'})}catch(_){}}

@@ -12,8 +12,8 @@ def apply(s):
     rep("""(list.length>3?'<span class="ev-more">還有 '""", """(list.length>3?'<span class="ev-more" tabindex="0" data-evday="'+list.slice(3).map(function(x){return evReg(x)}).join(',')+'">還有 '""")
     rep("""  var cals=(data&&data.cals)||[];\n  if(calForm)""", """  var cals=(data&&data.cals)||[];CALS_TIP=cals;\n  if(calForm)""")
     rep(""" title="點一下在這天新增行程">""", """>""")
-    css = open(os.path.join(here, 'todo.css'), encoding='utf-8').read() + open(os.path.join(here, 'home.css'), encoding='utf-8').read()
-    mod = open(os.path.join(here, 'todo_module.js'), encoding='utf-8').read() + open(os.path.join(here, 'home_module.js'), encoding='utf-8').read()
+    css = open(os.path.join(here, 'todo.css'), encoding='utf-8').read() + open(os.path.join(here, 'home.css'), encoding='utf-8').read() + open(os.path.join(here, 'ck_box.css'), encoding='utf-8').read()
+    mod = open(os.path.join(here, 'todo_module.js'), encoding='utf-8').read() + open(os.path.join(here, 'ck_box.js'), encoding='utf-8').read() + open(os.path.join(here, 'home_module.js'), encoding='utf-8').read()
     j = s.rindex('</style>')
     s = s[:j] + css + '\n' + s[j:]
     rep("localMode();\nrender();", mod + "\nlocalMode();\nrender();")

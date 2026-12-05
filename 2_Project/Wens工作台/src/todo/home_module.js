@@ -1,6 +1,6 @@
 
 /* ---------- 🏠 今天 (home, 12/1): 下一步 card, 今天優先, 提醒, 今天行程, 待閱讀, evening 今日復盤 ---------- */
-var hmSkip=0,hmRvOpen=false,hmFeel='',hmNote='';
+var hmSkip=0,hmRvOpen=false,hmFeel='',hmNote='',hmGr=['','',''];
 function hmKey(k){return 'wd_'+k+'_'+isoD(TODAY)}
 function hmGet(k){try{return localStorage.getItem(hmKey(k))}catch(_){return null}}
 function hmSet(k,v){try{localStorage.setItem(hmKey(k),v)}catch(_){}}
@@ -10,6 +10,11 @@ function hmRvDay(){var d=new Date();d.setHours(0,0,0,0);if(new Date().getHours()
 function hmDay(tk){var d=WL.filter(function(x){return x.d===tk})[0];if(!d){d={d:tk,items:[]};WL.push(d);WL.sort(function(a,b){return a.d<b.d?1:-1})}return d}
 function hmRvDone(){var tk=isoD(hmRvDay()),d=WL.filter(function(x){return x.d===tk})[0],it=d&&d.items.filter(function(i){return i.s==='復盤'&&!i.hide})[0];return it?it.t:null}
 function hmTd(){return TD.filter(function(t){return !t.done})}
+/* 12/5 今天優先: the rows shown today stay put (ids remembered for today on this device); done ones stay, struck through, until tomorrow */
+function hmPriList(c){var ids=[];try{ids=JSON.parse(hmGet('pri')||'[]')}catch(_){}var tk=isoD(TODAY),out=[];
+  ids.forEach(function(id){var t=TD.filter(function(q){return q.id===id})[0];if(t&&(!t.done||t.done===tk)&&c.concat(TD.filter(function(q){return q.done===tk})).indexOf(t)>=0)out.push(t)});
+  c.forEach(function(t){if(hmPriOpen(out)<3&&out.indexOf(t)<0)out.push(t)});hmSet('pri',JSON.stringify(out.map(function(t){return t.id})));return out}
+function hmPriOpen(l){return l.filter(function(t){return !t.done}).length}
 /* order: overdue → due today → due in 3 days → later → no date */
 function hmRank(t){var tk=isoD(TODAY);if(!t.due)return 4;if(t.due<tk)return 0;if(tBy(t))return tNow(t)?2:3;if(t.due===tk)return 1;return Math.round((parseD(t.due)-TODAY)/864e5)<=3?2:3}
 function hmCands(){return hmTd().slice().sort(function(a,b){return hmRank(a)-hmRank(b)||String(a.due||'9').localeCompare(String(b.due||'9'))})}
@@ -36,15 +41,22 @@ function hmNext(evs){var now=new Date(),rk=isoD(hmRvDay()),done=TD.filter(functi
 function hmRemind(evs){var out=[],tk=isoD(TODAY),tm=isoD(addDays(TODAY,1));
   try{Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(!o.arrived||!liveItems(k).length)return;
     var p=(o.due||'').split('-');out.push({ic:'📦',hot:true,t:'貝果到店了'+(p.length===3?'，'+(+p[1])+'/'+(+p[2])+' 前要取':'，記得去取'),s:(o.store?o.store+' · ':'')+(o.code?'取貨代碼 '+o.code:oname(o)),act:o.code?'<button type="button" class="hm-go" data-cp="'+esc(o.code)+'">複製代碼</button>':'<button type="button" class="hm-go" data-hmgo="bread">看訂單</button>'})})}catch(_){}
-  if(evs)evs.live.forEach(function(x){var d=x.e.s.slice(0,10);if(x.L!=='tix'||(d!==tk&&d!==tm))return;
-    out.push({ic:'🎫',tix:true,t:x.e.t+' '+(d===tk?'今天':'明天')+(x.e.all?'':' '+x.e.s.slice(11,16))+' 開賣',s:x.e.loc&&!/^https?:/i.test(x.e.loc)?x.e.loc:'',act:x.e.url?'<a class="hm-go" href="'+esc(x.e.url)+'" target="_blank" rel="noopener">購票頁</a>':''})});
   try{var fs=sum(items.filter(function(it){return it.status==='fridge'&&it.home===here}));if(mode!=='loading'&&fs<=5){var end=addDays(TODAY,Math.max(0,Math.floor(fs)-1));
     out.push({ic:'🥯',t:fs<1?here+'冷凍庫空了':here+'冷凍庫夠吃到 '+md(end),s:fs<1?'可以訂下一批了':'剩 '+fmt(spaceSum(items.filter(function(it){return it.status==='fridge'&&it.home===here})))+' 顆，可以訂下一批了',act:'<button type="button" class="hm-go" data-hmgo="bread">看冷凍庫</button>'})}}catch(_){}
   var nm=MAILS.filter(function(m){return m.st==='new'});if(nm.length)out.push({ic:'✉️',t:nm.length+' 封信可能要加成待辦',s:nm.slice(0,2).map(function(m){return m.from}).join('、'),act:'<button type="button" class="hm-go" data-hmmail>看一下</button>'});
   return out}
 
+/* 12/5 開賣: today + tomorrow, its own box */
+function hmTix(evs){if(!evs)return '';var tk=isoD(TODAY),tm=isoD(addDays(TODAY,1)),L=evs.live.filter(function(x){var d=x.e.s.slice(0,10);return x.L==='tix'&&(d===tk||d===tm)}).sort(function(a,b){return a.e.s<b.e.s?-1:1});
+  if(!L.length)return '';return '<section class="hm-box hm-tix"><div class="hm-h"><h2>🎫 開賣</h2><button type="button" class="hm-more" data-hmgo="live">演出售票 ›</button></div>'+L.map(function(x){var d=x.e.s.slice(0,10),lc=x.e.loc&&!/^https?:/i.test(x.e.loc)?x.e.loc:'';
+    return '<div class="hm-ri tix"><span class="hm-ic">🎫</span><div class="hm-rt"><span>'+esc(x.e.t)+'</span><small>'+(d===tk?'今天':'明天')+(x.e.all?'':' '+x.e.s.slice(11,16))+' 開賣'+(lc?' · '+esc(lc):'')+'</small></div><span class="hm-pill '+(d===tk?'today':'soon')+'">'+(d===tk?'今天':'明天')+'</span>'+(x.e.url?'<a class="hm-go" href="'+esc(x.e.url)+'" target="_blank" rel="noopener">購票頁</a>':'')+'</div>'}).join('')+'</section>'}
+/* 12/5 今天的演出 */
+function hmGigs(evs){if(!evs)return '';var tk=isoD(TODAY),L=evs.live.filter(function(x){return x.L!=='tix'&&x.e.s.slice(0,10)===tk}).sort(function(a,b){return a.e.s<b.e.s?-1:1});
+  if(!L.length)return '';var top=L.slice(0,5);return '<section class="hm-box hm-gig"><div class="hm-h"><h2>🎤 今天的演出</h2><button type="button" class="hm-more" data-hmgo="live">演出售票 ›</button></div>'+top.map(function(x){var lc=x.e.loc&&!/^https?:/i.test(x.e.loc)?x.e.loc:'';
+    return '<div class="hm-ri gig"><span class="hm-tm2">'+(x.e.all?'整天':x.e.s.slice(11,16))+'</span><span class="hm-ic">🎤</span><div class="hm-rt"><span>'+esc(x.e.t)+'</span>'+(lc?'<small>'+esc(lc)+'</small>':'')+'</div></div>'}).join('')+(L.length>5?'<p class="hm-sub">還有 '+(L.length-5)+' 場</p>':'')+'</section>'}
 function hmReview(evs){var R=hmRvDay(),tk=isoD(R),now=new Date();if(tk!==isoD(TODAY))evs=null;
-  if(hmRvDone())return '<section class="hm-box hm-rv done"><h2>🌙 今日復盤</h2><p class="hm-sub">收工了 ✓'+(hmRvDone()==='收工 ✓'?'':' '+esc(hmRvDone()))+'</p></section>';
+  if(hmRvDone()){var gw=WL.filter(function(x){return x.d===tk})[0],gr=gw?gw.items.filter(function(i){return i.s==='感恩'&&!i.hide}):[];
+    return '<section class="hm-box hm-rv done"><h2>🌙 今日復盤</h2><p class="hm-sub">收工了 ✓'+(hmRvDone()==='收工 ✓'?'':' '+esc(hmRvDone()))+'</p>'+gr.map(function(i){return '<p class="hm-sub hm-grd">🙏 '+esc(i.t)+'</p>'}).join('')+'</section>'}
   var done=TD.filter(function(t){return t.done===tk}).map(function(t){return [t.t,'待辦']});
   if(evs)evs.ev.forEach(function(e){if(!e.all&&hmMin(e)<now)done.push([e.t,'行程'])});
   var wl=WL.filter(function(d){return d.d===tk})[0];if(wl)wl.items.forEach(function(x){if(x.s==='完成'&&!x.hide&&x.src!=='me')done.push([x.t,'日誌'])});
@@ -54,6 +66,7 @@ function hmReview(evs){var R=hmRvDay(),tk=isoD(R),now=new Date();if(tk!==isoD(TO
   if(left.length)h+='<div class="hm-rvsec"><b>還沒做的，要怎麼辦？</b>'+left.map(function(t){return '<div class="hm-left"><span class="hm-t">'+esc(t.t)+'</span><span class="hm-mini"><button type="button" data-hmmove="'+t.id+'|1">明天</button><button type="button" data-hmmove="'+t.id+'|w">這週</button><button type="button" data-hmmove="'+t.id+'|x">不做了</button></span></div>'}).join('')+'</div>';
   h+='<div class="hm-rvsec"><b>今天的狀態</b><div class="hm-feel" role="group" aria-label="今天的狀態">'+['😮‍💨','😐','🙂','😄','🔥'].map(function(f){return '<button type="button" data-hmfeel="'+f+'" aria-pressed="'+(hmFeel===f)+'">'+f+'</button>'}).join('')+'</div></div>';
   h+='<div class="hm-rvsec"><b>一句話記下今天</b><textarea id="hmNote" rows="2" placeholder="例如：面試資料比想像中快弄完，下次早上先做">'+esc(hmNote)+'</textarea></div>';
+  h+='<div class="hm-rvsec hm-grs"><b>🙏 感恩筆記 <small>今天想感謝的 3 件事，寫 1 件也可以</small></b>'+[0,1,2].map(function(i){return '<label class="hm-gl"><span>'+(i+1)+'.</span><input data-hmgr="'+i+'" value="'+esc(hmGr[i])+'" placeholder="'+(i?'':'想感謝的人或事')+'" aria-label="感恩的事 '+(i+1)+'"></label>'}).join('')+'</div>';
   return h+'<div class="hm-foot"><small>會存進今天的工作日誌</small><button type="button" class="btn primary" data-hmsave>收工</button></div></section>'}
 
 function homePage(){deskInit();
@@ -65,9 +78,9 @@ function homePage(){deskInit();
   h+='<section class="hm-next'+(nx.cls?' '+nx.cls:'')+'"><div class="k"><i></i>'+esc(nx.k)+'</div><div class="say">'+esc(nx.say)+'</div><div class="why">'+esc(nx.why)+'</div>'+(nx.a.length?'<div class="act">'+nx.a.map(function(a,i){return '<button type="button" class="'+(i?'hm-gh':'')+'" '+a[1]+'>'+a[0]+'</button>'}).join('')+'</div>':'')+'</section>';
   if((night&&!hmGet('later'))||hmRvOpen||hmRvDone())h+=hmReview(evs);
   /* 今天優先: up to 3, not repeating the one in 下一步 */
-  var c=hmCands().filter(function(t){return t.id!==nx.tid}),top=c.slice(0,3),tk=isoD(TODAY);
+  var c=hmCands().filter(function(t){return t.id!==nx.tid}),tk=isoD(TODAY),top=hmPriList(c);
   var pri='<section class="hm-box hm-pri"><div class="hm-h"><h2>📌 今天優先</h2><button type="button" class="hm-more" data-hmgo="todo">全部待辦 ›</button></div>'+
-    (top.length?top.map(function(t){var di=tDueInfo(t);return '<div class="hm-todo"><button type="button" class="hm-ck" data-hmdone="'+t.id+'" aria-label="完成「'+esc(t.t)+'」"></button><span class="hm-t">'+esc(t.t)+'</span>'+(di?'<span class="hm-pill '+di.cls+'">'+esc(di.txt)+'</span>':'')+'</div>'}).join('')+(c.length>3?'<p class="hm-sub">還有 '+(c.length-3)+' 件</p>':''):'<p class="hm-sub">'+(nx.tid?'除了上面那件，沒有別的了。':'沒有待辦。')+'</p>')+'</section>';
+    (top.length?top.map(function(t){var di=t.done?null:tDueInfo(t);return '<div class="hm-todo'+(t.done?' ck-on':'')+'">'+ckBox(t.done,'data-hmdone="'+t.id+'"','完成「'+esc(t.t)+'」')+'<span class="hm-t"><span class="ck-t">'+esc(t.t)+'</span></span>'+(di?'<span class="hm-pill '+di.cls+'">'+esc(di.txt)+'</span>':'')+'</div>'}).join('')+(c.length>hmPriOpen(top)?'<p class="hm-sub">還有 '+(c.length-hmPriOpen(top))+' 件</p>':''):'<p class="hm-sub">'+(nx.tid?'除了上面那件，沒有別的了。':'沒有待辦。')+'</p>')+'</section>';
   var rm=hmRemind(evs),rem=rm.length?'<section class="hm-box hm-rem"><div class="hm-h"><h2>🔔 提醒</h2></div>'+rm.map(function(r){return '<div class="hm-ri'+(r.hot?' hot':'')+(r.tix?' tix':'')+'"><span class="hm-ic">'+r.ic+'</span><div class="hm-rt"><span>'+esc(r.t)+'</span>'+(r.s?'<small>'+esc(r.s)+'</small>':'')+'</div>'+(r.act||'')+'</div>'}).join('')+'</section>':'';
   /* 今天行程 with a 現在 line */
   var now=new Date(),sch='<section class="hm-box hm-sch"><div class="hm-h"><h2>📅 今天行程</h2><button type="button" class="hm-more" data-hmgo="calendar">看本週 ›</button></div>';
@@ -83,13 +96,13 @@ function homePage(){deskInit();
   var rpS=function(r){var d=typeof rtMeta==='function'?rtMeta(r).due:'',n=d?rpDays(d):null;return n!=null&&n<=3?n:99};/* 12/4: links that expire within 3 days come first, with their 期限 */
   var ur=RD.filter(function(r){return !r.read&&r.url}).sort(function(a,b){var x=rpS(a),y=rpS(b);return x!==y?x-y:a.added<b.added?1:-1}).slice(0,2);
   var rd=ur.length?'<section class="hm-box hm-rd"><div class="hm-h"><h2>🔖 待閱讀</h2><button type="button" class="hm-more" data-hmgo="reading">全部 ›</button></div>'+ur.map(function(r){return '<a class="hm-link" href="'+esc(r.url)+'" target="_blank" rel="noopener"><span class="hm-t">'+esc(r.t)+'</span><small>'+(rpS(r)<99?'<b class="rp-tag rp-tw'+(rpS(r)<=2?' soon':'')+'">'+esc(rpDueTxt(rtMeta(r).due))+'</b> ':'')+esc(r.site||'')+'</small></a>'}).join('')+'</section>':'';
-  return h+'<div class="hm-grid">'+pri+rem+sch+rd+'</div>'}
+  return h+'<div class="hm-grid"><div class="hm-col">'+pri+sch+'</div><div class="hm-col">'+rem+hmTix(evs)+hmGigs(evs)+rd+'</div></div>'}
 PAGES.today=homePage;
 
 function hmToday(){var tk=isoD(TODAY),d=WL.filter(function(x){return x.d===tk})[0];if(!d){d={d:tk,items:[]};WL.unshift(d)}return d}
 document.addEventListener('click',function(e){if(current()!=='today')return;var t=e.target.closest&&e.target.closest('[data-hmdone],[data-hmskip],[data-hmgo],[data-hmrv],[data-hmlater],[data-hmseen],[data-hmmail],[data-hmmove],[data-hmfeel],[data-hmsave]');if(!t)return;
   var d=t.dataset;
-  if(d.hmdone){var x=TD.filter(function(q){return q.id===d.hmdone})[0];if(x){x.done=isoD(TODAY);deskSave();toast('✓ 完成：'+x.t,false);render()}return}
+  if(d.hmdone){var x=TD.filter(function(q){return q.id===d.hmdone})[0];if(x){x.done=x.done?'':isoD(TODAY);deskSave();ckSet(t,!!x.done)}return}
   if(d.hmskip!==undefined){hmSkip++;render();return}
   if(d.hmgo){go(d.hmgo);return}
   if(d.hmmail!==undefined){tTab='mail';go('todo');return}
@@ -102,6 +115,7 @@ document.addEventListener('click',function(e){if(current()!=='today')return;var 
     else{var B=hmRvDay(),to=p[1]==='1'?addDays(B,1):addDays(B,Math.max(1,6-B.getDay()));y.due=isoD(to);toast('改到 '+md(to)+'：'+y.t,false)}
     deskSave();render();return}
   if(d.hmsave!==undefined){var nt=document.getElementById('hmNote'),txt=((hmFeel?hmFeel+' ':'')+(nt?nt.value.trim():'')).trim();
-    hmDay(isoD(hmRvDay())).items.push({s:'復盤',t:txt||'收工 ✓',src:'me',key:'',edited:true,hide:false});hmRvOpen=false;deskSave();toast('🌙 收工！今天辛苦了',false);render();return}
+    var hd=hmDay(isoD(hmRvDay()));hd.items.push({s:'復盤',t:txt||'收工 ✓',src:'me',key:'',edited:true,hide:false});
+    hmGr.forEach(function(g){g=String(g||'').trim();if(g)hd.items.push({s:'感恩',t:g,src:'me',key:'',edited:true,hide:false})});hmGr=['','',''];hmRvOpen=false;deskSave();toast('🌙 收工！今天辛苦了',false);render();return}
 });
-document.addEventListener('input',function(e){if(e.target.id==='hmNote')hmNote=e.target.value});
+document.addEventListener('input',function(e){if(e.target.id==='hmNote')hmNote=e.target.value;else if(e.target.dataset&&e.target.dataset.hmgr)hmGr[+e.target.dataset.hmgr]=e.target.value});

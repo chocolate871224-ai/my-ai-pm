@@ -1,0 +1,186 @@
+<title>今天頁與信件追蹤示意</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* three phone frames, each = only the part that changes, in the desk's own look (same tokens as the desk) */
+:root{--bg:#f2f2f2;--sheet:#ffffff;--ink:#1f2421;--muted:#66706a;--line:#dde3de;--soft:#f3f3f3;--em:#7a3fc4;--em-ink:#ffffff;--em2:#a7a9f7;--em2-soft:#efe8fb;
+  --hl:#d4f53c;--hl-ink:#1f2a00;--warn:#c2410c;--warn-soft:#fff1e8;--ok:#2f7a4f;--ok-soft:#e6f4ea;--tix:#3f9e5e;
+  --sans:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111211;--sheet:#1a1b1a;--ink:#e7ece8;--muted:#9aa59e;--line:#2e3632;--soft:#232523;--em:#c9a6f7;--em-ink:#241040;--em2:#8f91e8;--em2-soft:#2a2238;
+  --hl:#c8ec2e;--hl-ink:#1a2300;--warn:#fb923c;--warn-soft:#3a2418;--ok:#7fd3a0;--ok-soft:#1d3326;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111211;--sheet:#1a1b1a;--ink:#e7ece8;--muted:#9aa59e;--line:#2e3632;--soft:#232523;--em:#c9a6f7;--em-ink:#241040;--em2:#8f91e8;--em2-soft:#2a2238;
+  --hl:#c8ec2e;--hl-ink:#1a2300;--warn:#fb923c;--warn-soft:#3a2418;--ok:#7fd3a0;--ok-soft:#1d3326;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);margin:0}
+main{max-width:1240px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:24px}
+h1{font-size:24px;line-height:32px;margin:0;text-wrap:balance}
+.lede{margin:4px 0 0;color:var(--muted)}
+.changes{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.changes li{display:flex;gap:10px;align-items:flex-start}
+.changes b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--em);color:var(--em-ink);font-size:13px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+@media (max-width:1040px){.row{grid-template-columns:minmax(0,1fr)}}
+.fig{display:flex;flex-direction:column;gap:10px;min-width:0}
+.cap{font-size:14px;font-weight:700}
+.cap small{display:block;font-weight:400;color:var(--muted);font-size:13px;line-height:1.5}
+.phone{width:100%;max-width:390px;border-radius:28px;background:var(--bg);padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.box{background:var(--sheet);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:8px}
+.box.new{outline:2px dashed var(--em);outline-offset:3px}
+.bh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bh h2{margin:0;font-size:15px;line-height:22px}
+.more{font-size:12px;color:var(--muted);white-space:nowrap}
+.ri{display:flex;align-items:center;gap:10px;min-height:44px}
+.ic{width:32px;height:32px;border-radius:10px;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.ic.tix{background:color-mix(in srgb,var(--tix) 16%,var(--sheet))}
+.ic.gig{background:var(--em2-soft)}
+.rt{flex:1;min-width:0;display:flex;flex-direction:column;font-size:14px;line-height:20px}
+.rt small{font-size:12px;line-height:16px;color:var(--muted)}
+.go{height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);font-size:12px;font-weight:600;display:inline-flex;align-items:center;white-space:nowrap;flex:none}
+.tm{flex:none;width:44px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.pill{height:22px;padding:0 8px;border-radius:11px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;white-space:nowrap;flex:none}
+.pill.today{background:var(--hl);color:var(--hl-ink)}
+.pill.soon{background:var(--em2-soft);color:var(--em)}
+.pill.wait{background:var(--warn-soft);color:var(--warn)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.me{background:var(--em);color:var(--em-ink)}
+.ph{font-size:12px;color:var(--muted);text-align:center}
+.lab{font-size:13px;font-weight:700;margin:2px 0 0}
+.lab small{font-weight:400;color:var(--muted)}
+.feel{display:flex;gap:6px}
+.feel span{width:40px;height:40px;border-radius:12px;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;font-size:20px}
+.feel span.on{background:var(--em2-soft);outline:2px solid var(--em)}
+.ta{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--muted)}
+.gl{display:flex;align-items:center;gap:8px}
+.gl b{flex:none;width:20px;font-size:13px;color:var(--muted);text-align:right}
+.gl .ta{flex:1;min-height:40px;padding:8px 12px}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.foot small{color:var(--muted);font-size:12px}
+.btn{height:40px;padding:0 18px;border-radius:12px;background:var(--ink);color:var(--sheet);font-weight:700;display:inline-flex;align-items:center}
+.wl{display:grid;grid-template-columns:44px 1fr;gap:10px}
+.wl .d b{display:block;font-size:14px}.wl .d small{color:var(--muted);font-size:12px}
+.wl .l{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--sheet)}
+.wl .l div{padding:8px 12px;font-size:13px;border-bottom:1px solid var(--line)}
+.wl .l div:last-child{border-bottom:0}
+.wl .mood{background:color-mix(in srgb,var(--hl) 22%,var(--sheet));font-weight:700}
+.wl .gr{color:var(--ink)}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--soft)}
+.tabs span{flex:1;height:34px;border-radius:10px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:4px;color:var(--muted);white-space:nowrap}
+.tabs span.on{background:var(--sheet);color:var(--ink);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.th{border:1px solid var(--line);border-radius:16px;background:var(--sheet);padding:12px;display:flex;flex-direction:column;gap:10px}
+.th-h{display:flex;align-items:flex-start;gap:8px}
+.th-h .rt b{font-size:14px;line-height:20px}
+.steps{display:flex;gap:4px}
+.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.steps i.done{background:var(--em)}
+.steps i.now{background:color-mix(in srgb,var(--em) 45%,var(--line))}
+.stl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:-6px}
+.stl span.now{color:var(--em);font-weight:700}
+.tl{display:flex;flex-direction:column;gap:0;border-left:2px solid var(--line);margin-left:6px;padding-left:12px}
+.m{position:relative;padding:4px 0 8px}
+.m::before{content:"";position:absolute;left:-18px;top:10px;width:10px;height:10px;border-radius:50%;background:var(--sheet);border:2px solid var(--muted)}
+.m.me::before{background:var(--em);border-color:var(--em)}
+.m .w{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.m .w b{color:var(--ink)}
+.m .k{font-size:13px;line-height:19px}
+.gap{font-size:11px;font-weight:700;color:var(--ok);background:var(--ok-soft);border-radius:8px;padding:0 6px;height:18px;display:inline-flex;align-items:center}
+.gap.slow{color:var(--warn);background:var(--warn-soft)}
+.note{font-size:13px;color:var(--muted);margin:0}
+.ask{border:1px solid var(--line);border-radius:16px;background:var(--sheet);padding:14px 16px;font-size:14px}
+.ask h2{font-size:16px;margin:0 0 6px}
+.ask ul{margin:0;padding-left:20px}
+</style>
+<main>
+  <header>
+    <h1>今天頁、復盤、信件追蹤示意</h1>
+    <p class="lede">每張只畫要改的部分，虛線框是新增的。信件用的是妳信箱裡的真實往來和時間；演出、開賣的名稱之後會換成妳行事曆裡的資料。</p>
+  </header>
+  <ol class="changes">
+    <li><b>1</b><span>「今天」頁：「提醒」只留貝果和信件。開賣獨立一區，新增「今天的演出」一區。</span></li>
+    <li><b>2</b><span>晚上的「今日復盤」多一個主題「🙏 感恩筆記」，可以寫 3 件，按一次「收工」就一起存進工作日誌。</span></li>
+    <li><b>3</b><span>待辦清單新增第三個分頁「📬 信件追蹤」：每封往來列出誰幾點寄、妳幾點回、每封的重點，上方用進度條顯示這件事處理到哪。</span></li>
+  </ol>
+
+  <div class="row">
+    <section class="fig">
+      <div class="cap">1. 「今天」頁：開賣、演出各自一區<small>沒有開賣或演出的那天，那一區就不出現。</small></div>
+      <div class="phone">
+        <div class="box">
+          <div class="bh"><h2>🔔 提醒</h2></div>
+          <div class="ri"><span class="ic">🥯</span><div class="rt"><span>台北冷凍庫夠吃到 12/18</span><small>可以訂下一批了</small></div><span class="go">看冷凍庫</span></div>
+          <div class="ri"><span class="ic">✉️</span><div class="rt"><span>1 封信可能要加成待辦</span><small>穩立企業 人資</small></div><span class="go">看一下</span></div>
+        </div>
+        <div class="box new">
+          <div class="bh"><h2>🎫 開賣</h2><span class="more">演出售票 ›</span></div>
+          <div class="ri"><span class="ic tix">🎫</span><div class="rt"><span>（演出名稱）</span><small>今天 12:00 開賣 · 售票系統</small></div><span class="pill today">今天</span><span class="go">購票頁</span></div>
+          <div class="ri"><span class="ic tix">🎫</span><div class="rt"><span>（演出名稱）</span><small>明天 11:00 開賣</small></div><span class="pill soon">明天</span><span class="go">購票頁</span></div>
+        </div>
+        <div class="box new">
+          <div class="bh"><h2>🎤 今天的演出</h2><span class="more">演出售票 ›</span></div>
+          <div class="ri"><span class="tm">19:30</span><span class="ic gig">🎤</span><div class="rt"><span>（演出名稱）</span><small>（場館）</small></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="fig">
+      <div class="cap">2. 今日復盤加上感恩筆記<small>和今天的狀態寫在同一張卡，按一次「收工」就全部存好。工作日誌的復盤那行下面會列出感恩的事。</small></div>
+      <div class="phone">
+        <div class="box">
+          <div class="bh"><h2>🌙 今日復盤</h2></div>
+          <div class="lab">今天的狀態</div>
+          <div class="feel"><span>😮‍💨</span><span>😐</span><span class="on">🙂</span><span>😄</span><span>🔥</span></div>
+          <div class="lab">一句話記下今天</div>
+          <div class="ta">例如：面試資料比想像中快弄完，下次早上先做</div>
+          <div class="new" style="display:flex;flex-direction:column;gap:8px;outline:2px dashed var(--em);outline-offset:4px;border-radius:12px">
+            <div class="lab">🙏 感恩筆記 <small>今天想感謝的 3 件事，寫 1 件也可以</small></div>
+            <div class="gl"><b>1.</b><div class="ta">想感謝的人或事</div></div>
+            <div class="gl"><b>2.</b><div class="ta">　</div></div>
+            <div class="gl"><b>3.</b><div class="ta">　</div></div>
+          </div>
+          <div class="foot"><small>會存進今天的工作日誌</small><span class="btn">收工</span></div>
+        </div>
+        <div class="ph">工作日誌裡會這樣顯示 ↓</div>
+        <div class="wl"><div class="d"><b>12/5</b><small>週六</small></div>
+          <div class="l"><div class="mood">🙂 （一句話）</div><div class="gr">🙏 （感恩的事 1）</div><div class="gr">🙏 （感恩的事 2）</div></div></div>
+      </div>
+    </section>
+
+    <section class="fig">
+      <div class="cap">3. 待辦清單的新分頁「📬 信件追蹤」<small>每一件往來一張卡：進度條、誰在等誰、每封的時間和重點。妳回得快會標綠色，超過一天標橘色。</small></div>
+      <div class="phone">
+        <div class="tabs"><span>✅ 待辦</span><span>📮 信件建議</span><span class="on">📬 信件追蹤</span></div>
+        <div class="th">
+          <div class="th-h"><div class="rt"><b>CAPSULE 創作者商案業務</b><small>Lexi S · 7 封</small></div><span class="pill wait">等對方</span></div>
+          <div class="steps"><i class="done"></i><i class="done"></i><i class="done"></i><i class="now"></i></div>
+          <div class="stl"><span>應徵</span><span>約面試</span><span>面試 12/2</span><span class="now">等結果</span></div>
+          <div class="tl">
+            <div class="m me"><div class="w"><b>妳</b>11/25（三）18:13</div><div class="k">寄出應徵信和履歷</div></div>
+            <div class="m"><div class="w"><b>Lexi</b>11/27（五）18:39</div><div class="k">問 12/2（三）17:00 能不能線上聊</div></div>
+            <div class="m me"><div class="w"><b>妳</b>11/27 18:59<span class="gap">20 分鐘後回</span></div><div class="k">確認 12/2 17:00 可以</div></div>
+            <div class="m"><div class="w"><b>Lexi</b>11/30（一）12:37</div><div class="k">已寄出 Google 日曆邀請</div></div>
+            <div class="m me"><div class="w"><b>妳</b>11/30 13:48<span class="gap">1 小時 11 分後回</span></div><div class="k">沒收到邀請，請對方再給連結</div></div>
+            <div class="m me"><div class="w"><b>妳</b>12/2（三）11:14</div><div class="k">自己發了 Google Meet 連結</div></div>
+            <div class="m"><div class="w"><b>Lexi</b>12/2 11:18</div><div class="k">收到邀約，下午線上見</div></div>
+          </div>
+        </div>
+        <div class="th">
+          <div class="th-h"><div class="rt"><b>三創數位 錄取通知</b><small>何建明 · 3 封</small></div><span class="pill me">12/7 報到</span></div>
+          <div class="steps"><i class="done"></i><i class="done"></i><i class="done"></i><i class="now"></i></div>
+          <div class="stl"><span>錄取</span><span>回覆意願</span><span>寄資料</span><span class="now">12/7 報到</span></div>
+          <div class="tl">
+            <div class="m"><div class="w"><b>何建明</b>11/27（五）17:43</div><div class="k">錄取通知，2 天內回覆報到意願</div></div>
+            <div class="m me"><div class="w"><b>妳</b>11/29（日）13:24<span class="gap slow">1 天 20 小時後回</span><span class="pill ok">在期限內</span></div><div class="k">回覆會如期報到</div></div>
+            <div class="m me"><div class="w"><b>妳</b>12/3（四）17:08</div><div class="k">寄出自我介紹表單和半身照</div></div>
+          </div>
+        </div>
+        <p class="note">卡片預設收起最舊的往來，只留最近 3 封；點一下展開全部。</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="ask">
+    <h2>上線前妳要知道的事</h2>
+    <ul>
+      <li>1 和 2 不用改後台，確認後可以直接上線。</li>
+      <li>3 要讓後台每次看信時，多記下每封的寄件時間和重點，所以要在 Mac 上貼一次新的 Code.gs 並部署新版本（我會準備好步驟頁）。</li>
+    </ul>
+  </section>
+</main>

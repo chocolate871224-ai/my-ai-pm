@@ -189,7 +189,7 @@ function allowStatus_() {
 }
 
 /* checking every tab and header costs a few seconds, so it runs at most once every 6 hours per schema version */
-var SCHEMA_V = 'v18';
+var SCHEMA_V = 'v19';
 function ensureSheets_(force) {
   var cache = CacheService.getScriptCache();
   if (!force && cache.get('sheetsOk') === SCHEMA_V) return;

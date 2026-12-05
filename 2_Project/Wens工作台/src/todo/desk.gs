@@ -8,7 +8,7 @@
  * ===================================================================== */
 SHEETS.todos = '待辦'; SHEETS.mails = '信件建議'; SHEETS.worklog = '工作日誌'; SHEETS.reads = '待閱讀';
 COLS.todos = [['id','id'],['t','待辦'],['due','期限'],['cat','分類'],['src','來源'],['mail','信件id'],['done','完成日'],['sub','細節']];
-COLS.mails = [['id','id'],['from','寄件人'],['subj','主旨'],['d','日期'],['sum','摘要'],['sug','建議待辦'],['due','建議期限'],['cat','分類'],['st','狀態'],['cal','行事曆'],['why','備註'],['unread','未讀'],['cc','副本'],['url','連結'],['det','細節'],['kind','類型'],['fu','追蹤信']];
+COLS.mails = [['id','id'],['from','寄件人'],['subj','主旨'],['d','日期'],['sum','摘要'],['sug','建議待辦'],['due','建議期限'],['cat','分類'],['st','狀態'],['cal','行事曆'],['why','備註'],['unread','未讀'],['cc','副本'],['url','連結'],['det','細節'],['kind','類型'],['fu','追蹤信'],['tl','往來']];
 COLS.worklog = [['d','日期'],['s','狀態'],['t','內容'],['src','來源'],['key','自動key'],['edited','改過'],['hide','刪除']];
 COLS.reads = [['id','id'],['t','標題'],['url','連結'],['site','網站'],['cat','分類'],['note','備註'],['added','加入日'],['read','讀完日'],['desc','說明']];
 BOOL.unread = 1; BOOL.cc = 1; BOOL.edited = 1; BOOL.hide = 1;
@@ -119,6 +119,25 @@ function calMatch_(subj, name, ups) {
   }
   return '';
 }
+/* 12/5 信件追蹤: every message of a tracked thread — hers or theirs, when, and the gist (quoted reply, greeting and signature cut off) */
+function mxGist_(body) {
+  var out = [], lines = String(body || '').split(/\r?\n/);
+  for (var i = 0; i < lines.length; i++) {
+    var l = lines[i].trim();
+    if (/^>/.test(l) || /於.{0,40}寫道[：:]?$|^On .{0,80}wrote:?$|^-{2,}\s*$|^_{5,}|^(Cheers|Best|Regards|Best Regards|Thanks|Sincerely|敬祝|順頌|祝\s*好|Sent from)\b/i.test(l)) break;
+    if (!l) continue;
+    if (!out.length && l.length < 30 && /^(hi|hello|hey|dear)\b|您好|你好|^嗨|^哈囉/i.test(l)) { var rest = l.replace(/^.*?(您好|你好)[，,：:\s]*/, ''); if (rest === l || !rest) continue; l = rest; }
+    out.push(l);
+    if (out.join(' ').length > 120) break;
+  }
+  return cut_(out.join(' ').replace(/\s+/g, ' '), 70);
+}
+function mxTl_(msgs, me) {
+  return JSON.stringify(msgs.slice(-12).map(function (x) {
+    var mine = isMe_(x.getFrom(), me);
+    return {m: mine ? 1 : 0, w: mine ? '' : fromName_(x.getFrom()), at: Utilities.formatDate(x.getDate(), TZ, 'yyyy-MM-dd HH:mm'), k: mxGist_(x.getPlainBody())};
+  }));
+}
 function scanMail() {
   ownerOnly_();
   var lock = LockService.getDocumentLock();
@@ -139,6 +158,8 @@ function scanMail() {
       var ex = byId[id], kind = mxKind_(subj + ' ' + body.slice(0, 800)), det = '';
       if (kind || MAIL_KEY.test(text)) { var dd = mxDetail_(body); if (dd.secs.length) { if (lastMine) dxRepliedDone_(dd); det = JSON.stringify(dd); } }
       dxFollow_(th, last, lastMine, name, subj, text, ups, byId, td);
+      var tlRows = Object.keys(byId).filter(function (k) { return k === id || k.indexOf('f:' + id + ':') === 0; });
+      if (tlRows.length) { var tlj = mxTl_(msgs, me); tlRows.forEach(function (k) { byId[k].tl = tlj; }); }
       if (ex) {
         ex.unread = th.isUnread();
         if (det && !ex.det) { ex.det = det; ex.kind = kind; if (kind === 'offer') dxOfferBackfill_(ex, subj, name, body, td); }
@@ -152,6 +173,7 @@ function scanMail() {
         st: lastMine ? 'done' : 'new', cal: calMatch_(subj, name, ups), why: lastMine ? '你已回信' : '', unread: th.isUnread(),
         cc: addr_(cc).indexOf(addr_(me)) >= 0 || (cc.toLowerCase().indexOf(addr_(me).split('@')[0]) >= 0 && to.toLowerCase().indexOf(addr_(me).split('@')[0]) < 0), url: th.getPermalink(),
         det: det, kind: kind};
+      byId[id].tl = mxTl_(msgs, me);
       if (kind === 'offer' && det) { var nw = byId[id]; nw.sug = dxOfferTitle_(subj, name); nw.due = mxReportDue_(body, m.getDate()) || nw.due; if (lastMine) { nw.st = 'new'; nw.why = '你已回信，信裡還有要準備的'; } }
     });
     if (td.dirty) writeTable_('todos', td.list);
