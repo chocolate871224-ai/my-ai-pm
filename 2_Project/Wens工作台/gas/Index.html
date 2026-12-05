@@ -2034,6 +2034,24 @@ div:has(> .rv.nr) > .fx-scrim,div:has(> .rv.fz-rv) > .fx-scrim{background:rgba(1
 .rv.fz-rv .rv-foot{justify-content:flex-end;position:sticky;bottom:-22px;margin:0 -22px -22px;padding:12px 22px 16px;background:var(--sheet);border-top:1px solid var(--line)}
 @media (max-width:720px){.rv.fz-rv .rv-foot{bottom:-16px;margin:0 -18px -16px;padding:12px 18px 14px}}
 
+.board .bcard.dr-row{grid-template-columns:18px 28px minmax(0,1fr) auto auto}
+.board .bcard.dr-row .bc-name{grid-column:3}
+.board .bcard.dr-row .guess-btn{grid-column:4}
+.board .bcard.dr-row .eat{grid-column:4/6;justify-self:end}
+.bcard .dr-n{grid-column:5;grid-row:1;justify-self:end;align-self:start;min-width:22px;height:22px;padding:0 6px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--muted);background:color-mix(in srgb,var(--line) 55%,transparent)}
+.bcard.is-next .dr-n,.bcard:has(.next) .dr-n{color:var(--hl-ink);background:var(--hl)}
+.bcard.dr-row{touch-action:pan-y}
+.bcard.dr-row .grip{touch-action:none}
+.bcard.dr-shift{transition:transform .28s cubic-bezier(.2,.9,.3,1)!important}
+.bcard.dr-lift{position:relative;z-index:5;transition:box-shadow .18s,border-color .18s!important;cursor:grabbing;border-color:var(--em)!important;
+  box-shadow:0 0 0 1px var(--em),0 14px 30px rgba(0,0,0,.18),0 4px 10px rgba(0,0,0,.10)}
+.bcard.dr-lift.dr-drop{box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.bcard.dr-lift .dr-n{color:var(--em-ink);background:var(--em)}
+.bcard.dr-lift:hover,.bcard.dr-shift:hover{transform:none}
+body.dr-busy,body.dr-busy *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+@media (prefers-reduced-motion:reduce){.bcard.dr-shift{transition:none!important}}
+
 .rt-new{display:flex;gap:8px;margin:4px 0 14px}
 .rt-new input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;padding:0 12px}
 .rt-new .btn{flex:none;height:44px;min-width:72px;display:inline-flex;align-items:center;justify-content:center}
@@ -4965,6 +4983,103 @@ var _fzRender = render; render = function () {
   if (h && !h.querySelector('[data-fzadd]')) { var b = document.createElement('button'); b.type = 'button'; b.className = 'mini addord fz-add'; b.setAttribute('data-fzadd', ''); b.setAttribute('aria-label', '加進冷凍庫'); b.textContent = '＋加入'; h.insertBefore(b, h.querySelector('.cnt')) }
   return r;
 };
+
+var dr = null, drSkip = 0;
+function drList() { return document.querySelector('.col.st-fridge .grp') }
+function drRows(g) { return [].slice.call(g.querySelectorAll(':scope > .bcard')).filter(function (c) { return c.offsetHeight }) }
+function drNum() {
+  var g = drList(); if (!g) return;
+  drRows(g).forEach(function (c, i) {
+    var n = c.querySelector('.dr-n'); if (!n) { n = document.createElement('span'); n.className = 'dr-n'; n.setAttribute('aria-hidden', 'true'); c.appendChild(n) }
+    n.textContent = i + 1; c.classList.add('dr-row');
+  });
+}
+var _drRender = render; render = function () { var r = _drRender.apply(this, arguments); try { drNum() } catch (_) {} return r };
+function drScroller(g) { var b = g.closest('.col-body'); return b && b.scrollHeight > b.clientHeight + 2 && getComputedStyle(b).overflowY !== 'visible' ? b : null }
+function drScrollY() { return (dr.sc ? dr.sc.scrollTop : 0) + window.scrollY }
+document.addEventListener('pointerdown', function (e) {
+  var c = e.target.closest('.bcard'), g = drList();
+  if (!c || !g || c.parentNode !== g || c.classList.contains('picking') || e.button > 0 || e.target.closest('button,a,input')) return;
+  if (e.pointerType !== 'mouse' && !e.target.closest('.grip')) return;
+  e.stopPropagation();                       // the old drag (page listener) stays out of this list
+  if (e.pointerType !== 'mouse') e.preventDefault();
+  dr = {el: c, g: g, id: c.dataset.id, x: e.clientX, y: e.clientY, py: e.clientY, on: false, pid: e.pointerId, touch: e.pointerType !== 'mouse'};
+  if (dr.touch) drStart();
+}, true);
+function drStart() {
+  var rows = drRows(dr.g), from = rows.indexOf(dr.el);
+  dr.rows = rows; dr.from = dr.to = from; dr.sc = drScroller(dr.g); dr.sy0 = drScrollY();
+  dr.top = rows.map(function (r) { return r.offsetTop }); dr.h = rows.map(function (r) { return r.offsetHeight });
+  var gap = rows.length > 1 ? dr.top[1] - dr.top[0] - dr.h[0] : 8; dr.gap = gap; dr.pitch = dr.h[from] + gap;
+  dr.on = true; dr.dy = 0;
+  rows.forEach(function (r) { if (r !== dr.el) r.classList.add('dr-shift') });
+  dr.el.classList.add('dr-lift'); document.body.classList.add('dr-busy');
+  try { dr.el.setPointerCapture(dr.pid) } catch (_) {}
+  if (navigator.vibrate && dr.touch) try { navigator.vibrate(8) } catch (_) {}
+  drFrame();
+}
+function drPos() {
+  var n = dr.rows.length, mid = dr.top[dr.from] + dr.dy + dr.h[dr.from] / 2, to = 0;
+  for (var i = 0; i < n; i++) if (i !== dr.from && mid > dr.top[i] + dr.h[i] / 2) to++;   // ≈ (y ÷ row height), robust to uneven rows
+  return Math.max(0, Math.min(n - 1, to));
+}
+function drLay() {
+  dr.rows.forEach(function (r, i) {
+    if (r === dr.el) return; var s = 0;
+    if (dr.from < dr.to && i > dr.from && i <= dr.to) s = -dr.pitch;
+    else if (dr.to < dr.from && i >= dr.to && i < dr.from) s = dr.pitch;
+    r.style.transform = s ? 'translateY(' + s + 'px)' : '';
+    var k = i; if (s < 0) k = i - 1; else if (s > 0) k = i + 1; if (i === dr.from) k = dr.to;
+    var nn = r.querySelector('.dr-n'); if (nn) nn.textContent = k + 1;
+  });
+  var m = dr.el.querySelector('.dr-n'); if (m) m.textContent = dr.to + 1;
+}
+function drFrame() {
+  if (!dr || !dr.on) return;
+  dr.dy = dr.py - dr.y + drScrollY() - dr.sy0;
+  var lo = -dr.top[dr.from], hi = dr.top[dr.rows.length - 1] + dr.h[dr.rows.length - 1] - dr.top[dr.from] - dr.h[dr.from];
+  dr.dy = Math.max(lo - 12, Math.min(hi + 12, dr.dy));
+  dr.el.style.transform = 'translateY(' + dr.dy + 'px) scale(1.03)';
+  var to = drPos(); if (to !== dr.to) { dr.to = to; drLay() }
+  // edge auto-scroll (page on the phone, the column on a desktop)
+  var v = 0, top = dr.sc ? dr.sc.getBoundingClientRect().top : 70, bot = dr.sc ? dr.sc.getBoundingClientRect().bottom : innerHeight - 110;
+  if (dr.py < top + 48) v = -Math.ceil((top + 48 - dr.py) / 6); else if (dr.py > bot - 48) v = Math.ceil((dr.py - bot + 48) / 6);
+  if (v) { if (dr.sc) dr.sc.scrollTop += v; else window.scrollBy(0, v) }
+  dr.raf = v ? requestAnimationFrame(drFrame) : 0;
+}
+document.addEventListener('pointermove', function (e) {
+  if (!dr || e.pointerId !== dr.pid) return;
+  if (!dr.on) { if (Math.abs(e.clientY - dr.y) + Math.abs(e.clientX - dr.x) < 6) return; drStart() }
+  e.preventDefault(); dr.py = e.clientY; if (!dr.raf) drFrame();
+}, {passive: false});
+function drEnd(e, cancel) {
+  if (!dr || (e && e.pointerId !== dr.pid)) return; var d = dr; dr = null;
+  if (d.raf) cancelAnimationFrame(d.raf);
+  if (!d.on) return;
+  drSkip = Date.now(); document.body.classList.remove('dr-busy');
+  var to = cancel ? d.from : d.to, y = 0;
+  if (to > d.from) for (var i = d.from + 1; i <= to; i++) y += d.h[i] + d.gap;
+  else for (var j = to; j < d.from; j++) y -= d.h[j] + d.gap;
+  var fin = function () {
+    d.rows.forEach(function (r) { r.style.transform = ''; r.classList.remove('dr-shift', 'dr-lift', 'dr-drop') });
+    if (to === d.from) { drNum(); return }
+    var it = byId(d.id), ids = d.rows.map(function (r) { return r.dataset.id }); ids.splice(d.from, 1); ids.splice(to, 0, d.id);
+    if (!it) { render(); return }
+    snap('排順序 ' + it.name);
+    if (to < ids.length - 1) place(it, ids[to + 1], true); else place(it, ids[to - 1], false);
+    render();
+  };
+  d.el.classList.add('dr-drop');
+  if (reduceMotion || !d.el.animate) { fin(); return }
+  var a = d.el.animate([{transform: 'translateY(' + d.dy + 'px) scale(1.03)'}, {transform: 'translateY(' + y + 'px) scale(1)'}],
+    {duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'forwards'});  // back.out
+  d.el.style.transform = 'translateY(' + y + 'px)';
+  a.onfinish = function () { fin(); try { a.cancel() } catch (_) {} };
+}
+document.addEventListener('pointerup', function (e) { drEnd(e, false) }, true);
+document.addEventListener('pointercancel', function (e) { drEnd(e, true) }, true);
+// a drag isn't a tap: don't open the row that was dragged
+addEventListener('click', function (e) { if (Date.now() - drSkip < 400 && e.target.closest('.bcard')) { e.preventDefault(); e.stopPropagation() } }, true);
 
 var TD_SEEN={};
 function dxSeen(){TD.forEach(function(t){TD_SEEN[t.id]=1})}

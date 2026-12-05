@@ -1,0 +1,19 @@
+/* 12/5 冷凍庫清單「拖曳排序」 (fr_drag.js, dr-). Colours are the site's own: --surface card, --em accent, --muted number. */
+.board .bcard.dr-row{grid-template-columns:18px 28px minmax(0,1fr) auto auto}
+.board .bcard.dr-row .bc-name{grid-column:3}
+.board .bcard.dr-row .guess-btn{grid-column:4}
+.board .bcard.dr-row .eat{grid-column:4/6;justify-self:end}
+.bcard .dr-n{grid-column:5;grid-row:1;justify-self:end;align-self:start;min-width:22px;height:22px;padding:0 6px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--muted);background:color-mix(in srgb,var(--line) 55%,transparent)}
+.bcard.is-next .dr-n,.bcard:has(.next) .dr-n{color:var(--hl-ink);background:var(--hl)}
+.bcard.dr-row{touch-action:pan-y}
+.bcard.dr-row .grip{touch-action:none}
+/* rows making room glide; the lifted row follows the pointer with no lag */
+.bcard.dr-shift{transition:transform .28s cubic-bezier(.2,.9,.3,1)!important}
+.bcard.dr-lift{position:relative;z-index:5;transition:box-shadow .18s,border-color .18s!important;cursor:grabbing;border-color:var(--em)!important;
+  box-shadow:0 0 0 1px var(--em),0 14px 30px rgba(0,0,0,.18),0 4px 10px rgba(0,0,0,.10)}
+.bcard.dr-lift.dr-drop{box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.bcard.dr-lift .dr-n{color:var(--em-ink);background:var(--em)}
+.bcard.dr-lift:hover,.bcard.dr-shift:hover{transform:none}
+body.dr-busy,body.dr-busy *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+@media (prefers-reduced-motion:reduce){.bcard.dr-shift{transition:none!important}}
