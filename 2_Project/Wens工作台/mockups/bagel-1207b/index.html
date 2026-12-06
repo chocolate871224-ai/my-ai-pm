@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>貝果頁・冷凍庫合成一排、拿掉外框</title>
+<style>
+  :root{color-scheme:light dark;--bg:#fafafa;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea}
+  @media (prefers-color-scheme:dark){:root{--bg:#161617;--ink:#f2f2f4;--muted:#a1a1a6;--line:#2c2c2e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif}
+  main{max-width:900px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:22px;margin:0 0 6px}
+  h2{font-size:17px;margin:32px 0 8px}
+  .sub{color:var(--muted);margin:0 0 14px;font-size:15px}
+  ul{margin:0 0 14px;padding-left:22px}
+  li{margin:3px 0}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  figure{margin:0}
+  figure img{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--line)}
+  figcaption{font-size:14px;color:var(--muted);margin-top:6px;text-align:center}
+  .q{margin-top:34px;padding:14px 16px;border-left:3px solid var(--ink);background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:0 10px 10px 0;font-size:15px}
+  @media (max-width:560px){.pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1>貝果頁：冷凍庫合成一排、拿掉外框</h1>
+  <p class="sub">用你試算表今天的真實資料截圖。</p>
+
+  <h2>1　手機・冷凍庫：合成一排</h2>
+  <ul>
+    <li>順序照你說的：🥯｜📋（貝果／清單）在最前面，接著台北｜高雄，＋加入在最右邊。</li>
+    <li>🥯｜📋 只留圖示，手指停在上面或用讀屏時還是「貝果」「清單」。</li>
+    <li>下面那條分隔線和外面的深色大框都拿掉，貝果圖往上補。</li>
+  </ul>
+  <div class="pair">
+    <figure><img src="img/fridge-390-light.png" alt="手機白天：一排 🥯｜📋、台北｜高雄、＋加入，下面直接是貝果圖"><figcaption>白天</figcaption></figure>
+    <figure><img src="img/fridge-390-dark.png" alt="手機夜晚：同一排"><figcaption>夜晚</figcaption></figure>
+  </div>
+
+  <h2>2　手機・待取貨／製作中：拿掉外框和空白列</h2>
+  <ul>
+    <li>上面的分頁已經寫了「製作中」，所以欄位的大框和那條空白標題列都拿掉。</li>
+    <li>每筆訂單只有自己的框，左右和上面的冷凍庫卡片對齊。</li>
+  </ul>
+  <div class="pair">
+    <figure><img src="img/making-390-light.png" alt="手機白天：製作中分頁下面直接是訂單卡"><figcaption>白天</figcaption></figure>
+    <figure><img src="img/making-390-dark.png" alt="手機夜晚：同樣排法"><figcaption>夜晚</figcaption></figure>
+  </div>
+
+  <h2>3　筆電</h2>
+  <ul>
+    <li>三欄並排，欄位標題（冷凍庫／待取貨／製作中）留著，才分得出是哪一欄。標題下面那條線拿掉。</li>
+    <li>冷凍庫這欄比較窄：第一行是「冷凍庫 19 項」，第二行是 🥯｜📋、台北｜高雄、＋加入，同樣的順序。</li>
+  </ul>
+  <figure><img src="img/board-1440-light.png" alt="筆電白天：冷凍庫欄第二行是三組控制"><figcaption>白天</figcaption></figure>
+  <figure style="margin-top:14px"><img src="img/board-1440-dark.png" alt="筆電夜晚"><figcaption>夜晚</figcaption></figure>
+
+  <h2>4　心得卡片固定高度（上一則）</h2>
+  <ul>
+    <li>每一篇心得卡片都一樣高：手機 560、筆電 640（視窗比較矮時會自動縮小）。</li>
+    <li>翻到下一篇、滑到一半時，卡片都不會突然變高或變矮。心得比較長就在卡片裡面往下捲，比較短的下面留白。</li>
+  </ul>
+  <div class="pair">
+    <figure><img src="img/fixh-swipe-390.png" alt="手機滑到一半：目前這篇和旁邊滑進來的下一篇一樣高"><figcaption>手機滑到一半：兩張一樣高</figcaption></figure>
+    <figure><img src="img/fixh-390-dark.png" alt="手機夜晚：卡片固定高度，下方有 ‹ › 按鈕"><figcaption>手機・夜晚</figcaption></figure>
+  </div>
+  <figure style="margin-top:14px"><img src="img/fixh-1440.png" alt="筆電：卡片固定高度，內容在卡片裡捲動，右邊有 › 按鈕"><figcaption>筆電：按 ‹ › 換篇，卡片大小不變</figcaption></figure>
+
+  <p class="q">這四項都沒問題的話回我「上線」，我就一起上線。</p>
+</main>
+</body>
+</html>

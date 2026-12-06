@@ -19,3 +19,11 @@
   .nv-on .nv-btn{display:flex;top:auto;margin-top:0;width:48px;height:48px}
   .nv-on .nv-btn .nv-tip{display:none}
 }
+
+/* 12/7 her: 「卡片滑動不能我滑過的時候突然變高或變矮」. Every note card has the same fixed height (phone and laptop), so turning to
+   the next one never grows or shrinks the card; a long note scrolls inside, a short one leaves room at the bottom. */
+.rv.nr{height:min(640px,calc(100dvh - 64px));max-height:none}
+.rv.nr>*{flex-shrink:0}
+@media (max-width:720px){
+  .rv.nr,.nv-on .nv-back{height:min(68dvh,560px)!important}
+}

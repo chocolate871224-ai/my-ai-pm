@@ -67,17 +67,21 @@ setTimeout(() => { console.log('TIMEOUT'); process.exit(2) }, 240000).unref();
     await ev(`(()=>{document.querySelector('.nv-btn[data-nv="1"]').click();return 1})()`); await sleep(phone ? 800 : 500);
     const second = await ev(`document.querySelector('.rv.nr h2').textContent`);
     ok(second && second !== first, tag + ' › goes to the next note: ' + first + ' → ' + second);
+    // 12/7 every note card is the same height: step through five notes with › and read each card's height and top
+    const hs = await ev(`(async()=>{const out=[];for(let k=0;k<5;k++){const c=document.querySelector('.rv.nr');const r=c.getBoundingClientRect();out.push([Math.round(r.height),Math.round(r.top),c.querySelector('h2').textContent]);const n=document.querySelector('.nv-btn[data-nv="1"]');if(!n)break;n.click();await new Promise(z=>setTimeout(z,${phone ? 700 : 450}))}return out})()`);
+    ok(hs.length >= 3 && hs.every(x => x[0] === hs[0][0] && x[1] === hs[0][1]), tag + ' every note card has the same height and top ' + JSON.stringify(hs));
+    const cur = await ev(`document.querySelector('.rv.nr h2').textContent`);
     if (phone) {
       // swipe left halfway: the next card is beside, not underneath; let go → page turns
       const c = await ev(`(()=>{const b=document.querySelector('.rv.nr').getBoundingClientRect();return [b.left+b.width/2,b.top+b.height*0.75,b.width]})()`);
       await touch('touchStart', c[0] + 80, c[1]); for (let k = 1; k <= 8; k++) { await touch('touchMove', c[0] + 80 - k * 20, c[1]); await sleep(16) }
-      const mid = await ev(`(()=>{const a=document.querySelector('.rv.nr').getBoundingClientRect(),n=document.querySelector('.nv-b1').getBoundingClientRect();return {cardMoved:Math.round(a.left),next:Math.round(n.left),sameTop:Math.abs(a.top-n.top)<2,nextShown:document.querySelector('.nv-b1').classList.contains('nv-show'),rot:getComputedStyle(document.querySelector('.rv.nr')).transform}})()`);
+      const mid = await ev(`(()=>{const a=document.querySelector('.rv.nr').getBoundingClientRect(),n=document.querySelector('.nv-b1').getBoundingClientRect();return {cardMoved:Math.round(a.left),next:Math.round(n.left),sameTop:Math.abs(a.top-n.top)<2,sameH:Math.abs(a.height-n.height)<2,nextShown:document.querySelector('.nv-b1').classList.contains('nv-show'),rot:getComputedStyle(document.querySelector('.rv.nr')).transform}})()`);
       await shot('swipe-mid-' + tag);
       console.log(tag, 'mid swipe', JSON.stringify(mid));
-      ok(mid.nextShown && mid.sameTop && mid.next > mid.cardMoved, tag + ' mid-swipe: the next card slides in beside, same height');
+      ok(mid.nextShown && mid.sameTop && mid.sameH && mid.next > mid.cardMoved, tag + ' mid-swipe: the next card slides in beside, same height');
       await touch('touchEnd'); await sleep(800);
       const third = await ev(`document.querySelector('.rv.nr h2').textContent`);
-      ok(third !== second, tag + ' swipe left turns to the next note: ' + second + ' → ' + third);
+      ok(third !== cur, tag + ' swipe left turns to the next note: ' + cur + ' → ' + third);
       // short swipe springs back
       const c2 = await ev(`(()=>{const b=document.querySelector('.rv.nr').getBoundingClientRect();return [b.left+b.width/2,b.top+b.height*0.75]})()`);
       await touch('touchStart', c2[0], c2[1]); await touch('touchMove', c2[0] + 15, c2[1]); await touch('touchMove', c2[0] + 30, c2[1]); await sleep(300); await touch('touchEnd'); await sleep(700);
@@ -85,7 +89,7 @@ setTimeout(() => { console.log('TIMEOUT'); process.exit(2) }, 240000).unref();
       ok(back.h === third && Math.abs(back.c - w / 2) < 3, tag + ' a short swipe springs back ' + JSON.stringify(back));
       // swipe right goes back
       await touch('touchStart', c2[0] - 80, c2[1]); for (let k = 1; k <= 8; k++) { await touch('touchMove', c2[0] - 80 + k * 20, c2[1]); await sleep(16) } await touch('touchEnd'); await sleep(800);
-      ok(await ev(`document.querySelector('.rv.nr h2').textContent`) === second, tag + ' swipe right goes back to ' + second);
+      ok(await ev(`document.querySelector('.rv.nr h2').textContent`) === cur, tag + ' swipe right goes back to ' + cur);
     }
     await ev(`(()=>{const c=document.querySelector(".fx-scrim");c&&c.click();return 1})()`);
   }
