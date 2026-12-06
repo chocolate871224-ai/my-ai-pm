@@ -179,6 +179,10 @@ python3 -I Skills/ship-wens-desk/scripts/ship_check.py \
 4. 跑 `python3 -I Skills/ship-wens-desk/scripts/backup_src.py`：把 `99_TEMP/` 裡的原始程式複製到 `2_Project/Wens工作台/src/`（`99_TEMP` 不進 git，不跑這步 GitHub 上就沒有程式碼）。
 5. commit，然後 `git push`（12/4 她要求每次更新都要備份到 GitHub）。
 6. 關掉預覽分頁。
+6b. **整理已定案的成品**（12/7 她：「已經定案的話，定期幫我整理成品，不要佔用空間讓我要自己去刪」）。每次上線後都做：
+   - **示意頁（claude.ai artifact）**：這次上線用到的示意頁，用 `delete_artifact` 刪掉。截圖已經存在 `mockups/<名稱>/`，也進了 git，紀錄不會不見。還在等她決定的示意頁、步驟頁（例如貼 Code.gs 的 5WomcPtQ…）不要刪。
+   - **雲端舊版資料夾** `1rAPaMXY2bS8SGl7HpP2W8LioC6kJMmfz`：只留最近 3 份，其他用 `trash_file` 丟垃圾桶。30 天內救得回來，每一版的程式也都在 GitHub。
+   - 回報時一句話說清楚刪了什麼、留了什麼。
 7. 回報時說清楚：
    - 改了什麼。
    - 實際點過什麼。
