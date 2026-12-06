@@ -227,7 +227,7 @@ function allowStatus_() {
 }
 
 /* checking every tab and header costs a few seconds, so it runs at most once every 6 hours per schema version */
-var SCHEMA_V = &#x27;v19&#x27;;
+var SCHEMA_V = &#x27;v20&#x27;;
 function ensureSheets_(force) {
   var cache = CacheService.getScriptCache();
   if (!force &amp;&amp; cache.get(&#x27;sheetsOk&#x27;) === SCHEMA_V) return;
@@ -406,10 +406,10 @@ function checkCalendars() {
  * and compiles the work log every night at 23:00.
  * ===================================================================== */
 SHEETS.todos = &#x27;待辦&#x27;; SHEETS.mails = &#x27;信件建議&#x27;; SHEETS.worklog = &#x27;工作日誌&#x27;; SHEETS.reads = &#x27;待閱讀&#x27;;
-COLS.todos = [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;t&#x27;,&#x27;待辦&#x27;],[&#x27;due&#x27;,&#x27;期限&#x27;],[&#x27;cat&#x27;,&#x27;分類&#x27;],[&#x27;src&#x27;,&#x27;來源&#x27;],[&#x27;mail&#x27;,&#x27;信件id&#x27;],[&#x27;done&#x27;,&#x27;完成日&#x27;],[&#x27;sub&#x27;,&#x27;細節&#x27;]];
+COLS.todos = [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;t&#x27;,&#x27;待辦&#x27;],[&#x27;due&#x27;,&#x27;期限&#x27;],[&#x27;cat&#x27;,&#x27;分類&#x27;],[&#x27;src&#x27;,&#x27;來源&#x27;],[&#x27;mail&#x27;,&#x27;信件id&#x27;],[&#x27;done&#x27;,&#x27;完成日&#x27;],[&#x27;sub&#x27;,&#x27;細節&#x27;],[&#x27;at&#x27;,&#x27;完成時間&#x27;]];
 COLS.mails = [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;from&#x27;,&#x27;寄件人&#x27;],[&#x27;subj&#x27;,&#x27;主旨&#x27;],[&#x27;d&#x27;,&#x27;日期&#x27;],[&#x27;sum&#x27;,&#x27;摘要&#x27;],[&#x27;sug&#x27;,&#x27;建議待辦&#x27;],[&#x27;due&#x27;,&#x27;建議期限&#x27;],[&#x27;cat&#x27;,&#x27;分類&#x27;],[&#x27;st&#x27;,&#x27;狀態&#x27;],[&#x27;cal&#x27;,&#x27;行事曆&#x27;],[&#x27;why&#x27;,&#x27;備註&#x27;],[&#x27;unread&#x27;,&#x27;未讀&#x27;],[&#x27;cc&#x27;,&#x27;副本&#x27;],[&#x27;url&#x27;,&#x27;連結&#x27;],[&#x27;det&#x27;,&#x27;細節&#x27;],[&#x27;kind&#x27;,&#x27;類型&#x27;],[&#x27;fu&#x27;,&#x27;追蹤信&#x27;],[&#x27;tl&#x27;,&#x27;往來&#x27;]];
-COLS.worklog = [[&#x27;d&#x27;,&#x27;日期&#x27;],[&#x27;s&#x27;,&#x27;狀態&#x27;],[&#x27;t&#x27;,&#x27;內容&#x27;],[&#x27;src&#x27;,&#x27;來源&#x27;],[&#x27;key&#x27;,&#x27;自動key&#x27;],[&#x27;edited&#x27;,&#x27;改過&#x27;],[&#x27;hide&#x27;,&#x27;刪除&#x27;]];
-COLS.reads = [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;t&#x27;,&#x27;標題&#x27;],[&#x27;url&#x27;,&#x27;連結&#x27;],[&#x27;site&#x27;,&#x27;網站&#x27;],[&#x27;cat&#x27;,&#x27;分類&#x27;],[&#x27;note&#x27;,&#x27;備註&#x27;],[&#x27;added&#x27;,&#x27;加入日&#x27;],[&#x27;read&#x27;,&#x27;讀完日&#x27;],[&#x27;desc&#x27;,&#x27;說明&#x27;]];
+COLS.worklog = [[&#x27;d&#x27;,&#x27;日期&#x27;],[&#x27;s&#x27;,&#x27;狀態&#x27;],[&#x27;t&#x27;,&#x27;內容&#x27;],[&#x27;src&#x27;,&#x27;來源&#x27;],[&#x27;key&#x27;,&#x27;自動key&#x27;],[&#x27;edited&#x27;,&#x27;改過&#x27;],[&#x27;hide&#x27;,&#x27;刪除&#x27;],[&#x27;tm&#x27;,&#x27;時間&#x27;]];
+COLS.reads = [[&#x27;id&#x27;,&#x27;id&#x27;],[&#x27;t&#x27;,&#x27;標題&#x27;],[&#x27;url&#x27;,&#x27;連結&#x27;],[&#x27;site&#x27;,&#x27;網站&#x27;],[&#x27;cat&#x27;,&#x27;分類&#x27;],[&#x27;note&#x27;,&#x27;備註&#x27;],[&#x27;added&#x27;,&#x27;加入日&#x27;],[&#x27;read&#x27;,&#x27;讀完日&#x27;],[&#x27;desc&#x27;,&#x27;說明&#x27;],[&#x27;at&#x27;,&#x27;加入時間&#x27;]];
 BOOL.unread = 1; BOOL.cc = 1; BOOL.edited = 1; BOOL.hide = 1;
 var DESK_SEED = {&quot;todos&quot;:[{&quot;id&quot;:&quot;t1&quot;,&quot;t&quot;:&quot;貼上工作台新版後台（Code.gs）＋部署新版本&quot;,&quot;due&quot;:&quot;2026-11-25&quot;,&quot;cat&quot;:&quot;專案&quot;,&quot;src&quot;:&quot;me&quot;,&quot;mail&quot;:&quot;&quot;,&quot;done&quot;:&quot;&quot;},{&quot;id&quot;:&quot;t2&quot;,&quot;t&quot;:&quot;取崧鹿家麵包（蛋黃酥 ×10，11:00–19:00 自取）&quot;,&quot;due&quot;:&quot;2026-11-26&quot;,&quot;cat&quot;:&quot;生活&quot;,&quot;src&quot;:&quot;cal&quot;,&quot;mail&quot;:&quot;&quot;,&quot;done&quot;:&quot;&quot;},{&quot;id&quot;:&quot;t3&quot;,&quot;t&quot;:&quot;自取來口貝果（已付款，按門鈴報姓名）&quot;,&quot;due&quot;:&quot;2026-11-27&quot;,&quot;cat&quot;:&quot;生活&quot;,&quot;src&quot;:&quot;cal&quot;,&quot;mail&quot;:&quot;&quot;,&quot;done&quot;:&quot;&quot;},{&quot;id&quot;:&quot;t4&quot;,&quot;t&quot;:&quot;準備穩立企業二面（12/4 14:30・南港）&quot;,&quot;due&quot;:&quot;2026-12-03&quot;,&quot;cat&quot;:&quot;求職&quot;,&quot;src&quot;:&quot;mail&quot;,&quot;mail&quot;:&quot;&quot;,&quot;done&quot;:&quot;&quot;},{&quot;id&quot;:&quot;t5&quot;,&quot;t&quot;:&quot;CAPSULE 業務夥伴職缺投遞（研究報告已做好）&quot;,&quot;due&quot;:&quot;&quot;,&quot;cat&quot;:&quot;求職&quot;,&quot;src&quot;:&quot;me&quot;,&quot;mail&quot;:&quot;&quot;,&quot;done&quot;:&quot;&quot;},{&quot;id&quot;:&quot;t6&quot;,&quot;t&quot;:&quot;LINE 小助理貼上 forecast patch&quot;,&quot;due&quot;:&quot;&quot;,&quot;cat&quot;:&quot;專案&quot;,&quot;src&quot;:&quot;me&quot;,&quot;mail&quot;:&quot;&quot;,&quot;done&quot;:&quot;&quot;},{&quot;id&quot;:&quot;d1&quot;,&quot;t&quot;:&quot;回覆子皿：確認入帳 3,648 元&quot;,&quot;due&quot;:&quot;2026-11-24&quot;,&quot;cat&quot;:&quot;工作&quot;,&quot;src&quot;:&quot;mail&quot;,&quot;mail&quot;:&quot;&quot;,&quot;done&quot;:&quot;2026-11-24&quot;},{&quot;id&quot;:&quot;d2&quot;,&quot;t&quot;:&quot;回傳穩立「人員資料表」Excel&quot;,&quot;due&quot;:&quot;2026-11-16&quot;,&quot;cat&quot;:&quot;求職&quot;,&quot;src&quot;:&quot;mail&quot;,&quot;mail&quot;:&quot;&quot;,&quot;done&quot;:&quot;2026-11-13&quot;}],&quot;worklog&quot;:[{&quot;d&quot;:&quot;2026-11-25&quot;,&quot;s&quot;:&quot;完成&quot;,&quot;t&quot;:&quot;貝果頁 v5 上線：物理冷凍庫、心得筆記本、品牌 logo、進貨單存雲端&quot;,&quot;src&quot;:&quot;desk&quot;,&quot;key&quot;:&quot;&quot;,&quot;edited&quot;:false,&quot;hide&quot;:false},{&quot;d&quot;:&quot;2026-11-25&quot;,&quot;s&quot;:&quot;完成&quot;,&quot;t&quot;:&quot;修好提示框不會消失、YOLON 改 Yolan&quot;,&quot;src&quot;:&quot;desk&quot;,&quot;key&quot;:&quot;&quot;,&quot;edited&quot;:false,&quot;hide&quot;:false},{&quot;d&quot;:&quot;2026-11-24&quot;,&quot;s&quot;:&quot;完成&quot;,&quot;t&quot;:&quot;CAPSULE 面試功課（公司研究＋面試準備報告）&quot;,&quot;src&quot;:&quot;me&quot;,&quot;key&quot;:&quot;&quot;,&quot;edited&quot;:false,&quot;hide&quot;:false},{&quot;d&quot;:&quot;2026-11-24&quot;,&quot;s&quot;:&quot;完成&quot;,&quot;t&quot;:&quot;回覆子皿：確認入帳 3,648 元&quot;,&quot;src&quot;:&quot;mail&quot;,&quot;key&quot;:&quot;&quot;,&quot;edited&quot;:false,&quot;hide&quot;:false},{&quot;d&quot;:&quot;2026-11-24&quot;,&quot;s&quot;:&quot;完成&quot;,&quot;t&quot;:&quot;貝果頁新互動示意（冷凍庫、訂單卡、筆記本）&quot;,&quot;src&quot;:&quot;desk&quot;,&quot;key&quot;:&quot;&quot;,&quot;edited&quot;:false,&quot;hide&quot;:false},{&quot;d&quot;:&quot;2026-11-24&quot;,&quot;s&quot;:&quot;完成&quot;,&quot;t&quot;:&quot;打給雞老二改時間&quot;,&quot;src&quot;:&quot;cal&quot;,&quot;key&quot;:&quot;&quot;,&quot;edited&quot;:false,&quot;hide&quot;:false},{&quot;d&quot;:&quot;2026-11-23&quot;,&quot;s&quot;:&quot;完成&quot;,&quot;t&quot;:&quot;工作台改用 Google 試算表當資料庫（部署第 7 版）&quot;,&quot;src&quot;:&quot;desk&quot;,&quot;key&quot;:&quot;&quot;,&quot;edited&quot;:false,&quot;hide&quot;:false},{&quot;d&quot;:&quot;2026-11-23&quot;,&quot;s&quot;:&quot;完成&quot;,&quot;t&quot;:&quot;行程日曆接上 Google 日曆&quot;,&quot;src&quot;:&quot;desk&quot;,&quot;key&quot;:&quot;&quot;,&quot;edited&quot;:false,&quot;hide&quot;:false},{&quot;d&quot;:&quot;2026-11-19&quot;,&quot;s&quot;:&quot;完成&quot;,&quot;t&quot;:&quot;Ticket &amp; Seat 系統（Apps Script 第 29 版）&quot;,&quot;src&quot;:&quot;desk&quot;,&quot;key&quot;:&quot;&quot;,&quot;edited&quot;:false,&quot;hide&quot;:false},{&quot;d&quot;:&quot;2026-11-19&quot;,&quot;s&quot;:&quot;完成&quot;,&quot;t&quot;:&quot;NTSO 交響派對結案封存&quot;,&quot;src&quot;:&quot;me&quot;,&quot;key&quot;:&quot;&quot;,&quot;edited&quot;:false,&quot;hide&quot;:false},{&quot;d&quot;:&quot;2026-11-18&quot;,&quot;s&quot;:&quot;完成&quot;,&quot;t&quot;:&quot;LINE 小助理雙向版安裝&quot;,&quot;src&quot;:&quot;me&quot;,&quot;key&quot;:&quot;&quot;,&quot;edited&quot;:false,&quot;hide&quot;:false},{&quot;d&quot;:&quot;2026-11-18&quot;,&quot;s&quot;:&quot;延後&quot;,&quot;t&quot;:&quot;LINE 小助理貼 forecast patch&quot;,&quot;src&quot;:&quot;me&quot;,&quot;key&quot;:&quot;&quot;,&quot;edited&quot;:false,&quot;hide&quot;:false},{&quot;d&quot;:&quot;2026-11-17&quot;,&quot;s&quot;:&quot;完成&quot;,&quot;t&quot;:&quot;穩立企業面試（演唱會／展演活動專案執行）&quot;,&quot;src&quot;:&quot;cal&quot;,&quot;key&quot;:&quot;&quot;,&quot;edited&quot;:false,&quot;hide&quot;:false},{&quot;d&quot;:&quot;2026-11-13&quot;,&quot;s&quot;:&quot;完成&quot;,&quot;t&quot;:&quot;回傳穩立「人員資料表」&quot;,&quot;src&quot;:&quot;mail&quot;,&quot;key&quot;:&quot;&quot;,&quot;edited&quot;:false,&quot;hide&quot;:false},{&quot;d&quot;:&quot;2026-11-13&quot;,&quot;s&quot;:&quot;完成&quot;,&quot;t&quot;:&quot;應徵 FREES「專案行政助理」&quot;,&quot;src&quot;:&quot;mail&quot;,&quot;key&quot;:&quot;&quot;,&quot;edited&quot;:false,&quot;hide&quot;:false},{&quot;d&quot;:&quot;2026-11-12&quot;,&quot;s&quot;:&quot;完成&quot;,&quot;t&quot;:&quot;三創生活面試（展演空間場務人員）&quot;,&quot;src&quot;:&quot;cal&quot;,&quot;key&quot;:&quot;&quot;,&quot;edited&quot;:false,&quot;hide&quot;:false},{&quot;d&quot;:&quot;2026-11-09&quot;,&quot;s&quot;:&quot;完成&quot;,&quot;t&quot;:&quot;寄出三創「應徵資料表」Word 檔&quot;,&quot;src&quot;:&quot;mail&quot;,&quot;key&quot;:&quot;&quot;,&quot;edited&quot;:false,&quot;hide&quot;:false},{&quot;d&quot;:&quot;2026-11-07&quot;,&quot;s&quot;:&quot;完成&quot;,&quot;t&quot;:&quot;NTSO 交響派對 演出日進場・跳彩・正式演出&quot;,&quot;src&quot;:&quot;cal&quot;,&quot;key&quot;:&quot;&quot;,&quot;edited&quot;:false,&quot;hide&quot;:false},{&quot;d&quot;:&quot;2026-11-06&quot;,&quot;s&quot;:&quot;完成&quot;,&quot;t&quot;:&quot;NTSO 交響派對 總彩排&quot;,&quot;src&quot;:&quot;cal&quot;,&quot;key&quot;:&quot;&quot;,&quot;edited&quot;:false,&quot;hide&quot;:false},{&quot;d&quot;:&quot;2026-11-06&quot;,&quot;s&quot;:&quot;完成&quot;,&quot;t&quot;:&quot;回覆三創面試邀約&quot;,&quot;src&quot;:&quot;cal&quot;,&quot;key&quot;:&quot;&quot;,&quot;edited&quot;:false,&quot;hide&quot;:false},{&quot;d&quot;:&quot;2026-11-05&quot;,&quot;s&quot;:&quot;完成&quot;,&quot;t&quot;:&quot;NTSO 交響派對 團練 Day2（台中霧峰）&quot;,&quot;src&quot;:&quot;cal&quot;,&quot;key&quot;:&quot;&quot;,&quot;edited&quot;:false,&quot;hide&quot;:false},{&quot;d&quot;:&quot;2026-11-04&quot;,&quot;s&quot;:&quot;完成&quot;,&quot;t&quot;:&quot;NTSO 交響派對 團練 Day1（台中霧峰）&quot;,&quot;src&quot;:&quot;cal&quot;,&quot;key&quot;:&quot;&quot;,&quot;edited&quot;:false,&quot;hide&quot;:false},{&quot;d&quot;:&quot;2026-11-03&quot;,&quot;s&quot;:&quot;完成&quot;,&quot;t&quot;:&quot;回覆子皿：金音獎報價與建檔資料&quot;,&quot;src&quot;:&quot;mail&quot;,&quot;key&quot;:&quot;&quot;,&quot;edited&quot;:false,&quot;hide&quot;:false}]};
 var TZ = &#x27;Asia/Taipei&#x27;;
@@ -598,22 +598,28 @@ function compileWorklog(days) {
   try {
     ensureSheets_();
     var rows = readTable_(&#x27;worklog&#x27;), keys = {}, now = new Date(), me = Session.getEffectiveUser().getEmail();
-    rows.forEach(function (r) { if (r.key) keys[r.key] = 1; });
+    // 12/6 Daily log: every automatic row keeps the time it happened (tm, HH:mm) so the page can lay it on a timeline;
+    // rows saved before that get their time filled in the next time they are seen
+    var byKey = {}, hm = function (d) { return Utilities.formatDate(d, TZ, &#x27;HH:mm&#x27;); };
+    rows.forEach(function (r) { if (r.key) { keys[r.key] = 1; byKey[r.key] = r; } });
     var start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1)), day = function (d) { return Utilities.formatDate(d, TZ, &#x27;yyyy-MM-dd&#x27;); };
     calList_().forEach(function (c) {
       if (!c.w || c.live) return;
       c.cal.getEvents(start, now).forEach(function (e) {
         var t = e.getTitle(), d = day(e.getStartTime()), key = &#x27;cal:&#x27; + e.getId() + &#x27;:&#x27; + d;
-        if (keys[key] || WL_SKIP.test(t) || WL_LIFE.test(t) || e.getEndTime() &gt; now) return;
-        rows.push({d: d, s: &#x27;完成&#x27;, t: t, src: &#x27;cal&#x27;, key: key}); keys[key] = 1;
+        var tm = e.isAllDayEvent &amp;&amp; e.isAllDayEvent() ? &#x27;&#x27; : hm(e.getStartTime());
+        if (keys[key]) { if (byKey[key] &amp;&amp; !byKey[key].tm &amp;&amp; tm) byKey[key].tm = tm; return; }
+        if (WL_SKIP.test(t) || e.getEndTime() &gt; now) return; // 12/6 life events stay: the page keeps them out of the work part
+        rows.push({d: d, s: &#x27;完成&#x27;, t: t, src: &#x27;cal&#x27;, key: key, tm: tm}); keys[key] = 1;
       });
     });
     GmailApp.search(&#x27;in:sent after:&#x27; + Utilities.formatDate(start, TZ, &#x27;yyyy/MM/dd&#x27;), 0, 60).forEach(function (th) {
       th.getMessages().forEach(function (m) {
         if (!isMe_(m.getFrom(), me) || m.getDate() &lt; start) return;
         var subj = cleanSubj_(m.getSubject()), key = &#x27;mail:&#x27; + m.getId();
-        if (keys[key] || MAIL_SKIP.test(subj) || WL_LIFE.test(subj) || addr_(m.getTo()) === addr_(me)) return;
-        rows.push({d: day(m.getDate()), s: &#x27;完成&#x27;, t: &#x27;寄信給 &#x27; + cut_(fromName_(m.getTo().split(&#x27;,&#x27;)[0]), 12) + &#x27;：&#x27; + cut_(subj, 40), src: &#x27;mail&#x27;, key: key}); keys[key] = 1;
+        if (keys[key]) { if (byKey[key] &amp;&amp; !byKey[key].tm) byKey[key].tm = hm(m.getDate()); return; }
+        if (MAIL_SKIP.test(subj) || addr_(m.getTo()) === addr_(me)) return;
+        rows.push({d: day(m.getDate()), s: &#x27;完成&#x27;, t: &#x27;寄信給 &#x27; + cut_(fromName_(m.getTo().split(&#x27;,&#x27;)[0]), 12) + &#x27;：&#x27; + cut_(subj, 40), src: &#x27;mail&#x27;, key: key, tm: hm(m.getDate())}); keys[key] = 1;
       });
     });
     rows.sort(function (a, b) { return a.d &lt; b.d ? 1 : a.d &gt; b.d ? -1 : 0; });
@@ -2952,6 +2958,16 @@ html,body{overscroll-behavior-x:none}
 }
 .rv-ico.has&gt;img{cursor:zoom-in}
 
+.nm-list{grid-column:2/4;list-style:none;margin:2px 0 0;padding:0 0 0 10px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.nm-li{display:flex;flex-direction:column;gap:1px;padding:6px 8px;margin-left:-4px;border-radius:8px;cursor:pointer;min-height:44px;justify-content:center}
+.nm-li:hover{background:var(--nav-hover)}
+.nm-li:focus-visible{outline:2px solid var(--em);outline-offset:1px}
+.nm-h{display:flex;align-items:baseline;gap:8px;font-size:12px;line-height:18px;color:var(--muted)}
+.nm-h b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.nm-st{color:#d9a400;font-weight:700}
+.nm-n{font-size:13px;line-height:19px;color:var(--ink);opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.nm-n.nl-empty{color:var(--muted);opacity:1}
+
 .rv.nr{gap:12px}
 .nr-strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;position:relative;margin:0 -2px;padding:0 2px;scrollbar-width:none}
 .nr-strip::-webkit-scrollbar{display:none}
@@ -3160,6 +3176,14 @@ div:has(&gt; .rv.nr) &gt; .fx-scrim,div:has(&gt; .rv.fz-rv) &gt; .fx-scrim{backg
 body.dr-busy,body.dr-busy *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 @media (prefers-reduced-motion:reduce){.bcard.dr-shift{transition:none!important}}
 
+.oc-bot .oa-tot{flex:none;font-size:12.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.oc-bot .oc-meta+.oa-tot{margin-left:0}
+.oc-bot .oa-tot:only-of-type{margin-left:auto}
+.oc-it .oa-p{flex:none;min-width:44px;text-align:right;font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+.oa-sum{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin:0 -10px;padding:8px 10px 2px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)}
+.oa-sum b{margin-left:auto;font-size:13.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.oa-sum small{color:var(--warn,#b7791f);font-size:11.5px}
+
 .rt-new{display:flex;gap:8px;margin:4px 0 14px}
 .rt-new input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;padding:0 12px}
 .rt-new .btn{flex:none;height:44px;min-width:72px;display:inline-flex;align-items:center;justify-content:center}
@@ -3250,6 +3274,87 @@ body.dr-busy,body.dr-busy *{cursor:grabbing!important;user-select:none;-webkit-u
 .rp-sh .dx-f .btn[disabled]{opacity:.45;cursor:default}
 .rp-dl{display:flex;margin:4px 0 2px}
 
+.dl-tt{display:flex;flex-direction:column;line-height:1.15}
+.dl-tt small{font-size:13px;font-weight:400;color:var(--muted);margin-top:2px}
+.dl-navs{font-size:11px;opacity:.7;margin-left:2px}
+.dl-day{max-width:820px;margin:6px 0;border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+.dl-dbtn{width:100%;display:flex;align-items:center;gap:10px;padding:10px 16px;min-height:52px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.dl-dbtn:hover{background:var(--nav-hover)}
+.dl-dbtn:focus-visible{outline:2px solid var(--em);outline-offset:-2px;border-radius:16px}
+.dl-dbtn b{font-size:18px;font-variant-numeric:tabular-nums}
+.dl-wd{color:var(--muted);font-size:13px}
+.dl-mood{margin-left:auto;font-size:18px;line-height:1;display:inline-flex;align-items:center}
+.dl-nomood{display:inline-block;width:16px;height:16px;border-radius:50%;border:1.5px dashed var(--line)}
+.dl-chev{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+.dl-day.open .dl-chev{transform:rotate(180deg)}
+.dl-body{border-top:1px solid var(--line);padding:0 16px 16px}
+@media (prefers-reduced-motion:no-preference){.dl-day.open .dl-body{animation:dlDrop .28s cubic-bezier(.2,.9,.3,1.1)}@keyframes dlDrop{from{opacity:0;transform:translateY(-6px)}}}
+.dl-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 28px}
+@media (min-width:1100px){.dl-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dl-wide{grid-column:1/3}}
+.dl-sh{display:flex;align-items:center;gap:6px;margin:16px 0 8px;font-size:13px;font-weight:700}
+.dl-shn{margin-left:auto;font-weight:400;color:var(--muted);font-size:12px}
+.dl-empty{display:block;width:100%;text-align:left;font:inherit;font-size:13px;color:var(--muted);padding:10px 12px;border-radius:12px;background:var(--bg);border:0}
+.dl-dash{background:none;border:1.5px dashed var(--line);cursor:pointer;min-height:44px}
+.dl-dash b{color:var(--em)}
+.dl-slot{display:grid;grid-template-columns:42px minmax(0,1fr)}
+.dl-sl{font-size:12px;font-weight:700;color:var(--muted);padding-top:6px}
+.dl-lane{border-left:2px solid var(--line);padding:0 0 8px 14px}
+.dl-ev{position:relative;padding:4px 0;font-size:14px;line-height:1.5}
+.dl-ev::before{content:&quot;&quot;;position:absolute;left:-20px;top:10px;width:10px;height:10px;border-radius:50%;background:var(--em);box-shadow:0 0 0 3px var(--surface)}
+.dl-ev.life::before{background:#d9468f}.dl-ev.mail::before{background:var(--tag-calendar)}
+.dl-ev time{font-size:12px;color:var(--muted);margin-right:6px;font-variant-numeric:tabular-nums}
+.dl-ev small{display:block;color:var(--muted);font-size:12px}
+.dl-plus{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;padding:6px 0 0 56px;min-height:36px;cursor:pointer}
+.dl-plus:hover{color:var(--em)}
+.dl-add{display:flex;gap:6px;align-items:center;margin-top:8px}
+.dl-add input{flex:1;min-width:0;height:40px;border:1.5px solid var(--em);border-radius:10px;padding:0 10px;font:inherit;font-size:15px;background:var(--surface);color:var(--ink)}
+.dl-add .mini{margin-left:0;height:40px}
+.dl-wl{display:flex;flex-direction:column}
+.dl-wr{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:14px;line-height:1.5;text-align:left;cursor:pointer;width:100%}
+.dl-wr:first-child{border-top:0}
+.dl-st{flex:none;font-size:12px;font-weight:700;line-height:1;padding:5px 8px;border-radius:999px;margin-top:1px;white-space:nowrap}
+.dl-st.done{background:#e3f6e6;color:#1f7a37}.dl-st.doing{background:#efe9ff;color:#6b35b8}.dl-st.later{background:#fff0e0;color:#b85c00}
+:root[data-theme=&quot;dark&quot;] .dl-st.done{background:#1d3a24;color:#8be0a1}:root[data-theme=&quot;dark&quot;] .dl-st.doing{background:#2f2547;color:#c4a8ff}:root[data-theme=&quot;dark&quot;] .dl-st.later{background:#3d2a14;color:#ffb46b}
+@media (prefers-color-scheme:dark){:root:not([data-theme=&quot;light&quot;]) .dl-st.done{background:#1d3a24;color:#8be0a1}:root:not([data-theme=&quot;light&quot;]) .dl-st.doing{background:#2f2547;color:#c4a8ff}:root:not([data-theme=&quot;light&quot;]) .dl-st.later{background:#3d2a14;color:#ffb46b}}
+.dl-wt{flex:1;min-width:0}.dl-wt small{display:block;color:var(--muted);font-size:12px}
+.dl-pen{color:var(--muted);font-size:13px}
+.dl-rv{border-radius:16px;background:var(--bg);padding:12px 16px 4px;border-left:4px solid var(--em)}
+.dl-rvm{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.dl-big{flex:none;width:34px;height:34px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:18px;line-height:1}
+.dl-ml{font-size:12px;color:var(--muted)}
+.dl-edit{margin-left:auto;border:0;background:none;color:var(--em);font:inherit;font-size:13px;font-weight:700;min-height:36px;padding:0 4px;cursor:pointer}
+.dl-rv p{margin:0 0 10px;font-size:15px;line-height:1.85;white-space:pre-wrap}
+.dl-mute{color:var(--muted)}
+.dl-gr{border-radius:16px;background:#f7fcd9;border:1px solid #dbe98f;padding:10px 16px}
+:root[data-theme=&quot;dark&quot;] .dl-gr{background:#262b12;border-color:#4d5a12}
+@media (prefers-color-scheme:dark){:root:not([data-theme=&quot;light&quot;]) .dl-gr{background:#262b12;border-color:#4d5a12}}
+.dl-gr ol{margin:0;padding:0;list-style:none;counter-reset:g}
+.dl-gr li{counter-increment:g;display:flex;align-items:center;gap:10px;padding:6px 0;font-size:15px}
+.dl-gr li::before{content:counter(g);flex:none;width:24px;height:24px;border-radius:50%;background:var(--hl);color:#1f2421;display:grid;place-items:center;font-size:12px;font-weight:700}
+.dl-gr li.dl-g0{color:var(--muted)}
+.dl-gr li.dl-g0::before{background:transparent;color:var(--muted);border:1px dashed var(--line)}
+.dl-gadd{border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--ink);padding:6px 0 2px;min-height:36px;cursor:pointer}
+.dl-wf.inline{border-radius:16px;background:var(--bg);padding:14px 16px;margin-top:16px;border-left:4px solid var(--em);max-width:760px}
+.dl-wh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.dl-wh b{font-size:16px}.dl-wh span{color:var(--muted);font-size:12px;margin-right:auto}
+.dl-wh .mini{margin-left:0;min-height:36px}
+.dl-lb{font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 6px}
+.dl-moods{display:flex;gap:8px}
+.dl-moods button{width:40px;height:40px;border-radius:50%;border:2px solid transparent;background:var(--surface);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.dl-moods button[aria-pressed=&quot;true&quot;]{border-color:var(--em);background:color-mix(in srgb,var(--em) 12%,var(--surface))}
+.dl-wf textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;line-height:1.7;background:var(--surface);color:var(--ink);resize:vertical}
+.dl-wf textarea:focus,.dl-gi input:focus{border-color:var(--em);outline:none}
+.dl-gi{display:flex;align-items:center;gap:10px;margin:6px 0}
+.dl-gi span{flex:none;width:24px;height:24px;border-radius:50%;background:var(--hl);color:#1f2421;display:grid;place-items:center;font-size:12px;font-weight:700}
+.dl-gi input{flex:1;min-width:0;height:40px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:15px;background:var(--surface);color:var(--ink)}
+.dl-sheetwrap{position:fixed;inset:0;z-index:60}
+.dl-scrim{position:absolute;inset:0;background:var(--scrim)}
+.dl-sheet{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-height:calc(100% - 24px - env(safe-area-inset-top,0px));overflow:auto;background:var(--sheet);border-radius:22px;padding:14px 16px 18px;box-shadow:0 -10px 30px rgba(0,0,0,.2)}
+@media (prefers-reduced-motion:no-preference){.dl-sheet{animation:dlUp .28s cubic-bezier(.2,.9,.3,1.05)}@keyframes dlUp{from{transform:translateY(30px);opacity:0}}}
+.dl-sheet .dl-moods{justify-content:space-between}
+html.dl-lock body{overflow:hidden}
+@media (max-width:720px){.dl-dbtn{padding:10px 14px}.dl-body{padding:0 14px 14px}.dl-plus{padding-left:52px}}
+
 &lt;/style&gt;
 
 &lt;svg width=&quot;0&quot; height=&quot;0&quot; style=&quot;position:absolute&quot; aria-hidden=&quot;true&quot;&gt;
@@ -3278,7 +3383,7 @@ body.dr-busy,body.dr-busy *{cursor:grabbing!important;user-select:none;-webkit-u
 &lt;div class=&quot;app&quot; id=&quot;app&quot;&gt;
   &lt;div class=&quot;scrim&quot; id=&quot;scrim&quot;&gt;&lt;/div&gt;
   &lt;aside class=&quot;side&quot; aria-label=&quot;側邊選單&quot;&gt;
-    &lt;label class=&quot;search&quot; for=&quot;q&quot;&gt;&lt;svg class=&quot;ic&quot;&gt;&lt;use href=&quot;#i-search&quot;/&gt;&lt;/svg&gt;&lt;input id=&quot;q&quot; type=&quot;search&quot; placeholder=&quot;搜尋&quot;&gt;&lt;/label&gt;
+    &lt;!-- 12/6 the sidebar search box did nothing; removed --&gt;
     &lt;nav class=&quot;nav&quot; id=&quot;nav1&quot;&gt;&lt;/nav&gt;
     &lt;div class=&quot;divider&quot;&gt;&lt;/div&gt;
     &lt;nav class=&quot;nav&quot; id=&quot;nav2&quot;&gt;&lt;/nav&gt;
@@ -4539,6 +4644,7 @@ function bkPutBack(bs){bs.forEach(function(b,i){Matter.Body.setPosition(b,{x:BK.
 function bkFx(x,y,emo){var f=document.createElement(&#x27;div&#x27;);f.className=&#x27;bk-pop e&#x27;;f.textContent=emo;f.style.left=x+&#x27;px&#x27;;f.style.top=y+&#x27;px&#x27;;document.body.appendChild(f);setTimeout(function(){f.remove()},800);if(!reduceMotion)crumbs(x,y)}
 function bkDo(a,bs,x,y){var it0=byId(bs[0].iid);
     if(a===&#x27;eat&#x27;&amp;&amp;it0.cat===&#x27;slice&#x27;){bkPutBack(bs);eatPanel(it0);return}
+    if(a===&#x27;eat&#x27;&amp;&amp;typeof eaPanel===&#x27;function&#x27;){bkPutBack(bs);eaPanel(it0,uq(it0,bs[0].kind));return}
     if(a===&#x27;eat&#x27;){if(bs.length&gt;1)bkPutBack(bs.slice(1));var q=uq(it0,bs[0].kind);snap(&#x27;吃掉 &#x27;+it0.name);it0.qty=Math.max(0,Math.round((it0.qty-q)*10)/10);
       eaten.unshift({d:md(TODAY),n:it0.name,b:it0.brand,per:q,id:it0.id});if(it0.qty&lt;=0)it0.status=&#x27;done&#x27;;render();bkFx(x,y,&#x27;😋&#x27;);
       if(it0.status===&#x27;done&#x27;)afterEat(it0);else{toast(&#x27;😋 吃了 &#x27;+it0.name+&#x27;，順手記一下心得&#x27;,true);setTimeout(function(){reviewSheet(0)},700)}return}
@@ -5316,7 +5422,7 @@ function hmReview(evs){var R=hmRvDay(),tk=isoD(R),now=new Date();if(tk!==isoD(TO
   var h=&#x27;&lt;section class=&quot;hm-box hm-rv&quot; id=&quot;hmRv&quot;&gt;&lt;div class=&quot;hm-h&quot;&gt;&lt;h2&gt;🌙 今日復盤&lt;/h2&gt;&lt;small&gt;&#x27;+(R.getMonth()+1)+&#x27; 月 &#x27;+R.getDate()+&#x27; 日&lt;/small&gt;&lt;/div&gt;&#x27;;
   h+=&#x27;&lt;div class=&quot;hm-rvsec&quot;&gt;&lt;b&gt;今天完成了&lt;/b&gt;&#x27;+(done.length?done.map(function(d){return &#x27;&lt;div class=&quot;hm-line&quot;&gt;&lt;span class=&quot;hm-ok&quot;&gt;✓&lt;/span&gt;&lt;span class=&quot;hm-t&quot;&gt;&#x27;+esc(d[0])+&#x27;&lt;/span&gt;&lt;small&gt;&#x27;+d[1]+&#x27;&lt;/small&gt;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;):&#x27;&lt;p class=&quot;hm-sub&quot;&gt;今天還沒有完成的紀錄，沒關係。&lt;/p&gt;&#x27;)+&#x27;&lt;/div&gt;&#x27;;
   if(left.length)h+=&#x27;&lt;div class=&quot;hm-rvsec&quot;&gt;&lt;b&gt;還沒做的，要怎麼辦？&lt;/b&gt;&#x27;+left.map(function(t){return &#x27;&lt;div class=&quot;hm-left&quot;&gt;&lt;span class=&quot;hm-t&quot;&gt;&#x27;+esc(t.t)+&#x27;&lt;/span&gt;&lt;span class=&quot;hm-mini&quot;&gt;&lt;button type=&quot;button&quot; data-hmmove=&quot;&#x27;+t.id+&#x27;|1&quot;&gt;明天&lt;/button&gt;&lt;button type=&quot;button&quot; data-hmmove=&quot;&#x27;+t.id+&#x27;|w&quot;&gt;這週&lt;/button&gt;&lt;button type=&quot;button&quot; data-hmmove=&quot;&#x27;+t.id+&#x27;|x&quot;&gt;不做了&lt;/button&gt;&lt;/span&gt;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;;
-  h+=&#x27;&lt;div class=&quot;hm-rvsec&quot;&gt;&lt;b&gt;今天的狀態&lt;/b&gt;&lt;div class=&quot;hm-feel&quot; role=&quot;group&quot; aria-label=&quot;今天的狀態&quot;&gt;&#x27;+[&#x27;😮‍💨&#x27;,&#x27;😐&#x27;,&#x27;🙂&#x27;,&#x27;😄&#x27;,&#x27;🔥&#x27;].map(function(f){return &#x27;&lt;button type=&quot;button&quot; data-hmfeel=&quot;&#x27;+f+&#x27;&quot; aria-pressed=&quot;&#x27;+(hmFeel===f)+&#x27;&quot;&gt;&#x27;+f+&#x27;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;;
+  h+=&#x27;&lt;div class=&quot;hm-rvsec&quot;&gt;&lt;b&gt;今天的狀態&lt;/b&gt;&lt;div class=&quot;hm-feel&quot; role=&quot;group&quot; aria-label=&quot;今天的狀態&quot;&gt;&#x27;+[&#x27;🧡&#x27;,&#x27;🫶🏻&#x27;,&#x27;🙂‍↔️&#x27;,&#x27;🫩&#x27;,&#x27;🤬&#x27;].map(function(f){return &#x27;&lt;button type=&quot;button&quot; data-hmfeel=&quot;&#x27;+f+&#x27;&quot; aria-pressed=&quot;&#x27;+(hmFeel===f)+&#x27;&quot;&gt;&#x27;+f+&#x27;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;;
   h+=&#x27;&lt;div class=&quot;hm-rvsec&quot;&gt;&lt;b&gt;一句話記下今天&lt;/b&gt;&lt;textarea id=&quot;hmNote&quot; rows=&quot;2&quot; placeholder=&quot;例如：面試資料比想像中快弄完，下次早上先做&quot;&gt;&#x27;+esc(hmNote)+&#x27;&lt;/textarea&gt;&lt;/div&gt;&#x27;;
   h+=&#x27;&lt;div class=&quot;hm-rvsec hm-grs&quot;&gt;&lt;b&gt;🙏 感恩筆記 &lt;small&gt;今天想感謝的 3 件事，寫 1 件也可以&lt;/small&gt;&lt;/b&gt;&#x27;+[0,1,2].map(function(i){return &#x27;&lt;label class=&quot;hm-gl&quot;&gt;&lt;span&gt;&#x27;+(i+1)+&#x27;.&lt;/span&gt;&lt;input data-hmgr=&quot;&#x27;+i+&#x27;&quot; value=&quot;&#x27;+esc(hmGr[i])+&#x27;&quot; placeholder=&quot;&#x27;+(i?&#x27;&#x27;:&#x27;想感謝的人或事&#x27;)+&#x27;&quot; aria-label=&quot;感恩的事 &#x27;+(i+1)+&#x27;&quot;&gt;&lt;/label&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;;
   return h+&#x27;&lt;div class=&quot;hm-foot&quot;&gt;&lt;small&gt;會存進今天的工作日誌&lt;/small&gt;&lt;button type=&quot;button&quot; class=&quot;btn primary&quot; data-hmsave&gt;收工&lt;/button&gt;&lt;/div&gt;&lt;/section&gt;&#x27;}
@@ -5517,6 +5623,46 @@ function nlShow(en){nlClose();nlBox=document.createElement(&#x27;div&#x27;);nlBo
 var nlRvI=-1,_nlRs=reviewSheet;reviewSheet=function(i){nlRvI=i;return _nlRs.apply(this,arguments)};
 document.addEventListener(&#x27;click&#x27;,function(ev){var im=ev.target.closest&amp;&amp;ev.target.closest(&#x27;.rv-ico.has&gt;img&#x27;);if(!im)return;
   var en=eaten[nlRvI];if(!en||!en.photo)return;ev.preventDefault();ev.stopPropagation();nlShow(en)},true);
+
+function nmKey(e) { return nbName(e.n).replace(/\s+/g, &#x27;&#x27;) + &#x27;|&#x27; + nlShop(e.b) }
+var NM_GRP = null; // product key → visible entries (newest first) for the render in progress
+var _nmHTML = notebookHTML;
+notebookHTML = function () {
+  var q = nbQ.trim().toLowerCase(); NM_GRP = {};
+  eaten.forEach(function (e, i) {
+    if (e.gift) return;
+    if (nbPick !== &#x27;all&#x27; &amp;&amp; nbKey(e) !== nbPick) return;
+    if (q &amp;&amp; (e.n + e.b + (e.note || &#x27;&#x27;)).toLowerCase().indexOf(q) &lt; 0) return;
+    var k = nmKey(e); (NM_GRP[k] = NM_GRP[k] || []).push({e: e, i: i});
+  });
+  Object.keys(NM_GRP).forEach(function (k) { NM_GRP[k].sort(function (a, b) { return eKey(b.e) - eKey(a.e) || a.i - b.i }) });
+  try { return _nmHTML.apply(this, arguments) } finally { NM_GRP = null }
+};
+function nmStars(r) { r = +r || 0; return r ? &#x27;&lt;span class=&quot;nm-st&quot; aria-label=&quot;&#x27; + fmt(r) + &#x27; 顆星&quot;&gt;★&#x27; + fmt(r) + &#x27;&lt;/span&gt;&#x27; : &#x27;&#x27; }
+var _nmRow = nlRow;
+nlRow = function (x) {
+  var g = NM_GRP &amp;&amp; NM_GRP[nmKey(x.e)];
+  if (!g || g.length &lt; 2) return _nmRow(x);
+  if (g[0].i !== x.i) return &#x27;&#x27;; // the newest time draws the whole product; the other times are lines inside it
+  var h = _nmRow(x);
+  // the row&#x27;s meta: shop · 吃了 N 次 (instead of one date and one amount)
+  var shop = nlShop(x.e.b), meta = [shop, &#x27;吃了 &#x27; + g.length + &#x27; 次&#x27;].filter(String).join(&#x27; · &#x27;);
+  h = h.replace(/&lt;span class=&quot;nl-meta&quot;&gt;[^&lt;]*&lt;\/span&gt;/, &#x27;&lt;span class=&quot;nl-meta&quot;&gt;&#x27; + esc(meta) + &#x27;&lt;/span&gt;&#x27;);
+  // replace the single note with the dated lines
+  var lines = &#x27;&lt;ol class=&quot;nm-list&quot; aria-label=&quot;每次吃的心得&quot;&gt;&#x27; + g.map(function (y) {
+    var e = y.e, d = /^\d/.test(e.d || &#x27;&#x27;) ? e.d : &#x27;&#x27;;
+    return &#x27;&lt;li class=&quot;nm-li&quot; data-review=&quot;&#x27; + y.i + &#x27;&quot; role=&quot;button&quot; tabindex=&quot;0&quot; aria-label=&quot;&#x27; + esc(d + &#x27; 的心得&#x27;) + &#x27;&quot;&gt;&#x27; +
+      &#x27;&lt;span class=&quot;nm-h&quot;&gt;&lt;b&gt;&#x27; + esc(d || &#x27;沒寫日期&#x27;) + &#x27;&lt;/b&gt;&lt;span&gt;&#x27; + esc(nbAmt(e)) + &#x27;&lt;/span&gt;&#x27; + nmStars(e.r) + &#x27;&lt;/span&gt;&#x27; +
+      (e.note ? &#x27;&lt;span class=&quot;nm-n&quot;&gt;&#x27; + esc(e.note) + &#x27;&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;nm-n nl-empty&quot;&gt;✎ 寫幾句心得&lt;/span&gt;&#x27;) + &#x27;&lt;/li&gt;&#x27;;
+  }).join(&#x27;&#x27;) + &#x27;&lt;/ol&gt;&#x27;;
+  h = h.replace(/&lt;p class=&quot;nl-note[^&quot;]*&quot;&gt;[\s\S]*?&lt;\/p&gt;/, lines);
+  return h.replace(&#x27;class=&quot;nl-e&#x27;, &#x27;class=&quot;nl-e nm-e&#x27;);
+};
+// keyboard: Enter / Space on a dated line opens that time
+document.addEventListener(&#x27;keydown&#x27;, function (e) {
+  var li = e.target.closest &amp;&amp; e.target.closest(&#x27;.nm-li[data-review]&#x27;);
+  if (li &amp;&amp; e.target === li &amp;&amp; (e.key === &#x27;Enter&#x27; || e.key === &#x27; &#x27;)) { e.preventDefault(); e.stopPropagation(); reviewSheet(+li.dataset.review) }
+}, true);
 
 var NR_MAX = 6, NR_OK = !(window.google &amp;&amp; google.script &amp;&amp; google.script.run);
 var _nrImp = importState; importState = function (s) { if (s &amp;&amp; (s.cols || (s.eaten || []).some(function (e) { return e &amp;&amp; &#x27;heat&#x27; in e }))) NR_OK = true; return _nrImp.apply(this, arguments) };
@@ -6209,6 +6355,93 @@ document.addEventListener(&#x27;pointercancel&#x27;, function (e) { drEnd(e, tru
 // a drag isn&#x27;t a tap: don&#x27;t open the row that was dragged
 addEventListener(&#x27;click&#x27;, function (e) { if (Date.now() - drSkip &lt; 400 &amp;&amp; e.target.closest(&#x27;.bcard&#x27;)) { e.preventDefault(); e.stopPropagation() } }, true);
 
+function eaAmt(n, u) {
+  n = Math.round(n * 10) / 10; var w = Math.floor(n + 1e-9), r = Math.round((n - w) * 10) / 10;
+  if (r === .5) return w ? w + &#x27; &#x27; + u + &#x27;半&#x27; : &#x27;半&#x27; + u;
+  return fmt(n) + &#x27; &#x27; + u;
+}
+qtyTxt = function (it) { return eaAmt(+it.qty || 0, iu(it)) };
+function eaPanel(it, pre) {
+  var old = document.querySelector(&#x27;.ep-wrap&#x27;); if (old) old.remove();
+  var u = iu(it), q0 = Math.round((+it.qty || 0) * 10) / 10, c = cat(it.cat);
+  var opts = [.5, 1, 1.5, 2].filter(function (a) { return a &lt;= q0 + 1e-9 });
+  if (q0 &gt; 0 &amp;&amp; opts.indexOf(q0) &lt; 0) opts.push(q0);
+  var amt = Math.min(pre &gt; 0 ? pre : (c.per || 1), q0); if (opts.indexOf(amt) &lt; 0) amt = opts[0] || q0;
+  var el = document.createElement(&#x27;div&#x27;); el.className = &#x27;ep-wrap&#x27;;
+  function lab(a) { return a === q0 &amp;&amp; a &gt; 2 ? &#x27;全部 &#x27; + eaAmt(a, u) : eaAmt(a, u) }
+  function draw() {
+    var left = Math.max(0, Math.round((q0 - amt) * 10) / 10);
+    el.innerHTML = &#x27;&lt;div class=&quot;ep-scrim&quot; data-ea=&quot;x&quot;&gt;&lt;/div&gt;&lt;div class=&quot;ep&quot; role=&quot;dialog&quot; aria-label=&quot;吃了多少&quot;&gt;&lt;h3&gt;😋 &#x27; + esc(it.name) + &#x27;&lt;small&gt;&#x27; + esc(it.brand) + &#x27; · 冰箱有 &#x27; + eaAmt(q0, u) + &#x27;&lt;/small&gt;&lt;/h3&gt;&#x27; +
+      &#x27;&lt;div class=&quot;ep-l&quot;&gt;這次吃了&lt;/div&gt;&lt;div class=&quot;ep-r&quot;&gt;&#x27; + opts.map(function (a) { return &#x27;&lt;button type=&quot;button&quot; class=&quot;ep-c&quot; data-eaa=&quot;&#x27; + a + &#x27;&quot; aria-pressed=&quot;&#x27; + (a === amt) + &#x27;&quot;&gt;&#x27; + lab(a) + &#x27;&lt;/button&gt;&#x27; }).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27; +
+      &#x27;&lt;div class=&quot;ep-h ea-left&quot;&gt;&#x27; + (left &gt; 0 ? &#x27;吃完還剩 &lt;b&gt;&#x27; + eaAmt(left, u) + &#x27;&lt;/b&gt;&#x27; : &#x27;吃完就沒有了&#x27;) + &#x27;&lt;/div&gt;&#x27; +
+      &#x27;&lt;div class=&quot;ep-b&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;btn&quot; data-ea=&quot;x&quot;&gt;取消&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;btn primary&quot; data-ea=&quot;ok&quot;&gt;記下來，寫心得&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+  }
+  draw(); document.body.appendChild(el);
+  el.addEventListener(&#x27;click&#x27;, function (e) {
+    var t = e.target.closest(&#x27;[data-ea],[data-eaa]&#x27;); if (!t) return;
+    if (t.dataset.eaa) { amt = +t.dataset.eaa; draw(); return }
+    if (t.dataset.ea === &#x27;x&#x27;) { el.remove(); return }
+    if (t.dataset.ea === &#x27;ok&#x27;) {
+      snap(&#x27;吃掉 &#x27; + it.name);
+      it.qty = Math.max(0, Math.round((q0 - amt) * 10) / 10);
+      eaten.unshift({d: md(TODAY), n: it.name, b: it.brand, per: amt, id: it.id});
+      if (it.qty &lt;= 0) it.status = &#x27;done&#x27;;
+      el.remove(); render();
+      if (it.status === &#x27;done&#x27;) { afterEat(it); return }
+      toast(&#x27;😋 吃了 &#x27; + it.name + &#x27; &#x27; + eaAmt(amt, u) + &#x27;，還剩 &#x27; + eaAmt(it.qty, u), true);
+      setTimeout(function () { reviewSheet(0) }, 500);
+    }
+  });
+}
+// the list&#x27;s 吃掉 button: slices keep their own sheet, everything else gets this one (capture, so the old one-tap eat never runs)
+document.addEventListener(&#x27;click&#x27;, function (e) {
+  var b = e.target.closest &amp;&amp; e.target.closest(&#x27;[data-eat]&#x27;); if (!b) return;
+  var it = byId(b.dataset.eat); if (!it || it.cat === &#x27;slice&#x27; || it.status !== &#x27;fridge&#x27;) return;
+  e.preventDefault(); e.stopImmediatePropagation(); eaPanel(it);
+}, true);
+
+function oaSum(o, list) {
+  var sub = 0, miss = 0, any = 0;
+  list.forEach(function (it) { var p = +it.price || 0; if (p) { sub += p * (+it.qty || 0); any++ } else miss++ });
+  var fee = +o.fee || 0;
+  if (!any &amp;&amp; +o.total) return {sub: 0, fee: 0, tot: +o.total, miss: 0, mail: true};
+  if (!any &amp;&amp; !fee) return null;
+  return {sub: Math.round(sub), fee: fee, tot: Math.round(sub) + fee, miss: any ? miss : 0, mail: false};
+}
+function oaMoney(n) { return &#x27;$&#x27; + Math.round(n).toLocaleString() }
+var _oaCard = ocardHTML; ocardHTML = function (o, list, st) {
+  var h = _oaCard(o, list, st); if (!o || o.id === &#x27;none&#x27; || oedit === o.id) return h;
+  var s = oaSum(o, list); if (!s) return h;
+  // folded and open: the total at the end of the bottom row
+  h = h.replace(/(&lt;div class=&quot;oc-bot&quot;&gt;[\s\S]*?)(&lt;\/div&gt;)/, function (m, a, b) { return a + &#x27;&lt;span class=&quot;oa-tot&quot; aria-label=&quot;金額 &#x27; + s.tot + &#x27; 元&quot;&gt;&#x27; + oaMoney(s.tot) + &#x27;&lt;/span&gt;&#x27; + b });
+  if (!oexp[o.id]) return h;
+  // open: each priced row ends with its amount
+  list.forEach(function (it) { var p = +it.price || 0; if (!p) return;
+    var k = &#x27;data-oit=&quot;&#x27; + it.id + &#x27;&quot;&#x27;, i = h.indexOf(k); if (i &lt; 0) return; var j = h.indexOf(&#x27;&lt;/button&gt;&#x27;, i); if (j &lt; 0) return;
+    h = h.slice(0, j) + &#x27;&lt;span class=&quot;oa-p&quot;&gt;&#x27; + oaMoney(p * (+it.qty || 0)) + &#x27;&lt;/span&gt;&#x27; + h.slice(j) });
+  var line = &#x27;&lt;div class=&quot;oa-sum&quot;&gt;&#x27; + (s.mail ? &#x27;&lt;span&gt;信上的總額&lt;/span&gt;&#x27; : (s.fee ? &#x27;&lt;span&gt;小計 &#x27; + oaMoney(s.sub) + &#x27; ＋ 運費 &#x27; + oaMoney(s.fee) + &#x27;&lt;/span&gt;&#x27; : &#x27;&lt;span&gt;小計&lt;/span&gt;&#x27;)) +
+    (s.miss ? &#x27;&lt;small&gt;&#x27; + s.miss + &#x27; 項沒填單價&lt;/small&gt;&#x27; : &#x27;&#x27;) + &#x27;&lt;b&gt;共 &#x27; + oaMoney(s.tot) + &#x27;&lt;/b&gt;&lt;/div&gt;&#x27;;
+  var a = h.lastIndexOf(&#x27;&lt;div class=&quot;oc-acts&quot;&gt;&#x27;);
+  if (a &lt; 0) { var it2 = h.lastIndexOf(&#x27;&lt;div class=&quot;oc-items&quot;&gt;&#x27;); a = it2 &lt; 0 ? -1 : h.indexOf(&#x27;&lt;/div&gt;&#x27;, it2) + 6 }
+  return a &lt; 0 ? h : h.slice(0, a) + line + h.slice(a);
+};
+
+var _oaCard2 = ocardHTML; ocardHTML = function (o, list, st) {
+  var h = _oaCard2(o, list, st); if (!o || o.id === &#x27;none&#x27; || oedit === o.id || !oexp[o.id] || !list.length) return h;
+  var a = &#x27;&lt;span class=&quot;e&quot; aria-hidden=&quot;true&quot;&gt;🔗&lt;/span&gt; 併單&lt;/button&gt;&#x27;, i = h.indexOf(a);
+  var b = &#x27;&lt;button type=&quot;button&quot; class=&quot;mini mg-btn oa-rc&quot; data-oarc=&quot;&#x27; + o.id + &#x27;|&#x27; + st.id + &#x27;&quot;&gt;&lt;span class=&quot;e&quot; aria-hidden=&quot;true&quot;&gt;🧾&lt;/span&gt; 發票列印&lt;/button&gt;&#x27;;
+  return i &lt; 0 ? h : h.slice(0, i + a.length) + b + h.slice(i + a.length);
+};
+addEventListener(&#x27;click&#x27;, function (e) {
+  var t = e.target.closest &amp;&amp; e.target.closest(&#x27;[data-oarc]&#x27;); if (!t) return;
+  e.preventDefault(); e.stopPropagation();
+  var p = t.dataset.oarc.split(&#x27;|&#x27;), o = ORDERS[p[0]]; if (!o) return;
+  var list = items.filter(function (x) { return x.order &amp;&amp; mgRoot(x.order) === o.id &amp;&amp; x.status === p[1] });
+  printReceipt(list.map(function (x) { return {brand: x.brand || &#x27;&#x27;, name: x.name, qty: x.qty, price: +x.price || 0} }), o, p[1], {msg: &#x27;🧾 發票印好了&#x27;});
+  // a reprint files nothing new: the bottom button just puts the receipt away
+  var f = typeof fx !== &#x27;undefined&#x27; &amp;&amp; fx &amp;&amp; fx.querySelector(&#x27;[data-fx=&quot;filed&quot;]&#x27;); if (f) f.textContent = &#x27;收好了&#x27;;
+}, true);
+
 var TD_SEEN={};
 function dxSeen(){TD.forEach(function(t){TD_SEEN[t.id]=1})}
 var _dxGot=deskGot;deskGot=function(r){_dxGot(r);dxSeen();if(dxOpen&amp;&amp;!tFind(dxOpen))dxClose();else dxDraw()};
@@ -6743,8 +6976,6 @@ var _dkUndo=undo;undo=function(){if(!dkU){_dkUndo();return}var c=dkU;dkU=null;
   var m = false; try { m = localStorage.getItem(&#x27;wd_side_mini&#x27;) === &#x27;1&#x27; } catch (_) {}
   app.classList.add(&#x27;sf-still&#x27;); set(m, true); requestAnimationFrame(function () { requestAnimationFrame(function () { app.classList.remove(&#x27;sf-still&#x27;) }) });
   b.addEventListener(&#x27;click&#x27;, function () { set(!app.classList.contains(&#x27;sf-mini&#x27;)) });
-  // folded: the search icon opens the panel and puts the cursor in the box
-  side.querySelector(&#x27;.search&#x27;).addEventListener(&#x27;mousedown&#x27;, function (e) { if (!app.classList.contains(&#x27;sf-mini&#x27;)) return; e.preventDefault(); set(false); setTimeout(function () { var q = document.getElementById(&#x27;q&#x27;); if (q) q.focus() }, 300) });
   var _r = render; render = function () { var r = _r.apply(this, arguments); if (app.classList.contains(&#x27;sf-mini&#x27;)) set(true, true); return r };
 })();
 
@@ -6856,6 +7087,255 @@ var _rvGot = deskGot; deskGot = function (r) {
   if (n &amp;&amp; deskSt === &#x27;ok&#x27;) deskSave();
   return out;
 };
+
+var DL_MOODS = [&#x27;🧡&#x27;, &#x27;🫶🏻&#x27;, &#x27;🙂‍↔️&#x27;, &#x27;🫩&#x27;, &#x27;🤬&#x27;];
+var DL_OPEN = {}, DL_W = null, DL_ADD = null, DL_SYNC = 0;
+var DL_SLOTS = [[&#x27;整天&#x27;, -1], [&#x27;早上&#x27;, 0], [&#x27;中午&#x27;, 11], [&#x27;下午&#x27;, 14], [&#x27;晚上&#x27;, 18]];
+var DL_SRC = {cal: [&#x27;📅&#x27;, &#x27;行事曆&#x27;], mail: [&#x27;✉️&#x27;, &#x27;寄出的信&#x27;], me: [&#x27;✍️&#x27;, &#x27;我記的&#x27;], desk: [&#x27;💻&#x27;, &#x27;工作台&#x27;], todo: [&#x27;☑️&#x27;, &#x27;待辦打勾&#x27;], pkg: [&#x27;📦&#x27;, &#x27;包裹&#x27;], read: [&#x27;🔖&#x27;, &#x27;待閱讀&#x27;]};
+function dlNow() { var n = new Date(); return (&#x27;0&#x27; + n.getHours()).slice(-2) + &#x27;:&#x27; + (&#x27;0&#x27; + n.getMinutes()).slice(-2); }
+function dlMood(t) { var m = /^((?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|‍|️)+)\s*/u.exec(String(t || &#x27;&#x27;)); return m ? {m: m[1], rest: String(t).slice(m[0].length)} : {m: &#x27;&#x27;, rest: String(t || &#x27;&#x27;)}; }
+function dlPhone() { return document.documentElement.classList.contains(&#x27;phone&#x27;) || innerWidth &lt; 721; }
+
+wlGroup = function (rows) {
+  var by = {}, order = [];
+  rows.forEach(function (r) { if (!by[r.d]) { by[r.d] = {d: r.d, items: []}; order.push(r.d); } by[r.d].items.push({s: r.s, t: r.t, src: r.src || &#x27;me&#x27;, key: r.key || &#x27;&#x27;, edited: !!r.edited, hide: !!r.hide, tm: r.tm || &#x27;&#x27;}); });
+  order.sort(function (a, b) { return a &lt; b ? 1 : a &gt; b ? -1 : 0; });
+  return order.map(function (d) { return by[d]; });
+};
+wlFlat = function () {
+  var out = [];
+  WL.forEach(function (day) { day.items.forEach(function (x) { if (!x.t &amp;&amp; !x.key) return; out.push({d: day.d, s: x.s, t: x.t, src: x.src, key: x.key || &#x27;&#x27;, edited: !!x.edited, hide: !!x.hide, tm: x.tm || &#x27;&#x27;}); }); });
+  return out;
+};
+
+var DL_SNAP = null;
+function dlStamp() {
+  if (typeof TD === &#x27;undefined&#x27;) return;
+  var tk = isoD(TODAY), now = dlNow();
+  if (DL_SNAP) {
+    TD.forEach(function (t) { var was = DL_SNAP.td[t.id];
+      if (t.done &amp;&amp; !t.at &amp;&amp; was !== undefined &amp;&amp; !was &amp;&amp; t.done === tk) t.at = now;
+      if (!t.done &amp;&amp; t.at) t.at = &#x27;&#x27;; });
+    (RD || []).forEach(function (r) { if (!r.at &amp;&amp; !DL_SNAP.rd[r.id] &amp;&amp; r.added === tk) r.at = now; });
+  }
+  DL_SNAP = {td: {}, rd: {}};
+  TD.forEach(function (t) { DL_SNAP.td[t.id] = !!t.done; });
+  (RD || []).forEach(function (r) { DL_SNAP.rd[r.id] = 1; });
+}
+var _dlSave = deskSave; deskSave = function () { dlStamp(); return _dlSave.apply(this, arguments); };
+var _dlGot = deskGot; deskGot = function () { DL_SNAP = null; var o = _dlGot.apply(this, arguments); dlStamp(); return o; };
+
+function dlCalEvents(iso) {
+  if (typeof calCache === &#x27;undefined&#x27;) return [];
+  var p = iso.split(&#x27;-&#x27;), d = calCache[(+p[0]) + &#x27;-&#x27; + (+p[1])]; if (!d) return [];
+  var byK = {}, out = [], seen = {}, now = new Date();
+  (d.cals || []).forEach(function (c) { byK[c.k] = c; });
+  (d.events || []).forEach(function (e) {
+    var c = byK[e.k]; if (!e.s || e.s.slice(0, 10) !== iso) return;
+    if (c &amp;&amp; (liveOf(c) || calOff[c.id] || c.k === &#x27;holiday&#x27;)) return;
+    if (!e.all &amp;&amp; new Date(e.s.replace(&#x27; &#x27;, &#x27;T&#x27;)) &gt; now) return; // only what has started
+    var k = e.t + &#x27;|&#x27; + e.s; if (seen[k]) return; seen[k] = 1;
+    out.push({t: e.t, tm: e.all ? &#x27;&#x27; : e.s.slice(11, 16), src: &#x27;cal&#x27;});
+  });
+  return out;
+}
+function dlDay(iso) {
+  var D = {d: iso, rv: null, gr: [], tl: [], work: []}, di = -1;
+  WL.some(function (x, i) { if (x.d === iso) { di = i; return true; } });
+  var wl = di &gt;= 0 ? WL[di] : null, calN = [];
+  if (wl) wl.items.forEach(function (x, ii) {
+    if (x.hide || (!x.t &amp;&amp; !x.key &amp;&amp; wEdit !== di + &#x27;-&#x27; + ii)) return;
+    var k = di + &#x27;-&#x27; + ii;
+    if (x.s === &#x27;復盤&#x27;) { if (!D.rv) D.rv = {x: x, k: k}; return; }
+    if (x.s === &#x27;感恩&#x27;) { D.gr.push({x: x, k: k}); return; }
+    var t = x.src === &#x27;mail&#x27; ? wlMail(x.t) : x.t, n = wlNorm(t);
+    if (x.src === &#x27;cal&#x27;) { if (n &amp;&amp; calN.some(function (y) { return y.indexOf(n) &gt;= 0 || n.indexOf(y) &gt;= 0; })) return; calN.push(n); }
+    D.tl.push({t: t, tm: x.tm || &#x27;&#x27;, src: x.src || &#x27;me&#x27;, k: k, note: x.s === &#x27;紀錄&#x27;});
+    // 12/6 ＋補一筆 rows (s 紀錄) are for the timeline only; the work part keeps work
+    if (x.s !== &#x27;紀錄&#x27; &amp;&amp; (x.src === &#x27;me&#x27; || !WL_LIFE.test(x.t || &#x27;&#x27;))) D.work.push({x: x, k: k, t: t, src: x.src || &#x27;me&#x27;});
+  });
+  dlCalEvents(iso).forEach(function (e) { var n = wlNorm(e.t); if (n &amp;&amp; calN.some(function (y) { return y.indexOf(n) &gt;= 0 || n.indexOf(y) &gt;= 0; })) return; calN.push(n); D.tl.push(e); });
+  TD.forEach(function (t) { if (t.done !== iso) return; D.tl.push({t: t.t, tm: t.at || &#x27;&#x27;, src: &#x27;todo&#x27;, todo: t});
+    if (WL_WORKCAT[t.cat]) D.work.unshift({todo: t, t: t.t, src: &#x27;todo&#x27;}); });
+  var pk = {};
+  (typeof OM !== &#x27;undefined&#x27; &amp;&amp; OM || []).forEach(function (o) { var dd = o &amp;&amp; (o.kind === &#x27;arrive&#x27; ? o.d : o.arr); if (dd !== iso) return; var nm = (o.shop || &#x27;包裹&#x27;) + &#x27; 到店&#x27;; if (pk[nm]) return; pk[nm] = 1; D.tl.push({t: nm, tm: &#x27;&#x27;, src: &#x27;pkg&#x27;}); });
+  (RD || []).forEach(function (r) { if (r.added === iso &amp;&amp; r.t) D.tl.push({t: &#x27;加入待閱讀：&#x27; + r.t, tm: r.at || &#x27;&#x27;, src: &#x27;read&#x27;}); });
+  D.di = di;
+  return D;
+}
+function dlDates() {
+  var set = {}, tk = isoD(TODAY);
+  set[tk] = 1;
+  WL.forEach(function (x) { if (x.items.some(function (i) { return !i.hide &amp;&amp; (i.t || i.key); })) set[x.d] = 1; });
+  TD.forEach(function (t) { if (t.done) set[t.done] = 1; });
+  return Object.keys(set).filter(function (d) { return d &lt;= tk; }).sort(function (a, b) { return a &lt; b ? 1 : -1; });
+}
+
+function dlHead(t, n) { return &#x27;&lt;div class=&quot;dl-sh&quot;&gt;&#x27; + t + (n ? &#x27;&lt;span class=&quot;dl-shn&quot;&gt;&#x27; + n + &#x27;&lt;/span&gt;&#x27; : &#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;; }
+function dlTimeline(D) {
+  var add = DL_ADD === D.d, h = dlHead(&#x27;🕒 時間軸&#x27;, &#x27;自動&#x27;);
+  if (!D.tl.length) h += &#x27;&lt;div class=&quot;dl-empty&quot;&gt;這天沒有自動抓到的事&lt;/div&gt;&#x27;;
+  else DL_SLOTS.forEach(function (s, i) {
+    var lo = s[1], hi = i + 1 &lt; DL_SLOTS.length ? DL_SLOTS[i + 1][1] : 99;
+    var it = D.tl.filter(function (e) { if (lo &lt; 0) return !e.tm; if (!e.tm) return false; var hr = +e.tm.slice(0, 2); return hr &gt;= lo &amp;&amp; hr &lt; hi; })
+      .sort(function (a, b) { return (a.tm || &#x27;&#x27;) &lt; (b.tm || &#x27;&#x27;) ? -1 : 1; });
+    if (!it.length) return;
+    h += &#x27;&lt;div class=&quot;dl-slot&quot;&gt;&lt;div class=&quot;dl-sl&quot;&gt;&#x27; + s[0] + &#x27;&lt;/div&gt;&lt;div class=&quot;dl-lane&quot;&gt;&#x27; + it.map(function (e) {
+      var ic = DL_SRC[e.src] || DL_SRC.me, life = e.note || e.src === &#x27;pkg&#x27; || (e.src !== &#x27;todo&#x27; &amp;&amp; WL_LIFE.test(e.t || &#x27;&#x27;));
+      return &#x27;&lt;div class=&quot;dl-ev &#x27; + (e.src === &#x27;mail&#x27; ? &#x27;mail&#x27; : life ? &#x27;life&#x27; : &#x27;work&#x27;) + &#x27;&quot;&gt;&#x27; + (e.tm ? &#x27;&lt;time&gt;&#x27; + e.tm + &#x27;&lt;/time&gt;&#x27; : &#x27;&#x27;) + &#x27;&lt;span class=&quot;dl-et&quot;&gt;&#x27; + ic[0] + &#x27; &#x27; + esc(e.t) + &#x27;&lt;/span&gt;&lt;small&gt;來自 &#x27; + ic[1] + &#x27;&lt;/small&gt;&lt;/div&gt;&#x27;;
+    }).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&lt;/div&gt;&#x27;;
+  });
+  if (add) h += &#x27;&lt;div class=&quot;dl-add&quot;&gt;&lt;input id=&quot;dlAddIn&quot; placeholder=&quot;做了什麼？&quot; enterkeyhint=&quot;done&quot; aria-label=&quot;補一筆&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;mini&quot; data-dladdx&gt;取消&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;mini primary&quot; data-dladdok&gt;存&lt;/button&gt;&lt;/div&gt;&#x27;;
+  else h += &#x27;&lt;button type=&quot;button&quot; class=&quot;dl-plus&quot; data-dladd=&quot;&#x27; + D.d + &#x27;&quot;&gt;＋ 補一筆&lt;/button&gt;&#x27;;
+  return h;
+}
+function dlWork(D) {
+  var n = D.work.filter(function (w) { return w.todo || w.x.s === &#x27;完成&#x27;; }).length;
+  var h = dlHead(&#x27;💼 工作日誌&#x27;, D.work.length ? &#x27;完成 &#x27; + n + &#x27; 件&#x27; : &#x27;&#x27;);
+  if (!D.work.length) return h + &#x27;&lt;div class=&quot;dl-empty&quot;&gt;這天沒有工作紀錄&lt;/div&gt;&#x27;;
+  return h + &#x27;&lt;div class=&quot;dl-wl&quot;&gt;&#x27; + D.work.map(function (w) {
+    var ic = DL_SRC[w.src] || DL_SRC.me;
+    if (w.todo) return &#x27;&lt;button type=&quot;button&quot; class=&quot;dl-wr&quot; data-topen=&quot;&#x27; + w.todo.id + &#x27;&quot;&gt;&lt;span class=&quot;dl-st done&quot;&gt;✓ 完成&lt;/span&gt;&lt;span class=&quot;dl-wt&quot;&gt;&#x27; + esc(w.t) + &#x27;&lt;small&gt;來自 &#x27; + ic[1] + &#x27;&lt;/small&gt;&lt;/span&gt;&lt;/button&gt;&#x27;;
+    if (wEdit === w.k) return wlEditRow(w.x, w.k);
+    var s = w.x.s || &#x27;完成&#x27;, c = s === &#x27;延後&#x27; ? &#x27;later&#x27; : s === &#x27;進行中&#x27; ? &#x27;doing&#x27; : &#x27;done&#x27;;
+    return &#x27;&lt;button type=&quot;button&quot; class=&quot;dl-wr&quot; data-wedit=&quot;&#x27; + w.k + &#x27;&quot;&gt;&lt;span class=&quot;dl-st &#x27; + c + &#x27;&quot;&gt;&#x27; + (c === &#x27;done&#x27; ? &#x27;✓ &#x27; : c === &#x27;later&#x27; ? &#x27;→ &#x27; : &#x27;● &#x27;) + esc(s) + &#x27;&lt;/span&gt;&lt;span class=&quot;dl-wt&quot;&gt;&#x27; + esc(w.t) + &#x27;&lt;small&gt;來自 &#x27; + ic[1] + &#x27;&lt;/small&gt;&lt;/span&gt;&lt;span class=&quot;dl-pen&quot; aria-hidden=&quot;true&quot;&gt;✎&lt;/span&gt;&lt;/button&gt;&#x27;;
+  }).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
+}
+function dlReview(D) {
+  var h = dlHead(&#x27;🌙 復盤&#x27;);
+  if (!D.rv) return h + &#x27;&lt;button type=&quot;button&quot; class=&quot;dl-empty dl-dash&quot; data-dlw=&quot;&#x27; + D.d + &#x27;&quot;&gt;&#x27; + (D.d === isoD(hmRvDay()) ? &#x27;睡前花一分鐘　&lt;b&gt;🌙 寫今天&lt;/b&gt;&#x27; : &#x27;這天沒寫　&lt;b&gt;✎ 補寫&lt;/b&gt;&#x27;) + &#x27;&lt;/button&gt;&#x27;;
+  var p = dlMood(D.rv.x.t), txt = p.rest.trim() === &#x27;收工 ✓&#x27; ? &#x27;&#x27; : p.rest;
+  return h + &#x27;&lt;div class=&quot;dl-rv&quot;&gt;&lt;div class=&quot;dl-rvm&quot;&gt;&#x27; + (p.m ? &#x27;&lt;span class=&quot;dl-big&quot;&gt;&#x27; + p.m + &#x27;&lt;/span&gt;&lt;span class=&quot;dl-ml&quot;&gt;&#x27; + (D.d === isoD(TODAY) ? &#x27;今天&#x27; : &#x27;那天&#x27;) + &#x27;的心情&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;dl-ml&quot;&gt;沒選心情&lt;/span&gt;&#x27;) +
+    &#x27;&lt;button type=&quot;button&quot; class=&quot;dl-edit&quot; data-dlw=&quot;&#x27; + D.d + &#x27;&quot;&gt;✎ 改&lt;/button&gt;&lt;/div&gt;&#x27; +
+    (txt ? txt.split(/\n+/).map(function (x) { return &#x27;&lt;p&gt;&#x27; + esc(x) + &#x27;&lt;/p&gt;&#x27;; }).join(&#x27;&#x27;) : &#x27;&lt;p class=&quot;dl-mute&quot;&gt;只記了心情&lt;/p&gt;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
+}
+function dlThanks(D) {
+  var g = D.gr, n = Math.max(3, g.length);
+  var h = dlHead(&#x27;🙏 感恩日記&#x27;, g.length + &#x27; / 3&#x27;) + &#x27;&lt;div class=&quot;dl-gr&quot;&gt;&lt;ol&gt;&#x27;;
+  for (var i = 0; i &lt; n; i++) h += g[i] ? &#x27;&lt;li&gt;&#x27; + esc(g[i].x.t) + &#x27;&lt;/li&gt;&#x27; : &#x27;&lt;li class=&quot;dl-g0&quot;&gt;還沒寫&lt;/li&gt;&#x27;;
+  return h + &#x27;&lt;/ol&gt;&#x27; + (g.length &lt; 3 ? &#x27;&lt;button type=&quot;button&quot; class=&quot;dl-gadd&quot; data-dlw=&quot;&#x27; + D.d + &#x27;&quot;&gt;＋ 寫感恩&lt;/button&gt;&#x27; : &#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
+}
+function dlWriter(inline) {
+  var w = DL_W;
+  return &#x27;&lt;div class=&quot;dl-wf&#x27; + (inline ? &#x27; inline&#x27; : &#x27;&#x27;) + &#x27;&quot;&gt;&lt;div class=&quot;dl-wh&quot;&gt;&lt;b&gt;🌙 &#x27; + (w.d === isoD(hmRvDay()) ? &#x27;寫今天&#x27; : &#x27;補寫 &#x27; + md(parseD(w.d))) + &#x27;&lt;/b&gt;&lt;span&gt;&#x27; + md(parseD(w.d)) + &#x27; 週&#x27; + wd(w.d) + &#x27;&lt;/span&gt;&#x27; +
+    &#x27;&lt;button type=&quot;button&quot; class=&quot;mini&quot; data-dlwx&gt;晚點&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;mini primary&quot; data-dlwok&gt;存&lt;/button&gt;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div class=&quot;dl-lb&quot;&gt;1　心情&lt;/div&gt;&lt;div class=&quot;dl-moods&quot; role=&quot;group&quot; aria-label=&quot;心情&quot;&gt;&#x27; + DL_MOODS.map(function (m) { return &#x27;&lt;button type=&quot;button&quot; data-dlfeel=&quot;&#x27; + m + &#x27;&quot; aria-pressed=&quot;&#x27; + (w.feel === m) + &#x27;&quot;&gt;&#x27; + m + &#x27;&lt;/button&gt;&#x27;; }).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div class=&quot;dl-lb&quot;&gt;2　想說什麼（可以不寫）&lt;/div&gt;&lt;textarea id=&quot;dlNote&quot; rows=&quot;4&quot; placeholder=&quot;寫幾句，或留空&quot;&gt;&#x27; + esc(w.note) + &#x27;&lt;/textarea&gt;&#x27; +
+    &#x27;&lt;div class=&quot;dl-lb&quot;&gt;3　三件感恩&lt;/div&gt;&#x27; + [0, 1, 2].map(function (i) { return &#x27;&lt;label class=&quot;dl-gi&quot;&gt;&lt;span&gt;&#x27; + (i + 1) + &#x27;&lt;/span&gt;&lt;input data-dlgr=&quot;&#x27; + i + &#x27;&quot; value=&quot;&#x27; + esc(w.gr[i] || &#x27;&#x27;) + &#x27;&quot; placeholder=&quot;第 &#x27; + (i + 1) + &#x27; 件&quot; enterkeyhint=&quot;next&quot;&gt;&lt;/label&gt;&#x27;; }).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
+}
+function dlDayHTML(iso, i) {
+  var D = dlDay(iso), open = !!DL_OPEN[iso] || (DL_W &amp;&amp; DL_W.d === iso &amp;&amp; !dlPhone()), p = D.rv ? dlMood(D.rv.x.t) : {m: &#x27;&#x27;};
+  var h = &#x27;&lt;section class=&quot;dl-day&#x27; + (open ? &#x27; open&#x27; : &#x27;&#x27;) + &#x27;&quot; style=&quot;--i:&#x27; + i + &#x27;&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;dl-dbtn&quot; data-dlday=&quot;&#x27; + iso + &#x27;&quot; aria-expanded=&quot;&#x27; + open + &#x27;&quot;&gt;&#x27; +
+    &#x27;&lt;b&gt;&#x27; + md(parseD(iso)) + &#x27;&lt;/b&gt;&lt;span class=&quot;dl-wd&quot;&gt;週&#x27; + wd(iso) + (iso === isoD(TODAY) ? &#x27;・今天&#x27; : &#x27;&#x27;) + &#x27;&lt;/span&gt;&#x27; +
+    &#x27;&lt;span class=&quot;dl-mood&quot;&gt;&#x27; + (p.m ? p.m : &#x27;&lt;i class=&quot;dl-nomood&quot; title=&quot;還沒寫心情&quot;&gt;&lt;/i&gt;&#x27;) + &#x27;&lt;/span&gt;&#x27; +
+    &#x27;&lt;svg class=&quot;dl-chev&quot; viewBox=&quot;0 0 20 20&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;m5.5 8 4.5 4.5L14.5 8&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&#x27;;
+  if (!open) return h + &#x27;&lt;/section&gt;&#x27;;
+  var inl = DL_W &amp;&amp; DL_W.d === iso &amp;&amp; !dlPhone();
+  return h + &#x27;&lt;div class=&quot;dl-body&quot;&gt;&lt;div class=&quot;dl-grid&quot;&gt;&lt;div class=&quot;dl-blk&quot;&gt;&#x27; + dlTimeline(D) + &#x27;&lt;/div&gt;&lt;div class=&quot;dl-blk&quot;&gt;&#x27; + dlWork(D) + &#x27;&lt;/div&gt;&#x27; +
+    (inl ? &#x27;&lt;div class=&quot;dl-blk dl-wide&quot;&gt;&#x27; + dlWriter(true) + &#x27;&lt;/div&gt;&#x27; : &#x27;&lt;div class=&quot;dl-blk&quot;&gt;&#x27; + dlReview(D) + &#x27;&lt;/div&gt;&lt;div class=&quot;dl-blk&quot;&gt;&#x27; + dlThanks(D) + &#x27;&lt;/div&gt;&#x27;) + &#x27;&lt;/div&gt;&lt;/div&gt;&lt;/section&gt;&#x27;;
+}
+function dlPage() {
+  deskInit(); if (deskSt === &#x27;loading&#x27; || deskSt === &#x27;err&#x27;) return deskWait(&#x27;Daily log&#x27;, &#x27;📝&#x27;, &#x27;Daily log&#x27;);
+  dlAutoSync();
+  var h = &#x27;&lt;header class=&quot;ph dl-ph&quot;&gt;&lt;div class=&quot;head&quot;&gt;&lt;h1 class=&quot;title&quot;&gt;&lt;span class=&quot;emo&quot; aria-hidden=&quot;true&quot;&gt;📝&lt;/span&gt;&lt;span class=&quot;dl-tt&quot;&gt;Daily log&lt;small&gt;每日紀錄&lt;/small&gt;&lt;/span&gt;&lt;/h1&gt;&#x27; +
+    &#x27;&lt;div class=&quot;wl-btns&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;btn primary&quot; data-dlw=&quot;&#x27; + isoD(hmRvDay()) + &#x27;&quot;&gt;🌙 寫今天&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;/header&gt;&#x27;;
+  var dates = dlDates(), lastW = &#x27;&#x27;, thisW = wlWeekKey(isoD(TODAY)), n = 0, fake = dates.map(function (d) { return {d: d}; });
+  dates.forEach(function (iso) {
+    var wk = wlWeekKey(iso);
+    if (wk !== lastW) {
+      if (lastW) h += &#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+      lastW = wk; n = 0;
+      var e = addDays(parseD(wk), 6), inW = dates.filter(function (x) { return wlWeekKey(x) === wk; }),
+        nr = inW.filter(function (x) { var w = WL.filter(function (y) { return y.d === x; })[0]; return w &amp;&amp; w.items.some(function (i) { return i.s === &#x27;復盤&#x27; &amp;&amp; !i.hide; }); }).length;
+      var op = wkIsOpen(wk, fake);
+      h += &#x27;&lt;div class=&quot;wkf&#x27; + (op ? &#x27; open&#x27; : &#x27;&#x27;) + &#x27;&quot; data-wkb=&quot;&#x27; + wk + &#x27;&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;wweek wkf-btn&quot; data-wkt=&quot;&#x27; + wk + &#x27;&quot; aria-expanded=&quot;&#x27; + op + &#x27;&quot;&gt;&lt;b&gt;&#x27; +
+        (wk === thisW ? &#x27;這週 &#x27; : wk === isoD(addDays(parseD(thisW), -7)) ? &#x27;上週 &#x27; : &#x27;&#x27;) + md(parseD(wk)) + &#x27;–&#x27; + md(e) + &#x27;&lt;/b&gt;&lt;span&gt;&#x27; + (nr ? &#x27;寫了 &#x27; + nr + &#x27; 天&#x27; : &#x27;&#x27;) + &#x27;&lt;/span&gt;&#x27; +
+        &#x27;&lt;svg class=&quot;wkf-chev&quot; viewBox=&quot;0 0 20 20&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;m5.5 8 4.5 4.5L14.5 8&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;div class=&quot;wkf-panel&quot;&gt;&lt;div class=&quot;wkf-in&quot;&gt;&#x27;;
+    }
+    h += dlDayHTML(iso, n++);
+  });
+  if (lastW) h += &#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+  return h + &#x27;&lt;p class=&quot;note&quot;&gt;時間軸自己來：📅 行事曆　✉️ 寄出的信　☑️ 待辦打勾　📦 包裹　🔖 待閱讀。以前沒有時間的放在「整天」。工作日誌的那一行點一下可以改。&lt;/p&gt;&#x27;;
+}
+PAGES.worklog = dlPage;
+
+function dlAutoSync() {
+  if (deskSt !== &#x27;ok&#x27; || Date.now() - DL_SYNC &lt; 6e5) return;
+  DL_SYNC = Date.now();
+  var y = TODAY.getFullYear(), m = TODAY.getMonth() + 1;
+  if (typeof calCache !== &#x27;undefined&#x27; &amp;&amp; hasGas() &amp;&amp; !calCache[y + &#x27;-&#x27; + m]) calLoadYM(y, m);
+  var before = wlFlat().length;
+  setTimeout(function () { deskCall(&#x27;compileWorklog&#x27;, 3, function () { var k = wlFlat().length - before; if (k &gt; 0) toast(&#x27;🕒 時間軸多了 &#x27; + k + &#x27; 筆&#x27;, false); }); }, 50);
+}
+
+function dlOpenW(iso) {
+  var w = WL.filter(function (x) { return x.d === iso; })[0], rv = null, gr = [];
+  if (w) w.items.forEach(function (x) { if (x.hide) return; if (x.s === &#x27;復盤&#x27; &amp;&amp; !rv) rv = x; if (x.s === &#x27;感恩&#x27;) gr.push(x.t); });
+  var p = rv ? dlMood(rv.t) : {m: &#x27;&#x27;, rest: &#x27;&#x27;};
+  DL_W = {d: iso, feel: DL_MOODS.indexOf(p.m) &gt;= 0 ? p.m : (p.m || &#x27;&#x27;), note: p.rest.trim() === &#x27;收工 ✓&#x27; ? &#x27;&#x27; : p.rest, gr: [gr[0] || &#x27;&#x27;, gr[1] || &#x27;&#x27;, gr[2] || &#x27;&#x27;]};
+  DL_OPEN[iso] = true;
+  render();
+  setTimeout(function () { var f = document.querySelector(&#x27;.dl-wf textarea&#x27;); if (f &amp;&amp; !dlPhone()) { f.closest(&#x27;.dl-day&#x27;).scrollIntoView({behavior: reduceMotion ? &#x27;auto&#x27; : &#x27;smooth&#x27;, block: &#x27;start&#x27;}); } }, 30);
+}
+function dlSaveW() {
+  var w = DL_W; if (!w) return;
+  var note = String(w.note || &#x27;&#x27;).trim(), gr = w.gr.map(function (g) { return String(g || &#x27;&#x27;).trim(); }).filter(Boolean);
+  var day = hmDay(w.d), rv = day.items.filter(function (x) { return x.s === &#x27;復盤&#x27; &amp;&amp; !x.hide; })[0];
+  var txt = ((w.feel ? w.feel + &#x27; &#x27; : &#x27;&#x27;) + note).trim();
+  if (rv) { if (txt) { rv.t = txt; rv.edited = true; } else if (!gr.length) { if (rv.key) rv.hide = true; else day.items.splice(day.items.indexOf(rv), 1); } }
+  else if (txt || gr.length) day.items.push({s: &#x27;復盤&#x27;, t: txt || &#x27;收工 ✓&#x27;, src: &#x27;me&#x27;, key: &#x27;&#x27;, edited: true, hide: false, tm: &#x27;&#x27;});
+  var old = day.items.filter(function (x) { return x.s === &#x27;感恩&#x27; &amp;&amp; !x.hide; });
+  gr.forEach(function (g, i) { if (old[i]) { old[i].t = g; old[i].edited = true; } else day.items.push({s: &#x27;感恩&#x27;, t: g, src: &#x27;me&#x27;, key: &#x27;&#x27;, edited: true, hide: false, tm: &#x27;&#x27;}); });
+  old.slice(gr.length).forEach(function (x) { if (x.key) x.hide = true; else day.items.splice(day.items.indexOf(x), 1); });
+  DL_W = null; deskSave(); toast(&#x27;🌙 記好了&#x27;, false); render();
+}
+function dlSheetSync() {
+  var el = document.getElementById(&#x27;dlSheet&#x27;);
+  var want = DL_W &amp;&amp; dlPhone() &amp;&amp; curPage === &#x27;worklog&#x27;;
+  if (!want) { if (el) el.remove(); document.documentElement.classList.remove(&#x27;dl-lock&#x27;); return; }
+  if (!el) { el = document.createElement(&#x27;div&#x27;); el.id = &#x27;dlSheet&#x27;; el.className = &#x27;dl-sheetwrap&#x27;; document.body.appendChild(el); }
+  var keep = document.activeElement &amp;&amp; el.contains(document.activeElement) ? document.activeElement.id || document.activeElement.dataset.dlgr : null;
+  el.innerHTML = &#x27;&lt;div class=&quot;dl-scrim&quot; data-dlwx&gt;&lt;/div&gt;&lt;div class=&quot;dl-sheet&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-label=&quot;寫今天&quot;&gt;&#x27; + dlWriter(false) + &#x27;&lt;/div&gt;&#x27;;
+  document.documentElement.classList.add(&#x27;dl-lock&#x27;);
+  if (keep != null) { var f = el.querySelector(&#x27;#&#x27; + keep) || el.querySelector(&#x27;[data-dlgr=&quot;&#x27; + keep + &#x27;&quot;]&#x27;); if (f) f.focus(); }
+}
+var _dlRender = render; render = function () { dlStamp(); var o = _dlRender.apply(this, arguments); dlSheetSync(); return o; };
+
+document.addEventListener(&#x27;click&#x27;, function (e) {
+  var t = e.target.closest &amp;&amp; e.target.closest(&#x27;[data-dlday],[data-dlw],[data-dlwx],[data-dlwok],[data-dlfeel],[data-dladd],[data-dladdx],[data-dladdok]&#x27;); if (!t) return;
+  var d = t.dataset;
+  if (d.dlday) { DL_OPEN[d.dlday] = !DL_OPEN[d.dlday]; if (!DL_OPEN[d.dlday] &amp;&amp; DL_W &amp;&amp; DL_W.d === d.dlday) DL_W = null; render(); return; }
+  if (d.dlw) { dlOpenW(d.dlw); return; }
+  if (d.dlwx != null) { DL_W = null; render(); return; }
+  if (d.dlwok != null) { dlSaveW(); return; }
+  if (d.dlfeel) { DL_W.feel = DL_W.feel === d.dlfeel ? &#x27;&#x27; : d.dlfeel; document.querySelectorAll(&#x27;[data-dlfeel]&#x27;).forEach(function (b) { b.setAttribute(&#x27;aria-pressed&#x27;, String(b.dataset.dlfeel === DL_W.feel)); }); return; }
+  if (d.dladd) { DL_ADD = d.dladd; render(); var f = document.getElementById(&#x27;dlAddIn&#x27;); if (f) f.focus(); return; }
+  if (d.dladdx != null) { DL_ADD = null; render(); return; }
+  if (d.dladdok != null) { dlAddSave(); return; }
+});
+function dlAddSave() {
+  var f = document.getElementById(&#x27;dlAddIn&#x27;), v = f ? f.value.trim() : &#x27;&#x27;;
+  if (!v) { if (f) f.focus(); return; }
+  var iso = DL_ADD, day = hmDay(iso);
+  day.items.push({s: &#x27;紀錄&#x27;, t: v, src: &#x27;me&#x27;, key: &#x27;&#x27;, edited: true, hide: false, tm: iso === isoD(TODAY) ? dlNow() : &#x27;&#x27;});
+  DL_ADD = null; deskSave(); toast(&#x27;記好了&#x27; + (iso === isoD(TODAY) ? &#x27;：&#x27; + dlNow() : &#x27;&#x27;), false); render();
+}
+document.addEventListener(&#x27;input&#x27;, function (e) {
+  if (!DL_W) return;
+  if (e.target.id === &#x27;dlNote&#x27;) DL_W.note = e.target.value;
+  else if (e.target.dataset &amp;&amp; e.target.dataset.dlgr != null) DL_W.gr[+e.target.dataset.dlgr] = e.target.value;
+});
+document.addEventListener(&#x27;keydown&#x27;, function (e) {
+  if (e.isComposing) return;
+  if (e.key === &#x27;Enter&#x27; &amp;&amp; e.target.id === &#x27;dlAddIn&#x27;) { e.preventDefault(); dlAddSave(); }
+  else if (e.key === &#x27;Escape&#x27; &amp;&amp; DL_W) { DL_W = null; render(); }
+});
+
+(function () {
+  NAV1.forEach(function (n) { if (n[0] === &#x27;worklog&#x27;) n[1] = &#x27;Daily log&#x27;; });
+  document.querySelectorAll(&#x27;.tabbar a[data-p=&quot;worklog&quot;]&#x27;).forEach(function (a) { a.setAttribute(&#x27;aria-label&#x27;, &#x27;Daily log&#x27;); });
+  document.querySelectorAll(&#x27;.nav-item[data-p=&quot;worklog&quot;] .nav-t&#x27;).forEach(function (s) { s.innerHTML = &#x27;Daily log &lt;small class=&quot;dl-navs&quot;&gt;每日紀錄&lt;/small&gt;&#x27;; });
+})();
 
 gasInit();
 render();

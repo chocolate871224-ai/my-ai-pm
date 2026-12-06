@@ -1460,8 +1460,7 @@ function pasteHTML(){
       h+='</div>';
     });
     if(parsed.length)h+='<div class="paste-act"><button type="button" class="btn primary big" data-act="paste-add"><span class="e" aria-hidden="true">🧊</span> 新增這 '+tot+' 項</button>'+
-      '<button type="button" class="btn" data-act="paste-replace"><span class="e" aria-hidden="true">🔄</span> 用這份清單更新全部狀態</button>'+
-      '<p class="note">「更新全部狀態」：清單上沒有、原本在冰箱裡的，會記成吃掉了。按錯可以復原。</p></div>';
+      '</div>'; /* 12/6 the replace-all button wiped her data; removed, 新增 only */
   }
   return h+'</div>';
 }
@@ -1903,7 +1902,6 @@ page.addEventListener('click',function(e){
     if(a==='paste')showPaste=!showPaste;
     if(a==='parse')parsed=parseList(pasteText);
     if(a==='paste-add'){applyParsed(false);return}
-    if(a==='paste-replace'){applyParsed(true);return}
     if(a==='pickcancel')pendingPick=null;
     if(a==='guessclose')guessId=null;
     if(a==='editclose'){editId=null;delArm=false}
