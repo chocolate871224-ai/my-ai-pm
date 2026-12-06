@@ -2504,7 +2504,7 @@ html.dl-lock body{overflow:hidden}
 <div class="app" id="app">
   <div class="scrim" id="scrim"></div>
   <aside class="side" aria-label="側邊選單">
-    <label class="search" for="q"><svg class="ic"><use href="#i-search"/></svg><input id="q" type="search" placeholder="搜尋"></label>
+    <!-- 12/6 the sidebar search box did nothing; removed -->
     <nav class="nav" id="nav1"></nav>
     <div class="divider"></div>
     <nav class="nav" id="nav2"></nav>
@@ -6302,8 +6302,6 @@ var _dkUndo=undo;undo=function(){if(!dkU){_dkUndo();return}var c=dkU;dkU=null;
   var m = false; try { m = localStorage.getItem('wd_side_mini') === '1' } catch (_) {}
   app.classList.add('sf-still'); set(m, true); requestAnimationFrame(function () { requestAnimationFrame(function () { app.classList.remove('sf-still') }) });
   b.addEventListener('click', function () { set(!app.classList.contains('sf-mini')) });
-  // folded: the search icon opens the panel and puts the cursor in the box
-  side.querySelector('.search').addEventListener('mousedown', function (e) { if (!app.classList.contains('sf-mini')) return; e.preventDefault(); set(false); setTimeout(function () { var q = document.getElementById('q'); if (q) q.focus() }, 300) });
   var _r = render; render = function () { var r = _r.apply(this, arguments); if (app.classList.contains('sf-mini')) set(true, true); return r };
 })();
 
