@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>訂單卡片：再印收據</title>
+<style>
+:root{color-scheme:light dark;--ink:#1d1d1f;--muted:#6e6e73;--bg:#f5f5f7;--card:#fff;--line:#e5e5ea}
+@media (prefers-color-scheme:dark){:root{--ink:#f2f2f7;--muted:#a1a1a6;--bg:#111;--card:#1c1c1e;--line:#2c2c2e}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 20px 48px}
+h1{font-size:24px;margin:0 0 6px}.lead{color:var(--muted);margin:0 0 22px}
+ul.chg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px 14px 36px;margin:0 0 28px}ul.chg li{margin:4px 0}
+h2{font-size:17px;margin:28px 0 10px}
+.row{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;flex:1 1 300px;max-width:400px}
+figure.wide{max-width:none;flex:1 1 100%}
+figure img{width:100%;height:auto;display:block;border-radius:8px}
+figcaption{font-size:13px;color:var(--muted);margin-top:8px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-top:28px}
+</style></head><body><main>
+<h1>訂單卡片：再印收據</h1>
+<p class="lead">建立訂單時跳出的收據沒存到的話，可以從訂單卡片再印一次，內容照卡片現在的樣子。</p>
+<ul class="chg">
+<li>打開「製作中」或「待取貨」的訂單卡片，在「🔗 併單」旁邊多一顆 <b>🧾 再印收據</b>。</li>
+<li>收據用<b>現在的內容</b>：改過的數量、單價、運費都會照新的印。</li>
+<li>跟建立訂單時一樣，會自動存一張圖到雲端硬碟「進貨單」資料夾，也可以按「存到手機」。</li>
+<li>收據下面的按鈕改成「收好了」，按下去只會收起收據，不會動到訂單。</li>
+</ul>
+<h2>手機</h2>
+<div class="row">
+<figure><img src="img/rc-390-light-card.png" alt="打開的訂單卡片，併單旁邊有再印收據"><figcaption>打開卡片：併單旁邊多一顆「再印收據」。</figcaption></figure>
+<figure><img src="img/rc-390-light-screen.png" alt="重印的收據"><figcaption>例如我先把「薰衣草桑椹魔杖」改成 2 個，再按再印收據，收據就照新的數量算出總計 NT$699。</figcaption></figure>
+</div>
+<h2>電腦（夜晚）</h2>
+<div class="row"><figure class="wide"><img src="img/rc-1440-dark-screen.png" alt="電腦夜晚的重印收據"></figure></div>
+<div class="q">OK 的話跟我說，我就上線。</div>
+</main></body></html>

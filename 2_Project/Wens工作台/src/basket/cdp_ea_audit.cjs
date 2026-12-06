@@ -7,6 +7,7 @@ async function ev(expr) { const r = await send('Runtime.evaluate', {expression: 
 const LOAD = fs.readFileSync(path.join(__dirname, '..', 'todo', 'cdp_nlrt_test.cjs'), 'utf8').split('\n').find(l => l.includes('_dx_real.js')).trim();
 const AUDIT = fs.readFileSync('Skills/ship-wens-desk/scripts/phone_audit.js', 'utf8');
 const th = process.argv[2] || 'light';
+setTimeout(() => { console.log('TIMEOUT'); process.exit(2) }, 300000).unref();
 (async () => {
   const list = await (await fetch('http://127.0.0.1:9333/json/list')).json(); ws = new WebSocket((list.find(p => p.type === 'page' && p.url === 'about:blank') || list.find(p => p.type === 'page' && !/atlassian/.test(p.url)) || list.find(p => p.type === 'page')).webSocketDebuggerUrl);
   ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && wait[m.id]) { wait[m.id](m); delete wait[m.id]; } };

@@ -28,3 +28,22 @@ var _oaCard = ocardHTML; ocardHTML = function (o, list, st) {
   if (a < 0) { var it2 = h.lastIndexOf('<div class="oc-items">'); a = it2 < 0 ? -1 : h.indexOf('</div>', it2) + 6 }
   return a < 0 ? h : h.slice(0, a) + line + h.slice(a);
 };
+
+/* ---------- 12/6 「建立訂單時會跑出收據，但我沒存到的話，可以再設一個按鈕依照更新內容再印一次嗎」 ----------
+   An open card gets 🧾 發票列印 next to 🔗 併單 (her name for it, 12/6). It prints the same receipt as when the order was made, from what the card holds now:
+   its items with their current 數量／單價, this order's 運費, its stage. Merged cards print every item on the card. */
+var _oaCard2 = ocardHTML; ocardHTML = function (o, list, st) {
+  var h = _oaCard2(o, list, st); if (!o || o.id === 'none' || oedit === o.id || !oexp[o.id] || !list.length) return h;
+  var a = '<span class="e" aria-hidden="true">🔗</span> 併單</button>', i = h.indexOf(a);
+  var b = '<button type="button" class="mini mg-btn oa-rc" data-oarc="' + o.id + '|' + st.id + '"><span class="e" aria-hidden="true">🧾</span> 發票列印</button>';
+  return i < 0 ? h : h.slice(0, i + a.length) + b + h.slice(i + a.length);
+};
+addEventListener('click', function (e) {
+  var t = e.target.closest && e.target.closest('[data-oarc]'); if (!t) return;
+  e.preventDefault(); e.stopPropagation();
+  var p = t.dataset.oarc.split('|'), o = ORDERS[p[0]]; if (!o) return;
+  var list = items.filter(function (x) { return x.order && mgRoot(x.order) === o.id && x.status === p[1] });
+  printReceipt(list.map(function (x) { return {brand: x.brand || '', name: x.name, qty: x.qty, price: +x.price || 0} }), o, p[1], {msg: '🧾 發票印好了'});
+  // a reprint files nothing new: the bottom button just puts the receipt away
+  var f = typeof fx !== 'undefined' && fx && fx.querySelector('[data-fx="filed"]'); if (f) f.textContent = '收好了';
+}, true);
