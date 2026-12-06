@@ -2171,6 +2171,14 @@ div:has(> .rv.nr) > .fx-scrim,div:has(> .rv.fz-rv) > .fx-scrim{background:rgba(1
 body.dr-busy,body.dr-busy *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 @media (prefers-reduced-motion:reduce){.bcard.dr-shift{transition:none!important}}
 
+.oc-bot .oa-tot{flex:none;font-size:12.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.oc-bot .oc-meta+.oa-tot{margin-left:0}
+.oc-bot .oa-tot:only-of-type{margin-left:auto}
+.oc-it .oa-p{flex:none;min-width:44px;text-align:right;font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+.oa-sum{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin:0 -10px;padding:8px 10px 2px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)}
+.oa-sum b{margin-left:auto;font-size:13.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.oa-sum small{color:var(--warn,#b7791f);font-size:11.5px}
+
 .rt-new{display:flex;gap:8px;margin:4px 0 14px}
 .rt-new input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;padding:0 12px}
 .rt-new .btn{flex:none;height:44px;min-width:72px;display:inline-flex;align-items:center;justify-content:center}
@@ -5386,6 +5394,32 @@ document.addEventListener('click', function (e) {
   var it = byId(b.dataset.eat); if (!it || it.cat === 'slice' || it.status !== 'fridge') return;
   e.preventDefault(); e.stopImmediatePropagation(); eaPanel(it);
 }, true);
+
+function oaSum(o, list) {
+  var sub = 0, miss = 0, any = 0;
+  list.forEach(function (it) { var p = +it.price || 0; if (p) { sub += p * (+it.qty || 0); any++ } else miss++ });
+  var fee = +o.fee || 0;
+  if (!any && +o.total) return {sub: 0, fee: 0, tot: +o.total, miss: 0, mail: true};
+  if (!any && !fee) return null;
+  return {sub: Math.round(sub), fee: fee, tot: Math.round(sub) + fee, miss: any ? miss : 0, mail: false};
+}
+function oaMoney(n) { return '$' + Math.round(n).toLocaleString() }
+var _oaCard = ocardHTML; ocardHTML = function (o, list, st) {
+  var h = _oaCard(o, list, st); if (!o || o.id === 'none' || oedit === o.id) return h;
+  var s = oaSum(o, list); if (!s) return h;
+  // folded and open: the total at the end of the bottom row
+  h = h.replace(/(<div class="oc-bot">[\s\S]*?)(<\/div>)/, function (m, a, b) { return a + '<span class="oa-tot" aria-label="金額 ' + s.tot + ' 元">' + oaMoney(s.tot) + '</span>' + b });
+  if (!oexp[o.id]) return h;
+  // open: each priced row ends with its amount
+  list.forEach(function (it) { var p = +it.price || 0; if (!p) return;
+    var k = 'data-oit="' + it.id + '"', i = h.indexOf(k); if (i < 0) return; var j = h.indexOf('</button>', i); if (j < 0) return;
+    h = h.slice(0, j) + '<span class="oa-p">' + oaMoney(p * (+it.qty || 0)) + '</span>' + h.slice(j) });
+  var line = '<div class="oa-sum">' + (s.mail ? '<span>信上的總額</span>' : (s.fee ? '<span>小計 ' + oaMoney(s.sub) + ' ＋ 運費 ' + oaMoney(s.fee) + '</span>' : '<span>小計</span>')) +
+    (s.miss ? '<small>' + s.miss + ' 項沒填單價</small>' : '') + '<b>共 ' + oaMoney(s.tot) + '</b></div>';
+  var a = h.lastIndexOf('<div class="oc-acts">');
+  if (a < 0) { var it2 = h.lastIndexOf('<div class="oc-items">'); a = it2 < 0 ? -1 : h.indexOf('</div>', it2) + 6 }
+  return a < 0 ? h : h.slice(0, a) + line + h.slice(a);
+};
 
 var TD_SEEN={};
 function dxSeen(){TD.forEach(function(t){TD_SEEN[t.id]=1})}

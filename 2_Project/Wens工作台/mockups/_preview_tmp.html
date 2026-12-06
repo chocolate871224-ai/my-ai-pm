@@ -2299,6 +2299,15 @@ div:has(> .rv.nr) > .fx-scrim,div:has(> .rv.fz-rv) > .fx-scrim{background:rgba(1
 body.dr-busy,body.dr-busy *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 @media (prefers-reduced-motion:reduce){.bcard.dr-shift{transition:none!important}}
 
+/* 12/6 order amounts on the 製作中 / 已抵達 cards */
+.oc-bot .oa-tot{flex:none;font-size:12.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.oc-bot .oc-meta+.oa-tot{margin-left:0}
+.oc-bot .oa-tot:only-of-type{margin-left:auto}
+.oc-it .oa-p{flex:none;min-width:44px;text-align:right;font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+.oa-sum{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin:0 -10px;padding:8px 10px 2px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)}
+.oa-sum b{margin-left:auto;font-size:13.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.oa-sum small{color:var(--warn,#b7791f);font-size:11.5px}
+
 /* ===== 12/3 待閱讀 by topic (rt- prefix) ===== */
 .rt-new{display:flex;gap:8px;margin:4px 0 14px}
 .rt-new input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;padding:0 12px}
@@ -5709,6 +5718,37 @@ document.addEventListener('click', function (e) {
   var it = byId(b.dataset.eat); if (!it || it.cat === 'slice' || it.status !== 'fridge') return;
   e.preventDefault(); e.stopImmediatePropagation(); eaPanel(it);
 }, true);
+
+/* ---------- 12/6 「製作中、已抵達的訂單，我寫了金額就要呈現出來」 ----------
+   The order cards never showed money: 單價 (item.price, per piece) and 運費 (order.fee) were saved but only printed on the receipt.
+   Folded card: the total sits at the end of the bottom row. Open card: each item row ends with its amount (單價 × 數量),
+   then one line 小計 ＋ 運費 ＝ 共. Nothing filled → nothing shown. A shop order linked to its mail and no item prices uses the mail's 總額.
+   The amount counts the items on this card (what she sees when it opens) plus 運費 once (a merged card already parks the joined fee). */
+function oaSum(o, list) {
+  var sub = 0, miss = 0, any = 0;
+  list.forEach(function (it) { var p = +it.price || 0; if (p) { sub += p * (+it.qty || 0); any++ } else miss++ });
+  var fee = +o.fee || 0;
+  if (!any && +o.total) return {sub: 0, fee: 0, tot: +o.total, miss: 0, mail: true};
+  if (!any && !fee) return null;
+  return {sub: Math.round(sub), fee: fee, tot: Math.round(sub) + fee, miss: any ? miss : 0, mail: false};
+}
+function oaMoney(n) { return '$' + Math.round(n).toLocaleString() }
+var _oaCard = ocardHTML; ocardHTML = function (o, list, st) {
+  var h = _oaCard(o, list, st); if (!o || o.id === 'none' || oedit === o.id) return h;
+  var s = oaSum(o, list); if (!s) return h;
+  // folded and open: the total at the end of the bottom row
+  h = h.replace(/(<div class="oc-bot">[\s\S]*?)(<\/div>)/, function (m, a, b) { return a + '<span class="oa-tot" aria-label="金額 ' + s.tot + ' 元">' + oaMoney(s.tot) + '</span>' + b });
+  if (!oexp[o.id]) return h;
+  // open: each priced row ends with its amount
+  list.forEach(function (it) { var p = +it.price || 0; if (!p) return;
+    var k = 'data-oit="' + it.id + '"', i = h.indexOf(k); if (i < 0) return; var j = h.indexOf('</button>', i); if (j < 0) return;
+    h = h.slice(0, j) + '<span class="oa-p">' + oaMoney(p * (+it.qty || 0)) + '</span>' + h.slice(j) });
+  var line = '<div class="oa-sum">' + (s.mail ? '<span>信上的總額</span>' : (s.fee ? '<span>小計 ' + oaMoney(s.sub) + ' ＋ 運費 ' + oaMoney(s.fee) + '</span>' : '<span>小計</span>')) +
+    (s.miss ? '<small>' + s.miss + ' 項沒填單價</small>' : '') + '<b>共 ' + oaMoney(s.tot) + '</b></div>';
+  var a = h.lastIndexOf('<div class="oc-acts">');
+  if (a < 0) { var it2 = h.lastIndexOf('<div class="oc-items">'); a = it2 < 0 ? -1 : h.indexOf('</div>', it2) + 6 }
+  return a < 0 ? h : h.slice(0, a) + line + h.slice(a);
+};
 
 /* ===== 12/2 (approved): 待辦細節、待閱讀自動標題、工作日誌只記工作、寄出信件的追蹤 ===== */
 /* ---------- saving: tell the backend which to-dos this page has seen, so a to-do added by the 30-minute mail check survives ---------- */

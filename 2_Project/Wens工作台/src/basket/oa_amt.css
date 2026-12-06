@@ -1,0 +1,8 @@
+/* 12/6 order amounts on the 製作中 / 已抵達 cards */
+.oc-bot .oa-tot{flex:none;font-size:12.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.oc-bot .oc-meta+.oa-tot{margin-left:0}
+.oc-bot .oa-tot:only-of-type{margin-left:auto}
+.oc-it .oa-p{flex:none;min-width:44px;text-align:right;font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+.oa-sum{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin:0 -10px;padding:8px 10px 2px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)}
+.oa-sum b{margin-left:auto;font-size:13.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.oa-sum small{color:var(--warn,#b7791f);font-size:11.5px}

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>訂單卡片顯示金額</title>
+<style>
+:root{color-scheme:light dark;--ink:#1d1d1f;--muted:#6e6e73;--bg:#f5f5f7;--card:#fff;--line:#e5e5ea}
+@media (prefers-color-scheme:dark){:root{--ink:#f2f2f7;--muted:#a1a1a6;--bg:#111;--card:#1c1c1e;--line:#2c2c2e}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 20px 48px}
+h1{font-size:24px;margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 22px}
+ul.chg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px 14px 36px;margin:0 0 28px}
+ul.chg li{margin:4px 0}
+h2{font-size:17px;margin:28px 0 10px}
+.row{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;flex:1 1 300px;max-width:420px}
+figure.wide{max-width:none;flex-basis:100%}
+figure img{width:100%;height:auto;display:block;border-radius:8px}
+figcaption{font-size:13px;color:var(--muted);margin-top:8px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-top:28px}
+</style></head><body><main>
+<h1>貝果頁：訂單卡片顯示金額</h1>
+<p class="lead">「製作中」和「待取貨」的訂單，只要你填了單價或運費，卡片上就會顯示金額。截圖用你真的訂單，金額是我先填的範例。</p>
+<ul class="chg">
+<li>卡片收合時：最下面那行，日期後面多一個<b>總金額</b>（例如 $584）。</li>
+<li>卡片打開時：每個品項後面顯示<b>它的金額</b>（單價 × 數量）。</li>
+<li>品項下面多一行：<b>小計 ＋ 運費 ＝ 共</b>。</li>
+<li>有品項沒填單價時，會用小字寫「1 項沒填單價」，總額只算有填的。</li>
+<li>什麼都沒填的訂單，不會顯示金額，看起來跟現在一樣。</li>
+<li>從信箱接上的店家訂單，如果品項沒有單價，就用信上的總額。</li>
+</ul>
+<h2>手機</h2>
+<div class="row">
+<figure><img src="img/col-390-light-making.png" alt="手機：製作中的兩張訂單打開，顯示每個品項金額和合計"><figcaption>製作中：派不賴（有運費）、來口（有一項沒填單價）。下面三張沒填金額，所以不顯示。</figcaption></figure>
+<figure><img src="img/col-390-light-shipping.png" alt="手機：待取貨訂單顯示金額"><figcaption>待取貨：醜醜那筆，半顆也照單價算。</figcaption></figure>
+</div>
+<h2>電腦</h2>
+<div class="row">
+<figure><img src="img/col-1440-light-making.png" alt="電腦：製作中欄位"><figcaption>製作中（白天）</figcaption></figure>
+<figure><img src="img/col-1440-dark-shipping.png" alt="電腦夜晚：待取貨欄位"><figcaption>待取貨（夜晚）</figcaption></figure>
+</div>
+<div class="q">OK 的話跟我說，我就上線。想換位置、改字或改顏色也可以直接說。</div>
+</main></body></html>
