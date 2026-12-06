@@ -8,7 +8,7 @@ const LOAD = fs.readFileSync(path.join(__dirname, '..', 'todo', 'cdp_nlrt_test.c
 const AUDIT = fs.readFileSync('Skills/ship-wens-desk/scripts/phone_audit.js', 'utf8');
 const th = process.argv[2] || 'light';
 (async () => {
-  const list = await (await fetch('http://127.0.0.1:9333/json/list')).json(); ws = new WebSocket(list.find(p => p.type === 'page').webSocketDebuggerUrl);
+  const list = await (await fetch('http://127.0.0.1:9333/json/list')).json(); ws = new WebSocket((list.find(p => p.type === 'page' && p.url === 'about:blank') || list.find(p => p.type === 'page' && !/atlassian/.test(p.url)) || list.find(p => p.type === 'page')).webSocketDebuggerUrl);
   ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && wait[m.id]) { wait[m.id](m); delete wait[m.id]; } };
   await new Promise(r => ws.onopen = r); await send('Page.enable'); await send('Runtime.enable');
   await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 1, mobile: true});
@@ -23,6 +23,8 @@ const th = process.argv[2] || 'light';
     if (hash === 'bread') { await ev(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&b.textContent.trim()==='📋 清單');b&&b.click();return 1})()`); await sleep(400); }
     if (pg === 'bread+nb') { await ev(`window.__in(${JSON.stringify("(()=>{const i=eaten.findIndex(e=>!e.gift&&e.note);const c=JSON.parse(JSON.stringify(eaten[i]));c.d='12/6';eaten.unshift(c);render();return 1})()")})`); await ev(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/心得$/.test(b.textContent.trim())&&b.textContent.length<8);b&&b.click();return 1})()`); await sleep(500); }
     if (pg === 'bread+ea') { await ev(`(()=>{const b=[...document.querySelectorAll('.col.st-fridge [data-eat]')].find(b=>b.offsetParent);b.click();return 1})()`); await sleep(400); }
+    if (pg === 'worklog+open') { await ev(`(()=>{document.querySelectorAll('[data-dlday]').forEach((b,i)=>{if(i<3)b.click()});return 1})()`); await sleep(400); }
+    if (pg === 'worklog+write') { await ev(`(()=>{document.querySelector('.dl-ph [data-dlw]').click();return 1})()`); await sleep(400); }
     await sleep(1200); // let open/reveal animations (wk_fold scaleY .6→1) finish before measuring
     const r = JSON.parse(await ev(AUDIT)); r.page = '#' + pg; out.push(r);
     console.log(r.page, r.width, r.issues.length ? JSON.stringify(r.issues) : 'ok');

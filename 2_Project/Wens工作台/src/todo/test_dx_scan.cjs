@@ -100,9 +100,11 @@ ok(!tables.todos.some(t => t.id === 't4'), 'todo the page deleted stays deleted'
 ctx.compileWorklog(3);
 const wl = tables.worklog.map(r => r.t);
 console.log(wl);
-ok(!wl.some(t => /貝果|w\/BiBi/.test(t)), 'no bagel / friends rows');
+// 12/6 Daily log: life rows stay (the timeline shows them; the page keeps them out of the work part), and every row keeps its time
+ok(wl.some(t => /貝果/.test(t)), 'life rows kept for the Daily log timeline');
+ok(tables.worklog.filter(r => r.src === 'mail' || r.src === 'cal').every(r => /^\d\d:\d\d$/.test(r.tm || '')), 'calendar and mail rows keep HH:mm');
 ok(wl.includes('專案會議'), 'work meeting kept');
-ok(wl.some(t => /應徵 創作者商案業務/.test(t)) && !wl.some(t => /面交貝果時間/.test(t)), 'work mail kept, bagel mail skipped');
+ok(wl.some(t => /應徵 創作者商案業務/.test(t)) && wl.some(t => /面交貝果時間/.test(t)), 'work mail and life mail both kept');
 
 console.log(fail ? `\n${fail} FAILED` : '\nall ok');
 process.exit(fail ? 1 : 0);

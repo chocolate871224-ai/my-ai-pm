@@ -7,10 +7,10 @@
  * and compiles the work log every night at 23:00.
  * ===================================================================== */
 SHEETS.todos = '待辦'; SHEETS.mails = '信件建議'; SHEETS.worklog = '工作日誌'; SHEETS.reads = '待閱讀';
-COLS.todos = [['id','id'],['t','待辦'],['due','期限'],['cat','分類'],['src','來源'],['mail','信件id'],['done','完成日'],['sub','細節']];
+COLS.todos = [['id','id'],['t','待辦'],['due','期限'],['cat','分類'],['src','來源'],['mail','信件id'],['done','完成日'],['sub','細節'],['at','完成時間']];
 COLS.mails = [['id','id'],['from','寄件人'],['subj','主旨'],['d','日期'],['sum','摘要'],['sug','建議待辦'],['due','建議期限'],['cat','分類'],['st','狀態'],['cal','行事曆'],['why','備註'],['unread','未讀'],['cc','副本'],['url','連結'],['det','細節'],['kind','類型'],['fu','追蹤信'],['tl','往來']];
-COLS.worklog = [['d','日期'],['s','狀態'],['t','內容'],['src','來源'],['key','自動key'],['edited','改過'],['hide','刪除']];
-COLS.reads = [['id','id'],['t','標題'],['url','連結'],['site','網站'],['cat','分類'],['note','備註'],['added','加入日'],['read','讀完日'],['desc','說明']];
+COLS.worklog = [['d','日期'],['s','狀態'],['t','內容'],['src','來源'],['key','自動key'],['edited','改過'],['hide','刪除'],['tm','時間']];
+COLS.reads = [['id','id'],['t','標題'],['url','連結'],['site','網站'],['cat','分類'],['note','備註'],['added','加入日'],['read','讀完日'],['desc','說明'],['at','加入時間']];
 BOOL.unread = 1; BOOL.cc = 1; BOOL.edited = 1; BOOL.hide = 1;
 var DESK_SEED = __DESK_SEED__;
 var TZ = 'Asia/Taipei';
@@ -199,22 +199,28 @@ function compileWorklog(days) {
   try {
     ensureSheets_();
     var rows = readTable_('worklog'), keys = {}, now = new Date(), me = Session.getEffectiveUser().getEmail();
-    rows.forEach(function (r) { if (r.key) keys[r.key] = 1; });
+    // 12/6 Daily log: every automatic row keeps the time it happened (tm, HH:mm) so the page can lay it on a timeline;
+    // rows saved before that get their time filled in the next time they are seen
+    var byKey = {}, hm = function (d) { return Utilities.formatDate(d, TZ, 'HH:mm'); };
+    rows.forEach(function (r) { if (r.key) { keys[r.key] = 1; byKey[r.key] = r; } });
     var start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1)), day = function (d) { return Utilities.formatDate(d, TZ, 'yyyy-MM-dd'); };
     calList_().forEach(function (c) {
       if (!c.w || c.live) return;
       c.cal.getEvents(start, now).forEach(function (e) {
         var t = e.getTitle(), d = day(e.getStartTime()), key = 'cal:' + e.getId() + ':' + d;
-        if (keys[key] || WL_SKIP.test(t) || WL_LIFE.test(t) || e.getEndTime() > now) return;
-        rows.push({d: d, s: '完成', t: t, src: 'cal', key: key}); keys[key] = 1;
+        var tm = e.isAllDayEvent && e.isAllDayEvent() ? '' : hm(e.getStartTime());
+        if (keys[key]) { if (byKey[key] && !byKey[key].tm && tm) byKey[key].tm = tm; return; }
+        if (WL_SKIP.test(t) || e.getEndTime() > now) return; // 12/6 life events stay: the page keeps them out of the work part
+        rows.push({d: d, s: '完成', t: t, src: 'cal', key: key, tm: tm}); keys[key] = 1;
       });
     });
     GmailApp.search('in:sent after:' + Utilities.formatDate(start, TZ, 'yyyy/MM/dd'), 0, 60).forEach(function (th) {
       th.getMessages().forEach(function (m) {
         if (!isMe_(m.getFrom(), me) || m.getDate() < start) return;
         var subj = cleanSubj_(m.getSubject()), key = 'mail:' + m.getId();
-        if (keys[key] || MAIL_SKIP.test(subj) || WL_LIFE.test(subj) || addr_(m.getTo()) === addr_(me)) return;
-        rows.push({d: day(m.getDate()), s: '完成', t: '寄信給 ' + cut_(fromName_(m.getTo().split(',')[0]), 12) + '：' + cut_(subj, 40), src: 'mail', key: key}); keys[key] = 1;
+        if (keys[key]) { if (byKey[key] && !byKey[key].tm) byKey[key].tm = hm(m.getDate()); return; }
+        if (MAIL_SKIP.test(subj) || addr_(m.getTo()) === addr_(me)) return;
+        rows.push({d: day(m.getDate()), s: '完成', t: '寄信給 ' + cut_(fromName_(m.getTo().split(',')[0]), 12) + '：' + cut_(subj, 40), src: 'mail', key: key, tm: hm(m.getDate())}); keys[key] = 1;
       });
     });
     rows.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });

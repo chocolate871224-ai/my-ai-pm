@@ -189,7 +189,7 @@ function allowStatus_() {
 }
 
 /* checking every tab and header costs a few seconds, so it runs at most once every 6 hours per schema version */
-var SCHEMA_V = 'v19';
+var SCHEMA_V = 'v20';
 function ensureSheets_(force) {
   var cache = CacheService.getScriptCache();
   if (!force && cache.get('sheetsOk') === SCHEMA_V) return;
@@ -368,10 +368,10 @@ function checkCalendars() {
  * and compiles the work log every night at 23:00.
  * ===================================================================== */
 SHEETS.todos = '待辦'; SHEETS.mails = '信件建議'; SHEETS.worklog = '工作日誌'; SHEETS.reads = '待閱讀';
-COLS.todos = [['id','id'],['t','待辦'],['due','期限'],['cat','分類'],['src','來源'],['mail','信件id'],['done','完成日'],['sub','細節']];
+COLS.todos = [['id','id'],['t','待辦'],['due','期限'],['cat','分類'],['src','來源'],['mail','信件id'],['done','完成日'],['sub','細節'],['at','完成時間']];
 COLS.mails = [['id','id'],['from','寄件人'],['subj','主旨'],['d','日期'],['sum','摘要'],['sug','建議待辦'],['due','建議期限'],['cat','分類'],['st','狀態'],['cal','行事曆'],['why','備註'],['unread','未讀'],['cc','副本'],['url','連結'],['det','細節'],['kind','類型'],['fu','追蹤信'],['tl','往來']];
-COLS.worklog = [['d','日期'],['s','狀態'],['t','內容'],['src','來源'],['key','自動key'],['edited','改過'],['hide','刪除']];
-COLS.reads = [['id','id'],['t','標題'],['url','連結'],['site','網站'],['cat','分類'],['note','備註'],['added','加入日'],['read','讀完日'],['desc','說明']];
+COLS.worklog = [['d','日期'],['s','狀態'],['t','內容'],['src','來源'],['key','自動key'],['edited','改過'],['hide','刪除'],['tm','時間']];
+COLS.reads = [['id','id'],['t','標題'],['url','連結'],['site','網站'],['cat','分類'],['note','備註'],['added','加入日'],['read','讀完日'],['desc','說明'],['at','加入時間']];
 BOOL.unread = 1; BOOL.cc = 1; BOOL.edited = 1; BOOL.hide = 1;
 var DESK_SEED = {"todos":[{"id":"t1","t":"貼上工作台新版後台（Code.gs）＋部署新版本","due":"2026-11-25","cat":"專案","src":"me","mail":"","done":""},{"id":"t2","t":"取崧鹿家麵包（蛋黃酥 ×10，11:00–19:00 自取）","due":"2026-11-26","cat":"生活","src":"cal","mail":"","done":""},{"id":"t3","t":"自取來口貝果（已付款，按門鈴報姓名）","due":"2026-11-27","cat":"生活","src":"cal","mail":"","done":""},{"id":"t4","t":"準備穩立企業二面（12/4 14:30・南港）","due":"2026-12-03","cat":"求職","src":"mail","mail":"","done":""},{"id":"t5","t":"CAPSULE 業務夥伴職缺投遞（研究報告已做好）","due":"","cat":"求職","src":"me","mail":"","done":""},{"id":"t6","t":"LINE 小助理貼上 forecast patch","due":"","cat":"專案","src":"me","mail":"","done":""},{"id":"d1","t":"回覆子皿：確認入帳 3,648 元","due":"2026-11-24","cat":"工作","src":"mail","mail":"","done":"2026-11-24"},{"id":"d2","t":"回傳穩立「人員資料表」Excel","due":"2026-11-16","cat":"求職","src":"mail","mail":"","done":"2026-11-13"}],"worklog":[{"d":"2026-11-25","s":"完成","t":"貝果頁 v5 上線：物理冷凍庫、心得筆記本、品牌 logo、進貨單存雲端","src":"desk","key":"","edited":false,"hide":false},{"d":"2026-11-25","s":"完成","t":"修好提示框不會消失、YOLON 改 Yolan","src":"desk","key":"","edited":false,"hide":false},{"d":"2026-11-24","s":"完成","t":"CAPSULE 面試功課（公司研究＋面試準備報告）","src":"me","key":"","edited":false,"hide":false},{"d":"2026-11-24","s":"完成","t":"回覆子皿：確認入帳 3,648 元","src":"mail","key":"","edited":false,"hide":false},{"d":"2026-11-24","s":"完成","t":"貝果頁新互動示意（冷凍庫、訂單卡、筆記本）","src":"desk","key":"","edited":false,"hide":false},{"d":"2026-11-24","s":"完成","t":"打給雞老二改時間","src":"cal","key":"","edited":false,"hide":false},{"d":"2026-11-23","s":"完成","t":"工作台改用 Google 試算表當資料庫（部署第 7 版）","src":"desk","key":"","edited":false,"hide":false},{"d":"2026-11-23","s":"完成","t":"行程日曆接上 Google 日曆","src":"desk","key":"","edited":false,"hide":false},{"d":"2026-11-19","s":"完成","t":"Ticket & Seat 系統（Apps Script 第 29 版）","src":"desk","key":"","edited":false,"hide":false},{"d":"2026-11-19","s":"完成","t":"NTSO 交響派對結案封存","src":"me","key":"","edited":false,"hide":false},{"d":"2026-11-18","s":"完成","t":"LINE 小助理雙向版安裝","src":"me","key":"","edited":false,"hide":false},{"d":"2026-11-18","s":"延後","t":"LINE 小助理貼 forecast patch","src":"me","key":"","edited":false,"hide":false},{"d":"2026-11-17","s":"完成","t":"穩立企業面試（演唱會／展演活動專案執行）","src":"cal","key":"","edited":false,"hide":false},{"d":"2026-11-13","s":"完成","t":"回傳穩立「人員資料表」","src":"mail","key":"","edited":false,"hide":false},{"d":"2026-11-13","s":"完成","t":"應徵 FREES「專案行政助理」","src":"mail","key":"","edited":false,"hide":false},{"d":"2026-11-12","s":"完成","t":"三創生活面試（展演空間場務人員）","src":"cal","key":"","edited":false,"hide":false},{"d":"2026-11-09","s":"完成","t":"寄出三創「應徵資料表」Word 檔","src":"mail","key":"","edited":false,"hide":false},{"d":"2026-11-07","s":"完成","t":"NTSO 交響派對 演出日進場・跳彩・正式演出","src":"cal","key":"","edited":false,"hide":false},{"d":"2026-11-06","s":"完成","t":"NTSO 交響派對 總彩排","src":"cal","key":"","edited":false,"hide":false},{"d":"2026-11-06","s":"完成","t":"回覆三創面試邀約","src":"cal","key":"","edited":false,"hide":false},{"d":"2026-11-05","s":"完成","t":"NTSO 交響派對 團練 Day2（台中霧峰）","src":"cal","key":"","edited":false,"hide":false},{"d":"2026-11-04","s":"完成","t":"NTSO 交響派對 團練 Day1（台中霧峰）","src":"cal","key":"","edited":false,"hide":false},{"d":"2026-11-03","s":"完成","t":"回覆子皿：金音獎報價與建檔資料","src":"mail","key":"","edited":false,"hide":false}]};
 var TZ = 'Asia/Taipei';
@@ -560,22 +560,28 @@ function compileWorklog(days) {
   try {
     ensureSheets_();
     var rows = readTable_('worklog'), keys = {}, now = new Date(), me = Session.getEffectiveUser().getEmail();
-    rows.forEach(function (r) { if (r.key) keys[r.key] = 1; });
+    // 12/6 Daily log: every automatic row keeps the time it happened (tm, HH:mm) so the page can lay it on a timeline;
+    // rows saved before that get their time filled in the next time they are seen
+    var byKey = {}, hm = function (d) { return Utilities.formatDate(d, TZ, 'HH:mm'); };
+    rows.forEach(function (r) { if (r.key) { keys[r.key] = 1; byKey[r.key] = r; } });
     var start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1)), day = function (d) { return Utilities.formatDate(d, TZ, 'yyyy-MM-dd'); };
     calList_().forEach(function (c) {
       if (!c.w || c.live) return;
       c.cal.getEvents(start, now).forEach(function (e) {
         var t = e.getTitle(), d = day(e.getStartTime()), key = 'cal:' + e.getId() + ':' + d;
-        if (keys[key] || WL_SKIP.test(t) || WL_LIFE.test(t) || e.getEndTime() > now) return;
-        rows.push({d: d, s: '完成', t: t, src: 'cal', key: key}); keys[key] = 1;
+        var tm = e.isAllDayEvent && e.isAllDayEvent() ? '' : hm(e.getStartTime());
+        if (keys[key]) { if (byKey[key] && !byKey[key].tm && tm) byKey[key].tm = tm; return; }
+        if (WL_SKIP.test(t) || e.getEndTime() > now) return; // 12/6 life events stay: the page keeps them out of the work part
+        rows.push({d: d, s: '完成', t: t, src: 'cal', key: key, tm: tm}); keys[key] = 1;
       });
     });
     GmailApp.search('in:sent after:' + Utilities.formatDate(start, TZ, 'yyyy/MM/dd'), 0, 60).forEach(function (th) {
       th.getMessages().forEach(function (m) {
         if (!isMe_(m.getFrom(), me) || m.getDate() < start) return;
         var subj = cleanSubj_(m.getSubject()), key = 'mail:' + m.getId();
-        if (keys[key] || MAIL_SKIP.test(subj) || WL_LIFE.test(subj) || addr_(m.getTo()) === addr_(me)) return;
-        rows.push({d: day(m.getDate()), s: '完成', t: '寄信給 ' + cut_(fromName_(m.getTo().split(',')[0]), 12) + '：' + cut_(subj, 40), src: 'mail', key: key}); keys[key] = 1;
+        if (keys[key]) { if (byKey[key] && !byKey[key].tm) byKey[key].tm = hm(m.getDate()); return; }
+        if (MAIL_SKIP.test(subj) || addr_(m.getTo()) === addr_(me)) return;
+        rows.push({d: day(m.getDate()), s: '完成', t: '寄信給 ' + cut_(fromName_(m.getTo().split(',')[0]), 12) + '：' + cut_(subj, 40), src: 'mail', key: key, tm: hm(m.getDate())}); keys[key] = 1;
       });
     });
     rows.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
