@@ -3,19 +3,20 @@
    sourdough slices already use (.ep classes, unchanged look). Pick 半顆 / 1 顆 / 1 顆半 / 2 顆 / 全部; the sheet shows what is
    left. 記下來 → stock goes down by that much, the entry keeps the real amount, and the review sheet opens (or, if it was the
    last of it, the usual finish moment + rating). Stock reads 「半顆」「1 顆半」 instead of 0.5 / 1.5.
-   Basket mode is untouched: there she already eats a whole or a ½ piece by dragging that piece. */
+   12/6: basket mode too (she tapped a bagel → 吃掉 and it went straight to the review): it asks the same way, with the piece
+   she picked (whole or ½) preselected. */
 function eaAmt(n, u) {
   n = Math.round(n * 10) / 10; var w = Math.floor(n + 1e-9), r = Math.round((n - w) * 10) / 10;
   if (r === .5) return w ? w + ' ' + u + '半' : '半' + u;
   return fmt(n) + ' ' + u;
 }
 qtyTxt = function (it) { return eaAmt(+it.qty || 0, iu(it)) };
-function eaPanel(it) {
+function eaPanel(it, pre) {
   var old = document.querySelector('.ep-wrap'); if (old) old.remove();
   var u = iu(it), q0 = Math.round((+it.qty || 0) * 10) / 10, c = cat(it.cat);
   var opts = [.5, 1, 1.5, 2].filter(function (a) { return a <= q0 + 1e-9 });
   if (q0 > 0 && opts.indexOf(q0) < 0) opts.push(q0);
-  var amt = Math.min(c.per || 1, q0); if (opts.indexOf(amt) < 0) amt = opts[0] || q0;
+  var amt = Math.min(pre > 0 ? pre : (c.per || 1), q0); if (opts.indexOf(amt) < 0) amt = opts[0] || q0;
   var el = document.createElement('div'); el.className = 'ep-wrap';
   function lab(a) { return a === q0 && a > 2 ? '全部 ' + eaAmt(a, u) : eaAmt(a, u) }
   function draw() {

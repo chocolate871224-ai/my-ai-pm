@@ -116,6 +116,7 @@ function bkPutBack(bs){bs.forEach(function(b,i){Matter.Body.setPosition(b,{x:BK.
 function bkFx(x,y,emo){var f=document.createElement('div');f.className='bk-pop e';f.textContent=emo;f.style.left=x+'px';f.style.top=y+'px';document.body.appendChild(f);setTimeout(function(){f.remove()},800);if(!reduceMotion)crumbs(x,y)}
 function bkDo(a,bs,x,y){var it0=byId(bs[0].iid);
     if(a==='eat'&&it0.cat==='slice'){bkPutBack(bs);eatPanel(it0);return}
+    if(a==='eat'&&typeof eaPanel==='function'){bkPutBack(bs);eaPanel(it0,uq(it0,bs[0].kind));return}
     if(a==='eat'){if(bs.length>1)bkPutBack(bs.slice(1));var q=uq(it0,bs[0].kind);snap('吃掉 '+it0.name);it0.qty=Math.max(0,Math.round((it0.qty-q)*10)/10);
       eaten.unshift({d:md(TODAY),n:it0.name,b:it0.brand,per:q,id:it0.id});if(it0.qty<=0)it0.status='done';render();bkFx(x,y,'😋');
       if(it0.status==='done')afterEat(it0);else{toast('😋 吃了 '+it0.name+'，順手記一下心得',true);setTimeout(function(){reviewSheet(0)},700)}return}

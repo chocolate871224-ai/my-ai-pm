@@ -1279,6 +1279,7 @@ function bkPutBack(bs){bs.forEach(function(b,i){Matter.Body.setPosition(b,{x:BK.
 function bkFx(x,y,emo){var f=document.createElement('div');f.className='bk-pop e';f.textContent=emo;f.style.left=x+'px';f.style.top=y+'px';document.body.appendChild(f);setTimeout(function(){f.remove()},800);if(!reduceMotion)crumbs(x,y)}
 function bkDo(a,bs,x,y){var it0=byId(bs[0].iid);
     if(a==='eat'&&it0.cat==='slice'){bkPutBack(bs);eatPanel(it0);return}
+    if(a==='eat'&&typeof eaPanel==='function'){bkPutBack(bs);eaPanel(it0,uq(it0,bs[0].kind));return}
     if(a==='eat'){if(bs.length>1)bkPutBack(bs.slice(1));var q=uq(it0,bs[0].kind);snap('吃掉 '+it0.name);it0.qty=Math.max(0,Math.round((it0.qty-q)*10)/10);
       eaten.unshift({d:md(TODAY),n:it0.name,b:it0.brand,per:q,id:it0.id});if(it0.qty<=0)it0.status='done';render();bkFx(x,y,'😋');
       if(it0.status==='done')afterEat(it0);else{toast('😋 吃了 '+it0.name+'，順手記一下心得',true);setTimeout(function(){reviewSheet(0)},700)}return}
@@ -2316,6 +2317,52 @@ var nlRvI=-1,_nlRs=reviewSheet;reviewSheet=function(i){nlRvI=i;return _nlRs.appl
 document.addEventListener('click',function(ev){var im=ev.target.closest&&ev.target.closest('.rv-ico.has>img');if(!im)return;
   var en=eaten[nlRvI];if(!en||!en.photo)return;ev.preventDefault();ev.stopPropagation();nlShow(en)},true);
 
+/* ---------- 12/6 心得合併回購 (her ask: 「有些是我吃過的品項我再回購，心得呈現想要合併一起，並標注日期」) ----------
+   In the 心得 notebook, every time she ate the same thing (same name + same shop) becomes ONE row instead of one row per time.
+   The row keeps the look of a normal row (logo, name, shop, stars, 會想補貨…) using the newest time; under it each time is a
+   dated line, newest first: 「12/6 · 半顆 ★4」 + that time's note (or ✎ 寫幾句心得). Tapping a line opens that time's review
+   sheet (the page's own [data-review] handler); tapping the row itself opens the newest. Things eaten once look exactly as before.
+   Search / 只看 filters still apply: a product shows when any of its times match, and only the matching times are listed. */
+function nmKey(e) { return nbName(e.n).replace(/\s+/g, '') + '|' + nlShop(e.b) }
+var NM_GRP = null; // product key → visible entries (newest first) for the render in progress
+var _nmHTML = notebookHTML;
+notebookHTML = function () {
+  var q = nbQ.trim().toLowerCase(); NM_GRP = {};
+  eaten.forEach(function (e, i) {
+    if (e.gift) return;
+    if (nbPick !== 'all' && nbKey(e) !== nbPick) return;
+    if (q && (e.n + e.b + (e.note || '')).toLowerCase().indexOf(q) < 0) return;
+    var k = nmKey(e); (NM_GRP[k] = NM_GRP[k] || []).push({e: e, i: i});
+  });
+  Object.keys(NM_GRP).forEach(function (k) { NM_GRP[k].sort(function (a, b) { return eKey(b.e) - eKey(a.e) || a.i - b.i }) });
+  try { return _nmHTML.apply(this, arguments) } finally { NM_GRP = null }
+};
+function nmStars(r) { r = +r || 0; return r ? '<span class="nm-st" aria-label="' + fmt(r) + ' 顆星">★' + fmt(r) + '</span>' : '' }
+var _nmRow = nlRow;
+nlRow = function (x) {
+  var g = NM_GRP && NM_GRP[nmKey(x.e)];
+  if (!g || g.length < 2) return _nmRow(x);
+  if (g[0].i !== x.i) return ''; // the newest time draws the whole product; the other times are lines inside it
+  var h = _nmRow(x);
+  // the row's meta: shop · 吃了 N 次 (instead of one date and one amount)
+  var shop = nlShop(x.e.b), meta = [shop, '吃了 ' + g.length + ' 次'].filter(String).join(' · ');
+  h = h.replace(/<span class="nl-meta">[^<]*<\/span>/, '<span class="nl-meta">' + esc(meta) + '</span>');
+  // replace the single note with the dated lines
+  var lines = '<ol class="nm-list" aria-label="每次吃的心得">' + g.map(function (y) {
+    var e = y.e, d = /^\d/.test(e.d || '') ? e.d : '';
+    return '<li class="nm-li" data-review="' + y.i + '" role="button" tabindex="0" aria-label="' + esc(d + ' 的心得') + '">' +
+      '<span class="nm-h"><b>' + esc(d || '沒寫日期') + '</b><span>' + esc(nbAmt(e)) + '</span>' + nmStars(e.r) + '</span>' +
+      (e.note ? '<span class="nm-n">' + esc(e.note) + '</span>' : '<span class="nm-n nl-empty">✎ 寫幾句心得</span>') + '</li>';
+  }).join('') + '</ol>';
+  h = h.replace(/<p class="nl-note[^"]*">[\s\S]*?<\/p>/, lines);
+  return h.replace('class="nl-e', 'class="nl-e nm-e');
+};
+// keyboard: Enter / Space on a dated line opens that time
+document.addEventListener('keydown', function (e) {
+  var li = e.target.closest && e.target.closest('.nm-li[data-review]');
+  if (li && e.target === li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); reviewSheet(+li.dataset.review) }
+}, true);
+
 /* ---------- 12/4 心得: open to READ first, ✎ to edit (approved 12/4, mockup P4RyhaPmBmSoExsn6nKuvN) ----------
    A note that has anything filled in opens as a read view:
      photos (a strip of small pictures, swipe for more) → 店家 · 日期 · 吃了多少 with small ✎ ✕ on the right
@@ -3100,19 +3147,20 @@ addEventListener('click', function (e) { if (Date.now() - drSkip < 400 && e.targ
    sourdough slices already use (.ep classes, unchanged look). Pick 半顆 / 1 顆 / 1 顆半 / 2 顆 / 全部; the sheet shows what is
    left. 記下來 → stock goes down by that much, the entry keeps the real amount, and the review sheet opens (or, if it was the
    last of it, the usual finish moment + rating). Stock reads 「半顆」「1 顆半」 instead of 0.5 / 1.5.
-   Basket mode is untouched: there she already eats a whole or a ½ piece by dragging that piece. */
+   12/6: basket mode too (she tapped a bagel → 吃掉 and it went straight to the review): it asks the same way, with the piece
+   she picked (whole or ½) preselected. */
 function eaAmt(n, u) {
   n = Math.round(n * 10) / 10; var w = Math.floor(n + 1e-9), r = Math.round((n - w) * 10) / 10;
   if (r === .5) return w ? w + ' ' + u + '半' : '半' + u;
   return fmt(n) + ' ' + u;
 }
 qtyTxt = function (it) { return eaAmt(+it.qty || 0, iu(it)) };
-function eaPanel(it) {
+function eaPanel(it, pre) {
   var old = document.querySelector('.ep-wrap'); if (old) old.remove();
   var u = iu(it), q0 = Math.round((+it.qty || 0) * 10) / 10, c = cat(it.cat);
   var opts = [.5, 1, 1.5, 2].filter(function (a) { return a <= q0 + 1e-9 });
   if (q0 > 0 && opts.indexOf(q0) < 0) opts.push(q0);
-  var amt = Math.min(c.per || 1, q0); if (opts.indexOf(amt) < 0) amt = opts[0] || q0;
+  var amt = Math.min(pre > 0 ? pre : (c.per || 1), q0); if (opts.indexOf(amt) < 0) amt = opts[0] || q0;
   var el = document.createElement('div'); el.className = 'ep-wrap';
   function lab(a) { return a === q0 && a > 2 ? '全部 ' + eaAmt(a, u) : eaAmt(a, u) }
   function draw() {

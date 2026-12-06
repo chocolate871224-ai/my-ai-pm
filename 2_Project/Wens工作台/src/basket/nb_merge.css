@@ -1,0 +1,10 @@
+/* 12/6 心得合併回購: dated lines inside one row (no extra frames; a thin line on the left ties them together) */
+.nm-list{grid-column:2/4;list-style:none;margin:2px 0 0;padding:0 0 0 10px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.nm-li{display:flex;flex-direction:column;gap:1px;padding:6px 8px;margin-left:-4px;border-radius:8px;cursor:pointer;min-height:44px;justify-content:center}
+.nm-li:hover{background:var(--nav-hover)}
+.nm-li:focus-visible{outline:2px solid var(--em);outline-offset:1px}
+.nm-h{display:flex;align-items:baseline;gap:8px;font-size:12px;line-height:18px;color:var(--muted)}
+.nm-h b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.nm-st{color:#d9a400;font-weight:700}
+.nm-n{font-size:13px;line-height:19px;color:var(--ink);opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.nm-n.nl-empty{color:var(--muted);opacity:1}

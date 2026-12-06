@@ -21,6 +21,7 @@ const th = process.argv[2] || 'light';
     await eval('(async()=>{' + LOAD + '})()'); await sleep(300);
     await ev(`(async()=>{const s=await fetch('real-state.json').then(r=>r.json());__imp(s);document.documentElement.setAttribute('data-theme','${th}');return 1})()`); await sleep(600);
     if (hash === 'bread') { await ev(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&b.textContent.trim()==='📋 清單');b&&b.click();return 1})()`); await sleep(400); }
+    if (pg === 'bread+nb') { await ev(`window.__in(${JSON.stringify("(()=>{const i=eaten.findIndex(e=>!e.gift&&e.note);const c=JSON.parse(JSON.stringify(eaten[i]));c.d='12/6';eaten.unshift(c);render();return 1})()")})`); await ev(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/心得$/.test(b.textContent.trim())&&b.textContent.length<8);b&&b.click();return 1})()`); await sleep(500); }
     if (pg === 'bread+ea') { await ev(`(()=>{const b=[...document.querySelectorAll('.col.st-fridge [data-eat]')].find(b=>b.offsetParent);b.click();return 1})()`); await sleep(400); }
     await sleep(1200); // let open/reveal animations (wk_fold scaleY .6→1) finish before measuring
     const r = JSON.parse(await ev(AUDIT)); r.page = '#' + pg; out.push(r);
