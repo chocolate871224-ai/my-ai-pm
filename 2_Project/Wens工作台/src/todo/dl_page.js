@@ -149,7 +149,7 @@ function dlWriter(inline) {
     '<div class="dl-lb">3　三件感恩</div>' + [0, 1, 2].map(function (i) { return '<label class="dl-gi"><span>' + (i + 1) + '</span><input data-dlgr="' + i + '" value="' + esc(w.gr[i] || '') + '" placeholder="第 ' + (i + 1) + ' 件" enterkeyhint="next"></label>'; }).join('') + '</div>';
 }
 function dlDayHTML(iso, i) {
-  var D = dlDay(iso), open = !!DL_OPEN[iso] || (DL_W && DL_W.d === iso && !dlPhone()), p = D.rv ? dlMood(D.rv.x.t) : {m: ''};
+  var D = dlDay(iso), open = !!(DL_OPEN[iso] || (DL_W && DL_W.d === iso && !dlPhone())), p = D.rv ? dlMood(D.rv.x.t) : {m: ''};
   var h = '<section class="dl-day' + (open ? ' open' : '') + '" style="--i:' + i + '"><button type="button" class="dl-dbtn" data-dlday="' + iso + '" aria-expanded="' + open + '">' +
     '<b>' + md(parseD(iso)) + '</b><span class="dl-wd">週' + wd(iso) + (iso === isoD(TODAY) ? '・今天' : '') + '</span>' +
     '<span class="dl-mood">' + (p.m ? p.m : '<i class="dl-nomood" title="還沒寫心情"></i>') + '</span>' +
@@ -157,7 +157,7 @@ function dlDayHTML(iso, i) {
   if (!open) return h + '</section>';
   var inl = DL_W && DL_W.d === iso && !dlPhone();
   return h + '<div class="dl-body"><div class="dl-grid"><div class="dl-blk">' + dlTimeline(D) + '</div><div class="dl-blk">' + dlWork(D) + '</div>' +
-    (inl ? '<div class="dl-blk dl-wide">' + dlWriter(true) + '</div>' : '<div class="dl-blk">' + dlReview(D) + '</div><div class="dl-blk">' + dlThanks(D) + '</div>') + '</div></div></section>';
+    (inl ? '<div class="dl-blk dl-wide">' + dlWriter(true) + '</div>' : (D.rv ? '<div class="dl-blk">' + dlReview(D) + '</div>' : '') + '<div class="dl-blk">' + dlThanks(D) + '</div>') + '</div></div></section>';
 }
 function dlPage() {
   deskInit(); if (deskSt === 'loading' || deskSt === 'err') return deskWait('Daily log', '📝', 'Daily log');
@@ -231,7 +231,15 @@ var _dlRender = render; render = function () { dlStamp(); var o = _dlRender.appl
 document.addEventListener('click', function (e) {
   var t = e.target.closest && e.target.closest('[data-dlday],[data-dlw],[data-dlwx],[data-dlwok],[data-dlfeel],[data-dladd],[data-dladdx],[data-dladdok]'); if (!t) return;
   var d = t.dataset;
-  if (d.dlday) { DL_OPEN[d.dlday] = !DL_OPEN[d.dlday]; if (!DL_OPEN[d.dlday] && DL_W && DL_W.d === d.dlday) DL_W = null; render(); return; }
+  if (d.dlday) {
+    var hadW = DL_W && DL_W.d === d.dlday;
+    DL_OPEN[d.dlday] = !DL_OPEN[d.dlday]; if (!DL_OPEN[d.dlday] && hadW) DL_W = null;
+    // 12/7 swap only this day: a full render() rebuilt the page and replayed the week's open animation (the whole page jumped)
+    var sec = t.closest('.dl-day');
+    if (sec && !hadW) { var tmp = document.createElement('div'); tmp.innerHTML = dlDayHTML(d.dlday, +sec.style.getPropertyValue('--i') || 0); var nw = tmp.firstChild; sec.replaceWith(nw); var nb = nw.querySelector('[data-dlday]'); if (nb) nb.focus({preventScroll: true}); }
+    else render();
+    return;
+  }
   if (d.dlw) { dlOpenW(d.dlw); return; }
   if (d.dlwx != null) { DL_W = null; render(); return; }
   if (d.dlwok != null) { dlSaveW(); return; }

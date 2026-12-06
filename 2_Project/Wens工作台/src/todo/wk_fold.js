@@ -13,7 +13,7 @@ document.addEventListener('click', function (e) {
   var box = b.closest('.wkf'), wk = b.dataset.wkt, open = !box.classList.contains('open');
   WK_OPEN[wk] = open; b.setAttribute('aria-expanded', String(open));
   box.classList.remove('wkf-closing');
-  if (open) { box.classList.add('open'); return }
+  if (open) { box.classList.add('open', 'wkf-opening'); var op = box.querySelector('.wkf-panel'), fin = function (ev) { if (ev && ev.target !== op) return; box.classList.remove('wkf-opening'); op.removeEventListener('animationend', fin) }; op.addEventListener('animationend', fin); setTimeout(function () { fin() }, 900); return }
   if (reduceMotion) { box.classList.remove('open'); return }
   box.classList.add('wkf-closing');
   var p = box.querySelector('.wkf-panel'), done = function () { box.classList.remove('open', 'wkf-closing'); p.removeEventListener('animationend', done) };

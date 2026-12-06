@@ -7,11 +7,13 @@
 .wkf-chev{width:18px;height:18px;flex:none;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
 .wkf.open .wkf-chev{transform:rotate(180deg)}
 .wkf-panel{display:none;transform-origin:top center}
-.wkf.open .wkf-panel{display:block;animation:wkIn .42s cubic-bezier(.3,1.3,.5,1) both}
-.wkf.open .wkf-panel .wday{animation:wkItem .32s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i,0) * .05s + .06s)}
+.wkf.open .wkf-panel{display:block}
+/* 12/7 animate only when she taps the week bar, not on every page redraw (that made the whole page jump) */
+.wkf.wkf-opening .wkf-panel{animation:wkIn .42s cubic-bezier(.3,1.3,.5,1) both}
+.wkf.wkf-opening .wkf-panel .wday{animation:wkItem .32s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i,0) * .05s + .06s)}
 .wkf.wkf-closing .wkf-panel{animation:wkOut .22s ease-in both}
 .wkf.wkf-closing .wkf-panel .wday{animation:none}
 @keyframes wkIn{from{opacity:0;transform:scaleY(.6)}to{opacity:1;transform:scaleY(1)}}
 @keyframes wkOut{from{opacity:1;transform:scaleY(1)}to{opacity:0;transform:scaleY(.6)}}
 @keyframes wkItem{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.wkf.open .wkf-panel,.wkf.open .wkf-panel .wday,.wkf.wkf-closing .wkf-panel{animation:none}.wkf-chev{transition:none}}
+@media (prefers-reduced-motion:reduce){.wkf.wkf-opening .wkf-panel,.wkf.wkf-opening .wkf-panel .wday,.wkf.wkf-closing .wkf-panel{animation:none}.wkf-chev{transition:none}}
