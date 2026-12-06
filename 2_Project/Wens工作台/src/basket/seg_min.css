@@ -16,3 +16,8 @@
    patch on its left. Start it at the left edge, lined up with 貝果／清單 below; ＋加入 stays on the right. */
 html.phone .wrap:has(.mtabs) .board .col-h>.col-home{margin-left:0!important;margin-right:auto!important}
 html.phone .wrap:has(.mtabs) .board .col-h>.fz-add{margin-left:auto!important}
+/* 12/7 her ask (red box): on the phone the 🥯 庫存／📝 心得 switch sits on the title row, right of 麵包貝果, instead of a full row under it */
+html.phone .ph .head>div:first-child:has(>.btabs[aria-label="麵包貝果分頁"]){flex-wrap:nowrap!important;align-items:center;gap:10px!important;width:100%;align-self:stretch}
+html.phone .ph .head>div:first-child>.btabs[aria-label="麵包貝果分頁"]{display:inline-flex!important;width:auto!important;flex:none;margin:0 0 0 auto!important}
+html.phone .ph .head>div:first-child>.btabs[aria-label="麵包貝果分頁"]>button{flex:none!important;padding:0 10px!important}
+html.phone .ph .head>div:first-child:has(>.btabs[aria-label="麵包貝果分頁"])>.title{min-width:0;flex:0 1 auto;white-space:nowrap}

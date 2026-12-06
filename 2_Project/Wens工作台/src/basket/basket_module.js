@@ -1,6 +1,6 @@
 /* ===== basket v1 (mockup): freezer basket, order cards, review notebook ===== */
 var fView='basket', oexp={}, nbGroup='cat', justDragged=false, bTab='board', oedit=null, oSel={}, nbOpen={};
-function bTabsHTML(){return '<div class="btabs" role="tablist" aria-label="麵包貝果分頁">'+[['board','🧊','庫存'],['nb','📒','心得']].map(function(t){return '<button type="button" role="tab" data-btab="'+t[0]+'" aria-selected="'+(bTab===t[0])+'"><span class="e" aria-hidden="true">'+t[1]+'</span>'+t[2]+'</button>'}).join('')+'</div>'}
+function bTabsHTML(){return '<div class="btabs" role="tablist" aria-label="麵包貝果分頁">'+[['board','🥯','庫存'],['nb','📝','心得']].map(function(t){return '<button type="button" role="tab" data-btab="'+t[0]+'" aria-selected="'+(bTab===t[0])+'"><span class="e" aria-hidden="true">'+t[1]+'</span>'+t[2]+'</button>'}).join('')+'</div>'}
 var ICE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3.6 10.4L6.8 9 5.9 5.6M20.4 13.6L17.2 15l.9 3.4M3.6 13.6L6.8 15l-.9 3.4M20.4 10.4L17.2 9l.9-3.4"/></svg>';
 var SRCS={shop:'店家',resale:'收購',group:'團購'};
 /* each source has its own colour: shop purple, resale teal, group-buy orange, custom ones get a stable hue */

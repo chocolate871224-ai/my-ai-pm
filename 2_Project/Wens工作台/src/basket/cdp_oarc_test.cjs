@@ -27,7 +27,7 @@ setTimeout(() => { console.log('TIMEOUT at', fails.length, 'fails'); process.exi
     await ev(`(async()=>{const s=await fetch('real-state.json').then(r=>r.json());__imp(s);document.documentElement.setAttribute('data-theme','${th}');return 1})()`); await sleep(500);
     await IN(SEED); await sleep(300);
     if (w < 721) { await ev(`(()=>{document.querySelector('[data-mtab="making"]').click();return 1})()`); await sleep(500); }
-    ok(await ev(`(document.querySelector('.ocard[data-oc="o6"] [data-oarc="o6|making"]')||{textContent:''}).textContent.trim()==='🧾 發票列印'`), tag + ' open card has 發票列印');
+    ok(await ev(`(document.querySelector('.ocard[data-oc="o6"] [data-oarc="o6|making"]')||{textContent:''}).textContent.trim()==='🧾 Print'`), tag + ' open card has 🧾 Print');
     ok(await ev(`!document.querySelector('.ocard[data-oc="o7"] [data-oarc]')`), tag + ' folded card has no button');
     const row = await ev(`(()=>{const r=document.querySelector('.ocard[data-oc="o6"] .mg-row');const c=r.closest('.ocard').getBoundingClientRect();return [...r.querySelectorAll('button')].every(b=>{const x=b.getBoundingClientRect();return x.left>=c.left&&x.right<=c.right&&b.scrollWidth<=b.clientWidth+1})})()`);
     ok(row, tag + ' buttons fit inside the card');

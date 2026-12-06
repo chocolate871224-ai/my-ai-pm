@@ -1,0 +1,21 @@
+/* 12/7 回購品項：一張卡看每一次 (nh-). No frames: each time is a block under a thin line, a bold 「第 N 次」 heading. */
+.rv.nh .nh-t{display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
+.nh-h{display:flex;align-items:center;gap:8px;min-height:34px}
+.nh-h b{font-size:15px;font-weight:800;color:var(--ink);white-space:nowrap}
+.nh-m{flex:1;min-width:0;color:var(--muted);font-size:13px;line-height:18px;font-variant-numeric:tabular-nums}
+.nh-rate{margin-top:-4px;flex-wrap:wrap}
+.nh-rate .nl-tag{margin-left:2px}
+.nh-b{display:flex;flex-direction:column;gap:4px}
+.nh-b h3{margin:0;font-size:12px;line-height:16px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.nh-b p{margin:0;font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.nh-empty{align-self:flex-start;min-height:44px;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer}
+
+/* 12/7 phone: page-turn instead of a card deck. The neighbour card waits off to the side (hidden until a swipe starts),
+   and ‹ › sit under the card so she can also tap through, like the desktop buttons. */
+@media (max-width:720px){
+  .nv-on .nv-back.nv-b1{visibility:hidden;transform:translate(-50%,-50%) translateX(110vw)!important;box-shadow:0 2px 6px rgba(0,0,0,.08),0 24px 64px rgba(0,0,0,.34)}
+  .nv-on .nv-back.nv-b1.nv-show{visibility:visible}
+  .nv-on .nv-back.nv-b2{display:none}
+  .nv-on .nv-btn{display:flex;top:auto;margin-top:0;width:48px;height:48px}
+  .nv-on .nv-btn .nv-tip{display:none}
+}

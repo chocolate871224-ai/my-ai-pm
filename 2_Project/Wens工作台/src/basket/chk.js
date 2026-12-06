@@ -652,9 +652,7 @@ function calLegend(cals){
   var main=cals.filter(function(c){return !liveOf(c)}),live=cals.filter(function(c){return liveOf(c)}).sort(function(a,b){return liveOf(a)==='show'?-1:1});
   main.sort(function(a,b){function r(c){return c.k==='work'?0:c.k==='me'?1:c.k==='holiday'?3:2}return r(a)-r(b)});
   var h='<div class="calck-row" role="group" aria-label="要顯示的日曆">'+main.map(function(c){return ckBtn(calColor(c),esc(c.label),!calOff[c.id],'data-calck="'+esc(c.id)+'"')}).join('');
-  if(live.length){var n=live.filter(function(c){return !calOff[c.id]}).length;
-    h+='<span class="clgrp">'+ckBtn('#5b6b8c','',n===live.length?'true':n?'mixed':'false','data-calgrp="1"','gp')+'<span class="dv"></span>'+
-      live.map(function(c){return ckBtn(c.color||'#4f7fe0',liveOf(c)==='show'?'🎤 演出':'🎫 售票',!calOff[c.id],'data-calck="'+esc(c.id)+'"')}).join('')+'</span>'}
+  /* 12/7 演出／售票 have no tick boxes any more: always shown (right column + month icons) */
   return h+'</div>'}
 /* right column: one week of 演出／售票 (the week you are looking at; in 本月／演出售票 the real this week).
    Header stays put, only the list scrolls. Data = the month calendar cache, which already holds a week either side. */
@@ -671,8 +669,8 @@ function gigPanel(cals){
   h+='</div><div class="gl">';
   if(!src)return h+'<div class="gempty">讀取中…</div></div></aside>';
   var tabCal=cals.filter(function(c){return liveOf(c)===gigTab})[0];
-  if(tabCal&&calOff[tabCal.id])return h+'<div class="gempty">'+(gigTab==='tix'?'🎫 售票':'🎤 演出')+'目前關著，在圖例勾起來就會出現。</div></div></aside>';
-  var seen={},list=(src.events||[]).filter(function(e){var c=byK[e.k],d=e.s.slice(0,10),k=e.t+'|'+e.s;if(!c||liveOf(c)!==gigTab||calOff[c.id]||seen[k])return false;
+  if(false&&tabCal&&calOff[tabCal.id])return h+'<div class="gempty">'+(gigTab==='tix'?'🎫 售票':'🎤 演出')+'目前關著，在圖例勾起來就會出現。</div></div></aside>';
+  var seen={},list=(src.events||[]).filter(function(e){var c=byK[e.k],d=e.s.slice(0,10),k=e.t+'|'+e.s;if(!c||liveOf(c)!==gigTab||seen[k])return false;
     var ok=gigPick?d===gigPick:(d>=from&&d<to);if(ok)seen[k]=1;return ok}).sort(function(a,b){return a.s<b.s?-1:1});
   if(!list.length)return h+'<div class="gempty">'+(gigPick?'這天沒有':thisWk?'這週接下來沒有':'這週沒有')+(gigTab==='tix'?'開賣':'演出')+'</div></div></aside>';
   var goSvg='<svg viewBox="0 0 12 12"><path d="M4 2h6v6M10 2L3 9"/></svg>';
@@ -716,14 +714,14 @@ function calPage(){
   var ccol={},byK={};cals.forEach(function(c){ccol[c.k]=c.color;byK[c.k]=c});
   var liveDay={},liveEv={};
   var byDay={};function put(key,e){(byDay[key]=byDay[key]||[]).push(e)}
-  ((data&&data.events)||[]).forEach(function(e){var sd=e.s.slice(0,10),c=byK[e.k];if(c&&calOff[c.id])return;
+  ((data&&data.events)||[]).forEach(function(e){var sd=e.s.slice(0,10),c=byK[e.k];if(c&&calOff[c.id]&&!liveOf(c))return;
     if(c&&liveOf(c)){var L=liveOf(c);(liveDay[sd]=liveDay[sd]||{})[L]=1;(liveEv[sd]=liveEv[sd]||[]).push({e:e,L:L});return}
     if(e.all){var d=parseD(sd),end=parseD(e.e.slice(0,10));if(!(end>d))end=addDays(d,1);for(var g=0;d<end&&g<62;g++){put(isoD(d),e);d=addDays(d,1)}}else put(sd,e)});
   var tail=(calView==='live'?'':'<p class="note">點任一天可以直接在那天新增行程。</p>')+'</div>'+gigPanel(cals)+'</div></div>';
   function evSort(a,b){return (b.all?1:0)-(a.all?1:0)||(a.s<b.s?-1:1)}
   function cleanLoc(l){return l&&!/^https?:/i.test(l)?l:''}
   if(calView==='week'){var tk0=isoD(TODAY);h+='<div class="wk">';
-    for(var wi=0;wi<7;wi++){var wd=addDays(calWk,wi),wk=isoD(wd),wl=(byDay[wk]||[]).slice().sort(evSort),lv=(liveEv[wk]||[]),seenL={};
+    for(var wi=0;wi<7;wi++){var wd=addDays(calWk,wi),wk=isoD(wd),wl=(byDay[wk]||[]).slice().sort(evSort),lv=[],seenL={};
       h+='<div class="wkd'+(wk===tk0?' today':'')+(wk<tk0?' past':'')+'" data-calday="'+wk+'"><div class="wkh"><small>週'+'日一二三四五六'[wd.getDay()]+'</small><b>'+wd.getDate()+'</b></div><div class="wke">'+
         wl.map(function(e){var lc=cleanLoc(e.loc);return '<div class="wev '+(e.k==='bread'?'bread':/^x/.test(e.k)?'k-x':'k-'+e.k)+'"'+(/^x/.test(e.k)?' style="--cc:'+esc(ccol[e.k]||'#9aa59e')+'"':'')+(typeof evReg==='function'&&e.k!=='bread'?' tabindex="0" data-evi="'+evReg(e)+'"':'')+'>'+(e.k==='holiday'||e.k==='bread'?'':'<span class="tm">'+(e.all?'整天':e.s.slice(11,16)+(e.e&&e.e.slice(0,10)===wk&&e.e.slice(11,16)!==e.s.slice(11,16)?'–'+e.e.slice(11,16):''))+'</span>')+'<span class="nm">'+esc(e.t)+'</span>'+(lc?'<span class="lc">'+esc(lc)+'</span>':'')+'</div>'}).join('')+
         lv.filter(function(x){var q=x.e.t+x.L;if(seenL[q])return false;return seenL[q]=1}).map(function(x){return '<button type="button" class="wev lv" data-gigday="'+wk+'">'+(x.L==='show'?'🎤 ':'🎫 ')+esc(x.e.t)+'</button>'}).join('')+
@@ -1161,7 +1159,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')mePopClose()
 
 /* ===== basket v1 (mockup): freezer basket, order cards, review notebook ===== */
 var fView='basket', oexp={}, nbGroup='cat', justDragged=false, bTab='board', oedit=null, oSel={}, nbOpen={};
-function bTabsHTML(){return '<div class="btabs" role="tablist" aria-label="麵包貝果分頁">'+[['board','🧊','庫存'],['nb','📒','心得']].map(function(t){return '<button type="button" role="tab" data-btab="'+t[0]+'" aria-selected="'+(bTab===t[0])+'"><span class="e" aria-hidden="true">'+t[1]+'</span>'+t[2]+'</button>'}).join('')+'</div>'}
+function bTabsHTML(){return '<div class="btabs" role="tablist" aria-label="麵包貝果分頁">'+[['board','🥯','庫存'],['nb','📝','心得']].map(function(t){return '<button type="button" role="tab" data-btab="'+t[0]+'" aria-selected="'+(bTab===t[0])+'"><span class="e" aria-hidden="true">'+t[1]+'</span>'+t[2]+'</button>'}).join('')+'</div>'}
 var ICE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3.6 10.4L6.8 9 5.9 5.6M20.4 13.6L17.2 15l.9 3.4M3.6 13.6L6.8 15l-.9 3.4M20.4 10.4L17.2 9l.9-3.4"/></svg>';
 var SRCS={shop:'店家',resale:'收購',group:'團購'};
 /* each source has its own colour: shop purple, resale teal, group-buy orange, custom ones get a stable hue */
@@ -2256,7 +2254,9 @@ function nlLogo(b){var n=nlShop(b),s=n&&typeof brandLogoSrc==='function'?brandLo
 document.addEventListener('error',function(e){var im=e.target;if(!im||im.tagName!=='IMG')return;var w=im.parentNode;if(!w||!w.classList||!w.classList.contains('nl-li'))return;
   w.classList.remove('nl-li');w.classList.add('nl-lt');w.style.background=w.dataset.c;w.textContent=w.dataset.ch},true);
 /* 12/3 回購 has four answers (her words); old 會／再想想／不會 are moved over once on load and saved back */
-var NL_RB=['會想補貨','吃過就好','沒記憶點','難吃'],NL_RB_OLD={'會':'會想補貨','再想想':'吃過就好','不會':'沒記憶點'},NL_RB_CLS=['y','m','n','x'];
+/* 12/7 her six answers, best first: her five new ones (湊單可買 is the one she added) + 沒記憶點 kept. The 12/3 four (and the very
+   old three) are moved over on load: 會想補貨→看到就補, 吃過就好→吃一次, 難吃→狗都不吃; 沒記憶點 keeps its name */
+var NL_RB=['看到就補','湊單可買','不吃小可','沒記憶點','吃一次','狗都不吃'],NL_RB_OLD={'會':'看到就補','再想想':'吃一次','不會':'沒記憶點','會想補貨':'看到就補','吃過就好':'吃一次','難吃':'狗都不吃'},NL_RB_CLS=['y','b','m','n','o','x'];
 var _nzRb=normalize;normalize=function(){_nzRb();(eaten||[]).forEach(function(e){if(e.rebuy&&NL_RB_OLD[e.rebuy])e.rebuy=NL_RB_OLD[e.rebuy]})};
 function nlRb(v){var i=NL_RB.indexOf(v);return i<0?'':'<span class="nl-tag '+NL_RB_CLS[i]+'">'+v+'</span>'}
 function nlRow(x){var e=x.e,i=x.i,shop=nlShop(e.b),d=/^\d/.test(e.d||'')?e.d:'',meta=[shop,d,'吃了 '+nbAmt(e)].filter(String).join(' · ');
@@ -2488,6 +2488,60 @@ var _nrExp = exportState; exportState = function () {
   var s = _nrExp.apply(this, arguments); if (NR_OK || !s || !s.eaten) return s;
   s.eaten = s.eaten.map(function (e) { if (!e.heat) return e; var c = Object.assign({}, e); c.note = '〔加熱〕' + e.heat + '\n' + (e.note || ''); delete c.heat; return c });
   return s;
+};
+
+/* ---------- 12/7 回購的品項，點開看得到每一次 (her ask: 「我點開只能看到最新的心得，看不到舊的，你應該要讓我點開這個品項，
+   可以看第一次和第二次啊，而且第一次吃你也要出現回購心得」) ----------
+   Something eaten more than once (same name + same shop, the same key the merged list row uses) opens as ONE card:
+     shop · 吃了 N 次 + ✕ → name → one block per time, first time on top:
+     「第 1 次 · 11/30 · 吃了 1 顆 ✎」 → stars + that time's 回購 tag → photos → 加熱方式 → 心得
+   Every time shows its own 回購 tag and note, the first time included. ✎ on a block edits that time only.
+   Tapping the row or any of its dated lines opens this card from the first time. Things eaten once open exactly as before. */
+function nhGroup(i) {
+  var e = eaten[i]; if (!e || e.gift) return null;
+  var k = nmKey(e), g = [];
+  eaten.forEach(function (x, j) { if (x && !x.gift && nmKey(x) === k) g.push(j) });
+  if (g.length < 2) return null;
+  return g.sort(function (a, b) { return eKey(eaten[a]) - eKey(eaten[b]) || a - b });
+}
+function nhTime(j, n) {
+  var e = eaten[j], d = nrDate(e), ph = nrPhotos(e), r = +e.r || 0;
+  var strip = ph.length ? '<div class="nr-sw"><div class="nr-strip' + (ph.length === 1 ? ' one' : '') + '" aria-label="' + ph.length + ' 張照片">' +
+    ph.map(function (u, k) { return '<button type="button" class="nr-pi" data-nhph="' + j + '|' + k + '" aria-label="看第 ' + (n + 1) + ' 次的第 ' + (k + 1) + ' 張照片"><img src="' + u + '" alt=""></button>' }).join('') +
+    '</div>' + (ph.length > 1 ? '<span class="nr-cnt" aria-hidden="true">' + ph.length + ' 張</span>' : '') + '</div>' : '';
+  return '<section class="nh-t" data-nht="' + j + '" aria-label="第 ' + (n + 1) + ' 次">' +
+    '<div class="nh-h"><b>第 ' + (n + 1) + ' 次</b><span class="nh-m">' + esc([d || '沒寫日期', '吃了 ' + nbAmt(e)].join(' · ')) + '</span>' +
+    '<button type="button" class="nr-ic" data-nhed="' + j + '" aria-label="修改第 ' + (n + 1) + ' 次的心得" title="修改">✎</button></div>' +
+    '<div class="nr-rate nh-rate">' + (r ? nbStars(r) + '<span class="nr-num">' + fmt(r) + '</span>' : '<span class="nb-unr">還沒評分</span>') + nlRb(e.rebuy) + '</div>' +
+    strip +
+    (e.heat ? '<div class="nh-b"><h3>加熱方式</h3><p>' + esc(e.heat) + '</p></div>' : '') +
+    (e.note ? '<div class="nh-b"><h3>心得</h3><p>' + esc(e.note) + '</p></div>' : '<button type="button" class="nh-empty" data-nhed="' + j + '">✎ 寫幾句心得</button>') +
+    '</section>';
+}
+var _nhRead = nrRead;
+nrRead = function (i) {
+  var g = nhGroup(i); if (!g) return _nhRead.apply(this, arguments);
+  var top = eaten[g[g.length - 1]]; nlRvI = i;
+  var meta = [nlShop(top.b), '吃了 ' + g.length + ' 次'].filter(String).join(' · ');
+  var h = '<div class="fx-scrim" data-fx="close"></div><div class="rv nr nh" role="dialog" aria-label="' + esc(nbName(top.n)) + ' 的心得，吃了 ' + g.length + ' 次">' +
+    '<div class="nr-top"><span class="nr-meta">' + esc(meta) + '</span>' +
+    '<button type="button" class="nr-ic" data-fx="close" aria-label="關閉" title="關閉">✕</button></div>' +
+    '<div class="nr-ttl"><h2>' + esc(nbName(top.n)) + '</h2></div>' +
+    g.map(nhTime).join('') + '</div>';
+  fxOpen(h);
+  fx.addEventListener('click', function (ev) {
+    var p = ev.target.closest('[data-nhph]');
+    if (p) { var a = p.dataset.nhph.split('|'), en = eaten[+a[0]]; nrView(nrPhotos(en), +a[1], nbName(en.n)); return }
+    var ed = ev.target.closest('[data-nhed]'); if (ed) { reviewSheet(+ed.dataset.nhed, true); return }
+    var c = ev.target.closest('[data-fx]'); if (c && c.dataset.fx === 'close') fxClose();
+  });
+  var x = fx.querySelector('[data-fx="close"].nr-ic'); if (x) x.focus({preventScroll: true});
+};
+// a time with nothing written yet still opens the whole product (not the empty editor) when it is part of a group
+var _nhRs = reviewSheet;
+reviewSheet = function (i, edit) {
+  if (!edit && nhGroup(i)) { nrRead(i); return }
+  return _nhRs.apply(this, arguments);
 };
 
 /* ---------- 12/3 併單 (approved 12/3, mockup V8DhR1yJvxxHnLJ2Kw8C9N) ----------
@@ -2868,12 +2922,17 @@ var _nvRead = nrRead; nrRead = function (i) {
   _nvRead.apply(this, arguments);
   if (!fx) return;
   var card = fx.querySelector('.rv.nr'); if (!card) return;
-  var ord = nvOrder(), at = ord.indexOf(i); if (at < 0) return;
+  var ord = nvOrder(), at = ord.indexOf(i);
+  if (at < 0) { /* 12/7 opened from an older dated line of a merged row: use that row's place */
+    var li = document.querySelector('.nl-e [data-review="' + i + '"]'), row = li && li.closest('.nl-e[data-review]');
+    if (row) at = ord.indexOf(+row.dataset.review);
+  }
+  if (at < 0) return;
   var nb = {'-1': ord[at - 1], '1': ord[at + 1]};
   fx.classList.add('nv-on');
   if (nvFrom) { card.classList.add(nvFrom === 'q' ? 'nv-quiet' : nvFrom > 0 ? 'nv-in-r' : 'nv-in-l'); nvFrom = 0 }
-  /* phone: two card edges peek below */
-  [2, 1].forEach(function (k) { var b = document.createElement('div'); b.className = 'nv-back nv-b' + k; b.setAttribute('aria-hidden', 'true'); fx.insertBefore(b, card) });
+  /* phone: the next / previous card waits beside this one (12/7: was two card edges peeking below) */
+  [1].forEach(function (k) { var b = document.createElement('div'); b.className = 'nv-back nv-b' + k; b.setAttribute('aria-hidden', 'true'); fx.insertBefore(b, card) });
   /* desktop: ‹ › beside the card */
   ['-1', '1'].forEach(function (d) {
     var j = nb[d]; if (j == null) return;
@@ -2886,11 +2945,14 @@ var _nvRead = nrRead; nrRead = function (i) {
   function place() {
     if (!box.isConnected) { removeEventListener('resize', place); return }
     var q = card.getBoundingClientRect();
-    [].forEach.call(box.querySelectorAll('.nv-btn'), function (b) { b.style.left = (b.dataset.nv < 0 ? q.left - 24 - 48 : q.right + 24) + 'px' });
+    [].forEach.call(box.querySelectorAll('.nv-btn'), function (b) {
+      if (NV_PHONE.matches) { b.style.left = (q.left + q.width / 2 + (b.dataset.nv < 0 ? -64 : 16)) + 'px'; b.style.top = (q.bottom + 16) + 'px' }
+      else { b.style.left = (b.dataset.nv < 0 ? q.left - 24 - 48 : q.right + 24) + 'px'; b.style.top = '' }
+    });
     [].forEach.call(box.querySelectorAll('.nv-back'), function (b) { b.style.height = card.offsetHeight + 'px' });
   }
   place(); addEventListener('resize', place);
-  box.addEventListener('click', function (ev) { var b = ev.target.closest('[data-nv]'); if (b) nvOpen(nb[b.dataset.nv], +b.dataset.nv) });
+  box.addEventListener('click', function (ev) { var b = ev.target.closest('[data-nv]'); if (!b) return; if (NV_PHONE.matches) slide(b.dataset.nv); else nvOpen(nb[b.dataset.nv], +b.dataset.nv) });
   /* keys */
   function key(ev) {
     if (!box.isConnected) { document.removeEventListener('keydown', key); return }
@@ -2900,13 +2962,26 @@ var _nvRead = nrRead; nrRead = function (i) {
     ev.preventDefault(); document.removeEventListener('keydown', key); nvOpen(nb[d], +d);
   }
   document.addEventListener('keydown', key);
-  /* phone swipe */
-  var x0 = null, y0 = 0, dx = 0, lock = '', t0 = 0, b1 = box.querySelector('.nv-b1'), shown = '';
+  /* phone swipe — 12/7 her ask: 「滑動很怪，滑掉就沒了，我要可以左右滑動的」. The card no longer flies off tilted: it moves
+     sideways with the finger and the neighbour slides in beside it, like turning a page; let go early and both slide back. */
+  var x0 = null, y0 = 0, dx = 0, lock = '', t0 = 0, b1 = box.querySelector('.nv-b1'), shown = '', busy = false, GAP = 16;
   function setT(el, v) { el.style.setProperty('transform', v, 'important') }
+  function side(d) { if (nb[d] == null) return; if (shown !== d) { b1.innerHTML = nvCardHTML(nb[d]); b1.classList.add('nv-show'); shown = d } }
+  function put(x, anim) {
+    var w = card.offsetWidth || 1, tr = anim ? 'transform .3s cubic-bezier(.2,.8,.2,1)' : 'none';
+    card.style.transition = b1.style.transition = tr;
+    setT(card, 'translate(-50%,-50%) translateX(' + x + 'px)');
+    if (shown) setT(b1, 'translate(-50%,-50%) translateX(' + (x + (shown === '1' ? 1 : -1) * (w + GAP)) + 'px)');
+  }
+  function slide(d) {
+    if (busy || nb[d] == null) return; busy = true; side(d);
+    if (dx === 0) put(0, false);
+    void card.offsetWidth; put((d === '1' ? -1 : 1) * ((card.offsetWidth || 1) + GAP), true);
+    setTimeout(function () { busy = false; if (box.isConnected) nvOpen(nb[d], 'q') }, 300);
+  }
   card.addEventListener('touchstart', function (ev) {
-    if (!NV_PHONE.matches || ev.touches.length !== 1 || ev.target.closest('.nr-strip,button')) { x0 = null; return }
+    if (busy || !NV_PHONE.matches || ev.touches.length !== 1 || ev.target.closest('.nr-strip,button')) { x0 = null; return }
     x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; dx = 0; lock = ''; t0 = Date.now();
-    card.style.transition = 'none'; b1.style.transition = 'none';
   }, {passive: true});
   card.addEventListener('touchmove', function (ev) {
     if (x0 === null) return; var mx = ev.touches[0].clientX - x0, my = ev.touches[0].clientY - y0;
@@ -2914,21 +2989,14 @@ var _nvRead = nrRead; nrRead = function (i) {
     if (lock !== 'x') return;
     if (ev.cancelable) ev.preventDefault();
     var d = mx < 0 ? '1' : '-1'; dx = nb[d] == null ? mx * 0.25 : mx;   // end of the list: a small rubber band
-    if (nb[d] != null && shown !== d) { b1.innerHTML = nvCardHTML(nb[d]); b1.classList.add('nv-show'); shown = d }
-    var w = card.offsetWidth || 1, p = Math.min(1, Math.abs(dx) / w);
-    setT(card, 'translate(-50%,-50%) translateX(' + dx + 'px) rotate(' + (dx / w * 12) + 'deg)');
-    setT(b1, 'translate(-50%,-50%) translateY(' + (30 - 30 * p) + 'px) scale(' + (0.94 + 0.06 * p) + ')');
+    side(d); put(dx, false);
   }, {passive: false});
   card.addEventListener('touchend', function () {
     if (x0 === null) return; x0 = null; if (lock !== 'x') return;
     var w = card.offsetWidth || 1, d = dx < 0 ? '1' : '-1', fast = Math.abs(dx) > 40 && Date.now() - t0 < 250;
-    card.style.transition = b1.style.transition = 'transform .28s cubic-bezier(.2,.8,.2,1)';
     box._swiped = Date.now();
-    if (nb[d] != null && (Math.abs(dx) > w * 0.28 || fast)) {
-      setT(card, 'translate(-50%,-50%) translateX(' + (dx < 0 ? -1.3 : 1.3) * innerWidth + 'px) rotate(' + (dx < 0 ? -16 : 16) + 'deg)');
-      setT(b1, 'translate(-50%,-50%)');
-      setTimeout(function () { if (box.isConnected) nvOpen(nb[d], 'q') }, 240);
-    } else { card.style.transform = ''; b1.style.transform = ''; setTimeout(function () { b1.classList.remove('nv-show'); shown = '' }, 280) }
+    if (nb[d] != null && (Math.abs(dx) > w * 0.28 || fast)) slide(d);
+    else { put(0, true); dx = 0; setTimeout(function () { if (!busy) { b1.classList.remove('nv-show'); shown = '' } }, 300) }
   });
   box.addEventListener('click', function (ev) { if (box._swiped && Date.now() - box._swiped < 400) { ev.stopPropagation(); ev.preventDefault() } }, true);
 };
@@ -3229,7 +3297,7 @@ var _oaCard = ocardHTML; ocardHTML = function (o, list, st) {
 var _oaCard2 = ocardHTML; ocardHTML = function (o, list, st) {
   var h = _oaCard2(o, list, st); if (!o || o.id === 'none' || oedit === o.id || !oexp[o.id] || !list.length) return h;
   var a = '<span class="e" aria-hidden="true">🔗</span> 併單</button>', i = h.indexOf(a);
-  var b = '<button type="button" class="mini mg-btn oa-rc" data-oarc="' + o.id + '|' + st.id + '"><span class="e" aria-hidden="true">🧾</span> 發票列印</button>';
+  var b = '<button type="button" class="mini mg-btn oa-rc" data-oarc="' + o.id + '|' + st.id + '"><span class="e" aria-hidden="true">🧾</span> Print</button>';
   return i < 0 ? h : h.slice(0, i + a.length) + b + h.slice(i + a.length);
 };
 addEventListener('click', function (e) {
@@ -4255,24 +4323,46 @@ document.addEventListener('keydown', function (e) {
 })();
 
 /* ---------- 12/7 白天／夜晚 switch: not instant. The new colours grow out from the middle of the screen as a circle
-   (about 0.5 s, gentle in/out) while the old page stays underneath. Uses the browser's View Transitions; where that is missing,
-   or she asked her phone for less motion, it switches at once as before. ---------- */
+   (about 0.5 s, gentle in/out) while the old page stays underneath.
+   v2 (12/7 her: 「筆電上的黑白瀏覽模式，你也沒有從中間開始換」): the same on phone AND laptop, whatever the device says:
+   - she asked for this motion herself, so the system's 「減少動態效果」 no longer turns it off;
+   - a browser without View Transitions gets the same circle drawn by a plain overlay in the new page colour. ---------- */
 (function () {
   if (typeof themeSet !== 'function') return;
-  var _thSet = themeSet;
-  var less = function () { return matchMedia('(prefers-reduced-motion: reduce)').matches };
+  var _thSet = themeSet, DUR = 520, EASE = 'cubic-bezier(.45,0,.25,1)';
+  function geom() { var x = innerWidth / 2, y = innerHeight / 2; return {x: x, y: y, r: Math.hypot(x, y) + 20} }
+  function circ(g, r) { return 'circle(' + r + 'px at ' + g.x + 'px ' + g.y + 'px)' }
+  /* no View Transitions: a full-screen layer in the new background colour grows from the middle, then the page switches under it and the layer fades */
+  function overlay(t) {
+    var g = geom();
+    var cur = document.documentElement.getAttribute('data-theme');
+    document.documentElement.setAttribute('data-theme', t);
+    var bg = getComputedStyle(document.body).backgroundColor;
+    if (/rgba\(0, 0, 0, 0\)|transparent/.test(bg)) bg = getComputedStyle(document.documentElement).backgroundColor;
+    if (cur) document.documentElement.setAttribute('data-theme', cur); else document.documentElement.removeAttribute('data-theme');
+    var o = document.createElement('div');
+    o.className = 'th-ov'; o.style.background = bg; o.style.clipPath = circ(g, 0);
+    document.body.appendChild(o);
+    var a = o.animate ? o.animate({clipPath: [circ(g, 0), circ(g, g.r)]}, {duration: DUR, easing: EASE, fill: 'forwards'}) : null;
+    function done() {
+      _thSet(t);
+      var f = o.animate ? o.animate({opacity: [1, 0]}, {duration: 160, fill: 'forwards'}) : null;
+      if (f) f.onfinish = function () { o.remove() }; else o.remove();
+    }
+    if (a) a.onfinish = done; else done();
+  }
   themeSet = function (t) {
     var now = typeof themeNow === 'function' ? themeNow() : document.documentElement.getAttribute('data-theme');
-    if (t === now || !document.startViewTransition || less()) return _thSet(t);
+    if (t === now) return _thSet(t);
+    if (!document.startViewTransition) return overlay(t);
     var tr = document.startViewTransition(function () { _thSet(t) });
     tr.ready.then(function () {
-      var x = innerWidth / 2, y = innerHeight / 2, r = Math.hypot(x, y) + 20;
-      document.documentElement.animate(
-        {clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + r + 'px at ' + x + 'px ' + y + 'px)'], opacity: [.55, 1]},
-        {duration: 520, easing: 'cubic-bezier(.45,0,.25,1)', pseudoElement: '::view-transition-new(root)'});
+      var g = geom();
+      document.documentElement.animate({clipPath: [circ(g, 0), circ(g, g.r)], opacity: [.55, 1]}, {duration: DUR, easing: EASE, pseudoElement: '::view-transition-new(root)'});
     }).catch(function () {});
   };
   try { window.themeSet = themeSet } catch (_) {}
+  if (!(window.google && google.script)) window.__thOverlay = overlay;
 })();
 
 localMode();

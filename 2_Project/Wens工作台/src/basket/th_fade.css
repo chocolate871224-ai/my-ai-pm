@@ -2,3 +2,9 @@
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-new(root){z-index:2}
 ::view-transition-old(root){z-index:1}
+/* v2: the overlay used where the browser has no View Transitions */
+.th-ov{position:fixed;inset:0;z-index:2147483000;pointer-events:none}
+/* 12/7 laptop: a page that just fits the window got a scrollbar the moment a Daily log day (or any card) opened, and the whole page
+   shifted sideways by the scrollbar's width — the 「跳一下」 she saw on the laptop only (phones float their scrollbar over the page).
+   Keep the scrollbar's room reserved all the time, so opening / closing never moves anything sideways. */
+html{scrollbar-gutter:stable}

@@ -16,7 +16,9 @@ function nlLogo(b){var n=nlShop(b),s=n&&typeof brandLogoSrc==='function'?brandLo
 document.addEventListener('error',function(e){var im=e.target;if(!im||im.tagName!=='IMG')return;var w=im.parentNode;if(!w||!w.classList||!w.classList.contains('nl-li'))return;
   w.classList.remove('nl-li');w.classList.add('nl-lt');w.style.background=w.dataset.c;w.textContent=w.dataset.ch},true);
 /* 12/3 回購 has four answers (her words); old 會／再想想／不會 are moved over once on load and saved back */
-var NL_RB=['會想補貨','吃過就好','沒記憶點','難吃'],NL_RB_OLD={'會':'會想補貨','再想想':'吃過就好','不會':'沒記憶點'},NL_RB_CLS=['y','m','n','x'];
+/* 12/7 her six answers, best first: her five new ones (湊單可買 is the one she added) + 沒記憶點 kept. The 12/3 four (and the very
+   old three) are moved over on load: 會想補貨→看到就補, 吃過就好→吃一次, 難吃→狗都不吃; 沒記憶點 keeps its name */
+var NL_RB=['看到就補','湊單可買','不吃小可','沒記憶點','吃一次','狗都不吃'],NL_RB_OLD={'會':'看到就補','再想想':'吃一次','不會':'沒記憶點','會想補貨':'看到就補','吃過就好':'吃一次','難吃':'狗都不吃'},NL_RB_CLS=['y','b','m','n','o','x'];
 var _nzRb=normalize;normalize=function(){_nzRb();(eaten||[]).forEach(function(e){if(e.rebuy&&NL_RB_OLD[e.rebuy])e.rebuy=NL_RB_OLD[e.rebuy]})};
 function nlRb(v){var i=NL_RB.indexOf(v);return i<0?'':'<span class="nl-tag '+NL_RB_CLS[i]+'">'+v+'</span>'}
 function nlRow(x){var e=x.e,i=x.i,shop=nlShop(e.b),d=/^\d/.test(e.d||'')?e.d:'',meta=[shop,d,'吃了 '+nbAmt(e)].filter(String).join(' · ');

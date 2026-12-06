@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>貝果頁・四項改動示意</title>
+<style>
+  :root{color-scheme:light dark;--bg:#fafafa;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea}
+  @media (prefers-color-scheme:dark){:root{--bg:#161617;--ink:#f2f2f4;--muted:#a1a1a6;--line:#2c2c2e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif}
+  main{max-width:880px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:22px;margin:0 0 6px}
+  h2{font-size:17px;margin:34px 0 8px}
+  .sub{color:var(--muted);margin:0 0 14px;font-size:15px}
+  ul{margin:0 0 14px;padding-left:22px}
+  li{margin:3px 0}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  figure{margin:0}
+  figure img{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--line)}
+  figcaption{font-size:14px;color:var(--muted);margin-top:6px;text-align:center}
+  .one{max-width:420px}
+  .q{margin-top:34px;padding:14px 16px;border-left:3px solid var(--ink);background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:0 10px 10px 0;font-size:15px}
+  @media (max-width:560px){.pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1>貝果頁：四項改動</h1>
+  <p class="sub">用你試算表今天的真實資料截圖，手機 390 寬。</p>
+
+  <h2>1　圖示和文字</h2>
+  <ul>
+    <li>庫存換成 🥯，心得換成 📝。</li>
+    <li>訂單卡上的「發票列印」改成「Print」，🧾 圖示保留。</li>
+  </ul>
+  <div class="pair">
+    <figure><img src="img/list-390-light.png" alt="上方切換：🥯 庫存、📝 心得"><figcaption>🥯 庫存／📝 心得</figcaption></figure>
+    <figure><img src="img/print.png" alt="訂單卡下方按鈕：🧾 Print"><figcaption>🧾 Print</figcaption></figure>
+  </div>
+
+  <h2>2　回購過的品項：點開看得到每一次</h2>
+  <ul>
+    <li>點「伯爵空貝」這種吃過兩次的品項，會打開同一張卡片。第 1 次排在上面，第 2 次在下面。</li>
+    <li>每一次都有自己的日期、星等、回購標籤、照片、加熱方式和心得。第 1 次的「看到就補」和心得也看得到。</li>
+    <li>每一次右邊有自己的 ✎，改哪次就只改那次。</li>
+    <li>點列表裡任何一行日期，也是打開這張卡片。只吃過一次的品項跟現在一樣。</li>
+  </ul>
+  <div class="pair">
+    <figure><img src="img/card-390-light.png" alt="伯爵空貝卡片：第 1 次 11/30 五顆星、看到就補、照片、心得；下面第 2 次 12/4"><figcaption>手機・白天</figcaption></figure>
+    <figure><img src="img/card-390-dark.png" alt="同一張卡片的夜晚模式"><figcaption>手機・夜晚</figcaption></figure>
+  </div>
+  <figure style="margin-top:14px"><img src="img/card-1440-light.png" alt="電腦版：同一張卡片，第 2 次有加熱方式和三張照片"><figcaption>電腦</figcaption></figure>
+
+  <h2>3　回購標籤換成五個</h2>
+  <p class="sub">看到就補、湊單可買、不吃小可、吃一次、狗都不吃。舊標籤自動換成新的：</p>
+  <ul>
+    <li>會想補貨 → 看到就補</li>
+    <li>吃過就好 → 吃一次</li>
+    <li>沒記憶點 → 不吃小可</li>
+    <li>難吃 → 狗都不吃</li>
+    <li>「湊單可買」是新的，舊心得沒有對應的標籤。</li>
+  </ul>
+  <figure class="one"><img src="img/rb-390-light.png" alt="寫心得時的回購選項：看到就補、湊單可買、不吃小可、吃一次、狗都不吃"><figcaption>寫心得時的回購選項（手機排成 3＋2）</figcaption></figure>
+
+  <h2>4　心得左右滑動</h2>
+  <ul>
+    <li>拿掉「斜斜飛出去」的滑法。卡片跟著手指左右移動，下一篇從旁邊滑進來，像翻頁一樣。</li>
+    <li>滑不到一半就放開，兩張都會滑回原位。</li>
+    <li>手機在卡片下方加了 ‹ › 兩顆按鈕，點了一樣會滑到上一篇或下一篇。電腦版的 ‹ › 維持原樣。</li>
+  </ul>
+  <figure class="one"><img src="img/swipe-mid-390-light.png" alt="滑到一半：目前這篇往左移，下一篇抹茶空貝從右邊滑進來，下方有上一篇和下一篇按鈕"><figcaption>滑到一半的畫面</figcaption></figure>
+
+  <p class="q">確認沒問題的話，回我「上線」，我就把這四項一起上線。</p>
+</main>
+</body>
+</html>

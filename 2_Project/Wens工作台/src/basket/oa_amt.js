@@ -35,7 +35,7 @@ var _oaCard = ocardHTML; ocardHTML = function (o, list, st) {
 var _oaCard2 = ocardHTML; ocardHTML = function (o, list, st) {
   var h = _oaCard2(o, list, st); if (!o || o.id === 'none' || oedit === o.id || !oexp[o.id] || !list.length) return h;
   var a = '<span class="e" aria-hidden="true">🔗</span> 併單</button>', i = h.indexOf(a);
-  var b = '<button type="button" class="mini mg-btn oa-rc" data-oarc="' + o.id + '|' + st.id + '"><span class="e" aria-hidden="true">🧾</span> 發票列印</button>';
+  var b = '<button type="button" class="mini mg-btn oa-rc" data-oarc="' + o.id + '|' + st.id + '"><span class="e" aria-hidden="true">🧾</span> Print</button>';
   return i < 0 ? h : h.slice(0, i + a.length) + b + h.slice(i + a.length);
 };
 addEventListener('click', function (e) {

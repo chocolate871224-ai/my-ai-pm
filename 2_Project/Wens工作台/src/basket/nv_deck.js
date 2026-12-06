@@ -31,12 +31,17 @@ var _nvRead = nrRead; nrRead = function (i) {
   _nvRead.apply(this, arguments);
   if (!fx) return;
   var card = fx.querySelector('.rv.nr'); if (!card) return;
-  var ord = nvOrder(), at = ord.indexOf(i); if (at < 0) return;
+  var ord = nvOrder(), at = ord.indexOf(i);
+  if (at < 0) { /* 12/7 opened from an older dated line of a merged row: use that row's place */
+    var li = document.querySelector('.nl-e [data-review="' + i + '"]'), row = li && li.closest('.nl-e[data-review]');
+    if (row) at = ord.indexOf(+row.dataset.review);
+  }
+  if (at < 0) return;
   var nb = {'-1': ord[at - 1], '1': ord[at + 1]};
   fx.classList.add('nv-on');
   if (nvFrom) { card.classList.add(nvFrom === 'q' ? 'nv-quiet' : nvFrom > 0 ? 'nv-in-r' : 'nv-in-l'); nvFrom = 0 }
-  /* phone: two card edges peek below */
-  [2, 1].forEach(function (k) { var b = document.createElement('div'); b.className = 'nv-back nv-b' + k; b.setAttribute('aria-hidden', 'true'); fx.insertBefore(b, card) });
+  /* phone: the next / previous card waits beside this one (12/7: was two card edges peeking below) */
+  [1].forEach(function (k) { var b = document.createElement('div'); b.className = 'nv-back nv-b' + k; b.setAttribute('aria-hidden', 'true'); fx.insertBefore(b, card) });
   /* desktop: ‹ › beside the card */
   ['-1', '1'].forEach(function (d) {
     var j = nb[d]; if (j == null) return;
@@ -49,11 +54,14 @@ var _nvRead = nrRead; nrRead = function (i) {
   function place() {
     if (!box.isConnected) { removeEventListener('resize', place); return }
     var q = card.getBoundingClientRect();
-    [].forEach.call(box.querySelectorAll('.nv-btn'), function (b) { b.style.left = (b.dataset.nv < 0 ? q.left - 24 - 48 : q.right + 24) + 'px' });
+    [].forEach.call(box.querySelectorAll('.nv-btn'), function (b) {
+      if (NV_PHONE.matches) { b.style.left = (q.left + q.width / 2 + (b.dataset.nv < 0 ? -64 : 16)) + 'px'; b.style.top = (q.bottom + 16) + 'px' }
+      else { b.style.left = (b.dataset.nv < 0 ? q.left - 24 - 48 : q.right + 24) + 'px'; b.style.top = '' }
+    });
     [].forEach.call(box.querySelectorAll('.nv-back'), function (b) { b.style.height = card.offsetHeight + 'px' });
   }
   place(); addEventListener('resize', place);
-  box.addEventListener('click', function (ev) { var b = ev.target.closest('[data-nv]'); if (b) nvOpen(nb[b.dataset.nv], +b.dataset.nv) });
+  box.addEventListener('click', function (ev) { var b = ev.target.closest('[data-nv]'); if (!b) return; if (NV_PHONE.matches) slide(b.dataset.nv); else nvOpen(nb[b.dataset.nv], +b.dataset.nv) });
   /* keys */
   function key(ev) {
     if (!box.isConnected) { document.removeEventListener('keydown', key); return }
@@ -63,13 +71,26 @@ var _nvRead = nrRead; nrRead = function (i) {
     ev.preventDefault(); document.removeEventListener('keydown', key); nvOpen(nb[d], +d);
   }
   document.addEventListener('keydown', key);
-  /* phone swipe */
-  var x0 = null, y0 = 0, dx = 0, lock = '', t0 = 0, b1 = box.querySelector('.nv-b1'), shown = '';
+  /* phone swipe — 12/7 her ask: 「滑動很怪，滑掉就沒了，我要可以左右滑動的」. The card no longer flies off tilted: it moves
+     sideways with the finger and the neighbour slides in beside it, like turning a page; let go early and both slide back. */
+  var x0 = null, y0 = 0, dx = 0, lock = '', t0 = 0, b1 = box.querySelector('.nv-b1'), shown = '', busy = false, GAP = 16;
   function setT(el, v) { el.style.setProperty('transform', v, 'important') }
+  function side(d) { if (nb[d] == null) return; if (shown !== d) { b1.innerHTML = nvCardHTML(nb[d]); b1.classList.add('nv-show'); shown = d } }
+  function put(x, anim) {
+    var w = card.offsetWidth || 1, tr = anim ? 'transform .3s cubic-bezier(.2,.8,.2,1)' : 'none';
+    card.style.transition = b1.style.transition = tr;
+    setT(card, 'translate(-50%,-50%) translateX(' + x + 'px)');
+    if (shown) setT(b1, 'translate(-50%,-50%) translateX(' + (x + (shown === '1' ? 1 : -1) * (w + GAP)) + 'px)');
+  }
+  function slide(d) {
+    if (busy || nb[d] == null) return; busy = true; side(d);
+    if (dx === 0) put(0, false);
+    void card.offsetWidth; put((d === '1' ? -1 : 1) * ((card.offsetWidth || 1) + GAP), true);
+    setTimeout(function () { busy = false; if (box.isConnected) nvOpen(nb[d], 'q') }, 300);
+  }
   card.addEventListener('touchstart', function (ev) {
-    if (!NV_PHONE.matches || ev.touches.length !== 1 || ev.target.closest('.nr-strip,button')) { x0 = null; return }
+    if (busy || !NV_PHONE.matches || ev.touches.length !== 1 || ev.target.closest('.nr-strip,button')) { x0 = null; return }
     x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; dx = 0; lock = ''; t0 = Date.now();
-    card.style.transition = 'none'; b1.style.transition = 'none';
   }, {passive: true});
   card.addEventListener('touchmove', function (ev) {
     if (x0 === null) return; var mx = ev.touches[0].clientX - x0, my = ev.touches[0].clientY - y0;
@@ -77,21 +98,14 @@ var _nvRead = nrRead; nrRead = function (i) {
     if (lock !== 'x') return;
     if (ev.cancelable) ev.preventDefault();
     var d = mx < 0 ? '1' : '-1'; dx = nb[d] == null ? mx * 0.25 : mx;   // end of the list: a small rubber band
-    if (nb[d] != null && shown !== d) { b1.innerHTML = nvCardHTML(nb[d]); b1.classList.add('nv-show'); shown = d }
-    var w = card.offsetWidth || 1, p = Math.min(1, Math.abs(dx) / w);
-    setT(card, 'translate(-50%,-50%) translateX(' + dx + 'px) rotate(' + (dx / w * 12) + 'deg)');
-    setT(b1, 'translate(-50%,-50%) translateY(' + (30 - 30 * p) + 'px) scale(' + (0.94 + 0.06 * p) + ')');
+    side(d); put(dx, false);
   }, {passive: false});
   card.addEventListener('touchend', function () {
     if (x0 === null) return; x0 = null; if (lock !== 'x') return;
     var w = card.offsetWidth || 1, d = dx < 0 ? '1' : '-1', fast = Math.abs(dx) > 40 && Date.now() - t0 < 250;
-    card.style.transition = b1.style.transition = 'transform .28s cubic-bezier(.2,.8,.2,1)';
     box._swiped = Date.now();
-    if (nb[d] != null && (Math.abs(dx) > w * 0.28 || fast)) {
-      setT(card, 'translate(-50%,-50%) translateX(' + (dx < 0 ? -1.3 : 1.3) * innerWidth + 'px) rotate(' + (dx < 0 ? -16 : 16) + 'deg)');
-      setT(b1, 'translate(-50%,-50%)');
-      setTimeout(function () { if (box.isConnected) nvOpen(nb[d], 'q') }, 240);
-    } else { card.style.transform = ''; b1.style.transform = ''; setTimeout(function () { b1.classList.remove('nv-show'); shown = '' }, 280) }
+    if (nb[d] != null && (Math.abs(dx) > w * 0.28 || fast)) slide(d);
+    else { put(0, true); dx = 0; setTimeout(function () { if (!busy) { b1.classList.remove('nv-show'); shown = '' } }, 300) }
   });
   box.addEventListener('click', function (ev) { if (box._swiped && Date.now() - box._swiped < 400) { ev.stopPropagation(); ev.preventDefault() } }, true);
 };

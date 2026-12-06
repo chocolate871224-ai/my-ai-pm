@@ -1567,9 +1567,7 @@ function calLegend(cals){
   var main=cals.filter(function(c){return !liveOf(c)}),live=cals.filter(function(c){return liveOf(c)}).sort(function(a,b){return liveOf(a)==='show'?-1:1});
   main.sort(function(a,b){function r(c){return c.k==='work'?0:c.k==='me'?1:c.k==='holiday'?3:2}return r(a)-r(b)});
   var h='<div class="calck-row" role="group" aria-label="要顯示的日曆">'+main.map(function(c){return ckBtn(calColor(c),esc(c.label),!calOff[c.id],'data-calck="'+esc(c.id)+'"')}).join('');
-  if(live.length){var n=live.filter(function(c){return !calOff[c.id]}).length;
-    h+='<span class="clgrp">'+ckBtn('#5b6b8c','',n===live.length?'true':n?'mixed':'false','data-calgrp="1"','gp')+'<span class="dv"></span>'+
-      live.map(function(c){return ckBtn(c.color||'#4f7fe0',liveOf(c)==='show'?'🎤 演出':'🎫 售票',!calOff[c.id],'data-calck="'+esc(c.id)+'"')}).join('')+'</span>'}
+  /* 12/7 演出／售票 have no tick boxes any more: always shown (right column + month icons) */
   return h+'</div>'}
 /* right column: one week of 演出／售票 (the week you are looking at; in 本月／演出售票 the real this week).
    Header stays put, only the list scrolls. Data = the month calendar cache, which already holds a week either side. */
@@ -1586,8 +1584,8 @@ function gigPanel(cals){
   h+='</div><div class="gl">';
   if(!src)return h+'<div class="gempty">讀取中…</div></div></aside>';
   var tabCal=cals.filter(function(c){return liveOf(c)===gigTab})[0];
-  if(tabCal&&calOff[tabCal.id])return h+'<div class="gempty">'+(gigTab==='tix'?'🎫 售票':'🎤 演出')+'目前關著，在圖例勾起來就會出現。</div></div></aside>';
-  var seen={},list=(src.events||[]).filter(function(e){var c=byK[e.k],d=e.s.slice(0,10),k=e.t+'|'+e.s;if(!c||liveOf(c)!==gigTab||calOff[c.id]||seen[k])return false;
+  if(false&&tabCal&&calOff[tabCal.id])return h+'<div class="gempty">'+(gigTab==='tix'?'🎫 售票':'🎤 演出')+'目前關著，在圖例勾起來就會出現。</div></div></aside>';
+  var seen={},list=(src.events||[]).filter(function(e){var c=byK[e.k],d=e.s.slice(0,10),k=e.t+'|'+e.s;if(!c||liveOf(c)!==gigTab||seen[k])return false;
     var ok=gigPick?d===gigPick:(d>=from&&d<to);if(ok)seen[k]=1;return ok}).sort(function(a,b){return a.s<b.s?-1:1});
   if(!list.length)return h+'<div class="gempty">'+(gigPick?'這天沒有':thisWk?'這週接下來沒有':'這週沒有')+(gigTab==='tix'?'開賣':'演出')+'</div></div></aside>';
   var goSvg='<svg viewBox="0 0 12 12"><path d="M4 2h6v6M10 2L3 9"/></svg>';
@@ -1631,14 +1629,14 @@ function calPage(){
   var ccol={},byK={};cals.forEach(function(c){ccol[c.k]=c.color;byK[c.k]=c});
   var liveDay={},liveEv={};
   var byDay={};function put(key,e){(byDay[key]=byDay[key]||[]).push(e)}
-  ((data&&data.events)||[]).forEach(function(e){var sd=e.s.slice(0,10),c=byK[e.k];if(c&&calOff[c.id])return;
+  ((data&&data.events)||[]).forEach(function(e){var sd=e.s.slice(0,10),c=byK[e.k];if(c&&calOff[c.id]&&!liveOf(c))return;
     if(c&&liveOf(c)){var L=liveOf(c);(liveDay[sd]=liveDay[sd]||{})[L]=1;(liveEv[sd]=liveEv[sd]||[]).push({e:e,L:L});return}
     if(e.all){var d=parseD(sd),end=parseD(e.e.slice(0,10));if(!(end>d))end=addDays(d,1);for(var g=0;d<end&&g<62;g++){put(isoD(d),e);d=addDays(d,1)}}else put(sd,e)});
   var tail=(calView==='live'?'':'<p class="note">點任一天可以直接在那天新增行程。</p>')+'</div>'+gigPanel(cals)+'</div></div>';
   function evSort(a,b){return (b.all?1:0)-(a.all?1:0)||(a.s<b.s?-1:1)}
   function cleanLoc(l){return l&&!/^https?:/i.test(l)?l:''}
   if(calView==='week'){var tk0=isoD(TODAY);h+='<div class="wk">';
-    for(var wi=0;wi<7;wi++){var wd=addDays(calWk,wi),wk=isoD(wd),wl=(byDay[wk]||[]).slice().sort(evSort),lv=(liveEv[wk]||[]),seenL={};
+    for(var wi=0;wi<7;wi++){var wd=addDays(calWk,wi),wk=isoD(wd),wl=(byDay[wk]||[]).slice().sort(evSort),lv=[],seenL={};
       h+='<div class="wkd'+(wk===tk0?' today':'')+(wk<tk0?' past':'')+'" data-calday="'+wk+'"><div class="wkh"><small>週'+'日一二三四五六'[wd.getDay()]+'</small><b>'+wd.getDate()+'</b></div><div class="wke">'+
         wl.map(function(e){var lc=cleanLoc(e.loc);return '<div class="wev '+(e.k==='bread'?'bread':/^x/.test(e.k)?'k-x':'k-'+e.k)+'"'+(/^x/.test(e.k)?' style="--cc:'+esc(ccol[e.k]||'#9aa59e')+'"':'')+(typeof evReg==='function'&&e.k!=='bread'?' tabindex="0" data-evi="'+evReg(e)+'"':'')+'>'+(e.k==='holiday'||e.k==='bread'?'':'<span class="tm">'+(e.all?'整天':e.s.slice(11,16)+(e.e&&e.e.slice(0,10)===wk&&e.e.slice(11,16)!==e.s.slice(11,16)?'–'+e.e.slice(11,16):''))+'</span>')+'<span class="nm">'+esc(e.t)+'</span>'+(lc?'<span class="lc">'+esc(lc)+'</span>':'')+'</div>'}).join('')+
         lv.filter(function(x){var q=x.e.t+x.L;if(seenL[q])return false;return seenL[q]=1}).map(function(x){return '<button type="button" class="wev lv" data-gigday="'+wk+'">'+(x.L==='show'?'🎤 ':'🎫 ')+esc(x.e.t)+'</button>'}).join('')+

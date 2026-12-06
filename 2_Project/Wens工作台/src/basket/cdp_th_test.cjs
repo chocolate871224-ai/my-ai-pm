@@ -33,6 +33,15 @@ setTimeout(() => { console.log('TIMEOUT'); process.exit(2) }, 200000).unref();
       ok(r.vt && r.mid.length === 1 && r.mid[0] >= 400 && r.mid[0] <= 600, tag + ' ' + to + ' grows in from the middle over ~0.5 s ' + JSON.stringify(r.mid));
       await IN_close();
     }
+    // v2: a laptop / phone set to 「減少動態效果」 still gets the reveal (she asked for it)
+    await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
+    await ev(`(()=>{document.getElementById('meBtn').click();return 1})()`); await sleep(400);
+    const rm = await ev(`(async()=>{document.querySelector('[data-themeset="dark"]').click();await new Promise(r=>setTimeout(r,120));const m=document.getAnimations().filter(a=>a.effect&&a.effect.pseudoElement==='::view-transition-new(root)').length;await new Promise(r=>setTimeout(r,700));return {m,theme:document.documentElement.getAttribute('data-theme')}})()`);
+    ok(rm.m === 1 && rm.theme === 'dark', tag + ' with 減少動態效果 on, it still grows in from the middle ' + JSON.stringify(rm));
+    await send('Emulation.setEmulatedMedia', {features: []}); await IN_close();
+    // v2: a browser without View Transitions draws the same circle with an overlay
+    const ov = await ev(`(async()=>{window.__thOverlay('light');await new Promise(r=>setTimeout(r,200));const o=document.querySelector('.th-ov');const mid=o?{clip:o.style.clipPath||getComputedStyle(o).clipPath,bg:o.style.background}:null;await new Promise(r=>setTimeout(r,800));return {mid,gone:!document.querySelector('.th-ov'),theme:document.documentElement.getAttribute('data-theme')}})()`);
+    ok(ov.mid && !/rgba\(0, 0, 0, 0\)/.test(ov.mid.bg) && ov.gone && ov.theme === 'light', tag + ' no-View-Transitions fallback: a circle in the new colour, then gone ' + JSON.stringify(ov));
     // a frame in the middle of the reveal, for her to see
     await ev(`(()=>{document.getElementById('meBtn').click();return 1})()`); await sleep(400);
     await ev(`(()=>{document.querySelector('[data-themeset="dark"]').click();return 1})()`); await sleep(260);
