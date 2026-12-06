@@ -1,5 +1,5 @@
 import html
-root = '/Users/c.syuanyu/Downloads/ai-pm-starter-main/2_Project/Wens工作台/gas/'
+root = '2_Project/Wens工作台/gas/'
 code = open(root + 'Code.gs', encoding='utf-8').read()
 index = open(root + 'Index.html', encoding='utf-8').read()
 SHEET = 'https://docs.google.com/spreadsheets/d/1OQIZFtB58dPozx_AaMIydJBx4pOnnD3rz9lbucIpdB4/edit'

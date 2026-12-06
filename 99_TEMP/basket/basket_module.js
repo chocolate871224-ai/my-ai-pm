@@ -385,7 +385,7 @@ function omApply(){if(omDone===OM)return;omDone=OM;OM.forEach(function(m){if(m.k
   var hit=m.ono?Object.keys(ORDERS).filter(function(k){return ORDERS[k].ono===m.ono}):[];if(!hit.length){var so=omShopOrder(m);if(so)hit=[so]}
   hit.forEach(function(k){var o=ORDERS[k];
   if(m.kind==='ship'&&!o.track){o.track=m.track;o.sentOn=m.sent}
-  if(m.kind==='arrive'&&!o.code){o.code=m.code;o.due=m.due;if(!o.arrived){o.arrived=true;o.arrivedOn=m.arr||isoD(TODAY);items.forEach(function(it){if(it.order===o.id&&it.status==='making')it.status='shipping'})}}})})}
+  if(m.kind==='arrive'&&m.arr&&o.arrived&&o.arrivedOn!==m.arr&&!(o.date&&m.arr<o.date))o.arrivedOn=m.arr;/* 12/4: the arrival mail is the real 到店日, even if the card was moved by hand earlier */if(m.kind==='arrive'&&!o.code){o.code=m.code;o.due=m.due;if(!o.arrived){o.arrived=true;o.arrivedOn=m.arr||isoD(TODAY);items.forEach(function(it){if(it.order===o.id&&it.status==='making')it.status='shipping'})}}})})}
 function omSet(m,st){m.st=st;if(window.google&&google.script&&google.script.run)google.script.run.withFailureHandler(function(){toast('訂單信狀態沒存到，等一下再試')}).setOrderMail(m.id+'|'+st)}
 function omLink(o,m){o.ono=m.ono;o.mail=m.link;o.url=m.url;o.total=m.total;o.store=m.store;if(!(+o.fee)&&m.fee)o.fee=m.fee;if(!o.source)o.source='shop';if(!o.seller)o.seller=omBrand(m);omDone=null;omApply()}
 function omStrip(){omApply();

@@ -1,5 +1,5 @@
 // 面交／自取 orders never count as 運送中 (base.html meetup / shipped / meetLabel)
-const src = require('fs').readFileSync('/Users/c.syuanyu/Downloads/ai-pm-starter-main/99_TEMP/basket/base.html', 'utf8');
+const src = require('fs').readFileSync('99_TEMP/basket/base.html', 'utf8');
 const grab = n => src.match(new RegExp('function ' + n + '\\([^)]*\\)\\{.*\\}'))[0];
 const TODAY = new Date(2026, 10, 27);
 const pad = n => String(n).padStart(2, '0');

@@ -1,6 +1,6 @@
 // 訂單信 parser: the real 11/26 派不賴 賣貨便 mails (text copied from the inbox, personal details left out)
 const fs = require('fs'), vm = require('vm');
-const code = fs.readFileSync('/Users/c.syuanyu/Downloads/ai-pm-starter-main/99_TEMP/order/omail.gs', 'utf8');
+const code = fs.readFileSync('99_TEMP/order/omail.gs', 'utf8');
 const ctx = { SHEETS: {}, COLS: {}, NUM: {}, JSON, Object, String, Number, Date, console };
 vm.createContext(ctx); vm.runInContext(code, ctx);
 let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fail++; };
@@ -55,4 +55,5 @@ ok(r && r.kind === 'order', 'shop order mail');
 ok(ctx.omShopMail_('momo <x@momo.com>', '您的訂單已到店', '衛生紙', B) === null, 'other shops ignored');
 ok(ctx.omShopMail_('三明治自己來', '12月新品上市', '好吃', B) === null, 'newsletter from the brand ignored');
 ok(ctx.omShopMail_('三明治自己來', '訂單取消通知', '已取消', B).kind === 'cancel', 'cancel');
+ok(ctx.omShopMail_('三明治自己來 <no-reply@bvshop.tw>', '三明治自己來 訂單查詢驗證碼', '您好！您正在 三明治自己來 查詢訂單，請在查詢頁輸入下方驗證碼：866558', B) === null, '12/4 order-lookup code mail is not an order (her real mail)');
 process.exit(fail ? 1 : 0);

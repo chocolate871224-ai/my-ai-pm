@@ -1,5 +1,5 @@
 // hover-card note cleanup (ctNote in todo_module.js)
-const src = require('fs').readFileSync('/Users/c.syuanyu/Downloads/ai-pm-starter-main/99_TEMP/todo/todo_module.js', 'utf8');
+const src = require('fs').readFileSync('99_TEMP/todo/todo_module.js', 'utf8');
 const ctNote = new Function(src.match(/function ctNote[\s\S]*?join\('\\n'\)\.trim\(\)\}/)[0] + '; return ctNote;')();
 let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fail++; };
 const map = 'ht' + 'tps://www.google.com/maps/search/?api=1&query=%E6%B0%B8%E5%92%8C';

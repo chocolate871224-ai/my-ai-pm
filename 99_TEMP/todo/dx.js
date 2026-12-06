@@ -128,34 +128,39 @@ function wlDays(){var by={},order=[];
   function day(d){if(!by[d]){by[d]={d:d,rv:null,items:[]};order.push(d)}return by[d]}
   WL.forEach(function(dd,di){dd.items.forEach(function(x,ii){if(x.hide||(!x.t&&!x.key&&wEdit!==di+'-'+ii))return;var k=di+'-'+ii,D=day(dd.d);
     if(x.s==='復盤'){if(!D.rv)D.rv={x:x,k:k};return}
+    if(x.s==='感恩'){(D.gr=D.gr||[]).push({x:x,k:k});return}
     if(x.src!=='me'&&WL_LIFE.test(x.t||''))return;
     var t=x.src==='mail'?wlMail(x.t):x.t,n=wlNorm(t);
     if(x.src==='cal'&&n&&D.items.some(function(y){return y.src==='cal'&&y.n&&(y.n.indexOf(n)>=0||n.indexOf(y.n)>=0)}))return;
     D.items.push({x:x,k:k,t:t,n:n,src:x.src})})});
   TD.forEach(function(t){if(!t.done||!WL_WORKCAT[t.cat])return;var D=day(t.done);D.items.unshift({todo:t,t:t.t,src:'todo'})});
-  order.sort(function(a,b){return a<b?1:a>b?-1:0});return order.map(function(d){return by[d]}).filter(function(D){return D.rv||D.items.length||D.edit})}
+  order.sort(function(a,b){return a<b?1:a>b?-1:0});return order.map(function(d){return by[d]}).filter(function(D){return D.rv||D.gr||D.items.length||D.edit})}
 var WL_ICO={todo:['✅','勾掉的待辦'],cal:['📅','行事曆'],mail:['✉️','寄出的信'],me:['✍️','手動'],desk:['💻','工作台']};
 wlPage=function(){
   deskInit();if(deskSt==='loading'||deskSt==='err')return deskWait('工作日誌','📝','Work log');
   var h='<header class="ph"><div class="eyebrow">Work log</div><div class="head"><div><h1 class="title"><span class="emo" aria-hidden="true">📝</span>工作日誌</h1>'+
     '<p class="lede">勾掉的待辦、寄出的信、工作行程會自己進來；生活雜事不會。點任一行就能改。</p></div><div class="wl-btns"><button type="button" class="btn" data-wsync>🔄 重新彙整</button><button type="button" class="btn primary" data-wday>＋ 新增一天</button></div></div></header>';
-  var days=wlDays(),lastW='',thisW=wlWeekKey(isoD(TODAY));
+  var days=wlDays(),lastW='',thisW=wlWeekKey(isoD(TODAY)),wkI=0;
   if(!days.length)return h+'<div class="card note">還沒有紀錄。勾掉一件工作待辦，或按「＋ 新增一天」。</div>';
   days.forEach(function(D){var wk=wlWeekKey(D.d);
     if(wk!==lastW){lastW=wk;var e=addDays(parseD(wk),6),inW=days.filter(function(x){return wlWeekKey(x.d)===wk});
       var nt=0,nm=0,nr=0,nc=0;inW.forEach(function(x){if(x.rv)nr++;x.items.forEach(function(y){if(y.src==='todo')nt++;else if(y.src==='mail')nm++;else nc++})});
       var sum=[nt?'完成 '+nt+' 件':'',nm?'寄 '+nm+' 封信':'',nc?'其他 '+nc+' 筆':'',nr?'復盤 '+nr+' 天':''].filter(Boolean).join('・');
-      h+='<div class="wweek"><b>'+(wk===thisW?'這週 ':wk===isoD(addDays(parseD(thisW),-7))?'上週 ':'')+md(parseD(wk))+'–'+md(e)+'</b><span>'+sum+'</span></div>'}
+      if(h.indexOf('data-wkb=')>=0)h+='</div></div></div>';var op=wkIsOpen(wk,days);wkI=0;
+      h+='<div class="wkf'+(op?' open':'')+'" data-wkb="'+wk+'"><button type="button" class="wweek wkf-btn" data-wkt="'+wk+'" aria-expanded="'+op+'"><b>'+(wk===thisW?'這週 ':wk===isoD(addDays(parseD(thisW),-7))?'上週 ':'')+md(parseD(wk))+'–'+md(e)+'</b><span>'+sum+'</span>'+
+        '<svg class="wkf-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 8 4.5 4.5L14.5 8"/></svg></button><div class="wkf-panel"><div class="wkf-in">'}
     var di=-1;WL.some(function(x,i){if(x.d===D.d){di=i;return true}});
-    h+='<section class="wday"><div class="wdh"><b>'+md(parseD(D.d))+'</b><span>週'+wd(D.d)+'</span></div><div class="wlist">';
+    h+='<section class="wday" style="--i:'+(wkI++)+'"><div class="wdh"><b>'+md(parseD(D.d))+'</b><span>週'+wd(D.d)+'</span></div><div class="wlist">';
     if(D.rv){var rk=D.rv.k;h+=wEdit===rk?wlEditRow(D.rv.x,rk):'<button type="button" class="wmood" data-wedit="'+rk+'"><span class="wt">'+esc(D.rv.x.t)+'</span><span class="wpen" aria-hidden="true">✎</span></button>'}
+    (D.gr||[]).forEach(function(g){h+=wEdit===g.k?wlEditRow(g.x,g.k):'<button type="button" class="wrow wgr" data-wedit="'+g.k+'"><span class="wico" title="感恩">🙏</span><span class="wt">'+esc(g.x.t)+'</span><span class="wpen" aria-hidden="true">✎</span></button>'});
     D.items.forEach(function(y){var ic=WL_ICO[y.src]||WL_ICO.me;
       if(y.todo){h+='<button type="button" class="wrow" data-topen="'+y.todo.id+'"><span class="wico" title="'+ic[1]+'">'+ic[0]+'</span><span class="wt">'+esc(y.t)+'</span></button>';return}
       if(wEdit===y.k){h+=wlEditRow(y.x,y.k);return}
       h+='<button type="button" class="wrow" data-wedit="'+y.k+'"><span class="wico" title="'+ic[1]+'">'+ic[0]+'</span><span class="wt">'+esc(y.t)+'</span>'+(y.x.s&&y.x.s!=='完成'?'<span class="wst '+(y.x.s==='延後'?'late':'run')+'">'+esc(y.x.s)+'</span>':'')+'<span class="wpen" aria-hidden="true">✎</span></button>'});
     h+=(di>=0?'<button type="button" class="wadd" data-wadd="'+di+'">＋ 加一筆</button>':'')+'</div></section>'});
+  if(lastW)h+='</div></div></div>';
   return h+'<p class="note">✅ 勾掉的工作待辦　📅 工作行程　✉️ 寄出的信　✍️ 手動。貝果、取貨、聚餐這些生活的事不會列進來；你改過的那一行，重新彙整時不會被蓋掉。</p>'};
-function wlEditRow(x,k){return '<div class="wrow edit"><select data-we="s" aria-label="狀態">'+['完成','進行中','延後','復盤'].map(function(s){return '<option'+(s===x.s?' selected':'')+'>'+s+'</option>'}).join('')+'</select><input data-we="t" value="'+esc(x.t)+'" aria-label="內容"><button type="button" class="mini danger" data-wdel="'+k+'">刪除</button><button type="button" class="mini primary" data-wok>存</button></div>'}
+function wlEditRow(x,k){return '<div class="wrow edit"><select data-we="s" aria-label="狀態">'+['完成','進行中','延後','復盤','感恩'].map(function(s){return '<option'+(s===x.s?' selected':'')+'>'+s+'</option>'}).join('')+'</select><input data-we="t" value="'+esc(x.t)+'" aria-label="內容"><button type="button" class="mini danger" data-wdel="'+k+'">刪除</button><button type="button" class="mini primary" data-wok>存</button></div>'}
 PAGES.worklog=wlPage;
 
 /* edit a listed item or the title in place (12/2: she could only tick or delete what the mail listed) */

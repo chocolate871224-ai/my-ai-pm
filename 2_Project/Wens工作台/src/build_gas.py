@@ -1,5 +1,5 @@
 import json, re, sys, os
-root = '/Users/c.syuanyu/Downloads/ai-pm-starter-main/'
+root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')) + '/'  # works on either Mac
 desk = root + '2_Project/Wens工作台/'
 out = desk + 'gas/'
 os.makedirs(out, exist_ok=True)

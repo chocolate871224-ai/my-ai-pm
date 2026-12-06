@@ -1,6 +1,6 @@
 // sourdough 顆／片: helpers + every inline script of the built page parses
 const fs = require('fs');
-const page = fs.readFileSync('/Users/c.syuanyu/Downloads/ai-pm-starter-main/2_Project/Wens工作台/mockups/interaction-demo.html', 'utf8');
+const page = fs.readFileSync('2_Project/Wens工作台/mockups/interaction-demo.html', 'utf8');
 let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fail++; };
 const scripts = [...page.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
 let bad = 0; scripts.forEach((s, i) => { try { new Function(s); } catch (e) { bad++; console.log('script ' + i + ': ' + e.message); } });

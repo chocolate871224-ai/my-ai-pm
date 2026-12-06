@@ -1,6 +1,6 @@
 // 訂單信 parser: the real 11/26 派不賴 賣貨便 mails (text copied from the inbox, personal details left out)
 const fs = require('fs'), vm = require('vm');
-const code = fs.readFileSync('/Users/c.syuanyu/Downloads/ai-pm-starter-main/99_TEMP/order/omail.gs', 'utf8');
+const code = fs.readFileSync('99_TEMP/order/omail.gs', 'utf8');
 const ctx = { SHEETS: {}, COLS: {}, NUM: {}, JSON, Object, String, Number, Date, console };
 vm.createContext(ctx); vm.runInContext(code, ctx);
 let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fail++; };

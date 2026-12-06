@@ -19,7 +19,7 @@ echo "[結構]"
 
 # Agents (expect exactly 3)
 agents=$(find Agents -maxdepth 1 -mindepth 1 -type d 2>/dev/null | wc -l | tr -d ' ')
-[ "$agents" = "3" ] && ok "agents = 3" || bad "agents = $agents（預期 3：the-assistant / the-gatekeeper / the-smith）"
+[ "$agents" = "3" ] && ok "agents = 3" || bad "agents = ${agents}（預期 3：the-assistant / the-gatekeeper / the-smith）"
 for a in the-assistant the-gatekeeper the-smith; do
   [ -f "Agents/$a/CLAUDE.md" ] && ok "agent $a" || bad "缺 Agents/$a/CLAUDE.md"
 done
@@ -37,8 +37,8 @@ done
 # .claude/skills 原生鏡像（讓 /指令 autocomplete）應與 Skills/ 一致
 mirror=$(find .claude/skills -maxdepth 1 -mindepth 1 -type d 2>/dev/null | wc -l | tr -d ' ')
 if [ "$mirror" = "0" ]; then bad ".claude/skills 未建鏡像（/指令不會出現在選單；跑 npm run skills:sync）"
-elif [ "$mirror" = "$skills" ]; then ok ".claude/skills 鏡像同步（$mirror）"
-else note ".claude/skills 鏡像（$mirror）≠ Skills（$skills）；跑 npm run skills:sync 對齊"; fi
+elif [ "$mirror" = "$skills" ]; then ok ".claude/skills 鏡像同步（${mirror}）"
+else note ".claude/skills 鏡像（${mirror}）≠ Skills（${skills}）；跑 npm run skills:sync 對齊"; fi
 
 # Planner templates
 for f in 0_Planner/README.md 0_Planner/goals.md 0_Planner/recurring-items.md; do
