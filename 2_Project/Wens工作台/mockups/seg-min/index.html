@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>貝果頁切換按鈕・極簡版示意</title>
+<style>
+  :root{color-scheme:light dark;--bg:#fafafa;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea}
+  @media (prefers-color-scheme:dark){:root{--bg:#161617;--ink:#f2f2f4;--muted:#a1a1a6;--line:#2c2c2e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif}
+  main{max-width:880px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:22px;margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 22px;font-size:15px}
+  ol{margin:0 0 26px;padding-left:22px}
+  ol li{margin:4px 0}
+  h2{font-size:17px;margin:28px 0 12px}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  figure{margin:0}
+  figure img{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--line)}
+  figcaption{font-size:14px;color:var(--muted);margin-top:6px;text-align:center}
+  figcaption b{color:var(--ink)}
+  .q{margin-top:30px;padding:14px 16px;border-left:3px solid var(--ink);background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:0 10px 10px 0;font-size:15px}
+  @media (max-width:560px){.pair{gap:8px}figcaption{font-size:13px}}
+  .demo{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .dc{--c:#fafafa;--t:#1d1d1f;background:var(--c);color:var(--t);padding:26px 18px;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:180px;justify-content:center}
+  .dc.dark{--c:#111211;--t:#f2f2f4}
+  .dc span{font-size:14px;opacity:.7}
+  .dc button{margin-top:6px;font:inherit;font-weight:600;border:0;border-radius:999px;padding:10px 18px;background:#ececee;color:#1d1d1f;cursor:pointer}
+  .dc.dark button{background:#3a3b3d;color:#f2f2f4}
+  ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+</style>
+</head>
+<body>
+<main>
+  <h1>工作台：四項改動</h1>
+  <p class="sub">手機 390 寬，用你的真實資料截圖。</p>
+  <h2 style="margin-top:8px">1　切換按鈕極簡版（只改樣式，功能不變）</h2>
+  <ol>
+    <li>拿掉淡紫色玻璃底，改成淺灰底；選中的那一格是白色圓角＋淡淡的陰影，跟你給的參考圖一樣。</li>
+    <li>夜晚模式：深灰底，選中的那一格是比底色亮一階的灰。</li>
+    <li>四組都改：庫存／心得、冷凍庫／待取貨／製作中、台北／高雄、貝果／清單。</li>
+    <li>拿掉玻璃的模糊效果。這層模糊在 iPhone 上可能蓋住圖示，拿掉後圖示會完整顯示。</li>
+  </ol>
+
+  <h2>1　切換按鈕極簡版・白天</h2>
+  <div class="pair">
+    <figure><img src="img/before-light.png" alt="改之前，白天：切換按鈕是淡紫色玻璃底"><figcaption>改之前</figcaption></figure>
+    <figure><img src="img/after-light.png" alt="改之後，白天：淺灰底，選中的一格是白色圓角"><figcaption><b>改之後</b></figcaption></figure>
+  </div>
+
+  <h2>1　切換按鈕極簡版・夜晚</h2>
+  <div class="pair">
+    <figure><img src="img/before-dark.png" alt="改之前，夜晚：切換按鈕帶紫色調"><figcaption>改之前</figcaption></figure>
+    <figure><img src="img/after-dark.png" alt="改之後，夜晚：深灰底，選中的一格是亮一階的灰"><figcaption><b>改之後</b></figcaption></figure>
+  </div>
+
+  <h2>2　白天／夜晚切換：從中間擴散開來</h2>
+  <p class="sub">在頭像選單按「白天／夜晚」：新的顏色從畫面中間以圓形擴散到整頁，約 0.5 秒，慢進慢出。手機設定了「減少動態效果」就照舊直接切換。</p>
+  <div class="demo" id="demo"><div class="dc"><b>試試看</b><span>按下面的按鈕，感受一下速度</span><button type="button" id="dbtn">切換白天／夜晚</button></div></div>
+  <div class="pair" style="margin-top:14px">
+    <figure><img src="img/theme-mid.png" alt="切換到夜晚的途中：深色圓形從畫面中間擴散開"><figcaption><b>切換途中的一格</b>（手機 390）</figcaption></figure>
+    <figure><img src="img/colh-after.png" alt="待取貨欄位標題：只剩名稱和數量"><figcaption><b>3　待取貨／製作中</b>：拿掉「＋訂單」</figcaption></figure>
+  </div>
+  <p class="sub" style="margin-top:10px">3　「＋訂單」拿掉了，新訂單一律從上方的「🧾 進貨單」輸入。製作中和待取貨這兩欄都是同一顆按鈕，所以兩欄一起拿掉。</p>
+
+  <h2>4　行程日曆「新增行程」卡片</h2>
+  <p class="sub">時間欄不再超出卡片右邊；順序改成：要做什麼 → 日期｜時間 → 日曆 → 取消｜加入（加入在右邊）。</p>
+  <div class="pair">
+    <figure><img src="img/cf-light.png" alt="新增行程卡片白天：日期和時間並排，下面是日曆，最下面取消和加入並排"><figcaption><b>白天</b></figcaption></figure>
+    <figure><img src="img/cf-dark.png" alt="新增行程卡片夜晚：同樣排法"><figcaption><b>夜晚</b></figcaption></figure>
+  </div>
+
+  <p class="q">四項你說 OK 我就一起上線。黃圈那裡，如果你是想讓「台北／高雄」前面也有圖示，跟你給的參考圖一樣每格都有，告訴我想用哪兩個圖示就好。</p>
+</main>
+<script>
+document.getElementById('dbtn').addEventListener('click',function(){
+  var d=document.querySelector('.dc'),flip=function(){d.classList.toggle('dark')};
+  if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches){flip();return}
+  var b=d.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,r=Math.hypot(b.width/2,b.height/2)+20;
+  var tr=document.startViewTransition(flip);
+  tr.ready.then(function(){document.documentElement.animate({clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+r+'px at '+x+'px '+y+'px)'],opacity:[.55,1]},{duration:520,easing:'cubic-bezier(.45,0,.25,1)',pseudoElement:'::view-transition-new(root)'})});
+});
+</script>
+</body>
+</html>

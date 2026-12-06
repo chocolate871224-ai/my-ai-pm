@@ -1,0 +1,10 @@
+/* 12/7 行程日曆「新增行程」 card on her iPhone: the time box ran past the card's right edge (iOS date/time boxes keep their own
+   width unless their native look is turned off) and 取消 sat alone on a row under 加入.
+   Now: 要做什麼 / 日期｜時間 / 日曆 / 取消｜加入, every box inside the card. */
+.calform input[type="date"],.calform input[type="time"]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;width:100%;box-sizing:border-box;text-align:left}
+.calform input[type="date"]::-webkit-date-and-time-value,.calform input[type="time"]::-webkit-date-and-time-value{text-align:left}
+.calform>*{min-width:0;max-width:100%;box-sizing:border-box}
+.calform select{grid-column:1/-1}
+.calform [data-caladd]{order:1}
+.calform [data-calsave]{order:2}
+.calform .btn{width:100%;justify-content:center}

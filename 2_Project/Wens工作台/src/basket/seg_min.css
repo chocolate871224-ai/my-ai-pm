@@ -1,0 +1,18 @@
+/* 12/7 her ask: toggles like a plain segmented control (grey track, white pill for the chosen one, icon + label), no light-purple glass.
+   Same sliding thumb; colours neutral; no blur (the blur layer is what Safari can paint over the emoji with). */
+:root{--gl-track:#ececee;--gl-thumb:#ffffff;--gl-sh:rgba(0,0,0,.10)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--gl-track:rgba(255,255,255,.07);--gl-thumb:#3a3b3d;--gl-sh:rgba(0,0,0,.45)}}
+:root[data-theme="dark"]{--gl-track:rgba(255,255,255,.07);--gl-thumb:#3a3b3d;--gl-sh:rgba(0,0,0,.45)}
+.glass{border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:4px!important;border-radius:999px!important}
+.glass>.seg-thumb{background:var(--gl-thumb)!important;border-radius:999px!important;box-shadow:0 1px 3px var(--gl-sh),0 1px 1px var(--gl-sh)!important}
+.glass>button{color:#77777c!important;font-weight:600!important;border-radius:999px!important}
+:root[data-theme="dark"] .glass>button{color:#9a9a9f!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .glass>button{color:#9a9a9f!important}}
+.glass>button[aria-pressed="true"],.glass>button[aria-selected="true"]{color:var(--ink)!important;font-weight:700!important}
+.glass>button .e{position:relative;z-index:1;opacity:1!important;filter:none!important}
+.glass>button:not([aria-pressed="true"]):not([aria-selected="true"]) .e{filter:grayscale(.35)!important;opacity:.8!important}
+.mtabs.glass>button .n{background:color-mix(in srgb,var(--ink) 7%,transparent)!important}
+/* 12/7 phone: the stage header hides its icon and name (the tabs above show them), so 台北／高雄 sat in the middle with an empty
+   patch on its left. Start it at the left edge, lined up with 貝果／清單 below; ＋加入 stays on the right. */
+html.phone .wrap:has(.mtabs) .board .col-h>.col-home{margin-left:0!important;margin-right:auto!important}
+html.phone .wrap:has(.mtabs) .board .col-h>.fz-add{margin-left:auto!important}

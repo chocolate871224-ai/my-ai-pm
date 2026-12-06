@@ -1,0 +1,4 @@
+/* 12/7 theme switch reveal (th_fade.js): our own animation replaces the default cross-fade */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){z-index:2}
+::view-transition-old(root){z-index:1}

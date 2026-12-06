@@ -386,7 +386,7 @@ function breadPage(){
       Object.keys(seen).sort(function(a,b){var ea=seen[a].length?1:0,eb=seen[b].length?1:0;if(ea!==eb)return ea-eb;var da=(ORDERS[a]&&ORDERS[a].date)||'',db=(ORDERS[b]&&ORDERS[b].date)||'';return da<db?-1:da>db?1:0}).forEach(function(k){
         var o=ORDERS[k]||{id:'none',source:'',seller:'',date:null,pickup:'超商'};body+=k==='none'?orderGroup(o,seen[k],st):ocardHTML(o,seen[k],st)});
     }
-    h+='<div class="col st-'+st.id+'" data-drop="'+st.id+'">'+(st.id==='fridge'?'<div class="door" id="door"></div>':'')+'<div class="col-h"><span class="st-ico" id="ico-'+st.id+'" aria-hidden="true">'+stIcon(st)+'</span><b>'+st.label+'</b>'+(st.id==='fridge'?'<div class="homeseg col-home" role="group" aria-label="現在在哪個家">'+HOMES.map(function(x){return '<button type="button" data-home="'+x+'" aria-pressed="'+(here===x)+'">'+x+'</button>'}).join('')+'</div>':'')+(st.id!=='fridge'?'<button type="button" class="mini addord" data-neword="'+st.id+'">＋訂單</button>':'')+'<span class="cnt">'+list.length+' 項</span></div>'+
+    h+='<div class="col st-'+st.id+'" data-drop="'+st.id+'">'+(st.id==='fridge'?'<div class="door" id="door"></div>':'')+'<div class="col-h"><span class="st-ico" id="ico-'+st.id+'" aria-hidden="true">'+stIcon(st)+'</span><b>'+st.label+'</b>'+(st.id==='fridge'?'<div class="homeseg col-home" role="group" aria-label="現在在哪個家">'+HOMES.map(function(x){return '<button type="button" data-home="'+x+'" aria-pressed="'+(here===x)+'">'+x+'</button>'}).join('')+'</div>':'')+'<span class="cnt">'+list.length+' 項</span></div>'+
        '<div class="col-body">'+(body||'<div class="empty"><span class="e" aria-hidden="true">'+stIcon(st)+'</span>'+st.empty+'</div>')+'</div></div>';
   });
   h+='</div>';
@@ -4251,6 +4251,27 @@ document.addEventListener('keydown', function (e) {
   NAV1.forEach(function (n) { if (n[0] === 'worklog') n[1] = 'Daily log'; });
   document.querySelectorAll('.tabbar a[data-p="worklog"]').forEach(function (a) { a.setAttribute('aria-label', 'Daily log'); });
   document.querySelectorAll('.nav-item[data-p="worklog"] .nav-t').forEach(function (s) { s.innerHTML = 'Daily log <small class="dl-navs">每日紀錄</small>'; });
+})();
+
+/* ---------- 12/7 白天／夜晚 switch: not instant. The new colours grow out from the middle of the screen as a circle
+   (about 0.5 s, gentle in/out) while the old page stays underneath. Uses the browser's View Transitions; where that is missing,
+   or she asked her phone for less motion, it switches at once as before. ---------- */
+(function () {
+  if (typeof themeSet !== 'function') return;
+  var _thSet = themeSet;
+  var less = function () { return matchMedia('(prefers-reduced-motion: reduce)').matches };
+  themeSet = function (t) {
+    var now = typeof themeNow === 'function' ? themeNow() : document.documentElement.getAttribute('data-theme');
+    if (t === now || !document.startViewTransition || less()) return _thSet(t);
+    var tr = document.startViewTransition(function () { _thSet(t) });
+    tr.ready.then(function () {
+      var x = innerWidth / 2, y = innerHeight / 2, r = Math.hypot(x, y) + 20;
+      document.documentElement.animate(
+        {clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + r + 'px at ' + x + 'px ' + y + 'px)'], opacity: [.55, 1]},
+        {duration: 520, easing: 'cubic-bezier(.45,0,.25,1)', pseudoElement: '::view-transition-new(root)'});
+    }).catch(function () {});
+  };
+  try { window.themeSet = themeSet } catch (_) {}
 })();
 
 localMode();
