@@ -16,7 +16,5 @@
   var m = false; try { m = localStorage.getItem('wd_side_mini') === '1' } catch (_) {}
   app.classList.add('sf-still'); set(m, true); requestAnimationFrame(function () { requestAnimationFrame(function () { app.classList.remove('sf-still') }) });
   b.addEventListener('click', function () { set(!app.classList.contains('sf-mini')) });
-  // folded: the search icon opens the panel and puts the cursor in the box
-  side.querySelector('.search').addEventListener('mousedown', function (e) { if (!app.classList.contains('sf-mini')) return; e.preventDefault(); set(false); setTimeout(function () { var q = document.getElementById('q'); if (q) q.focus() }, 300) });
   var _r = render; render = function () { var r = _r.apply(this, arguments); if (app.classList.contains('sf-mini')) set(true, true); return r };
 })();
