@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新頁面・訂閱日曆（三組切換）</title>
+<style>
+  :root{color-scheme:light dark;--bg:#fafafa;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea}
+  @media (prefers-color-scheme:dark){:root{--bg:#161617;--ink:#f2f2f4;--muted:#a1a1a6;--line:#2c2c2e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif}
+  main{max-width:900px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:22px;margin:0 0 6px}
+  h2{font-size:17px;margin:32px 0 8px}
+  .sub{color:var(--muted);margin:0 0 14px;font-size:15px}
+  ul{margin:0 0 14px;padding-left:22px}
+  li{margin:3px 0}
+  .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:start}
+  figure{margin:0}
+  figure img{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--line)}
+  figcaption{font-size:14px;color:var(--muted);margin-top:6px;text-align:center}
+  .q{margin-top:34px;padding:14px 16px;border-left:3px solid var(--ink);background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:0 10px 10px 0;font-size:15px}
+  @media (max-width:640px){.trio{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1>新頁面：🗂 訂閱日曆（照你的名稱改好）</h1>
+  <p class="sub">側欄「演出售票」下面多一頁。原本的行程日曆不動。截圖用的是範例行程，上線後會換成你日曆裡的真實行程。</p>
+
+  <h2>1　上面三格切換</h2>
+  <ul>
+    <li><b>Me</b>：💼 Work、個人、🧚💖 Date，台灣節假日也放這組。</li>
+    <li><b>🎤 演出售票</b>：LIVE王的兩本，可以勾選只看 🎫 開賣或 🎤 演出，有連結的點了會開購票頁。</li>
+    <li><b>💼 三創</b>：01_、00_ 開頭的九本場館日曆。名稱前面的 01_、00_ 不顯示，順序跟你 Google 日曆一樣。每筆行程下面寫在哪一廳。</li>
+    <li>以後再訂閱新的日曆，只要不是 Work、個人、Date、LIVE王，會自動歸到「三創」。</li>
+    <li>每組下面一樣可以勾掉某一本日曆，例如只看中央光廊。</li>
+    <li>會記住上次看哪一組，下次打開停在那組。</li>
+  </ul>
+  <div class="trio">
+    <figure><img src="img/me-390-light.png" alt="手機：Me 組，勾選列有 Work、個人、Date、節假日"><figcaption>Me</figcaption></figure>
+    <figure><img src="img/live-390-light.png" alt="手機：演出售票組，勾選列有開賣、演出"><figcaption>演出售票</figcaption></figure>
+    <figure><img src="img/syn-390-light.png" alt="手機：三創組，勾選列是四個場館，行程下面寫場館名"><figcaption>三創</figcaption></figure>
+  </div>
+  <figure style="margin-top:14px;max-width:300px"><img src="img/syn-390-dark.png" alt="手機夜晚：三創組"><figcaption>手機・夜晚</figcaption></figure>
+
+  <h2>2　筆電</h2>
+  <ul>
+    <li>一樣有本週／本月和 ‹ 今天 ›，跟行程日曆是同一套，換週換月兩頁會一起換。</li>
+    <li>這頁沒有右邊那欄演出清單，因為演出售票已經有自己的一組。</li>
+  </ul>
+  <figure><img src="img/syn-month-1440-light.png" alt="筆電：三創組的本月"><figcaption>三創・本月</figcaption></figure>
+  <figure style="margin-top:14px"><img src="img/me-1440-light.png" alt="筆電：Me 組的本週"><figcaption>Me・本週</figcaption></figure>
+  <figure style="margin-top:14px"><img src="img/live-1440-dark.png" alt="筆電夜晚：演出售票組"><figcaption>演出售票・夜晚</figcaption></figure>
+
+  <p class="q">想換頁名（例如「日曆分組」）、三組的順序或預設停在哪一組，直接跟我說。沒問題的話回我「上線」。</p>
+</main>
+</body>
+</html>
