@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Me 可以新增行程・信件建議可以刪除</title>
+<style>
+  :root{color-scheme:light dark;--bg:#fafafa;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea}
+  @media (prefers-color-scheme:dark){:root{--bg:#161617;--ink:#f2f2f4;--muted:#a1a1a6;--line:#2c2c2e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif}
+  main{max-width:900px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:22px;margin:0 0 6px}
+  h2{font-size:17px;margin:32px 0 8px}
+  .sub{color:var(--muted);margin:0 0 14px;font-size:15px}
+  ul{margin:0 0 14px;padding-left:22px}
+  li{margin:3px 0}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  figure{margin:0}
+  figure img{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--line)}
+  figcaption{font-size:14px;color:var(--muted);margin-top:6px;text-align:center}
+  .q{margin-top:34px;padding:14px 16px;border-left:3px solid var(--ink);background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:0 10px 10px 0;font-size:15px}
+  @media (max-width:560px){.pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Me 可以新增行程・信件建議可以刪除</h1>
+  <p class="sub">還沒上線。範例資料截圖。</p>
+
+  <h2>1　訂閱日曆的 Me 組可以新增行程</h2>
+  <ul>
+    <li>Me 組右上有「＋ 新增行程」，也可以直接點某一天，在那天新增。跟行程日曆是同一張卡片。</li>
+    <li>可以加到 Work 或個人。加好會直接出現在 Google 日曆。</li>
+    <li>演出售票和三創是訂閱來的日曆，只能看，所以沒有新增按鈕。</li>
+  </ul>
+  <figure style="max-width:360px"><img src="img/me-add-390-light.png" alt="手機：Me 組按＋新增行程後出現的卡片"><figcaption>手機：按「＋ 新增行程」</figcaption></figure>
+
+  <h2>2　信件建議可以刪除</h2>
+  <ul>
+    <li>每封信件建議右上角多一個 🗑。新的和處理過的都可以刪。</li>
+    <li>刪掉後這封就不會再出現，之後每 30 分鐘看信也不會再跑回來。</li>
+    <li>刪錯了，下面提示框按「復原」就會回來。</li>
+    <li>只是不在工作台顯示，Gmail 裡的信不會被刪。</li>
+  </ul>
+  <div class="pair">
+    <figure><img src="img/mail-390-dark.png" alt="手機夜晚：信件建議卡片右上角的垃圾桶"><figcaption>手機・夜晚</figcaption></figure>
+    <figure><img src="img/mail-1440-light.png" alt="筆電：新的和處理過的信件建議都有垃圾桶"><figcaption>筆電：新的、處理過的都有 🗑</figcaption></figure>
+  </div>
+
+  <p class="q">這兩項都不用貼 Code.gs。沒問題的話回我「上線」。</p>
+</main>
+</body>
+</html>

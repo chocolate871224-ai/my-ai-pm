@@ -1,7 +1,7 @@
 
 (function(){
 var TODAY=new Date();TODAY.setHours(0,0,0,0);
-var NAV1=[['today','今天','i-home'],['todo','待辦清單','i-todo'],['calendar','行程日曆','i-cal'],['live','演出售票','i-tix'],['cgrp','訂閱日曆','i-cal'],['projects','案件進度','i-proj'],['worklog','工作日誌','i-log'],['reading','待閱讀','i-read'],['ideas','靈感筆記','i-idea']];
+var NAV1=[['today','今天','i-home'],['todo','待辦清單','i-todo'],['calendar','行程日曆','i-cal'],['live','演出售票','i-tix'],['projects','案件進度','i-proj'],['worklog','工作日誌','i-log'],['reading','待閱讀','i-read'],['ideas','靈感筆記','i-idea']];
 var NAV2=[['spending','我的消費','i-spend'],['bread','麵包貝果','i-bread']];
 
 /* ---------- bread data: Wendy's real list ---------- */
@@ -681,11 +681,13 @@ function gigPanel(cals){
   return h+'</div></aside>'}
 function hasGas(){return !!(window.google&&google.script&&google.script.run)}
 function calKey(){return calY+'-'+calM}
+// 12/8 she dropped the 三創 venue calendars (00_/01_ ...): never shown anywhere on the desk
+function calDrop(r){if(!r||!r.cals)return r;var gone={};r.cals=r.cals.filter(function(c){var x=!c.live&&!c.w&&/^0[01]_/.test(c.label||'');if(x)gone[c.k]=1;return !x});r.events=(r.events||[]).filter(function(e){return !gone[e.k]});return r}
 function calLoadYM(y,m){var k=y+'-'+m;if(!hasGas()||calBusy[k]||calCache[k])return;calBusy[k]=1;
-  google.script.run.withSuccessHandler(function(r){calBusy[k]=0;calCache[k]=r;if(current()==='calendar'||current()==='today'||current()==='live')render()})
+  google.script.run.withSuccessHandler(function(r){calBusy[k]=0;calCache[k]=calDrop(r);if(current()==='calendar'||current()==='today'||current()==='live')render()})
     .withFailureHandler(function(){calBusy[k]=0}).getEvents(y,m)}
 function calLoad(force){var k=calKey();if(!hasGas()||calBusy[k]||(calCache[k]&&!force))return;calBusy[k]=1;
-  google.script.run.withSuccessHandler(function(r){calBusy[k]=0;calCache[k]=r;calErr='';if(current()==='calendar')render()})
+  google.script.run.withSuccessHandler(function(r){calBusy[k]=0;calCache[k]=calDrop(r);calErr='';if(current()==='calendar')render()})
     .withFailureHandler(function(e){calBusy[k]=0;calErr=String(e&&e.message||e);if(current()==='calendar')render()}).getEvents(calY,calM)}
 function calSample(){var y=calY,m=pad(calM);function d(n,t,k,tm){var day=y+'-'+m+'-'+pad(n);return {t:t,s:day+'T'+(tm||'00:00'),e:day+'T'+(tm||'23:59'),all:!tm,k:k}}
   return {events:[d(5,'面試 A 公司','work','14:00'),d(12,'牙醫','me','10:30'),d(19,'寄履歷','work'),d(21,'咖啡 Amy','me','15:00'),d(22,'家族聚餐','me','18:30'),d(25,'行憲紀念日','holiday'),d(6,'滅火器 秋季專場','x3'),d(9,'草東 巡迴開賣','x4','12:00')],
@@ -4322,6 +4324,42 @@ document.addEventListener('keydown', function (e) {
   document.querySelectorAll('.nav-item[data-p="worklog"] .nav-t').forEach(function (s) { s.innerHTML = 'Daily log <small class="dl-navs">每日紀錄</small>'; });
 })();
 
+/* ---------- 12/8 信件建議 🗑 刪除 ----------
+   Her: 「待辦清單頁面的「信件建議」我看過覺得很不重要的也可以刪掉不要再顯示了，我想要有可以刪除的按鈕」
+   Every mail card (new or handled) gets a 🗑 at the top right. Deleting stores state 'del' in the 信件建議 sheet
+   (setMailState writes any state; the 30-minute mail check keeps a thread's stored state, so it never comes back).
+   'del' cards are not drawn anywhere. The toast has 復原, which puts the card back in its old state. */
+var mdU = null;
+var _mdCard = mailCard;
+mailCard = function (m) {
+  var h = _mdCard.apply(this, arguments);
+  return h.replace('<div class="mtop">', '<div class="mtop"><button type="button" class="mdel" data-mdel="' + esc(m.id) + '" aria-label="刪除這封建議" title="刪除，不再顯示">🗑</button>');
+};
+var _mdView = mailView;
+mailView = function () {
+  var all = MAILS;
+  MAILS = all.filter(function (m) { return m.st !== 'del' });
+  try { return _mdView.apply(this, arguments) } finally { MAILS = all }
+};
+var _mdToast = toast;
+toast = function (msg, canUndo, extra) { if (!/^🗑 刪掉了/.test(String(msg))) mdU = null; return _mdToast(msg, canUndo, extra) };
+var _mdUndo = undo;
+undo = function () {
+  if (!mdU) { _mdUndo(); return }
+  var u = mdU; mdU = null;
+  var m = MAILS.filter(function (x) { return x.id === u.id })[0];
+  if (m) { m.st = u.st; if (deskSt === 'ok') deskCall('setMailState', m.id + '|' + u.st) }
+  render(); toast('↩️ 復原了', false);
+};
+addEventListener('click', function (e) {
+  var t = e.target.closest && e.target.closest('[data-mdel]'); if (!t) return;
+  e.preventDefault(); e.stopPropagation();
+  var m = MAILS.filter(function (x) { return x.id === t.dataset.mdel })[0]; if (!m) return;
+  var was = m.st; m.st = 'del'; if (mOpen === m.id) mOpen = null;
+  if (deskSt === 'ok') deskCall('setMailState', m.id + '|del');
+  render(); toast('🗑 刪掉了，這封不會再出現', true); mdU = {id: m.id, st: was};
+}, true);
+
 /* ---------- 12/7 白天／夜晚 switch: not instant. The new colours grow out from the middle of the screen as a circle
    (about 0.5 s, gentle in/out) while the old page stays underneath.
    v2 (12/7 her: 「筆電上的黑白瀏覽模式，你也沒有從中間開始換」): the same on phone AND laptop, whatever the device says:
@@ -4392,122 +4430,6 @@ var _crRender = render;
 render = function () {
   _crRender.apply(this, arguments);
   if (current() === 'bread') { crMove(); if (typeof segGlass === 'function') segGlass() }
-};
-
-/* ---------- 12/7 🗂 訂閱日曆: one page, three groups behind a segmented switch ----------
-   Her: 「針對今天新增的訂閱日曆幫我另外開一個頁面 work 個人 date 為一組 演出售票一組 其他訂閱的群組為三創 設置控制項讓我可以點選切換」
-   Groups are decided by rule so new subscriptions land on their own:
-     me   = 💼 Work, 個人, holidays, any calendar whose name has "date"
-     live = the two LIVE王 calendars (演出／售票)
-     syn  = everything else (the 三創 venue calendars: 01_1F 中央光廊, 00_十二立方 …)
-   Shares 本週／本月 and ‹ 今天 › with 行程日曆 (calView, calWk, calY, calM and their click handlers),
-   so moving a week here moves it there too. 行程日曆 itself is unchanged. */
-var cgGrp = 'me';
-try { cgGrp = localStorage.getItem('wens.cgGrp') || 'me' } catch (_) {}
-if (!/^(me|live|syn)$/.test(cgGrp)) cgGrp = 'me';
-var CG_TABS = [['me', '', 'Me'], ['live', '🎤', '演出售票'], ['syn', '💼', '三創']];  // 12/7 her names: Me ／ 🎤 演出售票 ／ 💼 三創
-function cgOf(c) {
-  if (liveOf(c)) return 'live';
-  if (c.k === 'work' || c.k === 'me' || c.k === 'holiday' || /date/i.test(c.label || '')) return 'me';
-  return 'syn';
-}
-function cgName(c) { return String(c.label || '').replace(/^\d+_\s*/, '') }
-/* preview only (no Google): add a Date calendar and a few 三創 venues so the page is not empty */
-function cgSample() {
-  var d = calSample(), y = calY, m = pad(calM);
-  function ev(n, t, k, tm, loc) { var day = y + '-' + m + '-' + pad(n); return { t: t, s: day + 'T' + (tm || '00:00'), e: day + 'T' + (tm || '23:59'), all: !tm, k: k, loc: loc || '' } }
-  d.cals = d.cals.concat([
-    { k: 'x5', label: '🧚💖 Date', id: 'date', w: 0, color: '#c86bd6' },
-    { k: 'x6', label: '01_1F中央光廊', id: 'v1', w: 0, color: '#8fb6e0' },
-    { k: 'x7', label: '01_1F 市民廣場', id: 'v2', w: 0, color: '#e8743b' },
-    { k: 'x8', label: '00_十二立方', id: 'v3', w: 0, color: '#9b8cf0' },
-    { k: 'x9', label: '00_Clapper Theater星光廳', id: 'v4', w: 0, color: '#e0503c' }]);
-  var t0 = TODAY, wd = t0.getDate();
-  function dd(o) { var x = addDays(t0, o); return x.getMonth() + 1 === calM ? x.getDate() : 0 }
-  [[0, '晚餐約會', 'x5', '19:00'], [2, '週末市集 · 手作選物', 'x7'], [1, '光廊快閃展 · 插畫聯展', 'x6', '11:00'], [3, '十二立方 · 新品發表', 'x8', '14:00'],
-   [4, 'Clapper 星光廳 · 獨立樂團專場', 'x9', '19:30'], [6, '光廊快閃展 · 插畫聯展', 'x6', '11:00'], [5, '電影約會', 'x5', '20:10']].forEach(function (a) {
-    var n = dd(a[0]); if (n) d.events.push(ev(n, a[1], a[2], a[3]))
-  });
-  return d;
-}
-function cgData(y, m) {
-  if (!hasGas()) { var sy = calY, sm = calM; calY = y; calM = m; var d = cgSample(); calY = sy; calM = sm; return d }
-  var d2 = calCache[y + '-' + m]; if (!d2) { calLoadYM(y, m); cgWait(y + '-' + m) } return d2;
-}
-/* calLoadYM only re-renders 行程日曆／今天／演出售票, so watch the cache for this page */
-var cgWaiting = {};
-function cgWait(k) {
-  if (cgWaiting[k]) return; cgWaiting[k] = 1; var n = 0;
-  (function tick() { if (calCache[k] || ++n > 80) { cgWaiting[k] = 0; if (calCache[k] && current() === 'cgrp') render(); return } setTimeout(tick, 400) })();
-}
-function cgPage() {
-  if (calView === 'week') { calY = calWk.getFullYear(); calM = calWk.getMonth() + 1 }
-  var gas = hasGas(), data = cgData(calY, calM), tk = isoD(TODAY), wkE = addDays(calWk, 6), thisY = TODAY.getFullYear();
-  var ttl = calView === 'week' ? (calWk.getFullYear() !== thisY ? calWk.getFullYear() + ' 年 ' : '') + (calWk.getMonth() + 1) + '/' + calWk.getDate() + ' – ' + (wkE.getMonth() + 1) + '/' + wkE.getDate() : calY + ' 年 ' + calM + ' 月',
-    unit = calView === 'week' ? '週' : '個月';
-  var h = '<header class="ph"><div class="eyebrow">Calendars</div><div class="head"><div><h1 class="title"><span class="emo" aria-hidden="true">🗂</span>訂閱日曆</h1><p class="lede">你的日曆分三組看，點上面切換。' + (gas ? '' : ' <span class="sample">本機預覽 · 範例行程</span>') + '</p></div></div></header>';
-  h += '<div class="cg-bar"><div class="calv cg-seg" role="group" aria-label="看哪一組">' + CG_TABS.map(function (g) {
-    return '<button type="button" data-cggrp="' + g[0] + '" aria-pressed="' + (cgGrp === g[0]) + '">' + (g[1] ? '<span class="e" aria-hidden="true">' + g[1] + '</span>' : '') + '<span class="t">' + g[2] + '</span></button>' }).join('') + '</div></div>';
-  h += '<div class="calbox cg-box"><div class="calmain"><div class="sec-head calhead"><h2>' + ttl + '</h2><div class="calv" role="group" aria-label="看哪種">' + [['week', '本週'], ['month', '本月']].map(function (v) { return '<button type="button" data-calview="' + v[0] + '" aria-pressed="' + (calView === v[0]) + '">' + v[1] + '</button>' }).join('') + '</div>' +
-    '<div style="display:flex;gap:6px"><button class="btn sm" type="button" data-calnav="-1" aria-label="上一' + unit + '">‹</button><button class="btn sm" type="button" data-calnav="0">今天</button><button class="btn sm" type="button" data-calnav="1" aria-label="下一' + unit + '">›</button></div></div>';
-  var cals = ((data && data.cals) || []).filter(function (c) { return cgOf(c) === cgGrp });
-  if (cgGrp === 'live') h += '<div class="calck-row" role="group" aria-label="要看哪些">' + ckBtn('#3f9e5e', '🎫 開賣', !!lvShow.tix, 'data-cgshow="tix"') + ckBtn('#4f7fe0', '🎤 演出', !!lvShow.show, 'data-cgshow="show"') + '</div>';
-  else if (cals.length) h += '<div class="calck-row" role="group" aria-label="要顯示的日曆">' + cals.slice().sort(function (a, b) { function r(c) { return c.k === 'work' ? 0 : c.k === 'me' ? 1 : c.k === 'holiday' ? 3 : 2 } return r(a) - r(b) || cals.indexOf(a) - cals.indexOf(b) })
-    .map(function (c) { return ckBtn(calColor(c), esc(cgName(c)), !calOff[c.id], 'data-calck="' + esc(c.id) + '"') }).join('') + '</div>';
-  if (gas && !data) return h + '<div class="card note">讀取 Google 日曆中…</div></div></div>';
-  if (!cals.length) return h + '<div class="card note">這一組目前沒有日曆。' + (cgGrp === 'syn' ? '在 Google 日曆訂閱的新日曆，只要不是 Work、個人、Date、LIVE王，就會出現在這裡。' : '') + '</div></div></div>';
-  var byK = {}; cals.forEach(function (c) { byK[c.k] = c });
-  var byDay = {}, seen = {};
-  function put(key, x) { (byDay[key] = byDay[key] || []).push(x) }
-  (data.events || []).forEach(function (e) {
-    var c = byK[e.k]; if (!c) return;
-    if (cgGrp === 'live') { var L = liveOf(c); if (!lvShow[L]) return; var q = e.t + '|' + e.s + '|' + L; if (seen[q]) return; seen[q] = 1; put(e.s.slice(0, 10), { e: e, L: L }); return }
-    if (calOff[c.id]) return;
-    var x = { e: e, c: c }, sd = e.s.slice(0, 10);
-    if (e.all) { var d = parseD(sd), end = parseD(e.e.slice(0, 10)); if (!(end > d)) end = addDays(d, 1); for (var g = 0; d < end && g < 62; g++) { put(isoD(d), x); d = addDays(d, 1) } } else put(sd, x);
-  });
-  Object.keys(byDay).forEach(function (k) { byDay[k].sort(function (a, b) { return (b.e.all ? 1 : 0) - (a.e.all ? 1 : 0) || (a.e.s < b.e.s ? -1 : 1) }) });
-  function sty(c) { return /^x/.test(c.k) ? ' style="--cc:' + esc(c.color || '#9aa59e') + '"' : '' }
-  function kcls(c) { return /^x/.test(c.k) ? 'k-x' : 'k-' + c.k }
-  function where(x) { var l = x.e.loc && !/^https?:/i.test(x.e.loc) ? x.e.loc : ''; return cgGrp === 'syn' ? (l || cgName(x.c)) : l }
-  function wItem(x, day) {
-    if (cgGrp === 'live') return lvItem(x);
-    var e = x.e, lc = where(x);
-    return '<div class="wev ' + kcls(x.c) + '"' + sty(x.c) + (typeof evReg === 'function' ? ' tabindex="0" data-evi="' + evReg(e) + '"' : '') + '>' + (e.k === 'holiday' ? '' : '<span class="tm">' + (e.all ? '整天' : e.s.slice(11, 16) + (e.e && e.e.slice(0, 10) === day && e.e.slice(11, 16) !== e.s.slice(11, 16) ? '–' + e.e.slice(11, 16) : '')) + '</span>') +
-      '<span class="nm">' + esc(e.t) + '</span>' + (lc ? '<span class="lc">' + esc(lc) + '</span>' : '') + '</div>';
-  }
-  if (calView === 'week') {
-    h += '<div class="wk">';
-    for (var i = 0; i < 7; i++) {
-      var wd = addDays(calWk, i), k = isoD(wd), l = byDay[k] || [];
-      h += '<div class="wkd' + (k === tk ? ' today' : '') + (k < tk ? ' past' : '') + '"><div class="wkh"><small>週' + '日一二三四五六'[wd.getDay()] + '</small><b>' + wd.getDate() + '</b></div><div class="wke">' + (l.length ? l.map(function (x) { return wItem(x, k) }).join('') : '<span class="wnone">沒有行程</span>') + '</div></div>';
-    }
-    return h + '</div></div></div>';
-  }
-  var f0 = new Date(calY, calM - 1, 1), s0 = addDays(f0, -f0.getDay()), l0 = new Date(calY, calM, 0), n0 = Math.ceil((f0.getDay() + l0.getDate()) / 7) * 7;
-  h += '<div class="cal' + (cgGrp === 'live' ? ' lvcal' : '') + '">'; '日一二三四五六'.split('').forEach(function (x) { h += '<div class="dow">' + x + '</div>' });
-  for (var j = 0; j < n0; j++) {
-    var ld = addDays(s0, j), lk = isoD(ld), list = byDay[lk] || [];
-    h += '<div class="' + ((lk === tk ? 'today' : '') + (ld.getMonth() !== calM - 1 ? ' out' : '')).trim() + '"><span class="dn">' + ld.getDate() + '</span>';
-    if (cgGrp === 'live') h += list.map(function (x) { var t = (x.e.all ? '' : '<span class="tm">' + x.e.s.slice(11, 16) + '</span>') + esc(x.e.t);
-      return x.e.url ? '<a class="lvc ' + x.L + '" href="' + esc(x.e.url) + '" target="_blank" rel="noopener" title="' + esc(x.e.t) + '">' + t + '</a>' : '<span class="lvc ' + x.L + '" title="' + esc(x.e.t) + '">' + t + '</span>' }).join('');
-    else h += list.slice(0, 3).map(function (x) { var e = x.e, lc = where(x); return '<span class="ev ' + kcls(x.c) + '"' + sty(x.c) + ' title="' + esc(e.t + (lc ? ' · ' + lc : '')) + '">' + (e.all ? '' : '<span class="tm">' + e.s.slice(11, 16) + '</span>') + esc(e.t) + '</span>' }).join('') +
-      (list.length > 3 ? '<span class="ev-more">還有 ' + (list.length - 3) + ' 個</span>' : '');
-    h += '</div>';
-  }
-  return h + '</div></div></div>';
-}
-PAGES.cgrp = cgPage;
-document.addEventListener('click', function (e) {
-  if (current() !== 'cgrp') return;
-  var t = e.target.closest && e.target.closest('[data-cggrp],[data-cgshow]'); if (!t) return;
-  if (t.dataset.cggrp) { if (t.dataset.cggrp !== cgGrp) { cgGrp = t.dataset.cggrp; try { localStorage.setItem('wens.cgGrp', cgGrp) } catch (_) {} render() } return }
-  var s = t.dataset.cgshow; lvShow[s] = lvShow[s] ? 0 : 1; if (!lvShow.tix && !lvShow.show) lvShow[s === 'tix' ? 'show' : 'tix'] = 1; lvKeep(); render();
-});
-var _cgRender = render;
-render = function () {
-  _cgRender.apply(this, arguments);
-  if (current() === 'cgrp') { page.classList.add('wide'); if (typeof segGlass === 'function') segGlass() }
 };
 
 localMode();

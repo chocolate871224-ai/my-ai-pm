@@ -37,11 +37,24 @@ const state = `(()=>{const q=s=>[...document.querySelectorAll(s)];const seg=q('.
     ok(JSON.stringify(s.chips) === JSON.stringify(['💼 Work', '個人', '🧚💖 Date', '節假日']), tag + ' Me group has only those calendars ' + JSON.stringify(s.chips));
     ok(s.week && !s.gig && s.view === '本週', tag + ' 本週 columns, no 演出 side list');
     if (w === 390 || th === 'light') await shot('me-' + tag);
+    // 12/8: Me can still add events (＋ 新增行程 and tap a day), same card as 行程日曆
+    const add = await ev(`(async()=>{const S=ms=>new Promise(r=>setTimeout(r,ms));const btn=document.querySelector('.ph [data-caladd]');const r={btn:!!btn};btn.click();await S(300);
+      const f=document.querySelector('.cg-box ~ * .calform, .calform');r.form=!!f;r.focus=document.activeElement&&document.activeElement.dataset.cf==='title';
+      if(f){const fb=f.getBoundingClientRect();r.inside=[...f.querySelectorAll('input,select,button')].every(x=>{const b=x.getBoundingClientRect();return b.left>=fb.left-1&&b.right<=fb.right+1});r.cals=[...f.querySelectorAll('option')].map(o=>o.textContent)}
+      const ti=document.querySelector('[data-cf="title"]');ti.value='牙醫';ti.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('[data-calsave]').click();await S(300);r.closed=!document.querySelector('.calform');
+      const day=[...document.querySelectorAll('.cg-box .wkd[data-calday]')][3];r.days=document.querySelectorAll('.cg-box [data-calday]').length;day.querySelector('.wkh').click();await S(300);
+      r.dayDate=(document.querySelector('[data-cf="date"]')||{}).value===day.dataset.calday;document.querySelector('.calform [data-caladd]').click();await S(300);r.cancel=!document.querySelector('.calform');return r})()`);
+    console.log(tag, 'add', JSON.stringify(add));
+    ok(add.btn && add.form && add.focus && add.inside !== false && add.closed, tag + ' Me: ＋ 新增行程 opens the card, title focused, everything inside, 加入 closes it');
+    ok(add.days === 7 && add.dayDate && add.cancel, tag + ' Me: tapping a day opens the card on that date, 取消 closes');
+    if (phone && th === 'light') { await ev(`(()=>{document.querySelector('.ph [data-caladd]').click();scrollTo(0,0);return 1})()`); await sleep(400); await shot('me-add-' + tag); await ev(`(()=>{document.querySelector('.calform [data-caladd]').click();return 1})()`); await sleep(300); }
     await ev(`(()=>{document.querySelector('[data-cggrp="syn"]').click();return 1})()`); await sleep(400);
     s = await ev(state); console.log(tag, 'syn', JSON.stringify(s));
     ok(s.seg[2].endsWith('*') && JSON.stringify(s.chips) === JSON.stringify(['1F中央光廊', '1F 市民廣場', '十二立方', 'Clapper Theater星光廳']), tag + ' 三創 = the venue calendars, 01_/00_ dropped, same order as her Google list ' + JSON.stringify(s.chips));
     ok(s.ev.some(t => /光廊快閃展/.test(t) && /1F中央光廊/.test(t)) && !s.ev.some(t => /約會|面試/.test(t)), tag + ' 三創 events show their venue; no Work／Date events');
     ok(s.fit && !s.hscroll, tag + ' 三創 fits');
+    const noadd = await ev(`({btn:!!document.querySelector('.ph [data-caladd]'),days:document.querySelectorAll('.cg-box [data-calday]').length})`);
+    ok(!noadd.btn && noadd.days === 0, tag + ' 三創 is read-only: no ＋ 新增行程, days not tappable');
     await shot('syn-' + tag);
     // tick a venue off and on
     const tick = await ev(`(async()=>{const b=[...document.querySelectorAll('.cg-box .calck')].find(b=>/中央光廊/.test(b.textContent));b.click();await new Promise(r=>setTimeout(r,300));

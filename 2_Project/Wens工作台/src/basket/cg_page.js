@@ -49,12 +49,19 @@ function cgPage() {
   var gas = hasGas(), data = cgData(calY, calM), tk = isoD(TODAY), wkE = addDays(calWk, 6), thisY = TODAY.getFullYear();
   var ttl = calView === 'week' ? (calWk.getFullYear() !== thisY ? calWk.getFullYear() + ' 年 ' : '') + (calWk.getMonth() + 1) + '/' + calWk.getDate() + ' – ' + (wkE.getMonth() + 1) + '/' + wkE.getDate() : calY + ' 年 ' + calM + ' 月',
     unit = calView === 'week' ? '週' : '個月';
-  var h = '<header class="ph"><div class="eyebrow">Calendars</div><div class="head"><div><h1 class="title"><span class="emo" aria-hidden="true">🗂</span>訂閱日曆</h1><p class="lede">你的日曆分三組看，點上面切換。' + (gas ? '' : ' <span class="sample">本機預覽 · 範例行程</span>') + '</p></div></div></header>';
+  var h = '<header class="ph"><div class="eyebrow">Calendars</div><div class="head"><div><h1 class="title"><span class="emo" aria-hidden="true">🗂</span>訂閱日曆</h1><p class="lede">你的日曆分三組看，點上面切換。' + (gas ? '' : ' <span class="sample">本機預覽 · 範例行程</span>') + '</p></div>' +
+    (cgGrp === 'me' ? '<div style="display:flex;gap:8px;align-items:center"><button class="btn primary" type="button" data-caladd>＋ 新增行程</button></div>' : '') + '</div></header>';
   h += '<div class="cg-bar"><div class="calv cg-seg" role="group" aria-label="看哪一組">' + CG_TABS.map(function (g) {
     return '<button type="button" data-cggrp="' + g[0] + '" aria-pressed="' + (cgGrp === g[0]) + '">' + (g[1] ? '<span class="e" aria-hidden="true">' + g[1] + '</span>' : '') + '<span class="t">' + g[2] + '</span></button>' }).join('') + '</div></div>';
   h += '<div class="calbox cg-box"><div class="calmain"><div class="sec-head calhead"><h2>' + ttl + '</h2><div class="calv" role="group" aria-label="看哪種">' + [['week', '本週'], ['month', '本月']].map(function (v) { return '<button type="button" data-calview="' + v[0] + '" aria-pressed="' + (calView === v[0]) + '">' + v[1] + '</button>' }).join('') + '</div>' +
     '<div style="display:flex;gap:6px"><button class="btn sm" type="button" data-calnav="-1" aria-label="上一' + unit + '">‹</button><button class="btn sm" type="button" data-calnav="0">今天</button><button class="btn sm" type="button" data-calnav="1" aria-label="下一' + unit + '">›</button></div></div>';
   var cals = ((data && data.cals) || []).filter(function (c) { return cgOf(c) === cgGrp });
+  /* 12/8 her: 「我 me 的行事曆不能再加上行程了嗎」→ Me keeps 行程日曆's ＋ 新增行程 card and tap-a-day-to-add (same calForm／calSave) */
+  var canAdd = cgGrp === 'me';
+  if (canAdd && calForm) { var wc = cals.filter(function (c) { return c.w });
+    h += '<div class="card calform"><input class="full" data-cf="title" placeholder="要做什麼，例如：牙醫" value="' + esc(calForm.title) + '"><input type="date" data-cf="date" value="' + calForm.date + '"><input type="time" data-cf="time" value="' + calForm.time + '" aria-label="時間（不填＝整天）">' +
+      '<select data-cf="cal" aria-label="加到哪個日曆">' + (wc.length ? wc : [{ id: '', label: '💼 Work' }]).map(function (c) { return '<option value="' + esc(c.id) + '"' + (calForm.cal === c.id ? ' selected' : '') + '>' + esc(c.label) + '</option>' }).join('') + '</select>' +
+      '<button class="btn primary" type="button" data-calsave' + (calForm.saving ? ' disabled' : '') + '>' + (calForm.saving ? '加入中…' : '加入') + '</button><button class="btn" type="button" data-caladd>取消</button></div><p class="note" style="margin-top:-16px">時間不填就是整天的行程；加好會直接出現在 Google 日曆。</p>' }
   if (cgGrp === 'live') h += '<div class="calck-row" role="group" aria-label="要看哪些">' + ckBtn('#3f9e5e', '🎫 開賣', !!lvShow.tix, 'data-cgshow="tix"') + ckBtn('#4f7fe0', '🎤 演出', !!lvShow.show, 'data-cgshow="show"') + '</div>';
   else if (cals.length) h += '<div class="calck-row" role="group" aria-label="要顯示的日曆">' + cals.slice().sort(function (a, b) { function r(c) { return c.k === 'work' ? 0 : c.k === 'me' ? 1 : c.k === 'holiday' ? 3 : 2 } return r(a) - r(b) || cals.indexOf(a) - cals.indexOf(b) })
     .map(function (c) { return ckBtn(calColor(c), esc(cgName(c)), !calOff[c.id], 'data-calck="' + esc(c.id) + '"') }).join('') + '</div>';
@@ -84,28 +91,28 @@ function cgPage() {
     h += '<div class="wk">';
     for (var i = 0; i < 7; i++) {
       var wd = addDays(calWk, i), k = isoD(wd), l = byDay[k] || [];
-      h += '<div class="wkd' + (k === tk ? ' today' : '') + (k < tk ? ' past' : '') + '"><div class="wkh"><small>週' + '日一二三四五六'[wd.getDay()] + '</small><b>' + wd.getDate() + '</b></div><div class="wke">' + (l.length ? l.map(function (x) { return wItem(x, k) }).join('') : '<span class="wnone">沒有行程</span>') + '</div></div>';
+      h += '<div class="wkd' + (k === tk ? ' today' : '') + (k < tk ? ' past' : '') + '"' + (canAdd ? ' data-calday="' + k + '"' : '') + '><div class="wkh"><small>週' + '日一二三四五六'[wd.getDay()] + '</small><b>' + wd.getDate() + '</b></div><div class="wke">' + (l.length ? l.map(function (x) { return wItem(x, k) }).join('') : '<span class="wnone">沒有行程</span>') + '</div></div>';
     }
-    return h + '</div></div></div>';
+    return h + '</div>' + (canAdd ? '<p class="note">點任一天可以直接在那天新增行程。</p>' : '') + '</div></div>';
   }
   var f0 = new Date(calY, calM - 1, 1), s0 = addDays(f0, -f0.getDay()), l0 = new Date(calY, calM, 0), n0 = Math.ceil((f0.getDay() + l0.getDate()) / 7) * 7;
   h += '<div class="cal' + (cgGrp === 'live' ? ' lvcal' : '') + '">'; '日一二三四五六'.split('').forEach(function (x) { h += '<div class="dow">' + x + '</div>' });
   for (var j = 0; j < n0; j++) {
     var ld = addDays(s0, j), lk = isoD(ld), list = byDay[lk] || [];
-    h += '<div class="' + ((lk === tk ? 'today' : '') + (ld.getMonth() !== calM - 1 ? ' out' : '')).trim() + '"><span class="dn">' + ld.getDate() + '</span>';
+    h += '<div class="' + ((lk === tk ? 'today' : '') + (ld.getMonth() !== calM - 1 ? ' out' : '')).trim() + '"' + (canAdd ? ' data-calday="' + lk + '" title="點一下在這天新增行程"' : '') + '><span class="dn">' + ld.getDate() + '</span>';
     if (cgGrp === 'live') h += list.map(function (x) { var t = (x.e.all ? '' : '<span class="tm">' + x.e.s.slice(11, 16) + '</span>') + esc(x.e.t);
       return x.e.url ? '<a class="lvc ' + x.L + '" href="' + esc(x.e.url) + '" target="_blank" rel="noopener" title="' + esc(x.e.t) + '">' + t + '</a>' : '<span class="lvc ' + x.L + '" title="' + esc(x.e.t) + '">' + t + '</span>' }).join('');
     else h += list.slice(0, 3).map(function (x) { var e = x.e, lc = where(x); return '<span class="ev ' + kcls(x.c) + '"' + sty(x.c) + ' title="' + esc(e.t + (lc ? ' · ' + lc : '')) + '">' + (e.all ? '' : '<span class="tm">' + e.s.slice(11, 16) + '</span>') + esc(e.t) + '</span>' }).join('') +
       (list.length > 3 ? '<span class="ev-more">還有 ' + (list.length - 3) + ' 個</span>' : '');
     h += '</div>';
   }
-  return h + '</div></div></div>';
+  return h + '</div>' + (canAdd ? '<p class="note">點任一天可以直接在那天新增行程。</p>' : '') + '</div></div>';
 }
 PAGES.cgrp = cgPage;
 document.addEventListener('click', function (e) {
   if (current() !== 'cgrp') return;
   var t = e.target.closest && e.target.closest('[data-cggrp],[data-cgshow]'); if (!t) return;
-  if (t.dataset.cggrp) { if (t.dataset.cggrp !== cgGrp) { cgGrp = t.dataset.cggrp; try { localStorage.setItem('wens.cgGrp', cgGrp) } catch (_) {} render() } return }
+  if (t.dataset.cggrp) { if (t.dataset.cggrp !== cgGrp) { cgGrp = t.dataset.cggrp; calForm = null; try { localStorage.setItem('wens.cgGrp', cgGrp) } catch (_) {} render() } return }
   var s = t.dataset.cgshow; lvShow[s] = lvShow[s] ? 0 : 1; if (!lvShow.tix && !lvShow.show) lvShow[s === 'tix' ? 'show' : 'tix'] = 1; lvKeep(); render();
 });
 var _cgRender = render;
