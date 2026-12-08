@@ -82,6 +82,10 @@ s = s.replace('"Noto Color Emoji"', '"Apple Color Emoji","Noto Color Emoji"').re
 s = s.replace('早點吃 🫨', '早點吃 😬').replace('🫨 搖一搖', '📳 搖一搖')
 if not LIVE:
     s = rep("fetch('bagel-sample.json').then(function(r){return r.ok?r:fetch('../bagel-sample.json')})", "fetch('real-state.json')", s)
+# 12/9 a phone turned sideways (coarse pointer, short screen) is still a phone: every phone-only / desktop-only rule says so
+PH = '@media (max-width:720px),(pointer:coarse) and (max-height:520px){'
+s = s.replace('@media (max-width:720px){', PH).replace('@media (max-width: 720px){', PH)
+s = s.replace('@media (min-width:721px){', '@media (min-width:721px) and (not ((pointer:coarse) and (max-height:520px))){')
 open(os.path.join(root, 'interaction-demo.html' if LIVE else 'bagel-basket.html'), 'w').write(s)
 # syntax check copy of the main script
 js = max(re.findall(r'<script>(.*?)</script>', s, re.S), key=len)

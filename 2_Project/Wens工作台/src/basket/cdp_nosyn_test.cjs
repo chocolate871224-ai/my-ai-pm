@@ -17,7 +17,7 @@ setTimeout(() => { console.log('TIMEOUT'); process.exit(2) }, 180000).unref();
     await send('Emulation.setDeviceMetricsOverride', {width: w, height: h, deviceScaleFactor: 2, mobile: phone});
     await send('Page.navigate', {url: 'http://127.0.0.1:8765/_preview_tmp.html?' + Date.now() + '#cgrp'}); await sleep(1300);
     await ev(`document.documentElement.setAttribute('data-theme','${th}')`);
-    const r = await ev(`(async()=>{const S=ms=>new Promise(r=>setTimeout(r,ms));const r={};const src=[...document.scripts].map(x=>x.textContent).find(t=>t.includes('function calDrop('));const calDrop=new Function(src.slice(src.indexOf('function calDrop('),src.indexOf('\\n',src.indexOf('function calDrop(')))+';return calDrop')();
+    const r = await ev(`(async()=>{const S=ms=>new Promise(r=>setTimeout(r,ms));const r={};const src=[...document.scripts].map(x=>x.textContent).find(t=>t.includes('function calDrop('));const calDrop=new Function(src.slice(src.indexOf('function calDrop('),src.indexOf('return r}',src.indexOf('function calDrop('))+9)+';return calDrop')();
       r.nav=[...document.querySelectorAll('.nav-item')].map(a=>a.dataset.p);r.oldLink=document.body.innerText.slice(0,200);
       // the real data shape: Me + LIVE王 + the venue calendars
       const d=calDrop({cals:[{k:'work',label:'💼 Work',w:1},{k:'me',label:'個人',w:1},{k:'x5',label:'🧚💖 Date',w:0},{k:'holiday',label:'節假日',w:0},

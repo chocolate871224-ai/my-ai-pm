@@ -8,3 +8,7 @@
 .calform [data-caladd]{order:1}
 .calform [data-calsave]{order:2}
 .calform .btn{width:100%;justify-content:center}
+/* 12/9 her iPhone: with the native look off, iOS puts the date / time text at the top of the box. Box is 36px with a 1px
+   border, so a 34px line puts the text in the middle (the inner value part too). */
+.calform input[type="date"],.calform input[type="time"]{line-height:34px;padding-top:0;padding-bottom:0}
+.calform input[type="date"]::-webkit-date-and-time-value,.calform input[type="time"]::-webkit-date-and-time-value{line-height:34px;margin:0;padding:0;min-height:34px}
