@@ -1,0 +1,10 @@
+/* 12/9 (approved, mockup EgDwkTrb5iPVHQNKxg7vpR) 貝果 心得 */
+/* 1: category bands become one light small label (still sticks while scrolling, page colour behind it) */
+.nl-sec{background:var(--sheet)!important;box-shadow:none!important;border-radius:0!important;padding:0 2px!important;height:32px!important;font-size:13px!important;font-weight:700!important;color:var(--muted)!important}
+.nl-sec small{background:transparent!important;padding:0!important;color:var(--muted)!important;font-size:13px!important;font-weight:600!important}
+/* 2: laptop: one tidy column, stars next to each note, one line between notes */
+@media (min-width:721px){.nl-list{grid-template-columns:minmax(0,1fr)!important;max-width:760px}
+  .nl-list>.nl-e:nth-child(2){border-top:1px solid var(--line)!important}}
+/* 3: no ring on ✕ (or other buttons in a note) when it was opened by a tap; keyboard users still get it */
+html:not(.kbd) .rv button:focus,html:not(.kbd) .rv button:focus-visible,html:not(.kbd) .nv-back button:focus-visible{outline:none!important;box-shadow:none!important}
+html:not(.kbd) .rv .nr-ic:focus{border-color:var(--line)!important}
