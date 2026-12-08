@@ -1055,6 +1055,8 @@ function qtyTxt(it){var u=iu(it);return it.qty===.5?'半'+u:fmt(it.qty)+' '+u}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function money(n){return 'NT$'+Math.round(n).toLocaleString()}
 function byId(id){for(var i=0;i<items.length;i++)if(items[i].id===id)return items[i]}
+/* 12/9 (approved): the freezer counts bagels (顆) in the freezer on screen, same as the summary card */
+function bgQty(l){return fmt(spaceSum(l))}
 function sum(list){return list.reduce(function(a,it){return a+srv(it)},0)}
 function inStage(s){return items.filter(function(it){return it.status===s})}
 
@@ -1325,7 +1327,7 @@ function breadPage(){
     h+='<div style="display:flex;gap:8px"><button type="button" class="btn sm" data-act="addcat">＋ 新增分類</button><button type="button" class="btn sm primary" data-act="cats">完成</button></div></div>';
   }
   if(!items.length)h+='<div class="card note">'+(mode==='db'?'資料庫還是空的。按右上角「📋 貼上清單」，把現況貼進來就開始了。':'沒有資料。')+'</div>';
-  h+='<div class="mtabs" role="tablist">'+BOARD.map(stage).map(function(st){var n=inStage(st.id).length;return '<button type="button" role="tab" data-mtab="'+st.id+'" aria-selected="'+(mTab===st.id)+'"><span class="e" aria-hidden="true">'+stIcon(st)+'</span>'+st.label+'<span class="n">'+n+'</span></button>'}).join('')+'</div>';
+  h+='<div class="mtabs" role="tablist">'+BOARD.map(stage).map(function(st){var n=st.id==='fridge'?bgQty(FH)+' 顆':inStage(st.id).length;return '<button type="button" role="tab" data-mtab="'+st.id+'" aria-selected="'+(mTab===st.id)+'"><span class="e" aria-hidden="true">'+stIcon(st)+'</span>'+st.label+'<span class="n">'+n+'</span></button>'}).join('')+'</div>';
   h+='<div class="board m-'+mTab+'">';
   BOARD.map(stage).forEach(function(st){
     var list=st.id==='fridge'?FH:inStage(st.id),body='';
@@ -1342,7 +1344,7 @@ function breadPage(){
       Object.keys(seen).sort(function(a,b){var ea=seen[a].length?1:0,eb=seen[b].length?1:0;if(ea!==eb)return ea-eb;var da=(ORDERS[a]&&ORDERS[a].date)||'',db=(ORDERS[b]&&ORDERS[b].date)||'';return da<db?-1:da>db?1:0}).forEach(function(k){
         var o=ORDERS[k]||{id:'none',source:'',seller:'',date:null,pickup:'超商'};body+=orderGroup(o,seen[k],st)});
     }
-    h+='<div class="col st-'+st.id+'" data-drop="'+st.id+'">'+(st.id==='fridge'?'<div class="door" id="door"></div>':'')+'<div class="col-h"><span class="st-ico" id="ico-'+st.id+'" aria-hidden="true">'+stIcon(st)+'</span><b>'+st.label+'</b>'+(st.id==='fridge'?'<div class="homeseg col-home" role="group" aria-label="現在在哪個家">'+HOMES.map(function(x){return '<button type="button" data-home="'+x+'" aria-pressed="'+(here===x)+'">'+x+'</button>'}).join('')+'</div>':'')+'<span class="cnt">'+list.length+' 項</span></div>'+
+    h+='<div class="col st-'+st.id+'" data-drop="'+st.id+'">'+(st.id==='fridge'?'<div class="door" id="door"></div>':'')+'<div class="col-h"><span class="st-ico" id="ico-'+st.id+'" aria-hidden="true">'+stIcon(st)+'</span><b>'+st.label+'</b>'+(st.id==='fridge'?'<div class="homeseg col-home" role="group" aria-label="現在在哪個家">'+HOMES.map(function(x){return '<button type="button" data-home="'+x+'" aria-pressed="'+(here===x)+'">'+x+'</button>'}).join('')+'</div>':'')+'<span class="cnt">'+(st.id==='fridge'?bgQty(list)+' 顆':list.length+' 項')+'</span></div>'+
        '<div class="col-body">'+(body||'<div class="empty"><span class="e" aria-hidden="true">'+stIcon(st)+'</span>'+st.empty+'</div>')+'</div></div>';
   });
   h+='</div><p class="note">拖曳卡片換階段，冷凍庫裡上下拖可以排順序；把已抵達的卡片拖進冷凍庫就是取件；把冷凍庫的貝果拖到跳出來的 😋 就吃掉。手機請按住 ⠿ 拖曳。</p>';

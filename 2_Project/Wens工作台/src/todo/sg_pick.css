@@ -1,0 +1,13 @@
+/* 12/9 (approved, mockup 7kJXAMXMJSh91BALuuYBMY) — 分類 / 日曆 as a row of buttons instead of the browser's own menu */
+.sg-src{display:none!important}
+.sg-row{display:flex;flex:1 1 100%;min-width:0;flex-wrap:wrap;gap:6px}
+.sg-row button{flex:0 0 auto;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--sheet);color:var(--ink);font:inherit;font-size:13.5px;line-height:1;white-space:nowrap;cursor:pointer}
+.sg-row button[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink);font-weight:700}
+.sg-row button.sg-add{color:var(--muted);border-style:dashed}
+.sg-row button:focus-visible{outline:2px solid var(--em2,#A7A9F7);outline-offset:1px}
+/* 12/9 行程日曆 週 on the phone: a day with nothing on it is one thin line (today always stays open) */
+@media (max-width:720px){
+  .wk .wkd:not(.lvd):not(.today):has(.wnone){padding-top:6px;padding-bottom:6px;align-items:center}
+  .wk .wkd:not(.lvd):not(.today):has(.wnone) .wkh{flex-direction:row;align-items:baseline;gap:8px;padding-top:0;white-space:nowrap}
+  .wk .wkd:not(.lvd):not(.today):has(.wnone) .wnone{display:none}
+}

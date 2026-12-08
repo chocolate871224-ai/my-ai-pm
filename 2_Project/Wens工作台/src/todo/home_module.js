@@ -60,10 +60,11 @@ function hmReview(evs){var R=hmRvDay(),tk=isoD(R),now=new Date();if(tk!==isoD(TO
   var done=TD.filter(function(t){return t.done===tk}).map(function(t){return [t.t,'待辦']});
   if(evs)evs.ev.forEach(function(e){if(!e.all&&hmMin(e)<now)done.push([e.t,'行程'])});
   var wl=WL.filter(function(d){return d.d===tk})[0];if(wl)wl.items.forEach(function(x){if(x.s==='完成'&&!x.hide&&x.src!=='me')done.push([x.t,'日誌'])});
-  var left=hmTd().filter(function(t){return t.due&&t.due<=tk});
-  var h='<section class="hm-box hm-rv" id="hmRv"><div class="hm-h"><h2>🌙 今日復盤</h2><small>'+(R.getMonth()+1)+' 月 '+R.getDate()+' 日</small></div>';
+  var pid={};hmPriList(hmCands()).forEach(function(t){pid[t.id]=1});var left0=hmTd().filter(function(t){return t.due&&t.due<=tk}),left=left0.filter(function(t){return !pid[t.id]}),lpri=left0.length-left.length;
+  var h='<section class="hm-box hm-rv" id="hmRv"><div class="hm-h"><h2>🌙 今日復盤</h2><small>'+(tk===isoD(TODAY)?'今天':'昨天')+' '+(R.getMonth()+1)+'/'+R.getDate()+'</small></div>';
   h+='<div class="hm-rvsec"><b>今天完成了</b>'+(done.length?done.map(function(d){return '<div class="hm-line"><span class="hm-ok">✓</span><span class="hm-t">'+esc(d[0])+'</span><small>'+d[1]+'</small></div>'}).join(''):'<p class="hm-sub">今天還沒有完成的紀錄，沒關係。</p>')+'</div>';
-  if(left.length)h+='<div class="hm-rvsec"><b>還沒做的，要怎麼辦？</b>'+left.map(function(t){return '<div class="hm-left"><span class="hm-t">'+esc(t.t)+'</span><span class="hm-mini"><button type="button" data-hmmove="'+t.id+'|1">明天</button><button type="button" data-hmmove="'+t.id+'|w">這週</button><button type="button" data-hmmove="'+t.id+'|x">不做了</button></span></div>'}).join('')+'</div>';
+  if(left.length)h+='<div class="hm-rvsec"><b>還沒做的，要怎麼辦？</b>'+left.map(function(t){return '<div class="hm-left"><span class="hm-t">'+esc(t.t)+'</span><span class="hm-mini"><button type="button" data-hmmove="'+t.id+'|1">明天</button><button type="button" data-hmmove="'+t.id+'|w">這週</button><button type="button" data-hmmove="'+t.id+'|x">不做了</button></span></div>'}).join('')+(lpri?'<p class="hm-sub">另外 '+lpri+' 件在「今天優先」，不重複列</p>':'')+'</div>';
+  else if(lpri)h+='<div class="hm-rvsec"><b>還沒做的</b><p class="hm-sub">'+lpri+' 件都在「今天優先」，在那裡勾或延就好</p></div>';
   h+='<div class="hm-rvsec"><b>今天的狀態</b><div class="hm-feel" role="group" aria-label="今天的狀態">'+['🧡','🫶🏻','🙂‍↔️','🫩','🤬'].map(function(f){return '<button type="button" data-hmfeel="'+f+'" aria-pressed="'+(hmFeel===f)+'">'+f+'</button>'}).join('')+'</div></div>';
   h+='<div class="hm-rvsec"><b>一句話記下今天</b><textarea id="hmNote" rows="2" placeholder="例如：面試資料比想像中快弄完，下次早上先做">'+esc(hmNote)+'</textarea></div>';
   h+='<div class="hm-rvsec hm-grs"><b>🙏 感恩筆記 <small>今天想感謝的 3 件事，寫 1 件也可以</small></b>'+[0,1,2].map(function(i){return '<label class="hm-gl"><span>'+(i+1)+'.</span><input data-hmgr="'+i+'" value="'+esc(hmGr[i])+'" placeholder="'+(i?'':'想感謝的人或事')+'" aria-label="感恩的事 '+(i+1)+'"></label>'}).join('')+'</div>';
@@ -76,7 +77,8 @@ function homePage(){deskInit();
   if(deskSt==='err')return h+'<div class="card note">讀不到試算表：'+esc(deskErr)+'</div>';
   var nx=hmNext(evs);
   h+='<section class="hm-next'+(nx.cls?' '+nx.cls:'')+'"><div class="k"><i></i>'+esc(nx.k)+'</div><div class="say">'+esc(nx.say)+'</div><div class="why">'+esc(nx.why)+'</div>'+(nx.a.length?'<div class="act">'+nx.a.map(function(a,i){return '<button type="button" class="'+(i?'hm-gh':'')+'" '+a[1]+'>'+a[0]+'</button>'}).join('')+'</div>':'')+'</section>';
-  if((night&&!hmGet('later'))||hmRvOpen||hmRvDone())h+=hmReview(evs);
+  /* 12/9 (approved): 復盤 stays folded until 開始復盤, so 今天優先 is on the first screen */
+  if(hmRvOpen||hmRvDone())h+=hmReview(evs);
   /* 今天優先: up to 3, not repeating the one in 下一步 */
   var c=hmCands().filter(function(t){return t.id!==nx.tid}),tk=isoD(TODAY),top=hmPriList(c);
   var pri='<section class="hm-box hm-pri"><div class="hm-h"><h2>📌 今天優先</h2><button type="button" class="hm-more" data-hmgo="todo">全部待辦 ›</button></div>'+

@@ -1,0 +1,25 @@
+/* 12/9 (approved, mockup THkUZDtEUP7hBuukYsDCAH) 貝果頁 */
+/* 3: 復原 only when there is something to undo; on the phone the tool buttons say Data / Shop / Paste */
+.hbtns .btn[data-act="undo"][disabled]{display:none!important}
+html.phone .ph:has(.btabs) .hbtns .btn:not(.primary):not([data-act="undo"]){width:auto!important;padding:0 10px!important;gap:4px}
+html.phone .ph:has(.btabs) .hbtns .btn:not(.primary)::after{font-size:13px;font-weight:700;line-height:1;white-space:nowrap}
+html.phone .ph:has(.btabs) .hbtns a.btn::after{content:"Data"}
+html.phone .ph:has(.btabs) .hbtns .btn[data-act="brands"]::after{content:"Shop"}
+html.phone .ph:has(.btabs) .hbtns .btn[data-act="paste"]::after{content:"Paste"}
+/* 2: the how-to line shows on the phone too */
+.wrap:has(.btabs) .bk-hint{display:block!important;margin-top:8px}
+/* 5: 放進冷凍庫 readable outdoors, and not the same colour as a picked chip */
+.rv.fz-rv .pill.save{background:#4F46E5!important;color:#fff!important;border-color:#4F46E5!important}
+/* 6: 幾顆 as － n ＋ */
+.fz-step{display:flex;align-items:stretch;width:160px;height:44px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface,var(--sheet))}
+.fz-step button{flex:0 0 48px;border:0;background:var(--bg);color:var(--ink);font:inherit;font-size:20px;line-height:1;cursor:pointer}
+.fz-step button:active{background:var(--line)}
+.fz-f .fz-step input{flex:1;min-width:0;width:auto;height:100%;border:0;border-radius:0;padding:0;text-align:center;font-weight:700;font-size:16px;-moz-appearance:textfield}
+.fz-step input::-webkit-inner-spin-button,.fz-step input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+/* 8: on the phone the form slides up from the bottom */
+@media (max-width:720px){html .rv.fz-rv{top:auto!important;max-width:none!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;left:10px!important;right:10px!important;transform:none!important;width:auto!important;max-height:min(86dvh,680px)!important}}
+/* the phone row can't fit 復原 + Data + Shop + Paste + 進貨單; every change's toast already has 復原 */
+html.phone .ph:has(.btabs) .hbtns .btn[data-act="undo"]{display:none!important}
+html.phone .ph:has(.btabs) .hbtns{gap:6px!important}
+html.phone .ph:has(.btabs) .hbtns .btn:not(.primary):not([data-act="undo"]){padding:0 8px!important}
+html.phone .ph:has(.btabs) .hbtns .btn.primary{padding-left:12px!important;padding-right:12px!important}

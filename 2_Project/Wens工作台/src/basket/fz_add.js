@@ -31,7 +31,7 @@ function fzCard() {
       '<label class="fz-f"><h3>店家</h3>' + inPick('shop', 'data-fzr="' + i + '" data-fzk="brand"', r.brand, '不知道可以空著') + '</label>' +
       '<div class="rv-cat fz-f"><h3>分類</h3><div class="rv-cats fz-cats" role="group" aria-label="分類">' + CATS.map(function (c) {
         return '<button type="button" data-fzcat="' + i + '|' + c.id + '" aria-pressed="' + (r.cat === c.id) + '"><span class="nb-pi">' + catIco(c) + '</span>' + esc(c.label) + '</button>' }).join('') + '</div></div>' +
-      '<label class="fz-f"><h3>幾顆</h3><input type="number" inputmode="decimal" step="0.5" min="0.5" data-fzr="' + i + '" data-fzk="qty" value="' + esc(String(r.qty)) + '"></label>' +
+      '<div class="fz-f"><h3>幾顆</h3><div class="fz-step"><button type="button" data-fzstep="' + i + '|-1" aria-label="少一顆">－</button><input type="number" inputmode="decimal" step="0.5" min="0.5" data-fzr="' + i + '" data-fzk="qty" value="' + esc(String(r.qty)) + '" aria-label="幾顆"><button type="button" data-fzstep="' + i + '|1" aria-label="多一顆">＋</button></div></div>' +
       '</section>';
   });
   h += '<button type="button" class="fz-more" data-fzmore>＋ 再加一樣</button>';
@@ -51,7 +51,7 @@ function fzStart() {
   fzDraw('[data-fzk="name"]');
   var box = fx;
   box.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-fzx],[data-fzcat],[data-fzhome],[data-fzmore],[data-fzdrop],[data-fzsave]'); if (!t) return;
+    var t = e.target.closest('[data-fzx],[data-fzcat],[data-fzhome],[data-fzmore],[data-fzdrop],[data-fzsave],[data-fzstep]'); if (!t) return;
     e.preventDefault(); fzSync();
     if (t.hasAttribute('data-fzx')) { fz = null; fxClose(); return }
     if (t.dataset.fzcat) { var p = t.dataset.fzcat.split('|'), r = fz.rows[+p[0]]; r.cat = p[1]; r.set = true;
@@ -59,6 +59,8 @@ function fzStart() {
     if (t.dataset.fzhome) { fz.home = t.dataset.fzhome; [].forEach.call(t.parentNode.children, function (b) { b.setAttribute('aria-pressed', String(b === t)) }); return }
     if (t.hasAttribute('data-fzmore')) { var last = fz.rows[fz.rows.length - 1], nr = fzRow(); nr.brand = last.brand; fz.rows.push(nr); fz.err = '';
       fzDraw('[data-fzr="' + (fz.rows.length - 1) + '"][data-fzk="name"]'); var c = box.querySelector('.rv.fz-rv'), s = c && c.querySelectorAll('.fz-row'); if (s && s.length) s[s.length - 1].scrollIntoView({block: 'nearest'}); return }
+    /* 12/9 (approved): 幾顆 as － n ＋, one tap a bagel, never below half */
+    if (t.dataset.fzstep) { var q = t.dataset.fzstep.split('|'), rq = fz.rows[+q[0]]; rq.qty = Math.max(0.5, (+rq.qty || 0) + (+q[1])); t.parentNode.querySelector('input').value = rq.qty; return }
     if (t.dataset.fzdrop) { fz.rows.splice(+t.dataset.fzdrop, 1); fzDraw(); return }
     if (t.hasAttribute('data-fzsave')) fzSave();
   });
