@@ -4391,6 +4391,10 @@ document.addEventListener('click', function (e) {
 new MutationObserver(sgScan).observe(document.body, {childList: true, subtree: true});
 sgScan();
 
+/* 12/9 (approved): remember whether she is using a keyboard, so focus rings only show for keyboard use (nb9.css) */
+addEventListener('keydown', function (e) { if (e.key === 'Tab') document.documentElement.classList.add('kbd') }, true);
+addEventListener('pointerdown', function () { document.documentElement.classList.remove('kbd') }, true);
+
 /* ---------- 12/7 白天／夜晚 switch: not instant. The new colours grow out from the middle of the screen as a circle
    (about 0.5 s, gentle in/out) while the old page stays underneath.
    v2 (12/7 her: 「筆電上的黑白瀏覽模式，你也沒有從中間開始換」): the same on phone AND laptop, whatever the device says:
