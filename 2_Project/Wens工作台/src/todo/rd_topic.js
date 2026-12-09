@@ -66,7 +66,7 @@ function rtDraw(){var r=rtOpen&&rtFind(rtOpen);if(!r){if(rtEl&&!rtEl.hidden)rtCl
     '<button type="button" class="dx-x" data-rtclose aria-label="關閉">✕</button></header><div class="dx-b">'+
     '<label class="dx-lbl" for="rt-title">標題</label><input id="rt-title" class="rt-in" data-rtf="t" value="'+esc(r.t)+'" enterkeyhint="done" autocomplete="off">'+
     '<button type="button" class="rt-ck'+(r.read?' on':'')+'" data-rtread aria-pressed="'+!!r.read+'"><span class="box'+(r.read?' on':'')+'" aria-hidden="true"></span>已讀完'+(r.read?'<small>'+rtD(r.read)+'</small>':'')+'</button>'+
-    '<div class="dx-lbl">連結</div><div class="rt-link">'+rIco(site)+'<span class="rt-url">'+esc(r.url.replace(/^https?:\/\/(www\.)?/i,''))+'</span><a class="mini rt-go" href="'+esc(r.url)+'" target="_blank" rel="noopener">打開 ↗</a></div>'+
+    '<div class="dx-lbl">連結</div><div class="rt-link">'+rIco(site)+'<input class="rt-url rt-urlin" data-rtu type="url" inputmode="url" value="'+esc(r.url)+'" aria-label="連結" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false"><a class="mini rt-go" href="'+esc(r.url)+'" target="_blank" rel="noopener">打開 ↗</a></div>'+
     (r.desc?'<div class="dx-lbl">網站寫的說明</div><p class="rt-sdesc">'+esc(r.desc)+'</p>':'')+
     '<label class="dx-lbl" for="rt-note">筆記</label><textarea id="rt-note" data-rtf="note" rows="5" placeholder="寫下為什麼想讀、重點，或補一句這是什麼（IG、Threads 只抓得到帳號）">'+esc(r.note||'')+'</textarea>'+
     '<div class="dx-lbl">主題</div><div class="rt-chips" role="group" aria-label="換主題">'+rtTopics().map(function(t){return '<button type="button" class="rt-chip" data-rtmove="'+esc(t)+'" aria-pressed="'+(t===k)+'">'+esc(t)+'</button>'}).join('')+
@@ -113,3 +113,13 @@ document.addEventListener('click',function(e){if(!rtEl||!rtEl.contains(e.target)
   if(d.rtnewc!==undefined){rtNewOpen=true;rtDraw();var n=rtEl.querySelector('[data-rtnewin]');if(n)n.focus();return}
   if(d.rtnewok!==undefined){rtPanelNew();return}
   if(d.rtdelit!==undefined){var i=RD.indexOf(r),k=rtOf(r);if(i>=0)RD.splice(i,1);rtKeepTopic(k);rtOpen=null;rtClose();toast('已刪除：'+r.t,false)}});
+
+/* 12/9 her bug 「待閱讀我的連結不能改」: the link in the 補充資訊 panel is an input now. Saved when she leaves it or presses Enter.
+   https:// is added if missing; a broken link or one already on the list is refused and the old one comes back. */
+function rtUrlSave(inp){var r=rtFind(rtOpen);if(!r||!inp)return;var u=inp.value.trim();if(u&&!/^https?:\/\//i.test(u))u='https://'+u;
+  if(!u||u===r.url){inp.value=r.url;return}
+  if(!/^https?:\/\/[^\s\/.]+\.[^\s]+$/i.test(u)){inp.value=r.url;toast('連結看起來不對，沒有改',false);return}
+  if(RD.some(function(x){return x!==r&&x.url===u&&!x.read})){inp.value=r.url;toast('這個連結已經在清單裡了',false);return}
+  r.url=u;r.site=rSite(u);deskSave();inp.value=u;var go=rtEl&&rtEl.querySelector('.rt-go');if(go)go.href=u;render();toast('連結改好了',false)}
+document.addEventListener('focusout',function(e){if(e.target&&e.target.dataset&&e.target.dataset.rtu!==undefined)rtUrlSave(e.target)});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing&&e.target&&e.target.dataset&&e.target.dataset.rtu!==undefined){e.preventDefault();e.target.blur()}});

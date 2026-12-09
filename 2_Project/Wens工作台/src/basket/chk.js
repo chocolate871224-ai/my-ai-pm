@@ -3688,7 +3688,7 @@ function rtDraw(){var r=rtOpen&&rtFind(rtOpen);if(!r){if(rtEl&&!rtEl.hidden)rtCl
     '<button type="button" class="dx-x" data-rtclose aria-label="關閉">✕</button></header><div class="dx-b">'+
     '<label class="dx-lbl" for="rt-title">標題</label><input id="rt-title" class="rt-in" data-rtf="t" value="'+esc(r.t)+'" enterkeyhint="done" autocomplete="off">'+
     '<button type="button" class="rt-ck'+(r.read?' on':'')+'" data-rtread aria-pressed="'+!!r.read+'"><span class="box'+(r.read?' on':'')+'" aria-hidden="true"></span>已讀完'+(r.read?'<small>'+rtD(r.read)+'</small>':'')+'</button>'+
-    '<div class="dx-lbl">連結</div><div class="rt-link">'+rIco(site)+'<span class="rt-url">'+esc(r.url.replace(/^https?:\/\/(www\.)?/i,''))+'</span><a class="mini rt-go" href="'+esc(r.url)+'" target="_blank" rel="noopener">打開 ↗</a></div>'+
+    '<div class="dx-lbl">連結</div><div class="rt-link">'+rIco(site)+'<input class="rt-url rt-urlin" data-rtu type="url" inputmode="url" value="'+esc(r.url)+'" aria-label="連結" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false"><a class="mini rt-go" href="'+esc(r.url)+'" target="_blank" rel="noopener">打開 ↗</a></div>'+
     (r.desc?'<div class="dx-lbl">網站寫的說明</div><p class="rt-sdesc">'+esc(r.desc)+'</p>':'')+
     '<label class="dx-lbl" for="rt-note">筆記</label><textarea id="rt-note" data-rtf="note" rows="5" placeholder="寫下為什麼想讀、重點，或補一句這是什麼（IG、Threads 只抓得到帳號）">'+esc(r.note||'')+'</textarea>'+
     '<div class="dx-lbl">主題</div><div class="rt-chips" role="group" aria-label="換主題">'+rtTopics().map(function(t){return '<button type="button" class="rt-chip" data-rtmove="'+esc(t)+'" aria-pressed="'+(t===k)+'">'+esc(t)+'</button>'}).join('')+
@@ -3735,6 +3735,16 @@ document.addEventListener('click',function(e){if(!rtEl||!rtEl.contains(e.target)
   if(d.rtnewc!==undefined){rtNewOpen=true;rtDraw();var n=rtEl.querySelector('[data-rtnewin]');if(n)n.focus();return}
   if(d.rtnewok!==undefined){rtPanelNew();return}
   if(d.rtdelit!==undefined){var i=RD.indexOf(r),k=rtOf(r);if(i>=0)RD.splice(i,1);rtKeepTopic(k);rtOpen=null;rtClose();toast('已刪除：'+r.t,false)}});
+
+/* 12/9 her bug 「待閱讀我的連結不能改」: the link in the 補充資訊 panel is an input now. Saved when she leaves it or presses Enter.
+   https:// is added if missing; a broken link or one already on the list is refused and the old one comes back. */
+function rtUrlSave(inp){var r=rtFind(rtOpen);if(!r||!inp)return;var u=inp.value.trim();if(u&&!/^https?:\/\//i.test(u))u='https://'+u;
+  if(!u||u===r.url){inp.value=r.url;return}
+  if(!/^https?:\/\/[^\s\/.]+\.[^\s]+$/i.test(u)){inp.value=r.url;toast('連結看起來不對，沒有改',false);return}
+  if(RD.some(function(x){return x!==r&&x.url===u&&!x.read})){inp.value=r.url;toast('這個連結已經在清單裡了',false);return}
+  r.url=u;r.site=rSite(u);deskSave();inp.value=u;var go=rtEl&&rtEl.querySelector('.rt-go');if(go)go.href=u;render();toast('連結改好了',false)}
+document.addEventListener('focusout',function(e){if(e.target&&e.target.dataset&&e.target.dataset.rtu!==undefined)rtUrlSave(e.target)});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing&&e.target&&e.target.dataset&&e.target.dataset.rtu!==undefined){e.preventDefault();e.target.blur()}});
 
 /* ---------- 12/4 待閱讀「＋ 貼上訊息」 (mockup 5sdtSuxB7ZmrW8o6GunTzc, approved 12/4: 「好 我覺得你示意呈現設計的很好看」) ----------
    She saves messages, not bare links: a few lines of text + one or more links (+ a signature, + 「連結一週後失效」).
@@ -4394,6 +4404,39 @@ sgScan();
 /* 12/9 (approved): remember whether she is using a keyboard, so focus rings only show for keyboard use (nb9.css) */
 addEventListener('keydown', function (e) { if (e.key === 'Tab') document.documentElement.classList.add('kbd') }, true);
 addEventListener('pointerdown', function () { document.documentElement.classList.remove('kbd') }, true);
+/* 12/10 (approved, mockup 12/10 item 4): 心得 Board｜List switch. Board = a wall of equal square photo tiles
+   (her first photo, or a faded category picture when there is none), logo + name on one row, stars below; no group
+   headings (the category chips filter instead). List = the existing rows. The choice is this device's preference. */
+var nlView = (function () { try { return localStorage.getItem('nlView') || 'board' } catch (e) { return 'board' } })();
+var _nlHtml = notebookHTML;
+notebookHTML = function () {
+  var h = _nlHtml.apply(this, arguments), t = document.createElement('template'); t.innerHTML = h;
+  var row = t.content.querySelector('.nl-row2'), sw = t.content.querySelector('.nl-sortw');
+  if (row && sw) {
+    var seg = document.createElement('div'); seg.className = 'homeseg nl-vw'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', '顯示方式');
+    seg.innerHTML = '<button type="button" data-nlview="board" aria-pressed="' + (nlView === 'board') + '"><span aria-hidden="true">▦</span> Board</button>' +
+      '<button type="button" data-nlview="list" aria-pressed="' + (nlView === 'list') + '"><span aria-hidden="true">☰</span> List</button>';
+    var vr = document.createElement('div'); vr.className = 'nl-vrow'; vr.appendChild(seg); vr.appendChild(sw); row.after(vr);
+  }
+  var sec = t.content.querySelector('section.nl');
+  if (nlView === 'board' && sec) {
+    sec.classList.add('nl-bd');
+    var L = t.content.querySelectorAll('.nl-list');
+    for (var k = 1; k < L.length; k++) { while (L[k].firstChild) L[0].appendChild(L[k].firstChild); L[k].parentNode.remove() }
+    t.content.querySelectorAll('.nl-sec').forEach(function (x) { x.remove() });
+    t.content.querySelectorAll('.nl-list>.nl-e').forEach(function (a) {
+      var e = eaten[+a.dataset.review], th = a.querySelector('.nl-thumb');
+      if (th) { th.removeAttribute('data-nlph'); th.setAttribute('tabindex', '-1'); th.setAttribute('aria-hidden', 'true') }
+      else if (e) { var d = document.createElement('div'); d.className = 'nl-thumb nl-ph0'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = catIco(cat(eCat(e))); a.appendChild(d) }
+    });
+  }
+  return t.innerHTML;
+};
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-nlview]'); if (!b) return;
+  e.stopPropagation(); nlView = b.dataset.nlview; try { localStorage.setItem('nlView', nlView) } catch (x) {} render();
+  if (document.documentElement.classList.contains('kbd')) { var f = document.querySelector('[data-nlview="' + nlView + '"]'); if (f) f.focus() }
+}, true);
 
 /* ---------- 12/7 白天／夜晚 switch: not instant. The new colours grow out from the middle of the screen as a circle
    (about 0.5 s, gentle in/out) while the old page stays underneath.

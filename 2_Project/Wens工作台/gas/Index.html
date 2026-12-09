@@ -1814,6 +1814,14 @@ html,body{overscroll-behavior-x:none}
   .wk .wkd:not(.lvd):not(.today):has(.wnone) .wkh{flex-direction:row;align-items:baseline;gap:8px;padding-top:0;white-space:nowrap}
   .wk .wkd:not(.lvd):not(.today):has(.wnone) .wnone{display:none}
 }
+.tadd [data-tnew]{order:0;flex:1 1 0!important;min-width:0}
+.tadd [data-tadd]{order:1;flex:0 0 auto;height:32px;align-self:stretch;min-height:32px}
+.tadd .tdm{order:2}
+.tadd [data-tnewdue]{order:3}
+.tadd .sg-row{order:4}
+.tadd .tc-new{order:5}
+@media (max-width:900px){.calform .sg-row{grid-column:1/-1}}
+@media (min-width:901px){.calform{grid-template-columns:minmax(0,2fr) 150px 120px auto auto auto!important}.calform .sg-row{flex-wrap:nowrap}}
 
 .hbtns .btn[data-act="undo"][disabled]{display:none!important}
 html.phone .ph:has(.btabs) .hbtns .btn:not(.primary):not([data-act="undo"]){width:auto!important;padding:0 10px!important;gap:4px}
@@ -1840,6 +1848,26 @@ html.phone .ph:has(.btabs) .hbtns .btn.primary{padding-left:12px!important;paddi
   .nl-list>.nl-e:nth-child(2){border-top:1px solid var(--line)!important}}
 html:not(.kbd) .rv button:focus,html:not(.kbd) .rv button:focus-visible,html:not(.kbd) .nv-back button:focus-visible{outline:none!important;box-shadow:none!important}
 html:not(.kbd) .rv .nr-ic:focus{border-color:var(--line)!important}
+.nl .nl-row2{flex-wrap:wrap}
+.nl .nl-row2>.nl-q{flex:1 1 100%;width:100%;max-width:none}
+.nl .nl-vrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 0;width:100%}
+.nl .nl-vw{display:inline-flex;flex:0 0 auto}
+.nl .nl-vw button{display:inline-flex;flex-direction:row;align-items:center;gap:5px;white-space:nowrap;padding:0 14px}
+section.nl.nl-bd .nl-grp{margin:0}
+section.nl.nl-bd .nl-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;max-width:none!important;margin-top:12px;align-items:stretch}
+@media (min-width:721px) and (not ((pointer:coarse) and (max-height:520px))){section.nl.nl-bd .nl-list{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important;gap:16px!important}}
+section.nl.nl-bd .nl-list>.nl-e{display:grid!important;grid-template-columns:24px minmax(0,1fr)!important;grid-template-rows:auto auto auto;column-gap:8px!important;row-gap:6px!important;align-items:center;align-content:start;border:0!important;border-radius:16px;padding:0 0 12px!important;background:transparent!important;overflow:visible;cursor:pointer}
+section.nl.nl-bd .nl-list>.nl-e>*{grid-column:1/-1;min-width:0;margin:0!important}
+section.nl.nl-bd .nl-list>.nl-e .nl-thumb{grid-row:1;width:100%!important;max-width:none!important;height:auto!important;aspect-ratio:1/1;border:0!important;border-radius:16px!important;padding:0!important;margin:0 0 4px!important;background:color-mix(in srgb,var(--ink) 5%,var(--sheet));overflow:hidden;display:flex!important;align-items:center;justify-content:center;pointer-events:none}
+section.nl.nl-bd .nl-list>.nl-e .nl-thumb img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:0!important}
+section.nl.nl-bd .nl-list>.nl-e .nl-ph0{font-size:44px;opacity:.55}
+section.nl.nl-bd .nl-list>.nl-e .nl-ph0 img{width:36%!important;height:auto!important;object-fit:contain!important}
+section.nl.nl-bd .nl-list>.nl-e>.nl-logo{grid-column:1;grid-row:2;width:24px!important;height:24px!important;font-size:11px}
+section.nl.nl-bd .nl-list>.nl-e>.nl-t{grid-column:2;grid-row:2}
+section.nl.nl-bd .nl-list>.nl-e>.nl-t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+section.nl.nl-bd .nl-list>.nl-e>.nl-t .nl-meta,section.nl.nl-bd .nl-list>.nl-e>p,section.nl.nl-bd .nl-list>.nl-e .nl-tag{display:none!important}
+section.nl.nl-bd .nl-list>.nl-e>.nl-r{grid-row:3;grid-column:1/-1;justify-self:start}
+section.nl.nl-bd .nl-list>.nl-e>.nl-pick{grid-row:4}
 
 .sf-btn{display:none}
 @media (min-width:721px) and (not ((pointer:coarse) and (max-height:520px))){
@@ -2286,6 +2314,8 @@ body.dr-busy,body.dr-busy *{cursor:grabbing!important;user-select:none;-webkit-u
 @media (min-width:721px) and (not ((pointer:coarse) and (max-height:520px))){.rt-wrap .dx-sh{width:min(460px,100vw)}}
 @media (max-width:720px),(pointer:coarse) and (max-height:520px){.rt-wrap .dx-sh{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 72px);border-radius:22px}
   .rt-wrap .dx-f{padding-bottom:12px}}
+.rt-link .rt-urlin{height:36px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;padding:0;outline:none;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.rt-link:focus-within{border-color:var(--ink)}
 
 .rp-sh .rp-raw{min-height:0;height:auto;max-height:180px;font-size:14px;line-height:1.55;font-weight:400}
 .rp-found{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin-top:6px}
@@ -5962,7 +5992,7 @@ function rtDraw(){var r=rtOpen&&rtFind(rtOpen);if(!r){if(rtEl&&!rtEl.hidden)rtCl
     '<button type="button" class="dx-x" data-rtclose aria-label="關閉">✕</button></header><div class="dx-b">'+
     '<label class="dx-lbl" for="rt-title">標題</label><input id="rt-title" class="rt-in" data-rtf="t" value="'+esc(r.t)+'" enterkeyhint="done" autocomplete="off">'+
     '<button type="button" class="rt-ck'+(r.read?' on':'')+'" data-rtread aria-pressed="'+!!r.read+'"><span class="box'+(r.read?' on':'')+'" aria-hidden="true"></span>已讀完'+(r.read?'<small>'+rtD(r.read)+'</small>':'')+'</button>'+
-    '<div class="dx-lbl">連結</div><div class="rt-link">'+rIco(site)+'<span class="rt-url">'+esc(r.url.replace(/^https?:\/\/(www\.)?/i,''))+'</span><a class="mini rt-go" href="'+esc(r.url)+'" target="_blank" rel="noopener">打開 ↗</a></div>'+
+    '<div class="dx-lbl">連結</div><div class="rt-link">'+rIco(site)+'<input class="rt-url rt-urlin" data-rtu type="url" inputmode="url" value="'+esc(r.url)+'" aria-label="連結" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false"><a class="mini rt-go" href="'+esc(r.url)+'" target="_blank" rel="noopener">打開 ↗</a></div>'+
     (r.desc?'<div class="dx-lbl">網站寫的說明</div><p class="rt-sdesc">'+esc(r.desc)+'</p>':'')+
     '<label class="dx-lbl" for="rt-note">筆記</label><textarea id="rt-note" data-rtf="note" rows="5" placeholder="寫下為什麼想讀、重點，或補一句這是什麼（IG、Threads 只抓得到帳號）">'+esc(r.note||'')+'</textarea>'+
     '<div class="dx-lbl">主題</div><div class="rt-chips" role="group" aria-label="換主題">'+rtTopics().map(function(t){return '<button type="button" class="rt-chip" data-rtmove="'+esc(t)+'" aria-pressed="'+(t===k)+'">'+esc(t)+'</button>'}).join('')+
@@ -6007,6 +6037,14 @@ document.addEventListener('click',function(e){if(!rtEl||!rtEl.contains(e.target)
   if(d.rtnewc!==undefined){rtNewOpen=true;rtDraw();var n=rtEl.querySelector('[data-rtnewin]');if(n)n.focus();return}
   if(d.rtnewok!==undefined){rtPanelNew();return}
   if(d.rtdelit!==undefined){var i=RD.indexOf(r),k=rtOf(r);if(i>=0)RD.splice(i,1);rtKeepTopic(k);rtOpen=null;rtClose();toast('已刪除：'+r.t,false)}});
+
+function rtUrlSave(inp){var r=rtFind(rtOpen);if(!r||!inp)return;var u=inp.value.trim();if(u&&!/^https?:\/\//i.test(u))u='https://'+u;
+  if(!u||u===r.url){inp.value=r.url;return}
+  if(!/^https?:\/\/[^\s\/.]+\.[^\s]+$/i.test(u)){inp.value=r.url;toast('連結看起來不對，沒有改',false);return}
+  if(RD.some(function(x){return x!==r&&x.url===u&&!x.read})){inp.value=r.url;toast('這個連結已經在清單裡了',false);return}
+  r.url=u;r.site=rSite(u);deskSave();inp.value=u;var go=rtEl&&rtEl.querySelector('.rt-go');if(go)go.href=u;render();toast('連結改好了',false)}
+document.addEventListener('focusout',function(e){if(e.target&&e.target.dataset&&e.target.dataset.rtu!==undefined)rtUrlSave(e.target)});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing&&e.target&&e.target.dataset&&e.target.dataset.rtu!==undefined){e.preventDefault();e.target.blur()}});
 
 var RP_URL=/https?:\/\/[^\s<>"'）)」』\]]+/g,rpEl=null,rp=null;
 function rpUrls(s){var m=String(s||'').match(RP_URL)||[],seen={},out=[];m.forEach(function(u){u=u.replace(/[.,，。、!！?？:：;；~～]+$/,'');if(!seen[u]){seen[u]=1;out.push(u)}});return out}
@@ -6600,6 +6638,36 @@ sgScan();
 
 addEventListener('keydown', function (e) { if (e.key === 'Tab') document.documentElement.classList.add('kbd') }, true);
 addEventListener('pointerdown', function () { document.documentElement.classList.remove('kbd') }, true);
+var nlView = (function () { try { return localStorage.getItem('nlView') || 'board' } catch (e) { return 'board' } })();
+var _nlHtml = notebookHTML;
+notebookHTML = function () {
+  var h = _nlHtml.apply(this, arguments), t = document.createElement('template'); t.innerHTML = h;
+  var row = t.content.querySelector('.nl-row2'), sw = t.content.querySelector('.nl-sortw');
+  if (row && sw) {
+    var seg = document.createElement('div'); seg.className = 'homeseg nl-vw'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', '顯示方式');
+    seg.innerHTML = '<button type="button" data-nlview="board" aria-pressed="' + (nlView === 'board') + '"><span aria-hidden="true">▦</span> Board</button>' +
+      '<button type="button" data-nlview="list" aria-pressed="' + (nlView === 'list') + '"><span aria-hidden="true">☰</span> List</button>';
+    var vr = document.createElement('div'); vr.className = 'nl-vrow'; vr.appendChild(seg); vr.appendChild(sw); row.after(vr);
+  }
+  var sec = t.content.querySelector('section.nl');
+  if (nlView === 'board' && sec) {
+    sec.classList.add('nl-bd');
+    var L = t.content.querySelectorAll('.nl-list');
+    for (var k = 1; k < L.length; k++) { while (L[k].firstChild) L[0].appendChild(L[k].firstChild); L[k].parentNode.remove() }
+    t.content.querySelectorAll('.nl-sec').forEach(function (x) { x.remove() });
+    t.content.querySelectorAll('.nl-list>.nl-e').forEach(function (a) {
+      var e = eaten[+a.dataset.review], th = a.querySelector('.nl-thumb');
+      if (th) { th.removeAttribute('data-nlph'); th.setAttribute('tabindex', '-1'); th.setAttribute('aria-hidden', 'true') }
+      else if (e) { var d = document.createElement('div'); d.className = 'nl-thumb nl-ph0'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = catIco(cat(eCat(e))); a.appendChild(d) }
+    });
+  }
+  return t.innerHTML;
+};
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-nlview]'); if (!b) return;
+  e.stopPropagation(); nlView = b.dataset.nlview; try { localStorage.setItem('nlView', nlView) } catch (x) {} render();
+  if (document.documentElement.classList.contains('kbd')) { var f = document.querySelector('[data-nlview="' + nlView + '"]'); if (f) f.focus() }
+}, true);
 
 (function () {
   if (typeof themeSet !== 'function') return;

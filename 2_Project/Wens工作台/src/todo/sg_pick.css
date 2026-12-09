@@ -11,3 +11,14 @@
   .wk .wkd:not(.lvd):not(.today):has(.wnone) .wkh{flex-direction:row;align-items:baseline;gap:8px;padding-top:0;white-space:nowrap}
   .wk .wkd:not(.lvd):not(.today):has(.wnone) .wnone{display:none}
 }
+/* 12/9 her: 「為什麼加入是放那裡」 — the category row pushed 加入 to its own line, far from the box she types in.
+   加入 now sits right of the 新增待辦 box on every screen: box + 加入, then 時間, then the date, then 分類 */
+.tadd [data-tnew]{order:0;flex:1 1 0!important;min-width:0}
+.tadd [data-tadd]{order:1;flex:0 0 auto;height:32px;align-self:stretch;min-height:32px}
+.tadd .tdm{order:2}
+.tadd [data-tnewdue]{order:3}
+.tadd .sg-row{order:4}
+.tadd .tc-new{order:5}
+/* 新增行程: the 日曆 buttons get a row of their own, then 取消 | 加入 side by side */
+@media (max-width:900px){.calform .sg-row{grid-column:1/-1}}
+@media (min-width:901px){.calform{grid-template-columns:minmax(0,2fr) 150px 120px auto auto auto!important}.calform .sg-row{flex-wrap:nowrap}}

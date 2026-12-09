@@ -8,3 +8,24 @@
 /* 3: no ring on ✕ (or other buttons in a note) when it was opened by a tap; keyboard users still get it */
 html:not(.kbd) .rv button:focus,html:not(.kbd) .rv button:focus-visible,html:not(.kbd) .nv-back button:focus-visible{outline:none!important;box-shadow:none!important}
 html:not(.kbd) .rv .nr-ic:focus{border-color:var(--line)!important}
+/* 12/10 心得 Board｜List (nb9.js) */
+.nl .nl-row2{flex-wrap:wrap}
+.nl .nl-row2>.nl-q{flex:1 1 100%;width:100%;max-width:none}
+.nl .nl-vrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 0;width:100%}
+.nl .nl-vw{display:inline-flex;flex:0 0 auto}
+.nl .nl-vw button{display:inline-flex;flex-direction:row;align-items:center;gap:5px;white-space:nowrap;padding:0 14px}
+section.nl.nl-bd .nl-grp{margin:0}
+section.nl.nl-bd .nl-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;max-width:none!important;margin-top:12px;align-items:stretch}
+@media (min-width:721px){section.nl.nl-bd .nl-list{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important;gap:16px!important}}
+section.nl.nl-bd .nl-list>.nl-e{display:grid!important;grid-template-columns:24px minmax(0,1fr)!important;grid-template-rows:auto auto auto;column-gap:8px!important;row-gap:6px!important;align-items:center;align-content:start;border:0!important;border-radius:16px;padding:0 0 12px!important;background:transparent!important;overflow:visible;cursor:pointer}
+section.nl.nl-bd .nl-list>.nl-e>*{grid-column:1/-1;min-width:0;margin:0!important}
+section.nl.nl-bd .nl-list>.nl-e .nl-thumb{grid-row:1;width:100%!important;max-width:none!important;height:auto!important;aspect-ratio:1/1;border:0!important;border-radius:16px!important;padding:0!important;margin:0 0 4px!important;background:color-mix(in srgb,var(--ink) 5%,var(--sheet));overflow:hidden;display:flex!important;align-items:center;justify-content:center;pointer-events:none}
+section.nl.nl-bd .nl-list>.nl-e .nl-thumb img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:0!important}
+section.nl.nl-bd .nl-list>.nl-e .nl-ph0{font-size:44px;opacity:.55}
+section.nl.nl-bd .nl-list>.nl-e .nl-ph0 img{width:36%!important;height:auto!important;object-fit:contain!important}
+section.nl.nl-bd .nl-list>.nl-e>.nl-logo{grid-column:1;grid-row:2;width:24px!important;height:24px!important;font-size:11px}
+section.nl.nl-bd .nl-list>.nl-e>.nl-t{grid-column:2;grid-row:2}
+section.nl.nl-bd .nl-list>.nl-e>.nl-t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+section.nl.nl-bd .nl-list>.nl-e>.nl-t .nl-meta,section.nl.nl-bd .nl-list>.nl-e>p,section.nl.nl-bd .nl-list>.nl-e .nl-tag{display:none!important}
+section.nl.nl-bd .nl-list>.nl-e>.nl-r{grid-row:3;grid-column:1/-1;justify-self:start}
+section.nl.nl-bd .nl-list>.nl-e>.nl-pick{grid-row:4}
