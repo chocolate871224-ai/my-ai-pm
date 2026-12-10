@@ -9,7 +9,7 @@
 系統四部分：
 - **3 個 domain**（資料）：`0_Planner/`（規劃中樞）、`1_Personal/`（個人）、`2_Project/`（專案）
 - **3 個 agent**（角色）：見 Agent Registry
-- **24 個 skill**（能力）：見 Skill Registry
+- **34 個 skill**（能力）：見 Skill Registry
 - **三道安全閘**：內容 / 指令 / 權限
 
 ---
@@ -19,6 +19,49 @@
 判斷請求類型 → 對照下方表找到 agent / skill / 指令 → 讀該 agent 的 `Agents/{name}/CLAUDE.md`（你即以該角色運作）→ 需要時讀 `Skills/{name}/SKILL.md` → 執行。
 
 簡單 git 指令、關於本專案結構的提問、使用者直接點名 agent 時可略過完整 dispatch。
+
+### 每則訊息都要先對 skill（硬規則）
+
+1. 先看下面的「Skill 路由總表」，找出這次的需求對到哪幾個 skill（可以不只一個）。
+2. **用 Skill 工具真的載入，照裡面的流程做。**不准憑印象，也不准先自己隨便答。
+3. 回覆的第一行寫「套用：skill 名、skill 名」，讓 Wendy 看得到。
+4. 沒有對應的 skill：第一行寫「套用：無（沒有對應 skill）」，照樣把事做好。做完問一句：「這類工作要不要做成 skill？」
+5. 她說「換成 X」或「也套 X」，就立刻改。
+
+### Skill 路由總表（含外掛 skill）
+
+| 工作內容 | 載入 |
+|---|---|
+| 記一筆、今天做了什麼、盤點今天 | `log-work`／`check-now` |
+| 週、月、年回顧 | `review-weekly` |
+| 這段時間忙不忙、效率、餘裕 | `review-stage` |
+| 習慣：飲料、運動 | `track-habits` |
+| 會議記錄抽待辦 | `extract-todos` |
+| 行事曆同步、排行程 | `sync-calendar` |
+| 早上簡報、今天的預報 | `anthropic-skills:morning`、`anthropic-skills:wendy-daily-forecast` |
+| 信件整理、找信、回信、寄信 | 目前沒有專屬 skill：用 Gmail 工具做，依第 4 條問要不要做成 skill |
+| 工作台改功能、上線 | `ship-wens-desk` |
+| 工作台介面怪、不好用、邏輯不對、「合理嗎」 | `review-desk-ui`，加上下面一列的設計 skill |
+| 設計、版面、配色 | `refactoring-ui`、`web-typography`、`top-design` |
+| 好不好用、看不懂、會按錯 | `ux-heuristics`、`design-everyday-things` |
+| 互動回饋、動畫、復原 | `microinteractions` |
+| iPhone 原生介面 | `ios-hig-design` |
+| 東西太多、該砍什麼、能不能上線 | `steve-jobs-design-review`、`lean-ux` |
+| 演出提詞 ppt | `build-cue-deck` |
+| 面試、查公司、查職缺 | `research-interview` |
+| 深入研究、查資料寫報告 | `anthropic-skills:deep-research` |
+| 圖表、儀表板 | `dataviz` |
+| Word、PDF、Excel、PPT 檔案 | `anthropic-skills:docx`、`pdf`、`xlsx`、`pptx`（PDF 轉 Markdown 用 `convert-pdf`） |
+| 整理雜亂文件 | `refine-doc` |
+| 履歷 | `anthropic-skills:ai-resume-optimizer` |
+| 行銷文案、社群貼文、電子報 | `marketing:content-creation`、`marketing:brand-review` |
+| 產品規格、腦力激盪、排優先順序 | `product-management:write-spec`、`product-management:brainstorm`、`product-management:roadmap-update` |
+| 合約、NDA、法律問題 | `legal:review-contract`、`legal:triage-nda`、`legal:legal-risk-assessment` |
+| 匯入外部檔案、新 skill | `ingest`（安全掃描走 `purge-file`） |
+| 做新 skill、改 skill | `anthropic-skills:skill-creator`，做完過 `analyze-skill-quality` |
+| 安裝、健檢、更新、git、權限 | `setup-aipm`／`check-aipm`／`update-aipm`／`handle-git`／`safety-aipm` |
+
+新增或刪除 skill 時，這張表要一起改。
 
 ---
 
@@ -95,18 +138,20 @@
 | 「commit / 存檔 / 推上去 / push / 接 GitHub / 設 remote」 | `/handle-git` |
 | 「設權限 / 不想每次按允許」 | `/safety-aipm` |
 | 「做提詞 / 歌詞做成 ppt / 改曲序 / 提詞改置頂、置中 / 更新頁碼」 | `build-cue-deck`（the-smith） |
+| 「這介面合理嗎 / 設計有問題 / 不好用 / 看不懂 / 邏輯不對 / 我本來要…結果… / 套 skill 看看」（工作台截圖或情境） | `review-desk-ui`（the-assistant）：重現她的情境→量版面→載入對應設計 skill 打分→前後示意圖，不准只看截圖回答 |
 | 「改工作台 / 貝果頁 / 行程日曆 / 演出售票 / 待閱讀 / 主頁 / 更新網頁 / 上線」 | `ship-wens-desk`（the-assistant）：先重讀訊息、改完全部點過、寫檢查紀錄才上傳 |
 | 「幫我查這家公司 / 面試前做功課 / 這個職缺怎麼樣 / 面試準備 / 面試題庫 / 模擬面試」 | `research-interview`（the-assistant） |
 
 ---
 
-## Skill Registry（24）
+## Skill Registry（34）
 
 **指令層（讀引擎執行的指令）**：`log-work`、`check-now`（讀 `manage-planner`）、`review-weekly`（讀 `review-planner`）
-**Planner 引擎與週邊（the-assistant）**：`manage-planner`（每日操作引擎・操作流程）、`review-planner`（週/月/年回顧引擎）、`track-habits`（習慣追蹤・飲料/運動）、`review-stage`（效率/餘裕階段盤點 → `0_Planner/Reports/`）、`extract-todos`、`sync-calendar`、`update-soul`、`research-interview`（面試前公司＋職缺研究）、`ship-wens-desk`（工作台改動→上線防呆，上傳有攔截）
+**Planner 引擎與週邊（the-assistant）**：`manage-planner`（每日操作引擎・操作流程）、`review-planner`（週/月/年回顧引擎）、`track-habits`（習慣追蹤・飲料/運動）、`review-stage`（效率/餘裕階段盤點 → `0_Planner/Reports/`）、`extract-todos`、`sync-calendar`、`update-soul`、`research-interview`（面試前公司＋職缺研究）、`ship-wens-desk`（工作台改動→上線防呆，上傳有攔截）、`review-desk-ui`（工作台介面／邏輯問題：情境重現＋量版面＋設計 skill 打分）
 **進件與安全（the-gatekeeper）**：`purge-file`（含 sandbox-guard）、`ingest-file`、`ingest`、`safety-aipm`
 **工坊加工（the-smith）**：`analyze-skill-quality`、`convert-pdf`、`refine-doc`、`build-cue-deck`（演出提詞簡報）
 **啟動/健檢/更新/版控**：`setup-aipm`、`check-aipm`、`update-aipm`、`handle-git`
+**設計參考（外部・wondelai/skills，MIT）**：`refactoring-ui`、`web-typography`、`ux-heuristics`、`design-everyday-things`、`ios-hig-design`、`microinteractions`、`top-design`、`lean-ux`、`steve-jobs-design-review`
 
 > **Planner 引擎拆成多支、同一個 the-assistant 操作**：`manage-planner` 只管每日交易操作（拆成操作流程）、
 > `review-planner` 管週/月/年回顧、`track-habits` 管習慣、`review-stage` 管階段餘裕盤點；資料模型集中在

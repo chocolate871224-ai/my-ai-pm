@@ -56,12 +56,24 @@
           }
         ]
       }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '【先對 skill】照 CLAUDE.md「Skill 路由總表」找出這則需求對應的 skill，用 Skill 工具真的載入後才做；回覆第一行寫「套用：…」，沒有對應就寫「套用：無」並在最後問要不要做成 skill。'"
+          }
+        ]
+      }
     ]
   },
   "mcpServers": {
     "gcal": {
       "command": "node",
-      "args": ["./Skills/sync-calendar/scripts/gcal-server.js"]
+      "args": [
+        "./Skills/sync-calendar/scripts/gcal-server.js"
+      ]
     }
   }
 }

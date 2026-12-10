@@ -61,16 +61,21 @@ function pjStepsHTML(p){var d0=isoD(TODAY);
   return '<div class="pj-steps dt">'+pjVis(p).map(function(o){var x=o.x,i=o.i,warn=x.d&&i>=p.s&&!x.end&&x.d<=isoD(addDays(TODAY,3));
     return '<span class="pj-st'+(i<p.s?' past':i===p.s?' now':'')+'"><button type="button" class="pj-stb" data-pjstep="'+p.id+'|'+i+'" aria-label="進度改成「'+esc(x.n)+'」"><u></u><b>'+esc(x.n)+'</b></button>'+
       '<label class="pj-sdl"><em class="'+(warn?'warn':'')+(x.d?'':' pj-nod')+'">'+(x.d?pjMD(x.d):'＋日期')+'</em><input type="date" data-pjsd="'+p.id+'|'+i+'" value="'+esc(x.d||'')+'" aria-label="'+esc(x.n)+' 的日期"></label></span>'}).join('')+'</div>'}
-function pjCard(p){var nt=pjOpenTd(p),bits=[];
-  if(p.brief)bits.push('📝 Brief');if(p.links.length)bits.push('🔗 '+p.links.length);if(p.files.length)bits.push('📁 '+p.files.length);if(p.msg.length)bits.push('💬 '+p.msg.length);if(nt)bits.push('✅ '+nt);
-  var dv=pjDeliver(p),nx=pjNext(p),meta='';
-  if(p.done)meta+='<span class="pj-dn">✓ '+pjMD(p.done)+' 完成</span>';
-  else if(dv){var n=pjDays(dv.x.d);meta+='<span class="pj-dlv'+(n<=3&&dv.i>=p.s?' warn':'')+'">★ '+pjMD(dv.x.d)+' '+esc(dv.x.n)+(dv.i>=p.s?' · '+pjLeft(n):'')+'</span>'}
-  else if(nx){var n2=pjDays(nx.x.d);meta+='<span class="pj-dlv'+(n2<=3?' warn':'')+'">📅 '+pjMD(nx.x.d)+' '+esc(nx.x.n)+' · '+pjLeft(n2)+'</span>'}
-  if(+p.bud)meta+='<span class="pj-bud">💰 '+pjMoney(p.bud)+' <i class="pj-paid'+(p.paid?' y':'')+'">'+(p.paid?'已收':'未收')+'</i></span>';
-  return '<article class="pj-c'+(pjOpen===p.id&&!pjPhone()?' sel':'')+'" data-pjo="'+p.id+'" tabindex="0"><div class="pj-info"><div class="pj-ch"><b>'+esc(p.n||'（未命名）')+'</b></div>'+
-    (p.cl||p.what?'<div class="pj-cl">'+(p.cl?'<span class="pj-client">👤 '+esc(p.cl)+'</span>':'')+esc(p.what||'')+'</div>':'')+(bits.length?'<div class="pj-has">'+bits.join('　')+'</div>':'')+'</div>'+
-    pjStepsHTML(p)+'<button type="button" class="pj-copy" data-pjcopy="'+p.id+'" aria-label="複製「'+esc(p.n)+'」成新專案">複製</button>'+(meta?'<div class="pj-meta">'+meta+'</div>':'')+'</article>'}
+function pjCard(p){var nt=pjOpenTd(p),bits=[],v=pjVis(p),ix=0,cur=null;
+  v.forEach(function(o,k){if(o.i===p.s){ix=k;cur=o.x}});if(!cur&&v.length){cur=v[0].x}
+  if(nt)bits.push('待辦 <b>'+nt+'</b>');if(p.brief)bits.push('📝 Brief');if(p.links.length)bits.push('🔗 '+p.links.length);if(p.files.length)bits.push('📁 '+p.files.length);if(p.msg.length)bits.push('💬 '+p.msg.length);
+  if(+p.bud)bits.push('💰 '+pjMoney(p.bud)+' <i class="pj-paid'+(p.paid?' y':'')+'">'+(p.paid?'已收':'未收')+'</i>');
+  var dv=pjDeliver(p),nx=pjNext(p),due='';
+  if(p.done)due='<span class="pj2-due ok">✓ '+pjMD(p.done)+' 完成</span>';
+  else if(dv&&dv.i>=p.s){var n=pjDays(dv.x.d);due='<span class="pj2-due'+(n<=3?' warn':'')+'">★ '+pjMD(dv.x.d)+' 交付・'+pjLeft(n)+'</span>'}
+  else if(nx){var n2=pjDays(nx.x.d);due='<span class="pj2-due'+(n2<=3?' warn':'')+'">'+pjMD(nx.x.d)+(nx.i===p.s?' 到期':' '+esc(nx.x.n))+'・'+pjLeft(n2)+'</span>'}
+  var bar='<div class="pj2-bar" style="--n:'+v.length+'">'+v.map(function(o){var x=o.x,i=o.i;
+    return '<button type="button" class="pj2-seg'+(i<p.s?' past':i===p.s?' now':'')+'" data-pjstep="'+p.id+'|'+i+'" aria-label="進度改成「'+esc(x.n)+'」"><i></i><span>'+esc(x.n)+'</span>'+(x.d&&i>=p.s&&!x.end?'<small>'+pjMD(x.d)+'</small>':'')+'</button>'}).join('')+'</div>';
+  return '<article class="pj-c pj2'+(pjOpen===p.id&&!pjPhone()?' sel':'')+'" data-pjo="'+p.id+'" tabindex="0">'+
+    '<div class="pj2-top"><b class="pj2-nm">'+esc(p.n||'（未命名）')+'</b>'+(p.cl?'<span class="pj2-cl">'+esc(p.cl)+'</span>':'')+due+'</div>'+
+    (p.what?'<div class="pj2-wh">'+esc(p.what)+'</div>':'')+bar+
+    (cur?'<div class="pj2-cur"><span>第 '+(ix+1)+'/'+v.length+' 步　</span><b>'+esc(cur.n)+'</b></div>':'')+
+    (bits.length?'<div class="pj2-ft">'+bits.map(function(x){return '<span>'+x+'</span>'}).join('')+'</div>':'')+'</article>'}
 function pjTyChips(attr){return '<div class="pj-typs" role="group" aria-label="選類型">'+PJ_TY.map(function(t){return '<button type="button" '+attr+t[0]+'">'+t[0]+' '+t[1]+'</button>'}).join('')+'</div>'}
 function pjTyName(e){var t=PJ_TY.filter(function(x){return x[0]===e})[0];return t?t[1]:''}
 function pjFlowHTML(){var F=PJ.flows[pjFlowK]||[];
@@ -86,18 +91,18 @@ function pjDetail(p){var id=p.id,ph=pjPhone(),v=pjVis(p),nx=pjNext(p),tds=pjTodo
   var sec=function(ico,t,n,body){return '<section class="pj-sec"><div class="pj-sh"><span>'+ico+' '+t+(n!==''?' <small>'+n+'</small>':'')+'</span></div>'+body+'</section>'};
   var tl='<div class="pj-tl">'+v.map(function(o,j){var x=o.x,i=o.i,warn=x.d&&i>=p.s&&!x.end&&x.d<=isoD(addDays(TODAY,3));
       return '<div class="pj-tli'+(i<p.s?' past':i===p.s?' now':'')+'"><div class="pj-tlh"><button type="button" class="pj-tlc" data-pjset="'+i+'" aria-label="進度改成「'+esc(x.n)+'」">'+(i<p.s?'✓':j+1)+'</button>'+
-        (x.end?'<span class="pj-tlty">✓</span><span class="pj-tln pj-tlend">'+esc(x.n)+'</span>':'<button type="button" class="pj-tlty" data-pjty="'+i+'" aria-label="換類型">'+x.ty+'</button><input class="pj-tln" data-pjsn="'+i+'" value="'+esc(x.n)+'" aria-label="步驟名稱">')+'</div>'+
+        (x.end?'<span class="pj-tlty">✓</span><span class="pj-tln pj-tlend">'+esc(x.n)+'</span>':'<button type="button" class="pj-tlty" data-pjty="'+i+'" aria-label="換類型">'+x.ty+'</button><textarea class="pj-tln" data-pjsn="'+i+'" rows="2" aria-label="步驟名稱">'+esc(x.n)+'</textarea>')+'</div>'+
         '<label class="pj-tld'+(warn?' warn':'')+'">📅 '+(x.d?x.d.replace(/-/g,'/')+(pjStar(x)?' ★':''):'<span class="pj-tl0">選日期</span>')+'<input type="date" data-pjsd="'+id+'|'+i+'" value="'+esc(x.d||'')+'" aria-label="'+esc(x.n)+' 的日期"></label>'+
         (x.end?'':'<span class="pj-tlmv"><button type="button" data-pjmv="'+i+'|-1"'+(j?'':' disabled')+' aria-label="往前">‹</button><button type="button" data-pjmv="'+i+'|1"'+(j<v.length-2?'':' disabled')+' aria-label="往後">›</button><button type="button" class="x" data-pjsdel="'+i+'" aria-label="刪除這一步">✕</button></span>')+(i===p.s?'<div class="pj-tlnow2">進行中</div>':'')+(pjTyPick===i?pjTyChips('data-pjtyset="'+i+'|'):'')+'</div>'}).join('')+'<button type="button" class="pj-tladd" data-pjsadd>＋ 新增步驟</button></div>'+
     '<p class="pj-hint2">點名稱直接改・點日期改日期（會出現在行程日曆）・‹ › 換順序・點圓圈標記做到哪一步</p>';
   var nxH=nx?'<b class="'+(pjDays(nx.x.d)<=3?'warn':'')+'">'+pjMD(nx.x.d)+' '+esc(nx.x.n)+'</b><span>'+pjLeft(pjDays(nx.x.d))+'</span>':'<b class="pj-tl0">—</b><span>在期程填日期就會出現</span>';
   return '<div class="pj-d">'+(ph?'<button type="button" class="pj-back" data-pjclose>‹ 專案管理</button>':'<div class="pj-dtop"><span>專案資料夾</span><button type="button" class="pj-x" data-pjclose aria-label="關閉">×</button></div>')+
-    '<div class="pj-dh"><h2>'+esc(p.n||'（未命名）')+'</h2><button type="button" class="pj-kind" data-pjkind aria-label="換成'+(p.k==='co'?'個人':'公司')+'">'+(p.k==='co'?'🏢 公司':'🙋 個人')+' ⇄</button></div>'+
+    '<div class="pj-dh"><h2>'+esc(p.n||'（未命名）')+'</h2><button type="button" class="pj-kind" data-pjkind aria-label="換成'+(p.k==='co'?'個人':'公司')+'">'+(p.k==='co'?'🏢 公司':'🙋 個人')+' ⇄</button><button type="button" class="pj-copy" data-pjcopy="'+p.id+'" aria-label="複製「'+esc(p.n)+'」成新專案">複製成新專案</button></div>'+
     '<div class="pj-fields"><label><small>客戶</small><input data-pjf="cl" value="'+esc(p.cl||'')+'" placeholder="例如：A 品牌"></label><label><small>專案名稱</small><input data-pjf="n" value="'+esc(p.n||'')+'"></label>'+
       '<label class="w"><small>合作內容</small><input data-pjf="what" value="'+esc(p.what||'')+'" placeholder="例如：IG 貼文＋限動"></label></div>'+
     sec('🗓','執行期程',(v.length)+' 步',tl)+
     '<div class="pj-facts"><div><small>下個期限</small>'+nxH+'</div><div><small>預算</small><label class="pj-budl">$ <input data-pjf="bud" inputmode="numeric" value="'+(+p.bud?pjMoney(p.bud):'')+'" placeholder="0" aria-label="預算"></label>'+
-      '<button type="button" class="pj-pay'+(p.paid?' y':'')+'" data-pjpaid>'+(p.paid?'✓ 已收':'未收・點一下改已收')+'</button></div></div>'+
+      (+p.bud?'<button type="button" class="pj-pay'+(p.paid?' y':'')+'" data-pjpaid>'+(p.paid?'✓ 已收':'未收・點一下改已收')+'</button>':'')+'</div></div>'+
     sec('📝','Brief／重點筆記','','<textarea class="pj-brief" data-pjf="brief" rows="5" placeholder="對方要求、重點、禁忌…">'+esc(p.brief||'')+'</textarea>')+
     sec('✅','待辦',tds.length?(tds.filter(function(t){return !t.done}).length+' / '+tds.length):'','<ul class="pj-ul">'+tds.map(function(t){return '<li class="'+(t.done?'done':'')+'"><button type="button" class="pj-box'+(t.done?' on':'')+'" data-pjtd="'+esc(t.id)+'" aria-label="'+(t.done?'改回沒做':'完成')+'：'+esc(t.t)+'"></button><span class="pj-tt">'+esc(t.t)+'</span></li>'}).join('')+'</ul>'+
       '<div class="pj-in"><input data-pjtdin placeholder="新增待辦（也會出現在待辦清單）"><button type="button" class="pj-btn" data-pjtdadd>加入</button></div>')+
@@ -116,7 +121,7 @@ function pjPage(){if(!pjSt||(pjSt==='ok'&&Date.now()-pjLoadAt>60000&&!pjBusyInpu
   var h='<header class="ph"><div class="head"><div><h1 class="title"><span class="emo" aria-hidden="true">💼</span>專案管理</h1></div><button class="btn primary" type="button" data-pjnew>＋ 新增專案</button></div></header>';
   if(gas&&pjSt==='local')h+='<div class="card note pj-warn"><span aria-hidden="true">⚠️</span><span>專案先存在這台裝置：後台還沒更新（'+esc(pjErr.slice(0,80))+'）。貼上新的 Code.gs、部署新版本後，打開這頁會自動搬到試算表。</span></div>';
   h+='<div class="pj-bar"><div class="homeseg" role="group" aria-label="公司或個人">'+[['co','🏢 公司'],['me','🙋 個人']].map(function(k){return '<button type="button" data-pjk="'+k[0]+'" aria-pressed="'+(pjK===k[0])+'">'+k[1]+' <i>'+cnt(k[0])+'</i></button>'}).join('')+'</div>'+
-    '<div class="pj-f"><button type="button" data-pjfil="0" aria-pressed="'+!pjShowDone+'">進行中 '+act.length+'</button><button type="button" data-pjfil="1" aria-pressed="'+pjShowDone+'">已完成 '+dn.length+'</button><button type="button" class="pj-flow" data-pjflow aria-pressed="'+pjFlow+'">⚙ 流程</button></div></div>';
+    '<div class="pj-f"><button type="button" data-pjfil="0" aria-pressed="'+!pjShowDone+'">進行中 '+act.length+'</button><button type="button" data-pjfil="1" aria-pressed="'+pjShowDone+'">已完成 '+dn.length+'</button><button type="button" class="pj-flow pj2-gear" data-pjflow aria-pressed="'+pjFlow+'">⚙ 設定流程</button></div></div>';
   if(pjFlow)h+=pjFlowHTML();
   var L=pjShowDone?dn:act;
   if(gas&&pjSt==='loading'&&!all.length)h+='<div class="card note">讀取專案中…</div>';
@@ -228,3 +233,8 @@ var _pjCalSample=calSample;calSample=function(){return pjCalAdd(_pjCalSample())}
 var _pjCalPage=calPage;calPage=function(){if(!pjSt)pjLoad();var y=calY,m=calM;if(calView==='week'){y=calWk.getFullYear();m=calWk.getMonth()+1}
   if(hasGas())pjCalAdd(calCache[y+'-'+m]);return _pjCalPage()};
 PAGES.calendar=calPage;
+/* 12/11: step-name boxes grow to fit the whole name */
+function pjFitTa(){[].forEach.call(document.querySelectorAll('textarea.pj-tln'),function(t){t.style.height='auto';t.style.height=t.scrollHeight+'px'})}
+var _pjRender2=pjRender;pjRender=function(){var r=_pjRender2.apply(this,arguments);pjFitTa();return r};
+document.addEventListener('input',function(e){if(e.target&&e.target.matches&&e.target.matches('textarea.pj-tln'))pjFitTa()});
+(function(){var q=0;new MutationObserver(function(){if(q)return;q=1;requestAnimationFrame(function(){q=0;if(document.querySelector('textarea.pj-tln'))pjFitTa()})}).observe(document.body,{childList:true,subtree:true})})();

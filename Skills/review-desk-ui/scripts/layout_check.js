@@ -24,7 +24,7 @@ window.__layoutCheck = function (sel) {
       });
       // text boxes: the typed value is wider than the box (her step names cut to 「系統註冊＋!」)
       [].forEach.call(c.querySelectorAll('input[type=text],input:not([type]),textarea'), function (e) {
-        if (vis(e) && e.value && e.scrollWidth > e.clientWidth + 1) R.push('【' + name + '】輸入框裡的字被切掉：' + e.value.slice(0, 14));
+        if (vis(e) && e.value && (e.scrollWidth > e.clientWidth + 1 || (e.tagName === 'TEXTAREA' && e.scrollHeight > e.clientHeight + 2))) R.push('【' + name + '】輸入框裡的字被切掉：' + e.value.slice(0, 14));
       });
       for (var i = 0; i < els.length; i++) for (var j = i + 1; j < els.length; j++) {
         var a = els[i], b = els[j]; if (a.contains(b) || b.contains(a)) continue;
