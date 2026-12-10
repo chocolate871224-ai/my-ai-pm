@@ -23,6 +23,7 @@ notebookHTML = function () {
     t.content.querySelectorAll('.nl-sec').forEach(function (x) { x.remove() });
     t.content.querySelectorAll('.nl-list>.nl-e').forEach(function (a) {
       var e = eaten[+a.dataset.review], th = a.querySelector('.nl-thumb');
+      var mt = a.querySelector('.nl-meta'); if (mt && e && !a.classList.contains('nm-e')) mt.textContent = nlShop(e.b) || '';
       if (th) { th.removeAttribute('data-nlph'); th.setAttribute('tabindex', '-1'); th.setAttribute('aria-hidden', 'true') }
       else if (e) { var d = document.createElement('div'); d.className = 'nl-thumb nl-ph0'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = catIco(cat(eCat(e))); a.appendChild(d) }
     });

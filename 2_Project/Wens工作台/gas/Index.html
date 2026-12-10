@@ -1873,6 +1873,17 @@ section.nl.nl-bd .nl-list>.nl-e .nl-note,section.nl.nl-bd .nl-list>.nl-e .nm-n{-
 section.nl.nl-bd .nl-list>.nl-e .nm-list{border:0;padding:0;margin:0}
 section.nl.nl-bd .nl-list>.nl-e .nm-li:not(:first-child),section.nl.nl-bd .nl-list>.nl-e .nm-h{display:none!important}
 section.nl.nl-bd .nl-list>.nl-e .nm-li{padding:0!important;margin:0!important;border:0!important;background:none!important;min-height:0!important}
+.sheet:has(section.nl.nl-bd),section.nl.nl-bd{background:var(--bg)!important}
+section.nl.nl-bd .nl-list>.nl-e{background:var(--surface)!important;border-radius:24px!important;padding:8px 8px 14px!important;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px rgba(0,0,0,.06);grid-template-rows:auto auto 1fr auto!important;align-content:stretch!important;row-gap:8px!important}
+[data-theme="dark"] section.nl.nl-bd .nl-list>.nl-e{box-shadow:none}
+section.nl.nl-bd .nl-list>.nl-e .nl-thumb{border-radius:18px!important;margin:0!important;background:color-mix(in srgb,var(--bg) 70%,var(--surface))!important}
+section.nl.nl-bd .nl-list>.nl-e>.nl-logo{align-self:start;margin:2px 0 0 6px!important}
+section.nl.nl-bd .nl-list>.nl-e>.nl-t{padding-right:6px}
+section.nl.nl-bd .nl-list>.nl-e>.nl-t .nl-meta{display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--muted);margin-top:1px}
+section.nl.nl-bd .nl-list>.nl-e>.nl-note,section.nl.nl-bd .nl-list>.nl-e>.nm-list{grid-row:3!important;align-self:start;padding:0 6px!important}
+section.nl.nl-bd .nl-list>.nl-e>.nl-r{grid-row:4!important;padding:0 6px;align-self:end}
+section.nl.nl-bd .nl-list>.nl-e .nl-thumb{background:var(--bg)!important}
+section.nl.nl-bd .nl-q{background:var(--surface)!important}
 
 .sf-btn{display:none}
 @media (min-width:721px) and (not ((pointer:coarse) and (max-height:520px))){
@@ -7046,6 +7057,7 @@ notebookHTML = function () {
     t.content.querySelectorAll('.nl-sec').forEach(function (x) { x.remove() });
     t.content.querySelectorAll('.nl-list>.nl-e').forEach(function (a) {
       var e = eaten[+a.dataset.review], th = a.querySelector('.nl-thumb');
+      var mt = a.querySelector('.nl-meta'); if (mt && e && !a.classList.contains('nm-e')) mt.textContent = nlShop(e.b) || '';
       if (th) { th.removeAttribute('data-nlph'); th.setAttribute('tabindex', '-1'); th.setAttribute('aria-hidden', 'true') }
       else if (e) { var d = document.createElement('div'); d.className = 'nl-thumb nl-ph0'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = catIco(cat(eCat(e))); a.appendChild(d) }
     });
