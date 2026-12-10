@@ -4537,20 +4537,23 @@ function pjDefFlows(){return {upd:'',co:[{id:'fc1',n:'洽談',ty:'🤝'},{id:'fc
   me:[{id:'fm1',n:'構想',ty:'💡'},{id:'fm2',n:'進行中',ty:'🎨'},{id:'fm3',n:'測試',ty:'🧪'},{id:'fm4',n:'完成',ty:'📤',star:1}]}}
 function pjFixP(p){p.st=p.st||[];if(!p.st.some(function(x){return x.end}))p.st.push({id:'end',n:'結案',ty:'✓',end:1});
   p.links=p.links||[];p.files=p.files||[];p.msg=p.msg||[];p.k=p.k==='me'?'me':'co';if(!(p.s>=0))p.s=0;return p}
-function pjLS(){try{return JSON.parse(localStorage.getItem('wd_pj')||'null')}catch(e){return null}}
+/* 12/11: her 專輯 project, copied from the laptop (Dia) so every device shows it before the new backend runs;
+   used only when this device has no saved projects; moves into the sheet like any device-only project */
+var PJ_SEED={"list":[{"id":"pmxhul17pmtw","k":"me","n":"專輯","cl":"相當藝術","what":"金曲報名＆社群開通","s":0,"bud":"","paid":0,"brief":"可以報名新人獎、沒有實體專輯","st":[{"id":"smxhul17pc5g","fk":"fm1","n":"系統註冊＋社群帳號開通","ty":"🧪","d":"2026-12-13"},{"id":"smxhul17pjrp","fk":"fm2","n":"整理報名資料","ty":"🎨","d":""},{"id":"smxhul17pyi4","fk":"fm4","n":"完成","ty":"📤","d":""},{"id":"end","n":"結案","ty":"✓","end":1}],"created":"2026-12-11","links":[{"n":"金曲將報名網站","u":"https://www.goldenmelodyawards.com/"},{"n":"金曲38報名詳細資訊","u":"https://drive.google.com/drive/u/0/folders/1y3r_641nvQnGiUHtcCMJ9hJ6Uuc7q5Qr"},{"n":"專輯資訊","u":"https://drive.google.com/drive/folders/1Cy2xPTIc36o7mRRKH_NOpq_reHkXJBwA?usp=drive_link"}],"files":[],"msg":[],"upd":"2026-12-10T19:21:14.696Z"}],"flows":{"upd":"2026-12-10T17:50:36.471Z","co":[{"id":"fc1","n":"洽談","ty":"🤝"},{"id":"fc2","n":"確認","ty":"📂"},{"id":"fc3","n":"製作","ty":"🎨"},{"id":"fc4","n":"交付","ty":"📤","star":1}],"me":[{"id":"fm1","n":"步驟","ty":"➰"},{"id":"fm3","n":"測試","ty":"🧪","hide":false},{"id":"fm4","n":"完成","ty":"📤","star":1}]},"local":true};
+function pjLS(){try{var v=localStorage.getItem('wd_pj');return v?JSON.parse(v):JSON.parse(JSON.stringify(PJ_SEED))}catch(e){return null}}
 function pjKeep(local){try{localStorage.setItem('wd_pj',JSON.stringify({list:PJ.list,flows:PJ.flows,local:!!local}))}catch(e){}}
 function pjUse(r){PJ.list=(r.projects||r.list||[]).map(pjFixP);PJ.flows=r.flows||PJ.flows||pjDefFlows()}
 function pjLoad(){if(pjSt==='loading')return;var L=pjLS();
   if(!PJ.flows){if(L)pjUse(L);else PJ.flows=pjDefFlows()}
   if(!hasGas()){pjSt='local';return}
-  pjSt='loading';var rev=pjRev;
-  google.script.run.withSuccessHandler(function(r){pjSt='ok';pjErr='';pjLoadAt=Date.now();if(pjRev!==rev){pjSave();return}
+  pjSt='loading';var rev=pjRev,lt=setTimeout(function(){if(pjSt==='loading'){pjSt='local';pjErr='後台 15 秒沒有回應';if(current()==='projects')pjRender()}},15000);
+  try{google.script.run.withSuccessHandler(function(r){clearTimeout(lt);pjSt='ok';pjErr='';pjLoadAt=Date.now();if(pjRev!==rev){pjSave();return}
       var L2=pjLS(),add=[];
       if(L2&&L2.local){var have={};(r.projects||[]).forEach(function(p){have[p.id]=1});add=(L2.list||[]).filter(function(p){return !have[p.id]});if(!r.flows&&L2.flows)r.flows=L2.flows}
       pjUse(r);if(add.length){PJ.list=PJ.list.concat(add.map(pjFixP))}
       if(add.length||!r.flows){pjSave();if(add.length)toast('📁 這台裝置先存的 '+add.length+' 個專案已搬到試算表',false)}else pjKeep(false);
       if(current()==='projects'||current()==='calendar')pjRender()})
-    .withFailureHandler(function(e){pjSt='local';pjErr=String(e&&e.message||e);if(current()==='projects')pjRender()}).getProjects()}
+    .withFailureHandler(function(e){clearTimeout(lt);pjSt='local';pjErr=String(e&&e.message||e);if(current()==='projects')pjRender()}).getProjects()}catch(e){clearTimeout(lt);pjSt='local';pjErr='OLD';return}}
 function pjSave(){pjRev++;PJ.flows.upd=PJ.flows.upd||'';pjKeep(pjSt!=='ok');if(pjSt!=='ok')return;clearTimeout(pjT);
   pjT=setTimeout(function(){var rev=pjRev,gone=pjGone.slice();
     google.script.run.withSuccessHandler(function(r){pjGone=pjGone.filter(function(g){return gone.indexOf(g)<0});if(r&&typeof r.calNote==='string'&&r.calNote)toast(r.calNote,false);if(pjRev===rev&&r){pjUse(r);pjKeep(false);if(current()==='projects'&&!pjBusyInput())pjRender()}})
@@ -4641,7 +4644,7 @@ function pjPage(){if(!pjSt||(pjSt==='ok'&&Date.now()-pjLoadAt>60000&&!pjBusyInpu
   if(open&&pjPhone())return pjDetail(open);
   var cnt=function(k){return all.filter(function(p){return p.k===k&&!p.done}).length};
   var h='<header class="ph"><div class="head"><div><h1 class="title"><span class="emo" aria-hidden="true">💼</span>專案管理</h1></div><button class="btn primary" type="button" data-pjnew>＋ 新增專案</button></div></header>';
-  if(gas&&pjSt==='local')h+='<div class="card note pj-warn"><span aria-hidden="true">⚠️</span><span>專案先存在這台裝置：後台還沒更新（'+esc(pjErr.slice(0,80))+'）。貼上新的 Code.gs、部署新版本後，打開這頁會自動搬到試算表。</span></div>';
+  if(gas&&pjSt==='local')h+='<div class="card note pj-warn"><span aria-hidden="true">⚠️</span><span>'+(pjErr==='OLD'?'<b>這個網址的後台還是舊版</b>，專案先存在這台裝置，還沒進試算表。<br>到 Apps Script：部署 › 管理部署作業 › ✏️ 編輯 › 版本選「新版本」› 部署，再重開這頁。':'<b>讀不到試算表的專案</b>：'+esc(pjErr.slice(0,120))+'<br>專案先存在這台裝置，沒有不見。')+'</span></div>';
   h+='<div class="pj-bar"><div class="homeseg" role="group" aria-label="公司或個人">'+[['co','🏢 公司'],['me','🙋 個人']].map(function(k){return '<button type="button" data-pjk="'+k[0]+'" aria-pressed="'+(pjK===k[0])+'">'+k[1]+' <i>'+cnt(k[0])+'</i></button>'}).join('')+'</div>'+
     '<div class="pj-f"><button type="button" data-pjfil="0" aria-pressed="'+!pjShowDone+'">進行中 '+act.length+'</button><button type="button" data-pjfil="1" aria-pressed="'+pjShowDone+'">已完成 '+dn.length+'</button><button type="button" class="pj-flow pj2-gear" data-pjflow aria-pressed="'+pjFlow+'">⚙ 設定流程</button></div></div>';
   if(pjFlow)h+=pjFlowHTML();

@@ -1985,9 +1985,28 @@ section.nl.nl-bd .nl-list>.nl-e .nl-ph0 img{width:36%!important;height:auto!impo
 section.nl.nl-bd .nl-list>.nl-e>.nl-logo{grid-column:1;grid-row:2;width:24px!important;height:24px!important;font-size:11px}
 section.nl.nl-bd .nl-list>.nl-e>.nl-t{grid-column:2;grid-row:2}
 section.nl.nl-bd .nl-list>.nl-e>.nl-t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
-section.nl.nl-bd .nl-list>.nl-e>.nl-t .nl-meta,section.nl.nl-bd .nl-list>.nl-e>p,section.nl.nl-bd .nl-list>.nl-e .nl-tag{display:none!important}
+section.nl.nl-bd .nl-list>.nl-e>.nl-t .nl-meta,section.nl.nl-bd .nl-list>.nl-e .nl-tag{display:none!important}
 section.nl.nl-bd .nl-list>.nl-e>.nl-r{grid-row:3;grid-column:1/-1;justify-self:start}
-section.nl.nl-bd .nl-list>.nl-e>.nl-pick{grid-row:4}
+section.nl.nl-bd .nl-list>.nl-e>.nl-pick{grid-row:5}
+/* 12/10 Board shows 心得 on every tile: one note, 3 lines. Repurchased items show only their newest time's note (dates stay in List and in the card) */
+section.nl.nl-bd .nl-list>.nl-e>.nl-note,section.nl.nl-bd .nl-list>.nl-e>.nm-list{grid-row:4;grid-column:1/-1}
+section.nl.nl-bd .nl-list>.nl-e .nl-note,section.nl.nl-bd .nl-list>.nl-e .nm-n{-webkit-line-clamp:3}
+section.nl.nl-bd .nl-list>.nl-e .nm-list{border:0;padding:0;margin:0}
+section.nl.nl-bd .nl-list>.nl-e .nm-li:not(:first-child),section.nl.nl-bd .nl-list>.nl-e .nm-h{display:none!important}
+section.nl.nl-bd .nl-list>.nl-e .nm-li{padding:0!important;margin:0!important;border:0!important;background:none!important;min-height:0!important}
+/* 12/10 Board looks like her reference: grey page, white rounded cards, photo inset with its own corners,
+   name + one muted line (shop · date), 心得 up to 3 lines, stars at the bottom of every card */
+.sheet:has(section.nl.nl-bd),section.nl.nl-bd{background:var(--bg)!important}
+section.nl.nl-bd .nl-list>.nl-e{background:var(--surface)!important;border-radius:24px!important;padding:8px 8px 14px!important;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px rgba(0,0,0,.06);grid-template-rows:auto auto 1fr auto!important;align-content:stretch!important;row-gap:8px!important}
+[data-theme="dark"] section.nl.nl-bd .nl-list>.nl-e{box-shadow:none}
+section.nl.nl-bd .nl-list>.nl-e .nl-thumb{border-radius:18px!important;margin:0!important;background:color-mix(in srgb,var(--bg) 70%,var(--surface))!important}
+section.nl.nl-bd .nl-list>.nl-e>.nl-logo{align-self:start;margin:2px 0 0 6px!important}
+section.nl.nl-bd .nl-list>.nl-e>.nl-t{padding-right:6px}
+section.nl.nl-bd .nl-list>.nl-e>.nl-t .nl-meta{display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--muted);margin-top:1px}
+section.nl.nl-bd .nl-list>.nl-e>.nl-note,section.nl.nl-bd .nl-list>.nl-e>.nm-list{grid-row:3!important;align-self:start;padding:0 6px!important}
+section.nl.nl-bd .nl-list>.nl-e>.nl-r{grid-row:4!important;padding:0 6px;align-self:end}
+section.nl.nl-bd .nl-list>.nl-e .nl-thumb{background:var(--bg)!important}
+section.nl.nl-bd .nl-q{background:var(--surface)!important}
 
 /* 12/5 Collapsible Sidebar (sb_fold.js), desktop only. Same frosted panel, same icons, same current-page pill. */
 .sf-btn{display:none}
@@ -2578,6 +2597,16 @@ body.dr-busy,body.dr-busy *{cursor:grabbing!important;user-select:none;-webkit-u
 html.dl-lock body{overflow:hidden}
 @media (max-width:720px),(pointer:coarse) and (max-height:520px){.dl-dbtn{padding:10px 14px}.dl-body{padding:0 14px 14px}.dl-plus{padding-left:52px}}
 
+/* 12/10 Daily log writer: the title is the date; tap opens the phone's / browser's own calendar */
+.dl-wsp{flex:1}
+.dl-wdc{position:relative;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 12px;margin-left:-4px;border-radius:999px;background:var(--em2);color:var(--em2-ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer;white-space:nowrap}
+.dl-wdv{font-size:11px;opacity:.7}
+.dl-wdo input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0;margin:0;cursor:pointer;font-size:16px}
+html.dl-lock .toast{z-index:70;top:calc(16px + env(safe-area-inset-top,0px));bottom:auto!important}
+.dl-rvm .dl-edit{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:18px;color:var(--muted)}
+.dl-rvm .dl-edit:hover{background:var(--nav-hover);color:var(--ink)}
+.dl-wdel{width:40px;height:40px;flex:none;border:1px solid var(--line);border-radius:12px;background:none;font-size:17px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+
 /* 12/7 her ask: toggles like a plain segmented control (grey track, white pill for the chosen one, icon + label), no light-purple glass.
    Same sliding thumb; colours neutral; no blur (the blur layer is what Safari can paint over the emoji with). */
 :root{--gl-track:#ececee;--gl-thumb:#ffffff;--gl-sh:rgba(0,0,0,.10)}
@@ -2861,6 +2890,34 @@ html{scrollbar-gutter:stable}
   .pj-tli .pj-tlc{width:28px;height:28px;font-size:13px}
   .pj-tli button.pj-tlty{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:8px;flex:none}
   .pj-tli button.pj-tlty:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+/* 12/11 card v2: name+client+due once, bar with labels (phone: bar + one line), footer words */
+.pj-list>.pj-c.pj2,.pj-c.pj2{display:block!important;padding:18px 20px!important;border-radius:20px}
+.pj2-top{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.pj2-nm{font-size:19px;font-weight:700;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+.pj2-cl{font-size:14px;opacity:.6}
+.pj2-due{margin-left:auto;font-size:14px;font-weight:600;white-space:nowrap;opacity:.75}
+.pj2-due.warn{color:#c2410c;opacity:1}html[data-theme=dark] .pj2-due.warn{color:#fb923c}.pj2-due.ok{color:#15803d;opacity:1}
+.pj2-wh{font-size:14px;opacity:.6;margin-top:2px;overflow-wrap:anywhere}
+.pj2-bar{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;margin-top:14px}
+.pj2-seg{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;min-width:0;min-height:44px;background:none;border:0;padding:8px 0 0;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.pj2-seg i{display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:8px}
+.pj2-seg.past i,.pj2-seg.now i{background:#4F46E5}
+.pj2-seg span{opacity:.55;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pj2-seg.now span{opacity:1;font-weight:700;white-space:normal;overflow-wrap:anywhere}
+.pj2-seg small{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;opacity:.7}
+.pj2-seg.now small{color:#c2410c;opacity:1}html[data-theme=dark] .pj2-seg.now small{color:#fb923c}
+.pj2-cur{display:none;font-size:14px;margin-top:4px}.pj2-cur span{opacity:.55}
+.pj2-ft{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px}
+.pj2-ft span{opacity:.6}.pj2-ft b{font-weight:600}.pj2-ft i{font-style:normal}
+.pj2-gear{border:0!important;background:none!important;opacity:.6}
+.pj2-gear[aria-pressed=true]{opacity:1;text-decoration:underline;text-underline-offset:4px}
+.pj-dh .pj-copy{margin-left:auto}.pj-dh .pj-kind{margin-left:0}
+textarea.pj-tln{resize:none;line-height:1.35;height:auto;font-family:inherit;overflow:hidden}
+@media (max-width:720px),(pointer:coarse) and (max-height:520px){
+  .pj2-due{margin-left:0;width:100%}
+  .pj2-seg{min-height:40px;padding:17px 0}.pj2-seg i{margin:0}.pj2-seg span,.pj2-seg small{display:none}
+  .pj2-cur{display:block}
+}
 
 </style>
 
@@ -7245,6 +7302,125 @@ document.addEventListener('keydown', function (e) {
   document.querySelectorAll('.nav-item[data-p="worklog"] .nav-t').forEach(function (s) { s.innerHTML = 'Daily log <small class="dl-navs">每日紀錄</small>'; });
 })();
 
+/* ---------- 12/10 Daily log: the writer can change its day (she forgot yesterday and 寫今天 only gave Thursday) ----------
+   - the writer's title is the date 「🌙 12/10 週四 ▾」: tap = the phone's own calendar picker (her ask 18:41: 「為什麼不用這樣可以選的」); no 寫今天／補寫 wording; never after today
+   - switching to a day that already has a 復盤／感恩 loads what she wrote that day; switching to an empty day keeps what she has typed */
+var _dlWriter0 = dlWriter;
+dlWriter = function (inline) {
+  var w = DL_W, h = _dlWriter0(inline), tk = isoD(TODAY);
+  var lb = '<label class="dl-wdc dl-wdo">🌙 ' + md(parseD(w.d)) + ' 週' + wd(w.d) + '<span class="dl-wdv" aria-hidden="true">▾</span>' +
+    '<input type="date" data-dlwdi value="' + w.d + '" max="' + tk + '" aria-label="寫哪一天（點一下選日期）"></label>';
+  /* the date itself is the title: no 寫今天／補寫 wording (her ask: 「為什麼要寫補寫 直接選日期不行嗎」) */
+  return h.replace(/(<div class="dl-wh">)<b>[^<]*<\/b><span>[^<]*<\/span>/, '$1' + lb + '<span class="dl-wsp"></span>');
+};
+function dlWHas(iso) { var w = WL.filter(function (x) { return x.d === iso; })[0]; return !!(w && w.items.some(function (x) { return !x.hide && (x.s === '復盤' || x.s === '感恩'); })); }
+function dlWTo(iso) {
+  var tk = isoD(TODAY); if (!iso || !DL_W || iso > tk || iso === DL_W.d) return;
+  var was = DL_W, from = was.d, typed = {feel: was.feel, note: (document.getElementById('dlNote') || {}).value || was.note, gr: was.gr.slice()};
+  if (!dlPhone()) DL_OPEN[from] = false;
+  if (dlWHas(iso)) { var back = {d: from, feel: typed.feel, note: typed.note, gr: typed.gr, src: was.src || ''}, hadText = !!(typed.feel || String(typed.note).trim() || typed.gr.some(function (g) { return String(g || '').trim(); }));
+    dlOpenW(iso); if (hadText) dlWToast(md(parseD(iso)) + ' 寫過了，帶出那天的內容', back); return; }
+  DL_W = {d: iso, feel: typed.feel, note: typed.note, gr: typed.gr, src: was.src || ''}; DL_OPEN[iso] = true; render();
+  setTimeout(function () { var f = document.querySelector('.dl-wf'); if (f && !dlPhone()) f.closest('.dl-day').scrollIntoView({behavior: 'auto', block: 'start'}); }, 30);
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-dlwset],.dl-wdo'); if (!b || !DL_W) return;
+  if (b.classList.contains('dl-wdo')) { var i = b.querySelector('input'); if (i && i.showPicker && e.target !== i) { try { i.showPicker(); e.preventDefault(); } catch (x) {} } return; }
+  dlWTo(b.dataset.dlwset);
+});
+document.addEventListener('change', function (e) { if (e.target.matches && e.target.matches('[data-dlwdi]')) dlWTo(e.target.value); });
+/* undo for 'that day was already written': puts back the day and what she had typed */
+var dlWBack = null;
+function dlWToast(msg, back) { dlWBack = back; toast(msg, false, '<button type="button" data-dlwback>復原</button>'); }
+document.addEventListener('click', function (e) { if (!(e.target.closest && e.target.closest('[data-dlwback]')) || !dlWBack) return;
+  var b = dlWBack; dlWBack = null; if (typeof toastEl !== 'undefined' && toastEl) toastEl.hidden = true;
+  if (DL_W && !dlPhone()) DL_OPEN[DL_W.d] = false; DL_W = b; DL_OPEN[b.d] = true; render(); });
+
+/* 12/11 bug she hit: a Wednesday entry saved on Thursday, she opened Thursday, picked Wednesday, saved, and Thursday still had it.
+   The writer now remembers the day its text came from (src). Saving on another day MOVES it: the old day's 復盤／感恩 are removed,
+   toast says 從 M/D 移到 M/D with 復原. The writer also gets 🗑 (empty this day, with 復原); 「✎ 改」 on a day is just ✎. */
+function dlDayIt(iso) { var w = WL.filter(function (x) { return x.d === iso; })[0]; return w ? w.items : null; }
+function dlClearDay(iso) { var it = dlDayIt(iso); if (!it) return; for (var i = it.length - 1; i >= 0; i--) { var x = it[i]; if (x.hide || (x.s !== '復盤' && x.s !== '感恩')) continue; if (x.key) x.hide = true; else it.splice(i, 1); } }
+function dlMD(iso) { return md(parseD(iso)) + ' 週' + wd(iso); }
+var dlUndoSnap = null;
+function dlUndoToast(msg, snap) { dlUndoSnap = snap; toast(msg, false, '<button type="button" data-dlundo>復原</button>'); }
+document.addEventListener('click', function (e) { if (!(e.target.closest && e.target.closest('[data-dlundo]')) || !dlUndoSnap) return;
+  WL = JSON.parse(dlUndoSnap); dlUndoSnap = null; if (typeof toastEl !== 'undefined' && toastEl) toastEl.hidden = true; DL_W = null; deskSave(); render(); toast('已復原', false); });
+var _dlOpenW1 = dlOpenW;
+dlOpenW = function (iso) { _dlOpenW1(iso); if (DL_W) { DL_W.src = dlWHas(iso) ? iso : ''; if (DL_W.src) render(); } };
+var _dlSaveW1 = dlSaveW;
+dlSaveW = function () {
+  var w = DL_W; if (!w) return;
+  var to = w.d, from = w.src && w.src !== to ? w.src : '', snap = JSON.stringify(WL);
+  _dlSaveW1();
+  if (from) { dlClearDay(from); deskSave(); render(); dlUndoToast('🌙 從 ' + dlMD(from) + ' 移到 ' + dlMD(to), snap); }
+  else toast('🌙 記在 ' + dlMD(to), false);
+};
+var _dlWriter1 = dlWriter;
+dlWriter = function (inline) {
+  var h = _dlWriter1(inline), w = DL_W;
+  if (!w || !w.src) return h;
+  return h.replace('<span class="dl-wsp"></span>', '<span class="dl-wsp"></span><button type="button" class="dl-wdel" data-dlwdel aria-label="刪掉 ' + dlMD(w.src) + ' 的復盤和感恩" title="刪掉這天">🗑</button>');
+};
+document.addEventListener('click', function (e) { if (!(e.target.closest && e.target.closest('[data-dlwdel]')) || !DL_W || !DL_W.src) return;
+  e.stopPropagation(); var iso = DL_W.src, snap = JSON.stringify(WL); dlClearDay(iso); DL_W = null; deskSave(); render(); dlUndoToast('🗑 刪掉了 ' + dlMD(iso) + ' 的日記', snap); }, true);
+var _dlReview1 = dlReview;
+dlReview = function (D) { return _dlReview1(D).replace('>✎ 改</button>', ' aria-label="改 ' + md(parseD(D.d)) + ' 的日記" title="改">✎</button>'); };
+
+/* 12/11 data safety: a page that was opened earlier (other device / old tab) must never overwrite newer data.
+   Every save: read the sheet first, merge only what THIS page changed since it loaded (3-way: base / mine / sheet),
+   then save the merged rows. The page also reloads the sheet when it comes back to the front. */
+var dsBase = null, dsBusy = 0, dsAgain = 0;
+function dsCopy(x) { return JSON.parse(JSON.stringify(x)) }
+function dsWlRows(rows) { /* same shape as wlFlat(), so base / mine / sheet compare equal when unchanged */
+  var out = []; wlGroup(dsCopy(rows || [])).forEach(function (day) { day.items.forEach(function (x) { if (!x.t && !x.key) return;
+    out.push({d: day.d, s: x.s, t: x.t, src: x.src, key: x.key || '', edited: !!x.edited, hide: !!x.hide}) }) }); return out }
+function dsDays(rows) { var by = {}, order = []; rows.forEach(function (r) { if (!by[r.d]) { by[r.d] = {d: r.d, rows: []}; order.push(r.d) } by[r.d].rows.push(r) });
+  return order.map(function (d) { return by[d] }) }
+/* compare a row only on the columns the sheet has, so fields the page adds on screen do not count as an edit */
+function dsSame(a, b) { if (!a || !b) return false; var ks = Object.keys(b); for (var i = 0; i < ks.length; i++) { var k = ks[i];
+  if (JSON.stringify(a[k] === undefined ? '' : a[k]) !== JSON.stringify(b[k] === undefined ? '' : b[k])) return false } return true }
+function dsMerge(base, mine, srv, key) {
+  var B = {}, M = {}, out = [], done = {};
+  (base || []).forEach(function (x) { B[key(x)] = x }); mine.forEach(function (x) { M[key(x)] = x });
+  srv.forEach(function (x) { var k = key(x); done[k] = 1;
+    if (k in M) out.push(B[k] && dsSame(M[k], B[k]) ? x : M[k]);       /* I did not touch it → sheet's copy; I edited it → mine */
+    else if (B[k]) { if (!dsSame(x, B[k])) out.push(x) }                /* I deleted it; keep only if someone else changed it since */
+    else out.push(x) });                                                /* new from another device / the mail scan */
+  mine.forEach(function (x) { var k = key(x); if (done[k]) return;
+    if (!B[k] || !dsSame(x, B[k])) out.push(x) });                       /* new here, or edited here after another device deleted it */
+  return out }
+function dsSnapBase(r) { dsBase = {todos: dsCopy(r.todos || []), wl: dsWlRows(r.worklog), reads: r.reads ? dsCopy(r.reads) : null} }
+var _dsGot = deskGot; deskGot = function (r) { dsSnapBase(r); _dsGot(r) };
+function dsTyping() { var a = document.activeElement; return !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)) }
+function dsRun() {
+  if (dsBusy) { dsAgain = 1; return } dsBusy = 1;
+  var fail = function (e) { dsBusy = 0; var m = String(e && e.message || e), w = m.indexOf('⚠'); toast(w >= 0 ? m.slice(w) : '沒存到試算表：' + m) };
+  google.script.run.withSuccessHandler(function (r) {
+    if (!r || !Array.isArray(r.todos) || !Array.isArray(r.worklog)) { fail('⚠ 讀不到試算表，這次沒有存，請重新整理再試'); return }
+    var b = dsBase || {todos: [], wl: [], reads: null};
+    var T = dsMerge(b.todos, TD, r.todos || [], function (x) { return x.id });
+    var mineW = dsDays(wlFlat()), srvW = dsDays(dsWlRows(r.worklog)), baseW = dsDays(b.wl);
+    var W = []; dsMerge(baseW, mineW, srvW, function (x) { return x.d }).forEach(function (day) { W = W.concat(day.rows) });
+    var R = !rdOld && r.reads ? dsMerge(b.reads || [], RD, r.reads, function (x) { return x.id }) : null;
+    var seen = {}; [b.todos, TD, r.todos || [], T].forEach(function (a) { a.forEach(function (x) { seen[x.id] = 1 }) });
+    var o = {todos: T, worklog: W, seen: Object.keys(seen)}; if (R) o.reads = R;
+    google.script.run.withSuccessHandler(function () {
+      dsBusy = 0; var nr = {todos: T, mails: r.mails, worklog: W, reads: R || RD, meta: r.meta};
+      var changed = JSON.stringify(T) !== JSON.stringify(TD) || JSON.stringify(W) !== JSON.stringify(wlFlat()) || (R && JSON.stringify(R) !== JSON.stringify(RD));
+      dsSnapBase(nr);
+      if (changed && !dsTyping()) { TD = T; WL = wlGroup(W); if (R) RD = R; MAILS = r.mails || MAILS; try { localStorage.setItem('wd_desk', JSON.stringify(nr)) } catch (e) {} render() }
+      if (dsAgain) { dsAgain = 0; dsRun() }
+    }).withFailureHandler(fail).saveDesk(JSON.stringify(o));
+  }).withFailureHandler(fail).getDesk();
+}
+deskSave = function () { if (deskSt !== 'ok') return; clearTimeout(deskT); if (typeof dxSeen === 'function') dxSeen(); deskT = setTimeout(dsRun, 500) };
+/* coming back to the page (switching app / tab / device wake) → read the sheet again */
+function dsReload() { if (deskSt !== 'ok' || dsBusy || dsTyping() || document.visibilityState !== 'visible') return;
+  google.script.run.withSuccessHandler(function (r) { if (r && Array.isArray(r.todos) && Array.isArray(r.worklog) && !dsBusy && !dsTyping()) deskGot(r) }).getDesk() }
+document.addEventListener('visibilitychange', dsReload); window.addEventListener('focus', dsReload);
+setInterval(dsReload, 120000);
+
 /* ---------- 12/8 信件建議 🗑 刪除 ----------
    Her: 「待辦清單頁面的「信件建議」我看過覺得很不重要的也可以刪掉不要再顯示了，我想要有可以刪除的按鈕」
    Every mail card (new or handled) gets a 🗑 at the top right. Deleting stores state 'del' in the 信件建議 sheet
@@ -7320,20 +7496,23 @@ function pjDefFlows(){return {upd:'',co:[{id:'fc1',n:'洽談',ty:'🤝'},{id:'fc
   me:[{id:'fm1',n:'構想',ty:'💡'},{id:'fm2',n:'進行中',ty:'🎨'},{id:'fm3',n:'測試',ty:'🧪'},{id:'fm4',n:'完成',ty:'📤',star:1}]}}
 function pjFixP(p){p.st=p.st||[];if(!p.st.some(function(x){return x.end}))p.st.push({id:'end',n:'結案',ty:'✓',end:1});
   p.links=p.links||[];p.files=p.files||[];p.msg=p.msg||[];p.k=p.k==='me'?'me':'co';if(!(p.s>=0))p.s=0;return p}
-function pjLS(){try{return JSON.parse(localStorage.getItem('wd_pj')||'null')}catch(e){return null}}
+/* 12/11: her 專輯 project, copied from the laptop (Dia) so every device shows it before the new backend runs;
+   used only when this device has no saved projects; moves into the sheet like any device-only project */
+var PJ_SEED={"list":[{"id":"pmxhul17pmtw","k":"me","n":"專輯","cl":"相當藝術","what":"金曲報名＆社群開通","s":0,"bud":"","paid":0,"brief":"可以報名新人獎、沒有實體專輯","st":[{"id":"smxhul17pc5g","fk":"fm1","n":"系統註冊＋社群帳號開通","ty":"🧪","d":"2026-12-13"},{"id":"smxhul17pjrp","fk":"fm2","n":"整理報名資料","ty":"🎨","d":""},{"id":"smxhul17pyi4","fk":"fm4","n":"完成","ty":"📤","d":""},{"id":"end","n":"結案","ty":"✓","end":1}],"created":"2026-12-11","links":[{"n":"金曲將報名網站","u":"https://www.goldenmelodyawards.com/"},{"n":"金曲38報名詳細資訊","u":"https://drive.google.com/drive/u/0/folders/1y3r_641nvQnGiUHtcCMJ9hJ6Uuc7q5Qr"},{"n":"專輯資訊","u":"https://drive.google.com/drive/folders/1Cy2xPTIc36o7mRRKH_NOpq_reHkXJBwA?usp=drive_link"}],"files":[],"msg":[],"upd":"2026-12-10T19:21:14.696Z"}],"flows":{"upd":"2026-12-10T17:50:36.471Z","co":[{"id":"fc1","n":"洽談","ty":"🤝"},{"id":"fc2","n":"確認","ty":"📂"},{"id":"fc3","n":"製作","ty":"🎨"},{"id":"fc4","n":"交付","ty":"📤","star":1}],"me":[{"id":"fm1","n":"步驟","ty":"➰"},{"id":"fm3","n":"測試","ty":"🧪","hide":false},{"id":"fm4","n":"完成","ty":"📤","star":1}]},"local":true};
+function pjLS(){try{var v=localStorage.getItem('wd_pj');return v?JSON.parse(v):JSON.parse(JSON.stringify(PJ_SEED))}catch(e){return null}}
 function pjKeep(local){try{localStorage.setItem('wd_pj',JSON.stringify({list:PJ.list,flows:PJ.flows,local:!!local}))}catch(e){}}
 function pjUse(r){PJ.list=(r.projects||r.list||[]).map(pjFixP);PJ.flows=r.flows||PJ.flows||pjDefFlows()}
 function pjLoad(){if(pjSt==='loading')return;var L=pjLS();
   if(!PJ.flows){if(L)pjUse(L);else PJ.flows=pjDefFlows()}
   if(!hasGas()){pjSt='local';return}
-  pjSt='loading';var rev=pjRev;
-  google.script.run.withSuccessHandler(function(r){pjSt='ok';pjErr='';pjLoadAt=Date.now();if(pjRev!==rev){pjSave();return}
+  pjSt='loading';var rev=pjRev,lt=setTimeout(function(){if(pjSt==='loading'){pjSt='local';pjErr='後台 15 秒沒有回應';if(current()==='projects')pjRender()}},15000);
+  try{google.script.run.withSuccessHandler(function(r){clearTimeout(lt);pjSt='ok';pjErr='';pjLoadAt=Date.now();if(pjRev!==rev){pjSave();return}
       var L2=pjLS(),add=[];
       if(L2&&L2.local){var have={};(r.projects||[]).forEach(function(p){have[p.id]=1});add=(L2.list||[]).filter(function(p){return !have[p.id]});if(!r.flows&&L2.flows)r.flows=L2.flows}
       pjUse(r);if(add.length){PJ.list=PJ.list.concat(add.map(pjFixP))}
       if(add.length||!r.flows){pjSave();if(add.length)toast('📁 這台裝置先存的 '+add.length+' 個專案已搬到試算表',false)}else pjKeep(false);
       if(current()==='projects'||current()==='calendar')pjRender()})
-    .withFailureHandler(function(e){pjSt='local';pjErr=String(e&&e.message||e);if(current()==='projects')pjRender()}).getProjects()}
+    .withFailureHandler(function(e){clearTimeout(lt);pjSt='local';pjErr=String(e&&e.message||e);if(current()==='projects')pjRender()}).getProjects()}catch(e){clearTimeout(lt);pjSt='local';pjErr='OLD';return}}
 function pjSave(){pjRev++;PJ.flows.upd=PJ.flows.upd||'';pjKeep(pjSt!=='ok');if(pjSt!=='ok')return;clearTimeout(pjT);
   pjT=setTimeout(function(){var rev=pjRev,gone=pjGone.slice();
     google.script.run.withSuccessHandler(function(r){pjGone=pjGone.filter(function(g){return gone.indexOf(g)<0});if(r&&typeof r.calNote==='string'&&r.calNote)toast(r.calNote,false);if(pjRev===rev&&r){pjUse(r);pjKeep(false);if(current()==='projects'&&!pjBusyInput())pjRender()}})
@@ -7366,16 +7545,21 @@ function pjStepsHTML(p){var d0=isoD(TODAY);
   return '<div class="pj-steps dt">'+pjVis(p).map(function(o){var x=o.x,i=o.i,warn=x.d&&i>=p.s&&!x.end&&x.d<=isoD(addDays(TODAY,3));
     return '<span class="pj-st'+(i<p.s?' past':i===p.s?' now':'')+'"><button type="button" class="pj-stb" data-pjstep="'+p.id+'|'+i+'" aria-label="進度改成「'+esc(x.n)+'」"><u></u><b>'+esc(x.n)+'</b></button>'+
       '<label class="pj-sdl"><em class="'+(warn?'warn':'')+(x.d?'':' pj-nod')+'">'+(x.d?pjMD(x.d):'＋日期')+'</em><input type="date" data-pjsd="'+p.id+'|'+i+'" value="'+esc(x.d||'')+'" aria-label="'+esc(x.n)+' 的日期"></label></span>'}).join('')+'</div>'}
-function pjCard(p){var nt=pjOpenTd(p),bits=[];
-  if(p.brief)bits.push('📝 Brief');if(p.links.length)bits.push('🔗 '+p.links.length);if(p.files.length)bits.push('📁 '+p.files.length);if(p.msg.length)bits.push('💬 '+p.msg.length);if(nt)bits.push('✅ '+nt);
-  var dv=pjDeliver(p),nx=pjNext(p),meta='';
-  if(p.done)meta+='<span class="pj-dn">✓ '+pjMD(p.done)+' 完成</span>';
-  else if(dv){var n=pjDays(dv.x.d);meta+='<span class="pj-dlv'+(n<=3&&dv.i>=p.s?' warn':'')+'">★ '+pjMD(dv.x.d)+' '+esc(dv.x.n)+(dv.i>=p.s?' · '+pjLeft(n):'')+'</span>'}
-  else if(nx){var n2=pjDays(nx.x.d);meta+='<span class="pj-dlv'+(n2<=3?' warn':'')+'">📅 '+pjMD(nx.x.d)+' '+esc(nx.x.n)+' · '+pjLeft(n2)+'</span>'}
-  if(+p.bud)meta+='<span class="pj-bud">💰 '+pjMoney(p.bud)+' <i class="pj-paid'+(p.paid?' y':'')+'">'+(p.paid?'已收':'未收')+'</i></span>';
-  return '<article class="pj-c'+(pjOpen===p.id&&!pjPhone()?' sel':'')+'" data-pjo="'+p.id+'" tabindex="0"><div class="pj-info"><div class="pj-ch"><b>'+esc(p.n||'（未命名）')+'</b></div>'+
-    (p.cl||p.what?'<div class="pj-cl">'+(p.cl?'<span class="pj-client">👤 '+esc(p.cl)+'</span>':'')+esc(p.what||'')+'</div>':'')+(bits.length?'<div class="pj-has">'+bits.join('　')+'</div>':'')+'</div>'+
-    pjStepsHTML(p)+'<button type="button" class="pj-copy" data-pjcopy="'+p.id+'" aria-label="複製「'+esc(p.n)+'」成新專案">複製</button>'+(meta?'<div class="pj-meta">'+meta+'</div>':'')+'</article>'}
+function pjCard(p){var nt=pjOpenTd(p),bits=[],v=pjVis(p),ix=0,cur=null;
+  v.forEach(function(o,k){if(o.i===p.s){ix=k;cur=o.x}});if(!cur&&v.length){cur=v[0].x}
+  if(nt)bits.push('待辦 <b>'+nt+'</b>');if(p.brief)bits.push('📝 Brief');if(p.links.length)bits.push('🔗 '+p.links.length);if(p.files.length)bits.push('📁 '+p.files.length);if(p.msg.length)bits.push('💬 '+p.msg.length);
+  if(+p.bud)bits.push('💰 '+pjMoney(p.bud)+' <i class="pj-paid'+(p.paid?' y':'')+'">'+(p.paid?'已收':'未收')+'</i>');
+  var dv=pjDeliver(p),nx=pjNext(p),due='';
+  if(p.done)due='<span class="pj2-due ok">✓ '+pjMD(p.done)+' 完成</span>';
+  else if(dv&&dv.i>=p.s){var n=pjDays(dv.x.d);due='<span class="pj2-due'+(n<=3?' warn':'')+'">★ '+pjMD(dv.x.d)+' 交付・'+pjLeft(n)+'</span>'}
+  else if(nx){var n2=pjDays(nx.x.d);due='<span class="pj2-due'+(n2<=3?' warn':'')+'">'+pjMD(nx.x.d)+(nx.i===p.s?' 到期':' '+esc(nx.x.n))+'・'+pjLeft(n2)+'</span>'}
+  var bar='<div class="pj2-bar" style="--n:'+v.length+'">'+v.map(function(o){var x=o.x,i=o.i;
+    return '<button type="button" class="pj2-seg'+(i<p.s?' past':i===p.s?' now':'')+'" data-pjstep="'+p.id+'|'+i+'" aria-label="進度改成「'+esc(x.n)+'」"><i></i><span>'+esc(x.n)+'</span>'+(x.d&&i>=p.s&&!x.end?'<small>'+pjMD(x.d)+'</small>':'')+'</button>'}).join('')+'</div>';
+  return '<article class="pj-c pj2'+(pjOpen===p.id&&!pjPhone()?' sel':'')+'" data-pjo="'+p.id+'" tabindex="0">'+
+    '<div class="pj2-top"><b class="pj2-nm">'+esc(p.n||'（未命名）')+'</b>'+(p.cl?'<span class="pj2-cl">'+esc(p.cl)+'</span>':'')+due+'</div>'+
+    (p.what?'<div class="pj2-wh">'+esc(p.what)+'</div>':'')+bar+
+    (cur?'<div class="pj2-cur"><span>第 '+(ix+1)+'/'+v.length+' 步　</span><b>'+esc(cur.n)+'</b></div>':'')+
+    (bits.length?'<div class="pj2-ft">'+bits.map(function(x){return '<span>'+x+'</span>'}).join('')+'</div>':'')+'</article>'}
 function pjTyChips(attr){return '<div class="pj-typs" role="group" aria-label="選類型">'+PJ_TY.map(function(t){return '<button type="button" '+attr+t[0]+'">'+t[0]+' '+t[1]+'</button>'}).join('')+'</div>'}
 function pjTyName(e){var t=PJ_TY.filter(function(x){return x[0]===e})[0];return t?t[1]:''}
 function pjFlowHTML(){var F=PJ.flows[pjFlowK]||[];
@@ -7391,18 +7575,18 @@ function pjDetail(p){var id=p.id,ph=pjPhone(),v=pjVis(p),nx=pjNext(p),tds=pjTodo
   var sec=function(ico,t,n,body){return '<section class="pj-sec"><div class="pj-sh"><span>'+ico+' '+t+(n!==''?' <small>'+n+'</small>':'')+'</span></div>'+body+'</section>'};
   var tl='<div class="pj-tl">'+v.map(function(o,j){var x=o.x,i=o.i,warn=x.d&&i>=p.s&&!x.end&&x.d<=isoD(addDays(TODAY,3));
       return '<div class="pj-tli'+(i<p.s?' past':i===p.s?' now':'')+'"><div class="pj-tlh"><button type="button" class="pj-tlc" data-pjset="'+i+'" aria-label="進度改成「'+esc(x.n)+'」">'+(i<p.s?'✓':j+1)+'</button>'+
-        (x.end?'<span class="pj-tlty">✓</span><span class="pj-tln pj-tlend">'+esc(x.n)+'</span>':'<button type="button" class="pj-tlty" data-pjty="'+i+'" aria-label="換類型">'+x.ty+'</button><input class="pj-tln" data-pjsn="'+i+'" value="'+esc(x.n)+'" aria-label="步驟名稱">')+'</div>'+
+        (x.end?'<span class="pj-tlty">✓</span><span class="pj-tln pj-tlend">'+esc(x.n)+'</span>':'<button type="button" class="pj-tlty" data-pjty="'+i+'" aria-label="換類型">'+x.ty+'</button><textarea class="pj-tln" data-pjsn="'+i+'" rows="2" aria-label="步驟名稱">'+esc(x.n)+'</textarea>')+'</div>'+
         '<label class="pj-tld'+(warn?' warn':'')+'">📅 '+(x.d?x.d.replace(/-/g,'/')+(pjStar(x)?' ★':''):'<span class="pj-tl0">選日期</span>')+'<input type="date" data-pjsd="'+id+'|'+i+'" value="'+esc(x.d||'')+'" aria-label="'+esc(x.n)+' 的日期"></label>'+
         (x.end?'':'<span class="pj-tlmv"><button type="button" data-pjmv="'+i+'|-1"'+(j?'':' disabled')+' aria-label="往前">‹</button><button type="button" data-pjmv="'+i+'|1"'+(j<v.length-2?'':' disabled')+' aria-label="往後">›</button><button type="button" class="x" data-pjsdel="'+i+'" aria-label="刪除這一步">✕</button></span>')+(i===p.s?'<div class="pj-tlnow2">進行中</div>':'')+(pjTyPick===i?pjTyChips('data-pjtyset="'+i+'|'):'')+'</div>'}).join('')+'<button type="button" class="pj-tladd" data-pjsadd>＋ 新增步驟</button></div>'+
     '<p class="pj-hint2">點名稱直接改・點日期改日期（會出現在行程日曆）・‹ › 換順序・點圓圈標記做到哪一步</p>';
-  var nxH=nx?'<b class="'+(pjDays(nx.x.d)<=3?'warn':'')+'">'+pjMD(nx.x.d)+' '+esc(nx.x.n)+'</b><span>'+pjLeft(pjDays(nx.x.d))+'</span>':'<b class="pj-tl0">—</b><span>在期程填日期就會出現</span>';
+  var nxH=nx?'<b class="'+(pjDays(nx.x.d)<=3?'warn':'')+'">'+pjMD(nx.x.d)+(nx.i===p.s?'':' '+esc(nx.x.n))+'</b><span>'+pjLeft(pjDays(nx.x.d))+'</span>':'<b class="pj-tl0">—</b><span>在期程填日期就會出現</span>';
   return '<div class="pj-d">'+(ph?'<button type="button" class="pj-back" data-pjclose>‹ 專案管理</button>':'<div class="pj-dtop"><span>專案資料夾</span><button type="button" class="pj-x" data-pjclose aria-label="關閉">×</button></div>')+
-    '<div class="pj-dh"><h2>'+esc(p.n||'（未命名）')+'</h2><button type="button" class="pj-kind" data-pjkind aria-label="換成'+(p.k==='co'?'個人':'公司')+'">'+(p.k==='co'?'🏢 公司':'🙋 個人')+' ⇄</button></div>'+
+    '<div class="pj-dh"><h2>'+esc(p.n||'（未命名）')+'</h2><button type="button" class="pj-kind" data-pjkind aria-label="換成'+(p.k==='co'?'個人':'公司')+'">'+(p.k==='co'?'🏢 公司':'🙋 個人')+' ⇄</button><button type="button" class="pj-copy" data-pjcopy="'+p.id+'" aria-label="複製「'+esc(p.n)+'」成新專案">複製成新專案</button></div>'+
     '<div class="pj-fields"><label><small>客戶</small><input data-pjf="cl" value="'+esc(p.cl||'')+'" placeholder="例如：A 品牌"></label><label><small>專案名稱</small><input data-pjf="n" value="'+esc(p.n||'')+'"></label>'+
       '<label class="w"><small>合作內容</small><input data-pjf="what" value="'+esc(p.what||'')+'" placeholder="例如：IG 貼文＋限動"></label></div>'+
     sec('🗓','執行期程',(v.length)+' 步',tl)+
     '<div class="pj-facts"><div><small>下個期限</small>'+nxH+'</div><div><small>預算</small><label class="pj-budl">$ <input data-pjf="bud" inputmode="numeric" value="'+(+p.bud?pjMoney(p.bud):'')+'" placeholder="0" aria-label="預算"></label>'+
-      '<button type="button" class="pj-pay'+(p.paid?' y':'')+'" data-pjpaid>'+(p.paid?'✓ 已收':'未收・點一下改已收')+'</button></div></div>'+
+      (+p.bud?'<button type="button" class="pj-pay'+(p.paid?' y':'')+'" data-pjpaid>'+(p.paid?'✓ 已收':'未收・點一下改已收')+'</button>':'')+'</div></div>'+
     sec('📝','Brief／重點筆記','','<textarea class="pj-brief" data-pjf="brief" rows="5" placeholder="對方要求、重點、禁忌…">'+esc(p.brief||'')+'</textarea>')+
     sec('✅','待辦',tds.length?(tds.filter(function(t){return !t.done}).length+' / '+tds.length):'','<ul class="pj-ul">'+tds.map(function(t){return '<li class="'+(t.done?'done':'')+'"><button type="button" class="pj-box'+(t.done?' on':'')+'" data-pjtd="'+esc(t.id)+'" aria-label="'+(t.done?'改回沒做':'完成')+'：'+esc(t.t)+'"></button><span class="pj-tt">'+esc(t.t)+'</span></li>'}).join('')+'</ul>'+
       '<div class="pj-in"><input data-pjtdin placeholder="新增待辦（也會出現在待辦清單）"><button type="button" class="pj-btn" data-pjtdadd>加入</button></div>')+
@@ -7419,9 +7603,9 @@ function pjPage(){if(!pjSt||(pjSt==='ok'&&Date.now()-pjLoadAt>60000&&!pjBusyInpu
   if(open&&pjPhone())return pjDetail(open);
   var cnt=function(k){return all.filter(function(p){return p.k===k&&!p.done}).length};
   var h='<header class="ph"><div class="head"><div><h1 class="title"><span class="emo" aria-hidden="true">💼</span>專案管理</h1></div><button class="btn primary" type="button" data-pjnew>＋ 新增專案</button></div></header>';
-  if(gas&&pjSt==='local')h+='<div class="card note pj-warn"><span aria-hidden="true">⚠️</span><span>專案先存在這台裝置：後台還沒更新（'+esc(pjErr.slice(0,80))+'）。貼上新的 Code.gs、部署新版本後，打開這頁會自動搬到試算表。</span></div>';
+  if(gas&&pjSt==='local')h+='<div class="card note pj-warn"><span aria-hidden="true">⚠️</span><span>'+(pjErr==='OLD'?'<b>這個網址的後台還是舊版</b>，專案先存在這台裝置，還沒進試算表。<br>到 Apps Script：部署 › 管理部署作業 › ✏️ 編輯 › 版本選「新版本」› 部署，再重開這頁。':'<b>讀不到試算表的專案</b>：'+esc(pjErr.slice(0,120))+'<br>專案先存在這台裝置，沒有不見。')+'</span></div>';
   h+='<div class="pj-bar"><div class="homeseg" role="group" aria-label="公司或個人">'+[['co','🏢 公司'],['me','🙋 個人']].map(function(k){return '<button type="button" data-pjk="'+k[0]+'" aria-pressed="'+(pjK===k[0])+'">'+k[1]+' <i>'+cnt(k[0])+'</i></button>'}).join('')+'</div>'+
-    '<div class="pj-f"><button type="button" data-pjfil="0" aria-pressed="'+!pjShowDone+'">進行中 '+act.length+'</button><button type="button" data-pjfil="1" aria-pressed="'+pjShowDone+'">已完成 '+dn.length+'</button><button type="button" class="pj-flow" data-pjflow aria-pressed="'+pjFlow+'">⚙ 流程</button></div></div>';
+    '<div class="pj-f"><button type="button" data-pjfil="0" aria-pressed="'+!pjShowDone+'">進行中 '+act.length+'</button><button type="button" data-pjfil="1" aria-pressed="'+pjShowDone+'">已完成 '+dn.length+'</button><button type="button" class="pj-flow pj2-gear" data-pjflow aria-pressed="'+pjFlow+'">⚙ 設定流程</button></div></div>';
   if(pjFlow)h+=pjFlowHTML();
   var L=pjShowDone?dn:act;
   if(gas&&pjSt==='loading'&&!all.length)h+='<div class="card note">讀取專案中…</div>';
@@ -7533,6 +7717,11 @@ var _pjCalSample=calSample;calSample=function(){return pjCalAdd(_pjCalSample())}
 var _pjCalPage=calPage;calPage=function(){if(!pjSt)pjLoad();var y=calY,m=calM;if(calView==='week'){y=calWk.getFullYear();m=calWk.getMonth()+1}
   if(hasGas())pjCalAdd(calCache[y+'-'+m]);return _pjCalPage()};
 PAGES.calendar=calPage;
+/* 12/11: step-name boxes grow to fit the whole name */
+function pjFitTa(){[].forEach.call(document.querySelectorAll('textarea.pj-tln'),function(t){t.style.height='auto';t.style.height=t.scrollHeight+'px'})}
+var _pjRender2=pjRender;pjRender=function(){var r=_pjRender2.apply(this,arguments);pjFitTa();return r};
+document.addEventListener('input',function(e){if(e.target&&e.target.matches&&e.target.matches('textarea.pj-tln'))pjFitTa()});
+(function(){var q=0;new MutationObserver(function(){if(q)return;q=1;requestAnimationFrame(function(){q=0;if(document.querySelector('textarea.pj-tln'))pjFitTa()})}).observe(document.body,{childList:true,subtree:true})})();
 
 /* 12/9 (approved): remember whether she is using a keyboard, so focus rings only show for keyboard use (nb9.css) */
 addEventListener('keydown', function (e) { if (e.key === 'Tab') document.documentElement.classList.add('kbd') }, true);
@@ -7559,6 +7748,7 @@ notebookHTML = function () {
     t.content.querySelectorAll('.nl-sec').forEach(function (x) { x.remove() });
     t.content.querySelectorAll('.nl-list>.nl-e').forEach(function (a) {
       var e = eaten[+a.dataset.review], th = a.querySelector('.nl-thumb');
+      var mt = a.querySelector('.nl-meta'); if (mt && e && !a.classList.contains('nm-e')) mt.textContent = nlShop(e.b) || '';
       if (th) { th.removeAttribute('data-nlph'); th.setAttribute('tabindex', '-1'); th.setAttribute('aria-hidden', 'true') }
       else if (e) { var d = document.createElement('div'); d.className = 'nl-thumb nl-ph0'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = catIco(cat(eCat(e))); a.appendChild(d) }
     });
