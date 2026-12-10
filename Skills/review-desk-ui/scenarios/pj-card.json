@@ -1,0 +1,18 @@
+{
+ "name": "專案管理：她的「專輯」卡片（12/11 她截圖問「這個介面合理嗎」）",
+ "hash": "#projects",
+ "localStorage": {
+  "pjK": "me",
+  "wd_pj": {"local": true, "flows": null, "list": [{"id": "pjA", "n": "專輯", "k": "me", "cl": "相當藝術", "what": "金曲報名＆社群帳號開通", "s": 0,
+   "st": [{"id": "s1", "n": "系統註冊＋社群帳號開通", "ty": "💡", "d": "2026-12-13"}, {"id": "s2", "n": "整理報名資料", "ty": "🎨"}, {"id": "s3", "n": "完成", "ty": "📤", "star": 1}, {"id": "end", "n": "結案", "ty": "✓", "end": 1}],
+   "links": [], "files": [], "msg": []}]}
+ },
+ "setup": "__in(\"TD.push({id:'x1',t:'填金曲報名表',src:'pj:pjA'},{id:'x2',t:'開 IG 帳號',src:'pj:pjA'})\")",
+ "steps": [
+  {"click": "[data-pjk=me]"},
+  {"read": ".pj-c"}, {"check": ".pj-c"}, {"shot": "list"},
+  {"button": "已完成"}, {"shot": "done"}, {"button": "進行中"},
+  {"click": "[data-pjflow]"}, {"shot": "flow"}, {"click": "[data-pjflow]"},
+  {"click": ".pj-c"}, {"wait": 400}, {"check": ".pj-drawer,.pj-det"}, {"shot": "folder"}
+ ]
+}
