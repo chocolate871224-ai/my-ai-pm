@@ -31,8 +31,26 @@ function pjLoad(){if(pjSt==='loading')return;var L=pjLS();
       pjUse(r);if(add.length){PJ.list=PJ.list.concat(add.map(pjFixP))}
       if(add.length||!r.flows){pjSave();if(add.length)toast('📁 這台裝置先存的 '+add.length+' 個專案已搬到試算表',false)}else pjKeep(false);
       if(current()==='projects'||current()==='calendar')pjRender()})
-    .withFailureHandler(function(e){clearTimeout(lt);pjSt='local';pjErr=String(e&&e.message||e);if(current()==='projects')pjRender()}).getProjects()}catch(e){clearTimeout(lt);pjSt='local';pjErr='OLD';return}}
-function pjSave(){pjRev++;PJ.flows.upd=PJ.flows.upd||'';pjKeep(pjSt!=='ok');if(pjSt!=='ok')return;clearTimeout(pjT);
+    .withFailureHandler(function(e){clearTimeout(lt);pjSt='local';pjErr=String(e&&e.message||e);if(current()==='projects')pjRender()}).getProjects()}catch(e){clearTimeout(lt);pjSt='desk';pjErr='';if(typeof deskInit==='function')deskInit();if(pjDeskRows)pjFromDesk(pjDeskRows,true);return}}
+/* 12/11 the deployed backend has no getProjects: projects ride in the 待閱讀 tab as hidden rows (id「_pj:<id>」, JSON in 備註),
+   saved with the same 3-way merge as to-dos (desk_sync.js), so phone and laptop share them without a new deployment */
+var pjDeskRows=null,pjDirty=0,pjRaw={};
+function pjIsRow(x){return x&&String(x.id).indexOf('_pj:')===0}
+function pjRowBlank(id,t,note){return {id:id,t:t,url:'',site:'',cat:'',note:note,added:'',read:'',desc:'',at:''}}
+function pjDeskMine(){var out=PJ.list.map(function(p){var j=JSON.stringify(p),r=pjRaw[p.id];
+    return pjRowBlank('_pj:'+p.id,'📁 '+(p.n||'專案')+'（工作台的專案資料，請勿刪改）',r&&r.fix===j?r.raw:j)});
+  var fj=JSON.stringify(PJ.flows),fr=pjRaw._flows;
+  out.push(pjRowBlank('_pj:_flows','📁 專案流程設定（工作台的專案資料，請勿刪改）',fr&&fr.fix===fj?fr.raw:fj));return out}
+function pjFromDesk(rows,force){pjDeskRows=rows;if(pjSt!=='desk')return;if(pjDirty&&!force)return;if(!force&&pjBusyInput())return;
+  var list=[],flows=null;pjRaw={};
+  rows.forEach(function(r){var d=null;try{d=JSON.parse(r.note||'null')}catch(e){d=null}if(!d)return;
+    if(r.id==='_pj:_flows'){flows=d;pjRaw._flows={raw:r.note,fix:JSON.stringify(d)}}else{var f=pjFixP(d);list.push(f);pjRaw[f.id]={raw:r.note,fix:JSON.stringify(f)}}});
+  var L=pjLS(),add=[];
+  if(L&&L.local){var have={};list.forEach(function(p){have[p.id]=1});add=(L.list||[]).filter(function(p){return !have[p.id]}).map(pjFixP);if(!flows&&L.flows)flows=L.flows}
+  PJ.list=list.concat(add);PJ.flows=flows||PJ.flows||pjDefFlows();
+  if(add.length||!rows.length){pjSave();if(add.length)toast('📁 這台裝置先存的 '+add.length+' 個專案已存進試算表',false)}else pjKeep(false);
+  if(current()==='projects'||current()==='calendar')pjRender()}
+function pjSave(){pjRev++;PJ.flows.upd=PJ.flows.upd||'';pjKeep(pjSt!=='ok');if(pjSt==='desk'){pjDirty=1;if(typeof deskSave==='function')deskSave();return}if(pjSt!=='ok')return;clearTimeout(pjT);
   pjT=setTimeout(function(){var rev=pjRev,gone=pjGone.slice();
     google.script.run.withSuccessHandler(function(r){pjGone=pjGone.filter(function(g){return gone.indexOf(g)<0});if(r&&typeof r.calNote==='string'&&r.calNote)toast(r.calNote,false);if(pjRev===rev&&r){pjUse(r);pjKeep(false);if(current()==='projects'&&!pjBusyInput())pjRender()}})
       .withFailureHandler(function(e){toast('專案沒存到試算表：'+String(e&&e.message||e),false)})
@@ -127,7 +145,7 @@ function pjPage(){if(!pjSt||(pjSt==='ok'&&Date.now()-pjLoadAt>60000&&!pjBusyInpu
     '<div class="pj-f"><button type="button" data-pjfil="0" aria-pressed="'+!pjShowDone+'">進行中 '+act.length+'</button><button type="button" data-pjfil="1" aria-pressed="'+pjShowDone+'">已完成 '+dn.length+'</button><button type="button" class="pj-flow pj2-gear" data-pjflow aria-pressed="'+pjFlow+'">⚙ 設定流程</button></div></div>';
   if(pjFlow)h+=pjFlowHTML();
   var L=pjShowDone?dn:act;
-  if(gas&&pjSt==='loading'&&!all.length)h+='<div class="card note">讀取專案中…</div>';
+  if(gas&&(pjSt==='loading'||(pjSt==='desk'&&!pjDeskRows))&&!all.length)h+='<div class="card note">讀取專案中…</div>';
   else if(!L.length)h+='<div class="pj-empty">'+(pjShowDone?'還沒有完成的'+(pjK==='co'?'公司':'個人')+'專案。':'還沒有'+(pjK==='co'?'公司':'個人')+'專案，按「＋ 新增專案」開始。')+'</div>';
   else h+='<div class="pj-list">'+L.map(pjCard).join('')+'</div>';
   if(open)h+='<div class="pj-dim" data-pjclose></div><aside class="pj-drawer" aria-label="專案資料夾">'+pjDetail(open)+'</aside>';

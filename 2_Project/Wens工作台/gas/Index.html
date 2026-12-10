@@ -6877,11 +6877,15 @@ function dsMerge(base, mine, srv, key) {
   mine.forEach(function (x) { var k = key(x); if (done[k]) return;
     if (!B[k] || !dsSame(x, B[k])) out.push(x) });                       /* new here, or edited here after another device deleted it */
   return out }
-function dsSnapBase(r) { dsBase = {todos: dsCopy(r.todos || []), wl: dsWlRows(r.worklog), reads: r.reads ? dsCopy(r.reads) : null} }
-var _dsGot = deskGot; deskGot = function (r) { dsSnapBase(r); _dsGot(r) };
+function dsSplit(reads) { var rd = [], pj = []; (reads || []).forEach(function (x) { (typeof pjIsRow === 'function' && pjIsRow(x) ? pj : rd).push(x) }); return {rd: rd, pj: pj} }
+function dsSnapBase(r) { var sp = dsSplit(r.reads); dsBase = {todos: dsCopy(r.todos || []), wl: dsWlRows(r.worklog), reads: r.reads ? dsCopy(sp.rd) : null, pj: dsCopy(sp.pj)} }
+var _dsGot = deskGot; deskGot = function (r) { dsSnapBase(r); var sp = dsSplit(r.reads), r2 = {};
+  for (var k in r) r2[k] = r[k]; if (r.reads) r2.reads = sp.rd; _dsGot(r2);
+  if (typeof pjFromDesk !== 'function') return;
+  if (r.reads) pjFromDesk(sp.pj); else if (pjSt === 'desk') { pjSt = 'local'; pjErr = 'OLD'; if (current() === 'projects') pjRender() } };
 function dsTyping() { var a = document.activeElement; return !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)) }
 function dsRun() {
-  if (dsBusy) { dsAgain = 1; return } dsBusy = 1;
+  if (dsBusy) { dsAgain = 1; return } dsBusy = 1; var pjr = typeof pjRev !== 'undefined' ? pjRev : 0;
   var fail = function (e) { dsBusy = 0; var m = String(e && e.message || e), w = m.indexOf('⚠'); toast(w >= 0 ? m.slice(w) : '沒存到試算表：' + m) };
   google.script.run.withSuccessHandler(function (r) {
     if (!r || !Array.isArray(r.todos) || !Array.isArray(r.worklog)) { fail('⚠ 讀不到試算表，這次沒有存，請重新整理再試'); return }
@@ -6889,13 +6893,15 @@ function dsRun() {
     var T = dsMerge(b.todos, TD, r.todos || [], function (x) { return x.id });
     var mineW = dsDays(wlFlat()), srvW = dsDays(dsWlRows(r.worklog)), baseW = dsDays(b.wl);
     var W = []; dsMerge(baseW, mineW, srvW, function (x) { return x.d }).forEach(function (day) { W = W.concat(day.rows) });
-    var R = !rdOld && r.reads ? dsMerge(b.reads || [], RD, r.reads, function (x) { return x.id }) : null;
+    var sv = dsSplit(r.reads), R = !rdOld && r.reads ? dsMerge(b.reads || [], RD, sv.rd, function (x) { return x.id }) : null;
+    var pjOn = typeof pjSt !== 'undefined' && pjSt === 'desk', P = R ? (pjOn ? dsMerge(b.pj || [], pjDeskMine(), sv.pj, function (x) { return x.id }) : sv.pj) : null;
     var seen = {}; [b.todos, TD, r.todos || [], T].forEach(function (a) { a.forEach(function (x) { seen[x.id] = 1 }) });
-    var o = {todos: T, worklog: W, seen: Object.keys(seen)}; if (R) o.reads = R;
+    var o = {todos: T, worklog: W, seen: Object.keys(seen)}; if (R) o.reads = R.concat(P);
     google.script.run.withSuccessHandler(function () {
       dsBusy = 0; var nr = {todos: T, mails: r.mails, worklog: W, reads: R || RD, meta: r.meta};
+      if (P) { if (pjOn && pjRev === pjr) { pjDirty = 0; pjFromDesk(P, true) } dsSnapBase({todos: T, worklog: W, reads: R.concat(P)}) }
       var changed = JSON.stringify(T) !== JSON.stringify(TD) || JSON.stringify(W) !== JSON.stringify(wlFlat()) || (R && JSON.stringify(R) !== JSON.stringify(RD));
-      dsSnapBase(nr);
+      if (!P) dsSnapBase(nr);
       if (changed && !dsTyping()) { TD = T; WL = wlGroup(W); if (R) RD = R; MAILS = r.mails || MAILS; try { localStorage.setItem('wd_desk', JSON.stringify(nr)) } catch (e) {} render() }
       if (dsAgain) { dsAgain = 0; dsRun() }
     }).withFailureHandler(fail).saveDesk(JSON.stringify(o));
@@ -6981,8 +6987,24 @@ function pjLoad(){if(pjSt==='loading')return;var L=pjLS();
       pjUse(r);if(add.length){PJ.list=PJ.list.concat(add.map(pjFixP))}
       if(add.length||!r.flows){pjSave();if(add.length)toast('📁 這台裝置先存的 '+add.length+' 個專案已搬到試算表',false)}else pjKeep(false);
       if(current()==='projects'||current()==='calendar')pjRender()})
-    .withFailureHandler(function(e){clearTimeout(lt);pjSt='local';pjErr=String(e&&e.message||e);if(current()==='projects')pjRender()}).getProjects()}catch(e){clearTimeout(lt);pjSt='local';pjErr='OLD';return}}
-function pjSave(){pjRev++;PJ.flows.upd=PJ.flows.upd||'';pjKeep(pjSt!=='ok');if(pjSt!=='ok')return;clearTimeout(pjT);
+    .withFailureHandler(function(e){clearTimeout(lt);pjSt='local';pjErr=String(e&&e.message||e);if(current()==='projects')pjRender()}).getProjects()}catch(e){clearTimeout(lt);pjSt='desk';pjErr='';if(typeof deskInit==='function')deskInit();if(pjDeskRows)pjFromDesk(pjDeskRows,true);return}}
+var pjDeskRows=null,pjDirty=0,pjRaw={};
+function pjIsRow(x){return x&&String(x.id).indexOf('_pj:')===0}
+function pjRowBlank(id,t,note){return {id:id,t:t,url:'',site:'',cat:'',note:note,added:'',read:'',desc:'',at:''}}
+function pjDeskMine(){var out=PJ.list.map(function(p){var j=JSON.stringify(p),r=pjRaw[p.id];
+    return pjRowBlank('_pj:'+p.id,'📁 '+(p.n||'專案')+'（工作台的專案資料，請勿刪改）',r&&r.fix===j?r.raw:j)});
+  var fj=JSON.stringify(PJ.flows),fr=pjRaw._flows;
+  out.push(pjRowBlank('_pj:_flows','📁 專案流程設定（工作台的專案資料，請勿刪改）',fr&&fr.fix===fj?fr.raw:fj));return out}
+function pjFromDesk(rows,force){pjDeskRows=rows;if(pjSt!=='desk')return;if(pjDirty&&!force)return;if(!force&&pjBusyInput())return;
+  var list=[],flows=null;pjRaw={};
+  rows.forEach(function(r){var d=null;try{d=JSON.parse(r.note||'null')}catch(e){d=null}if(!d)return;
+    if(r.id==='_pj:_flows'){flows=d;pjRaw._flows={raw:r.note,fix:JSON.stringify(d)}}else{var f=pjFixP(d);list.push(f);pjRaw[f.id]={raw:r.note,fix:JSON.stringify(f)}}});
+  var L=pjLS(),add=[];
+  if(L&&L.local){var have={};list.forEach(function(p){have[p.id]=1});add=(L.list||[]).filter(function(p){return !have[p.id]}).map(pjFixP);if(!flows&&L.flows)flows=L.flows}
+  PJ.list=list.concat(add);PJ.flows=flows||PJ.flows||pjDefFlows();
+  if(add.length||!rows.length){pjSave();if(add.length)toast('📁 這台裝置先存的 '+add.length+' 個專案已存進試算表',false)}else pjKeep(false);
+  if(current()==='projects'||current()==='calendar')pjRender()}
+function pjSave(){pjRev++;PJ.flows.upd=PJ.flows.upd||'';pjKeep(pjSt!=='ok');if(pjSt==='desk'){pjDirty=1;if(typeof deskSave==='function')deskSave();return}if(pjSt!=='ok')return;clearTimeout(pjT);
   pjT=setTimeout(function(){var rev=pjRev,gone=pjGone.slice();
     google.script.run.withSuccessHandler(function(r){pjGone=pjGone.filter(function(g){return gone.indexOf(g)<0});if(r&&typeof r.calNote==='string'&&r.calNote)toast(r.calNote,false);if(pjRev===rev&&r){pjUse(r);pjKeep(false);if(current()==='projects'&&!pjBusyInput())pjRender()}})
       .withFailureHandler(function(e){toast('專案沒存到試算表：'+String(e&&e.message||e),false)})
@@ -7076,7 +7098,7 @@ function pjPage(){if(!pjSt||(pjSt==='ok'&&Date.now()-pjLoadAt>60000&&!pjBusyInpu
     '<div class="pj-f"><button type="button" data-pjfil="0" aria-pressed="'+!pjShowDone+'">進行中 '+act.length+'</button><button type="button" data-pjfil="1" aria-pressed="'+pjShowDone+'">已完成 '+dn.length+'</button><button type="button" class="pj-flow pj2-gear" data-pjflow aria-pressed="'+pjFlow+'">⚙ 設定流程</button></div></div>';
   if(pjFlow)h+=pjFlowHTML();
   var L=pjShowDone?dn:act;
-  if(gas&&pjSt==='loading'&&!all.length)h+='<div class="card note">讀取專案中…</div>';
+  if(gas&&(pjSt==='loading'||(pjSt==='desk'&&!pjDeskRows))&&!all.length)h+='<div class="card note">讀取專案中…</div>';
   else if(!L.length)h+='<div class="pj-empty">'+(pjShowDone?'還沒有完成的'+(pjK==='co'?'公司':'個人')+'專案。':'還沒有'+(pjK==='co'?'公司':'個人')+'專案，按「＋ 新增專案」開始。')+'</div>';
   else h+='<div class="pj-list">'+L.map(pjCard).join('')+'</div>';
   if(open)h+='<div class="pj-dim" data-pjclose></div><aside class="pj-drawer" aria-label="專案資料夾">'+pjDetail(open)+'</aside>';
