@@ -13,6 +13,7 @@ code = open(root + '99_TEMP/code_template.gs', encoding='utf-8').read().replace(
 code += open(root + '99_TEMP/todo/desk.gs', encoding='utf-8').read().replace('__DESK_SEED__', open(root + '99_TEMP/todo/desk_seed.json', encoding='utf-8').read())
 code += open(root + '99_TEMP/todo/mailx.gs', encoding='utf-8').read()
 code += open(root + '99_TEMP/order/omail.gs', encoding='utf-8').read()
+code += open(root + '99_TEMP/todo/proj.gs', encoding='utf-8').read()  # 專案管理 (12/10)
 open(out + 'Code.gs', 'w', encoding='utf-8').write(code)
 
 # ---------- Index.html from the approved demo ----------

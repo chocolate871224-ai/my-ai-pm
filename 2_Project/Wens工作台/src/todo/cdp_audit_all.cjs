@@ -19,10 +19,12 @@ async function ev(expr) { const r = await send('Runtime.evaluate', {expression: 
     await ev(`(async()=>{window.__imp(await fetch('real-state.json').then(r=>r.json()));return 1})()`);
     await ev(`new Promise(r=>{const s=document.createElement('script');s.src='_dx_real.js?'+Date.now();s.onload=r;document.head.appendChild(s)})`);
     await ev(`(()=>{const d=window.__dxData;if(!window.google){const mk=()=>{let ok=()=>{};const o=new Proxy({},{get:(t,k)=>k==='withSuccessHandler'?(f=>{ok=f;return o}):k==='withFailureHandler'?(()=>o):(()=>setTimeout(()=>ok(k==='peekLink'?{t:'',desc:''}:{}),50))});return o};window.google={script:{run:new Proxy({},{get:(t,k)=>mk()[k]})}}}window.__got({todos:d.todos,mails:d.mails,worklog:d.worklog,reads:d.reads,meta:d.meta});document.documentElement.setAttribute('data-theme','${th}');return 1})()`);
-    for (const pg of ['#today', '#todo', '#calendar', '#worklog', '#bread', '#spending', '#reading', '#todo+panel', '#bread+nb', '#reading+panel']) {
+    for (const pg of ['#today', '#todo', '#calendar', '#worklog', '#bread', '#spending', '#reading', '#todo+panel', '#bread+nb', '#reading+panel', '#projects', '#projects+folder', '#projects+flow']) {
       await ev(`(()=>{location.hash='${pg.replace(/\+\w+$/, '')}';return 1})()`); await sleep(700);
       if (pg === '#todo+panel') { await ev(`(()=>{document.querySelector('[data-topen="tx"]').click();return 1})()`); await sleep(500); }
       if (pg === '#bread+nb') { await ev(`(()=>{document.querySelector('[data-btab="nb"]').click();return 1})()`); await sleep(500); }
+      if (pg === '#projects+folder') { await ev(`(()=>{document.querySelector('[data-pjnew]').click();return 1})()`); await sleep(500); }
+      if (pg === '#projects+flow') { await ev(`(()=>{const b=document.querySelector('[data-pjclose]');if(b)b.click();document.querySelector('[data-pjflow]').click();return 1})()`); await sleep(500); }
       if (pg === '#reading+panel') { await ev(`(()=>{document.querySelector('[data-rtopen]').click();return 1})()`); await sleep(500); }
       const r = JSON.parse(await ev(code));
       out.push({page: pg, theme: th, width: r.width || 390, issues: r.issues});
