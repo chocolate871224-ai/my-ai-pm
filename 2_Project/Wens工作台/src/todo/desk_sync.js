@@ -22,10 +22,17 @@ function dsMerge(base, mine, srv, key) {
     if (!B[k] || !dsSame(x, B[k])) out.push(x) });                       /* new here, or edited here after another device deleted it */
   return out }
 /* projects ride in the reads table as「_pj:」rows (see pj.js): split them off so 待閱讀 never shows them */
-function dsSplit(reads) { var rd = [], pj = []; (reads || []).forEach(function (x) { (typeof pjIsRow === 'function' && pjIsRow(x) ? pj : rd).push(x) }); return {rd: rd, pj: pj} }
-function dsSnapBase(r) { var sp = dsSplit(r.reads); dsBase = {todos: dsCopy(r.todos || []), wl: dsWlRows(r.worklog), reads: r.reads ? dsCopy(sp.rd) : null, pj: dsCopy(sp.pj)} }
+/* 12/11 deleted to-dos kept coming back (an older open page / the mail scan writes its copy back): every delete leaves a
+   「_del:<id>」row (date in 備註) in the same reads table; every page drops those to-dos on load and on save, for 30 days.
+   Putting a to-do back (復原) on this page removes its record. */
+function dsIsDel(x) { return x && String(x.id).indexOf('_del:') === 0 }
+function dsSplit(reads) { var rd = [], pj = [], del = []; (reads || []).forEach(function (x) { (dsIsDel(x) ? del : typeof pjIsRow === 'function' && pjIsRow(x) ? pj : rd).push(x) }); return {rd: rd, pj: pj, del: del} }
+function dsDelIds(rows) { var o = {}; rows.forEach(function (x) { o[String(x.id).slice(5)] = 1 }); return o }
+function dsNoDel(todos, del) { var g = dsDelIds(del); return (todos || []).filter(function (t) { return !g[t.id] }) }
+function dsSnapBase(r) { var sp = dsSplit(r.reads); dsBase = {todos: dsCopy(dsNoDel(r.todos, sp.del)), wl: dsWlRows(r.worklog), reads: r.reads ? dsCopy(sp.rd) : null, pj: dsCopy(sp.pj), del: dsCopy(sp.del)} }
 var _dsGot = deskGot; deskGot = function (r) { dsSnapBase(r); var sp = dsSplit(r.reads), r2 = {};
-  for (var k in r) r2[k] = r[k]; if (r.reads) r2.reads = sp.rd; _dsGot(r2);
+  for (var k in r) r2[k] = r[k]; if (r.reads) r2.reads = sp.rd; r2.todos = dsNoDel(r.todos, sp.del); _dsGot(r2);
+  if (r2.todos.length !== (r.todos || []).length) deskSave();   /* something wrote a deleted to-do back: clean the sheet again */
   if (typeof pjFromDesk !== 'function') return;
   if (r.reads) pjFromDesk(sp.pj); else if (pjSt === 'desk') { pjSt = 'local'; pjErr = 'OLD'; if (current() === 'projects') pjRender() } };
 function dsTyping() { var a = document.activeElement; return !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)) }
@@ -35,16 +42,21 @@ function dsRun() {
   google.script.run.withSuccessHandler(function (r) {
     if (!r || !Array.isArray(r.todos) || !Array.isArray(r.worklog)) { fail('⚠ 讀不到試算表，這次沒有存，請重新整理再試'); return }
     var b = dsBase || {todos: [], wl: [], reads: null};
-    var T = dsMerge(b.todos, TD, r.todos || [], function (x) { return x.id });
+    var sv = dsSplit(r.reads), canDel = !rdOld && !!r.reads, bIds = {}, tIds = {}, D = [], today = new Date().toISOString().slice(0, 10), old = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+    b.todos.forEach(function (x) { bIds[x.id] = 1 }); TD.forEach(function (x) { tIds[x.id] = 1 });
+    if (canDel) { var dh = {};
+      sv.del.forEach(function (x) { var id = String(x.id).slice(5); if (tIds[id] && !bIds[id]) return; if (String(x.note || '') < old) return; dh[id] = 1; D.push(x) });   /* re-added here → drop the record */
+      b.todos.forEach(function (x) { if (!tIds[x.id] && !dh[x.id]) { dh[x.id] = 1; D.push({id: '_del:' + x.id, t: '🗑 ' + String(x.t || '').slice(0, 40) + '（工作台的刪除紀錄，請勿刪改）', url: '', site: '', cat: '', note: today, added: '', read: '', desc: '', at: ''}) } }) }
+    var T = dsMerge(b.todos, TD, dsNoDel(r.todos || [], D), function (x) { return x.id }); T = dsNoDel(T, D);
     var mineW = dsDays(wlFlat()), srvW = dsDays(dsWlRows(r.worklog)), baseW = dsDays(b.wl);
     var W = []; dsMerge(baseW, mineW, srvW, function (x) { return x.d }).forEach(function (day) { W = W.concat(day.rows) });
-    var sv = dsSplit(r.reads), R = !rdOld && r.reads ? dsMerge(b.reads || [], RD, sv.rd, function (x) { return x.id }) : null;
+    var R = !rdOld && r.reads ? dsMerge(b.reads || [], RD, sv.rd, function (x) { return x.id }) : null;
     var pjOn = typeof pjSt !== 'undefined' && pjSt === 'desk', P = R ? (pjOn ? dsMerge(b.pj || [], pjDeskMine(), sv.pj, function (x) { return x.id }) : sv.pj) : null;
     var seen = {}; [b.todos, TD, r.todos || [], T].forEach(function (a) { a.forEach(function (x) { seen[x.id] = 1 }) });
-    var o = {todos: T, worklog: W, seen: Object.keys(seen)}; if (R) o.reads = R.concat(P);
+    var o = {todos: T, worklog: W, seen: Object.keys(seen)}; if (R) o.reads = R.concat(P, D);
     google.script.run.withSuccessHandler(function () {
       dsBusy = 0; var nr = {todos: T, mails: r.mails, worklog: W, reads: R || RD, meta: r.meta};
-      if (P) { if (pjOn && pjRev === pjr) { pjDirty = 0; pjFromDesk(P, true) } dsSnapBase({todos: T, worklog: W, reads: R.concat(P)}) }
+      if (P) { if (pjOn && pjRev === pjr) { pjDirty = 0; pjFromDesk(P, true) } dsSnapBase({todos: T, worklog: W, reads: R.concat(P, D)}) }
       var changed = JSON.stringify(T) !== JSON.stringify(TD) || JSON.stringify(W) !== JSON.stringify(wlFlat()) || (R && JSON.stringify(R) !== JSON.stringify(RD));
       if (!P) dsSnapBase(nr);
       if (changed && !dsTyping()) { TD = T; WL = wlGroup(W); if (R) RD = R; MAILS = r.mails || MAILS; try { localStorage.setItem('wd_desk', JSON.stringify(nr)) } catch (e) {} render() }
