@@ -1,14 +1,14 @@
 /* ===== basket v1 (mockup) ===== */
 .fv-seg{align-self:flex-start}
 
-.bk canvas{display:block;width:100%;touch-action:none;cursor:grab}
+.bk canvas{display:block;width:100%;touch-action:none;cursor:grab;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .bk-drop{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:800;color:var(--em2-ink);background:color-mix(in srgb,var(--em2) 40%,transparent);pointer-events:none}
 .bk-drop .e{font-size:26px}
 body.odrag .bk .bk-drop{display:flex}
 .bk.o-over{outline:2px solid var(--em2-line);outline-offset:-2px}
 .bk-tools{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .bk-hint{margin:0;font-size:12px;line-height:1.5;color:var(--muted);text-align:center;flex:none}
-.bk-ghost{position:fixed;left:0;top:0;z-index:90;pointer-events:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.25));scale:1.12}
+.bk-ghost{position:fixed;left:0;top:0;z-index:90;pointer-events:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.25))}
 .bk-ghost .cnt{position:absolute;right:-4px;top:-4px;min-width:24px;height:24px;border-radius:12px;background:var(--em);color:var(--em-ink);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px}
 .bk-dock{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:85;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(460px,calc(100vw - 32px));padding:10px;border-radius:20px;background:var(--sheet);border:1px solid var(--line);box-shadow:0 16px 40px rgba(0,0,0,.18);animation:bkUp .28s cubic-bezier(.34,1.56,.64,1)}
 @keyframes bkUp{from{transform:translate(-50%,30px);opacity:0}to{transform:translateX(-50%);opacity:1}}
