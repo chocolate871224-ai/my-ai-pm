@@ -149,7 +149,7 @@ function ocardHTML(o,list,st){
   var bl=o.source==='shop'&&brandLogoSrc(o.seller||Object.keys(bs)[0]||'');var logo=bl?'<span class="oc-logo"><img class="oc-blogo" src="'+esc(bl)+'" alt=""></span>':o.platform&&PLAT[o.platform]?'<span class="oc-logo" title="'+o.platform+'">'+PLAT[o.platform].svg+'</span>':'<span class="oc-logo e">'+(SOURCE[o.source]||SOURCE['']).emoji+'</span>';
   var name=esc(o.seller||Object.keys(bs).join('、')||'未命名訂單');
   var tag=o.source?'<span class="oc-tag" style="--sc:'+srcColor(o.source)+'"><span class="l">'+esc(srcLabel(o.source))+'</span><span class="s">'+esc(SRCS[o.source]||srcLabel(o.source))+'</span></span>':'<span class="oc-tag unset">未填來源</span>';
-  var meta=st.id==='making'&&o.sentOn&&!meetup(o)?'<span class="oc-meta go">🚚 '+md(parseD(o.sentOn))+' 已寄出</span>':st.id==='making'?(o.date?(meetup(o)?'<span class="oc-meta'+(parseD(o.date)<=TODAY?' go':'')+'">'+meetLabel(o)+'</span>':shipped(o)?'<span class="oc-meta go">🚚 運送中</span>':'<span class="oc-meta">'+md(parseD(o.date))+' 出貨</span>'):'<span class="oc-meta">出貨日未填</span>'):o.due?'<span class="oc-meta go">⏰ '+md(parseD(o.due))+' 前取件</span>':'<span class="oc-meta go">'+(PICKUP[o.pickup]||'')+' '+esc(o.pickup||'')+'取件</span>';
+  var meta=st.id==='making'&&o.sentOn&&!meetup(o)?'<span class="oc-meta go">🚚 '+md(parseD(o.sentOn))+' 已寄出 · 約 '+md(addDays(parseD(o.sentOn),2))+'–'+(function(x,y){return x.getMonth()===y.getMonth()?y.getDate():md(y)})(addDays(parseD(o.sentOn),2),addDays(parseD(o.sentOn),4))+' 到</span>':st.id==='making'?(o.date?(meetup(o)?'<span class="oc-meta'+(parseD(o.date)<=TODAY?' go':'')+'">'+meetLabel(o)+'</span>':shipped(o)?'<span class="oc-meta go">🚚 運送中</span>':'<span class="oc-meta">預計 '+md(parseD(o.date))+' 出貨</span>'):'<span class="oc-meta">出貨日未填</span>'):o.due?'<span class="oc-meta go">⏰ '+md(parseD(o.due))+' 前取件</span>':'<span class="oc-meta go">'+(PICKUP[o.pickup]||'')+' '+esc(o.pickup||'')+'取件</span>';
   if(oedit===o.id)return oeditHTML(o,list,st);
   var open=oexp[o.id],acts=open?'<div class="oc-acts">'+oValid(st.id).map(function(to){return '<button type="button" class="mini" data-omv="'+o.id+'|'+st.id+'|'+to+'">'+(to==='shipping'?'📦 到店了':to==='fridge'?'🧊 放進'+here+'冷凍庫':'↩ 移回製作中')+'</button>'}).join('')+'</div>':'',rows=open?'<div class="oc-items">'+list.map(function(it){var c=cat(it.cat);return '<button type="button" class="oc-it" data-oit="'+it.id+'"><img src="'+catImg(it.cat)+'" alt=""><span class="nm">'+esc(it.name)+'</span><span class="q">'+fmt(it.qty)+' '+iu(it)+'</span></button>'}).join('')+'</div>':'';rows=(open?omDetail(o):'')+rows+acts;
   return '<div class="ocard'+(open?' open':'')+'" style="--sc:'+srcColor(o.source)+'" data-oc="'+o.id+'" data-ost="'+st.id+'" tabindex="0" role="button" aria-expanded="'+!!open+'" aria-label="'+name+'，拖到下一欄，點一下看品項"><div class="oc-top">'+logo+'<span class="oc-name">'+name+'</span>'+(o.ono||o.mail?'<span class="om-chip">✉ 已連信</span>':'')+tag+'<button type="button" class="oc-edit" data-oedit="'+o.id+'" aria-label="修改這筆訂單" title="修改">✎</button></div><div class="oc-bot"><span class="oc-minis">'+minis+'</span>'+meta+'</div>'+rows+'</div>';
@@ -164,7 +164,7 @@ function oeditHTML(o,list,st){
     '<div class="oce-r">'+(shop?logo:plat)+'<input class="oce-name" data-oid="'+id+'" data-ok="seller" value="'+esc(o.seller||'')+'" placeholder="'+(shop?'店家名稱':o.source==='group'?'團主名稱':'對方帳號')+'" aria-label="名稱">'+
       sel('source',Object.keys(SOURCE).filter(function(k){return k}).map(function(k){return [k,SOURCE[k].label]}).concat([['','未填來源']]),o.source,'來源')+'</div>'+
     '<div class="oce-r sm"><span class="e" aria-hidden="true">📅</span><input type="date" data-oid="'+id+'" data-ok="date" value="'+(o.date||'')+'" aria-label="出貨日"><span class="lb">出貨 ·</span><span class="lb">取件</span>'+sel('pickup',Object.keys(PICKUP).map(function(k){return [k,k]}),o.pickup,'取件方式')+'</div>'+
-    '<div class="oce-items">'+list.map(function(it){var c=cat(it.cat);return '<div class="oce-it"><input type="checkbox" data-osel="'+it.id+'"'+(oSel[it.id]?' checked':'')+' aria-label="選 '+esc(it.name)+'"><img src="'+catImg(it.cat)+'" alt=""><span class="nm">'+esc(it.name)+'</span><input type="number" min="0" step="0.5" inputmode="decimal" data-oq="'+it.id+'" value="'+it.qty+'" aria-label="'+esc(it.name)+' 數量"><span class="u">'+iu(it)+'</span></div>'}).join('')+'</div>'+
+    omBindHTML(o)+'<div class="oce-items">'+list.map(function(it){var c=cat(it.cat);return '<div class="oce-it"><input type="checkbox" data-osel="'+it.id+'"'+(oSel[it.id]?' checked':'')+' aria-label="選 '+esc(it.name)+'"><img src="'+catImg(it.cat)+'" alt=""><span class="nm">'+esc(it.name)+'</span><input type="number" min="0" step="0.5" inputmode="decimal" data-oq="'+it.id+'" value="'+it.qty+'" aria-label="'+esc(it.name)+' 數量"><span class="u">'+iu(it)+'</span></div>'}).join('')+'</div>'+
     '<div class="oce-foot"><button type="button" class="mini" data-osplit="'+id+'"'+(n&&n<list.length?'':' disabled')+'>✂️ 勾選的拆成新訂單</button><button type="button" class="mini oce-del'+(odelArm===id?' danger':'')+'" data-odel="'+id+'">'+(odelArm===id?'確定刪？連同 '+list.length+' 項':'🗑 刪掉這筆')+'</button><button type="button" class="btn sm primary" data-oedone>完成</button></div></div>';
 }
 var op=null,od=null;
@@ -386,13 +386,13 @@ function omIsBread(n){return !/紙箱|提袋|包裝|運費|保冷|袋子|加購/
 var omDone=null;
 /* shipping mails fill in 寄出日 / 交貨便單號; 已送達 mails move the order to 待取貨 with the pick-up deadline */
 function omShopOrder(m){var s=(m.shop||'').trim();if(!s)return '';
-  var c=Object.keys(ORDERS).filter(function(k){var o=ORDERS[k];return (o.seller||'').trim()===s&&!o.arrived&&!(o.ono&&m.ono&&o.ono!==m.ono)&&!(o.date&&m.d&&omDays(m.d,o.date)<-2)});
+  var mb=omBrand(m);var c=Object.keys(ORDERS).filter(function(k){var o=ORDERS[k],sl=(o.seller||'').trim();return sl&&(sl===s||sl===mb||(sl.length>=2&&s.indexOf(sl)>=0))&&!o.arrived&&!(o.ono&&m.ono&&o.ono!==m.ono)&&!(o.date&&m.d&&omDays(m.d,o.date)<-14)});
   function omDays(a,b){return Math.round((Date.parse(a)-Date.parse(b))/864e5)}
   c.sort(function(a,b){return (ORDERS[a].date||'')<(ORDERS[b].date||'')?-1:1});return c[0]||''}
 function omApply(){if(omDone===OM)return;omDone=OM;OM.forEach(function(m){if(m.kind!=='ship'&&m.kind!=='arrive')return;
   var hit=m.ono?Object.keys(ORDERS).filter(function(k){return ORDERS[k].ono===m.ono}):[];if(!hit.length){var so=omShopOrder(m);if(so)hit=[so]}
   hit.forEach(function(k){var o=ORDERS[k];
-  if(m.kind==='ship'&&!o.track){o.track=m.track;o.sentOn=m.sent}
+  if(m.kind==='ship'&&!o.track){o.track=m.track;o.sentOn=m.sent}if(m.kind==='ship'&&o.sentOn&&o.date!==o.sentOn)o.date=o.sentOn
   if(m.kind==='arrive'&&m.arr&&o.arrived&&o.arrivedOn!==m.arr&&!(o.date&&m.arr<o.date))o.arrivedOn=m.arr;/* 12/4: the arrival mail is the real 到店日, even if the card was moved by hand earlier */if(m.kind==='arrive'&&!o.code){o.code=m.code;o.due=m.due;if(!o.arrived){o.arrived=true;o.arrivedOn=m.arr||isoD(TODAY);items.forEach(function(it){if(it.order===o.id&&it.status==='making')it.status='shipping'})}}})})}
 function omSet(m,st){m.st=st;if(window.google&&google.script&&google.script.run)google.script.run.withFailureHandler(function(){toast('訂單信狀態沒存到，等一下再試')}).setOrderMail(m.id+'|'+st)}
 function omLink(o,m){o.ono=m.ono;o.mail=m.link;o.url=m.url;o.total=m.total;o.store=m.store;if(!(+o.fee)&&m.fee)o.fee=m.fee;if(!o.source)o.source='shop';if(!o.seller)o.seller=omBrand(m);omDone=null;omApply()}
@@ -426,3 +426,21 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
   if(p[1]==='link'){var o=ORDERS[p[2]];if(!o)return;snap('連信 '+omBrand(m));omLink(o,m);omSet(m,'linked');render();toast('🔗 '+omBrand(m)+' 這筆訂單連上信件了');return}
   if(p[1]==='new'){snap('從信建訂單 '+omBrand(m));omNew(m);omSet(m,'linked');render();toast('📬 '+omBrand(m)+' 的訂單建好了');return}
 },true);
+
+/* 12/13 bind an order to its mail by hand: type the 賣貨便 order number, or pick one of the order mails nothing is linked to yet */
+function omFree(){var used={};Object.keys(ORDERS).forEach(function(k){if(ORDERS[k].ono)used[ORDERS[k].ono]=1});
+  return OM.filter(function(m){return m.kind==='order'&&m.ono&&!used[m.ono]&&m.st!=='skip'}).sort(function(a,b){return a.d<b.d?1:-1}).filter(function(m,i,a){return a.findIndex(function(x){return x.ono===m.ono})===i}).slice(0,6)}
+function omBindHTML(o){var id=o.id,fr=omFree();
+  return '<div class="oce-r sm om-bind"><span class="e" aria-hidden="true">🔗</span><input data-oid="'+id+'" data-ok="ono" value="'+esc(o.ono||'')+'" placeholder="訂單編號（CM 開頭）" aria-label="訂單編號" autocomplete="off" spellcheck="false">'+(o.ono?'<span class="om-chip">✉ 已連信</span>':'')+'</div>'+
+    (o.ono||!fr.length?'':'<div class="om-pick"><span class="lb">或選這筆訂單的信</span>'+fr.map(function(m){var t=m.total?' · $'+m.total:'';return '<button type="button" class="om-pk" data-oml="'+m.id+'|link|'+id+'"><b>✉ '+esc(md(parseD(m.d)))+' '+esc(omBrand(m))+'</b><small>'+esc(m.ono)+t+'</small></button>'}).join('')+'</div>')}
+/* typing the number: link the order mail with that number, and pick up its shipping / arrival mails */
+document.addEventListener('change',function(e){var t=e.target;if(!t||!t.dataset||t.dataset.ok!=='ono')return;var o=ORDERS[t.dataset.oid];if(!o)return;
+  o.ono=(t.value||'').trim().toUpperCase();var m=o.ono&&OM.filter(function(x){return x.kind==='order'&&x.ono===o.ono})[0];
+  if(m){omLink(o,m);omSet(m,'linked');toast('🔗 '+omBrand(m)+' 這筆訂單連上信件了')}else{omDone=null;omApply();if(o.ono)toast(OM.some(function(x){return x.ono===o.ono})?'🔗 用這個編號接上出貨／到店通知了':'編號存好了，之後同編號的信會自動接上')}
+  render()});
+(function(){var st=document.createElement('style');st.textContent=
+'.om-bind input{flex:1 1 auto;min-width:0;font-variant-numeric:tabular-nums}'+
+'.om-pick{display:flex;flex-direction:column;gap:6px;padding:2px 0 4px}.om-pick .lb{font-size:12px;color:var(--muted)}'+
+'.om-pk{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:44px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);text-align:left;cursor:pointer;font:inherit}'+
+'.om-pk b{font-size:13px;font-weight:600;overflow-wrap:anywhere}.om-pk small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.om-pk:hover{border-color:var(--em)}';
+document.head.appendChild(st)})();

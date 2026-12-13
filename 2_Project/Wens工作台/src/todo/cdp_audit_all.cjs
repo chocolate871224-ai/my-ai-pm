@@ -13,6 +13,7 @@ async function ev(expr) { const r = await send('Runtime.evaluate', {expression: 
   await send('Page.enable'); await send('Runtime.enable');
   const code = fs.readFileSync(path.join(MOCK, '_phone_audit.js'), 'utf8'), out = [];
   for (const th of ['light', 'dark']) {
+    await send('Page.bringToFront'); await send('Emulation.setFocusEmulationEnabled', {enabled: true}); // a background tab stalls the page-switch animation
     await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 760, deviceScaleFactor: 2, mobile: true});
     await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 5});
     await send('Page.navigate', {url: 'http://localhost:8765/_preview_tmp.html?' + Date.now() + '#today'}); await sleep(1500);

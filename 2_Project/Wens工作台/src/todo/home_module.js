@@ -51,9 +51,19 @@ function hmTix(evs){if(!evs)return '';var tk=isoD(TODAY),tm=isoD(addDays(TODAY,1
   if(!L.length)return '';return '<section class="hm-box hm-tix"><div class="hm-h"><h2>🎫 開賣</h2><button type="button" class="hm-more" data-hmgo="live">演出售票 ›</button></div>'+L.map(function(x){var d=x.e.s.slice(0,10),lc=x.e.loc&&!/^https?:/i.test(x.e.loc)?x.e.loc:'';
     return '<div class="hm-ri tix"><span class="hm-ic">🎫</span><div class="hm-rt"><span>'+esc(x.e.t)+'</span><small>'+(d===tk?'今天':'明天')+(x.e.all?'':' '+x.e.s.slice(11,16))+' 開賣'+(lc?' · '+esc(lc):'')+'</small></div><span class="hm-pill '+(d===tk?'today':'soon')+'">'+(d===tk?'今天':'明天')+'</span>'+(x.e.url?'<a class="hm-go" href="'+esc(x.e.url)+'" target="_blank" rel="noopener">購票頁</a>':'')+'</div>'}).join('')+'</section>'}
 /* 12/5 今天的演出 */
-function hmGigs(evs){if(!evs)return '';var tk=isoD(TODAY),L=evs.live.filter(function(x){return x.L!=='tix'&&x.e.s.slice(0,10)===tk}).sort(function(a,b){return a.e.s<b.e.s?-1:1});
-  if(!L.length)return '';var top=L.slice(0,5);return '<section class="hm-box hm-gig"><div class="hm-h"><h2>🎤 今天的演出</h2><button type="button" class="hm-more" data-hmgo="live">演出售票 ›</button></div>'+top.map(function(x){var lc=x.e.loc&&!/^https?:/i.test(x.e.loc)?x.e.loc:'';
-    return '<div class="hm-ri gig"><span class="hm-tm2">'+(x.e.all?'整天':x.e.s.slice(11,16))+'</span><span class="hm-ic">🎤</span><div class="hm-rt"><span>'+esc(x.e.t)+'</span>'+(lc?'<small>'+esc(lc)+'</small>':'')+'</div></div>'}).join('')+(L.length>5?'<p class="hm-sub">還有 '+(L.length-5)+' 場</p>':'')+'</section>'}
+/* 12/13 a LIVE王 event can run 12/12–12/13 as one all-day block; its note lists each show 「演出｜2026.12.13 (日) 17:00 venue」 */
+function hmGigToday(e,tk){var sd=e.s.slice(0,10),ed=(e.e||e.s).slice(0,10),on=sd<=tk&&(e.all?tk<ed||sd===tk:tk<=ed);if(!on)return null;
+  var segs=String(e.note||'').split(/(?=演出｜|售票｜|索票｜|地點｜|系統｜|網址｜|陣容｜)/),shows=[],hit=[],place='',rng=false;
+  segs.forEach(function(g){if(/^地點｜/.test(g))place=g.slice(3).trim();if(!/^演出｜/.test(g))return;
+    var r=/(\d{4})\.(\d{1,2})\.(\d{1,2})/.exec(g);if(!r)return;var d=r[1]+'-'+('0'+r[2]).slice(-2)+'-'+('0'+r[3]).slice(-2),rest=g.slice(r.index+r[0].length);
+    var r2=/^\s*\([^)]*\)\s*[-–~]\s*(\d{1,2})\.(\d{1,2})/.exec(rest);if(r2){var d2=r[1]+'-'+('0'+r2[1]).slice(-2)+'-'+('0'+r2[2]).slice(-2);shows.push(d);if(d<=tk&&tk<=d2){rng=true;hit.push({tm:'',loc:'',day:Math.round((Date.parse(tk)-Date.parse(d))/864e5)+1})}return}
+    shows.push(d);if(d!==tk)return;var tm=/(\d{1,2}:\d{2})/.exec(rest),loc=(tm?rest.slice(tm.index+tm[0].length):rest.replace(/^\s*\([^)]*\)/,'')).replace(/#\S+/g,'').trim();hit.push({tm:tm?('0'+tm[1]).slice(-5):'',loc:loc})});
+  if(shows.length&&!hit.length&&sd!==tk)return null;
+  var lc=e.loc&&!/^https?:/i.test(e.loc)?e.loc:'',h=hit[0]||{tm:e.all?'':(sd===tk?e.s.slice(11,16):''),loc:''};
+  return {tm:h.tm,loc:h.loc||place||lc,day:h.day&&h.day>1?h.day:0,more:hit.slice(1).map(function(x){return x.tm}).filter(Boolean)}}
+function hmGigs(evs){if(!evs)return '';var tk=isoD(TODAY),L=evs.live.filter(function(x){if(x.L==='tix')return false;x.td=hmGigToday(x.e,tk);return !!x.td}).sort(function(a,b){return (a.td.tm||'00:00')<(b.td.tm||'00:00')?-1:(a.td.tm||'00:00')>(b.td.tm||'00:00')?1:0});
+  if(!L.length)return '';var top=L.slice(0,8);return '<section class="hm-box hm-gig"><div class="hm-h"><h2>🎤 今天的演出'+(L.length>1?' · '+L.length+' 場':'')+'</h2><button type="button" class="hm-more" data-hmgo="live">演出售票 ›</button></div>'+top.map(function(x){var d=x.td,sub=[d.loc,d.day?'第 '+d.day+' 天':'',d.more.length?'還有 '+d.more.join('、'):''].filter(Boolean).join(' · ');
+    return '<div class="hm-ri gig"><span class="hm-tm2">'+(d.tm||'整天')+'</span><span class="hm-ic">🎤</span><div class="hm-rt"><span>'+esc(x.e.t.replace(/[▁▂▃𖤣⠀]+/g,' ').trim())+'</span>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div></div>'}).join('')+(L.length>8?'<p class="hm-sub">還有 '+(L.length-8)+' 場</p>':'')+'</section>'}
 function hmReview(evs){var R=hmRvDay(),tk=isoD(R),now=new Date();if(tk!==isoD(TODAY))evs=null;
   if(hmRvDone()){var gw=WL.filter(function(x){return x.d===tk})[0],gr=gw?gw.items.filter(function(i){return i.s==='感恩'&&!i.hide}):[];
     return '<section class="hm-box hm-rv done"><h2>🌙 今日復盤</h2><p class="hm-sub">收工了 ✓'+(hmRvDone()==='收工 ✓'?'':' '+esc(hmRvDone()))+'</p>'+gr.map(function(i){return '<p class="hm-sub hm-grd">🙏 '+esc(i.t)+'</p>'}).join('')+'</section>'}
