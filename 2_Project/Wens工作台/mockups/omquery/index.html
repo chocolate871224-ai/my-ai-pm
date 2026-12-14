@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>訂單卡：查不到貨態時自己查（示意）</title>
+<style>
+body{margin:0;font-family:-apple-system,"PingFang TC",sans-serif;background:#f4f4f2;color:#222;line-height:1.6}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:32px 0 8px}
+p{margin:0 0 8px;color:#555;font-size:15px}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+figure{margin:0;flex:1 1 300px;background:#fff;border-radius:12px;padding:10px}
+figcaption{font-weight:700;font-size:14px;margin-bottom:6px}
+img{width:100%;border-radius:8px;display:block}
+.w{flex-basis:100%}
+</style></head><body><main>
+<h1>訂單卡：查不到貨態時，自己查</h1>
+<p>出貨信對不到卡片時，展開卡片會出現下面這些按鈕。卡片外觀不變，只有展開後多這一區。</p>
+
+<h2>1. 完全沒對到信（你的開花結果現在的狀況）</h2>
+<p>新增三樣東西：一個按鈕直接在信箱搜尋店名；一個按鈕開 7-11 貨態查詢；一格可以自己貼交貨便單號，貼了之後就變成「🔍 查貨態（複製單號）」。</p>
+<div class="row">
+<figure><figcaption>手機・改前：展開後沒有任何查詢方式</figcaption><img src="390-before.png" alt=""></figure>
+<figure><figcaption>手機・改後</figcaption><img src="390-after-nomail.png" alt=""></figure>
+</div>
+
+<h2>2. 已經連上訂購信，但出貨信還沒來</h2>
+<p>新增「📋 複製編號」，可以複製訂單編號；「🛒 賣貨便看貨態」開賣貨便的訂單頁；另有「🔍 7-11 查詢」和自己貼單號的欄位。</p>
+<div class="row">
+<figure><figcaption>手機・改後</figcaption><img src="390-after-linked.png" alt=""></figure>
+<figure><figcaption>筆電 1160・改前</figcaption><img src="1160-before.png" alt=""></figure>
+</div>
+<div class="row" style="margin-top:16px">
+<figure class="w"><figcaption>筆電 1160・改後（實作時按鈕會兩個一排，不會一個一行）</figcaption><img src="1160-after-linked.png" alt=""></figure>
+</div>
+<h2>3. 以後自動對單：訂購信不用再按「接到這筆訂單」</h2>
+<p>新的訂購信進來時，如果只有一張還沒連信、同品牌、還在製作中的卡對得上，就自動接上，不再跳出問你的框。接上後會跳一行提示，旁邊有「復原」。對到兩張以上，或一張都對不到，才照舊跳框問你。出貨信、到店信本來就會自動接。</p>
+<p>提示的字實作時會改成「🔗 派不賴的訂購信自動接上這筆訂單」。示意圖裡寫的「12/16」是舊的預計出貨日，接上後卡片已經改成寄出日 11/26，兩邊對不上。</p>
+<div class="row">
+<figure><figcaption>手機・改前：要自己按「🔗 接到這筆訂單」</figcaption><img src="390-auto-before.png" alt=""></figure>
+<figure><figcaption>手機・改後：自動接上，卡片出現「✉ 已連信」和寄出日</figcaption><img src="390-auto-after.png" alt=""></figure>
+</div>
+<div class="row" style="margin-top:16px">
+<figure class="w"><figcaption>筆電 1160・改後</figcaption><img src="1160-auto-after.png" alt=""></figure>
+</div>
+</main></body></html>

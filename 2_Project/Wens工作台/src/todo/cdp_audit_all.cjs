@@ -27,6 +27,8 @@ async function ev(expr) { const r = await send('Runtime.evaluate', {expression: 
       if (pg === '#projects+folder') { await ev(`(()=>{document.querySelector('[data-pjnew]').click();return 1})()`); await sleep(500); }
       if (pg === '#projects+flow') { await ev(`(()=>{const b=document.querySelector('[data-pjclose]');if(b)b.click();document.querySelector('[data-pjflow]').click();return 1})()`); await sleep(500); }
       if (pg === '#reading+panel') { await ev(`(()=>{document.querySelector('[data-rtopen]').click();return 1})()`); await sleep(500); }
+      /* toasts are transient notices (e.g. an order mail just linked itself), not layout: hide them before measuring */
+      await ev("document.querySelectorAll('.toast,#toast').forEach(function(t){t.hidden=true});1");
       const r = JSON.parse(await ev(code));
       out.push({page: pg, theme: th, width: r.width || 390, issues: r.issues});
       console.log(th, pg, r.issues.length ? JSON.stringify(r.issues).slice(0, 300) : 'ok');
