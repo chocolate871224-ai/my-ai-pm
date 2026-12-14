@@ -5133,8 +5133,11 @@ function homePage(){deskInit();
 PAGES.today=homePage;
 
 function hmToday(){var tk=isoD(TODAY),d=WL.filter(function(x){return x.d===tk})[0];if(!d){d={d:tk,items:[]};WL.unshift(d)}return d}
-document.addEventListener('click',function(e){if(current()!=='today')return;var t=e.target.closest&&e.target.closest('[data-hmdone],[data-hmskip],[data-hmgo],[data-hmrv],[data-hmlater],[data-hmseen],[data-hmmail],[data-hmmove],[data-hmfeel],[data-hmsave]');if(!t)return;
+document.addEventListener('click',function(e){if(current()!=='today')return;var t=e.target.closest&&e.target.closest('[data-hmdone],[data-hmskip],[data-hmgo],[data-hmrv],[data-hmlater],[data-hmseen],[data-hmmail],[data-hmmove],[data-hmfeel],[data-hmsave],[data-hmundone]');if(!t)return;
   var d=t.dataset;
+  /* 12/14 下一步 › 完成: mark it done (never toggle back), say so with 復原, and move the card on to the next one */
+  if(d.hmdone&&t.closest('.hm-next')){var y=TD.filter(function(q){return q.id===d.hmdone})[0];if(y&&!y.done){y.done=isoD(TODAY);deskSave();render();toast('✅ 完成「'+y.t+'」',false,'<button type="button" data-hmundone="'+esc(y.id)+'">復原</button>')}return}
+  if(d.hmundone){var z=TD.filter(function(q){return q.id===d.hmundone})[0];if(z){z.done='';deskSave();render()}if(toastEl)toastEl.hidden=true;return}
   if(d.hmdone){var x=TD.filter(function(q){return q.id===d.hmdone})[0];if(x){x.done=x.done?'':isoD(TODAY);deskSave();ckSet(t,!!x.done)}return}
   if(d.hmskip!==undefined){hmSkip++;render();return}
   if(d.hmgo){go(d.hmgo);return}
