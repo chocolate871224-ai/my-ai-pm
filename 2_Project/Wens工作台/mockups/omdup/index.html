@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>訂單卡：查貨態只留一顆（示意）</title>
+<style>
+body{margin:0;font-family:-apple-system,"PingFang TC",sans-serif;background:#f4f4f2;color:#222;line-height:1.6}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px}
+p{margin:0 0 8px;color:#555;font-size:15px}
+table{border-collapse:collapse;font-size:14px;margin:8px 0;background:#fff;border-radius:10px;overflow:hidden}
+td,th{padding:8px 12px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+figure{margin:0;flex:1 1 300px;background:#fff;border-radius:12px;padding:10px}
+figcaption{font-weight:700;font-size:14px;margin-bottom:6px}
+img{width:100%;border-radius:8px;display:block}
+</style></head><body><main>
+<h1>訂單卡：查貨態只留一顆</h1>
+<p>原本有 4 顆長得一樣的按鈕：原信、賣貨便看貨態、複製編號、7-11 查詢，另外還有一格貼單號。改成只留一顆「🔍 查貨態」，系統依手上有的資料，直接帶你去真的查得到的地方。</p>
+<table>
+<tr><th>卡片手上有什麼</th><th>🔍 查貨態 會做什麼</th><th>另外留著</th></tr>
+<tr><td>交貨便單號（出貨信來了，或你自己貼的）</td><td>複製單號並打開 7-11 貨態頁</td><td>✉ 原信（淡色）</td></tr>
+<tr><td>只有賣貨便訂單（還沒出貨信）</td><td>打開賣貨便訂單頁，那頁本身就看得到貨態</td><td>✉ 原信；訂單編號旁一顆小的「複製」</td></tr>
+<tr><td>什麼都沒有（沒對到信，或信刪了）</td><td>在信箱搜尋這家店</td><td>貼交貨便單號的欄位</td></tr>
+</table>
+<p>拿掉的：「7-11 查詢」：沒有交貨便單號時，開了也查不到。「複製編號」大按鈕：改成編號旁的小「複製」。</p>
+<p>量到的變化：這一區從 5 個按鈕變 3 個；手機上高度 300px → 194px，筆電 375px → 259px。</p>
+<p>截圖底部的黑色提示是預覽資料自動接信跳出來的，跟這次的改動無關。</p>
+
+<h2>有訂購信、還沒出貨信</h2>
+<div class="row">
+<figure><figcaption>手機・改前（5 個按鈕）</figcaption><img src="390-before.png" alt=""></figure>
+<figure><figcaption>手機・改後</figcaption><img src="390-after-linked.png" alt=""></figure>
+</div>
+<h2>沒對到任何信</h2>
+<div class="row">
+<figure><figcaption>手機・改後</figcaption><img src="390-after-nomail.png" alt=""></figure>
+<figure><figcaption>筆電 1160・改後（有訂購信）</figcaption><img src="1160-after-linked.png" alt=""></figure>
+</div>
+</main></body></html>

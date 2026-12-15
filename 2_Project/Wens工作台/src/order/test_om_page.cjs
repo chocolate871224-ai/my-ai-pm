@@ -3,7 +3,7 @@ const fs = require('fs');
 const bsrc = fs.readFileSync('99_TEMP/basket/basket_module.js', 'utf8');
 let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fail++; };
 // a function runs from its own line to the next top-level line (function / comment / var)
-const grab = n => { const i = bsrc.indexOf('\nfunction ' + n + '('); const r = /\n(?=function |\/\*|var )/g; r.lastIndex = i + 2; const e = r.exec(bsrc); return bsrc.slice(i + 1, e ? e.index : undefined); };
+const grab = n => { const i = bsrc.indexOf('\nfunction ' + n + '('); if (i < 0) throw new Error('function not found: ' + n); const r = /\n(?=function |\/\*|var )/g; r.lastIndex = i + 2; const e = r.exec(bsrc); return bsrc.slice(i + 1, e ? e.index : undefined); };
 const TODAY = new Date(2026, 10, 27), pad = n => ('0' + n).slice(-2);
 let OM = [];
 let items = [{ brand: '派不賴', order: 'o3', status: 'making' }, { brand: '詹胖', order: 'o4', status: 'making' }];
@@ -27,7 +27,7 @@ items = [{ brand: '手夫', order: 'h1' }, { brand: 'Yolan', order: 'y1' }, { br
 ORDERS = { h1: { id: 'h1', seller: '手夫', date: '2026-12-13' }, y1: { id: 'y1', seller: '', date: '2026-12-12' }, y2: { id: 'y2', seller: 'Yolan', date: '2026-12-01', ono: 'CM9' }, k1: { id: 'k1', seller: '開花結果', date: '2026-12-12' } };
 OM = [{ kind: 'order', shop: '🥯貝果 <myship GM2611079260720>', ono: 'CM2612137746651', items: '[{"n":"手夫+yolan","p":21,"q":1}]' }];
 const sh = { kind: 'ship', shop: '🥯貝果', ono: 'CM2612137746651', d: '2026-12-14' }; OM.push(sh);
-ok(omShopOrder(sh).sort().join() === 'h1,y1', 'group parcel 手夫+yolan reaches the 手夫 card and the open Yolan card, not the Yolan card with another number: ' + omShopOrder(sh).join());
+ok(omShopOrder(sh).sort().join() === 'h1', 'group buyer mail 「手夫+yolan」: the order mail brand 手夫 matches exactly, so only the 手夫 card (no guessing onto Yolan cards): ' + omShopOrder(sh).join());
 ok(omShopOrder({ kind: 'ship', shop: '開花結菓 烘焙製作室', d: '2026-12-14' }).join() === 'k1', '開花結菓 mail matches the 開花結果 card');
 ok(omShopOrder({ kind: 'ship', shop: '🥯貝果', ono: 'CM000', d: '2026-12-14' }).join() === '', 'ship mail with no order mail and no brand stays unlinked');
 process.exit(fail ? 1 : 0);
