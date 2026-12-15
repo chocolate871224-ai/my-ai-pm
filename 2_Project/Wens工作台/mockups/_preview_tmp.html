@@ -4496,8 +4496,9 @@ if(!(window.google&&google.script&&google.script.run))OM=[ /* preview only: the 
 '.om-tr .now i{background:repeating-linear-gradient(90deg,var(--em) 0 6px,transparent 6px 10px);outline:1px solid var(--em);outline-offset:-1px}'+
 '.om-tr span{font-size:11px;line-height:15px;color:var(--muted)}.om-tr .on span,.om-tr .now span{color:var(--ink);font-weight:600}'+
 '.om-kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:0;font-size:13px;line-height:20px}.om-kv dt{color:var(--muted)}.om-kv dd{margin:0;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}'+
-'.omq-no{margin:0;font-size:13px;line-height:20px;color:var(--muted)}.omq-in{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}.omq-in input{flex:1;min-width:0;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--sheet);color:var(--ink);font-size:16px}'+
+'.omq-no{margin:0;font-size:13px;line-height:20px;color:var(--muted)}'+
 '@media(max-width:720px){.om-l a,.om-l button{height:36px!important}}'+
+'.om-l a.omq-2{border-color:var(--line);color:var(--muted)}'+
 '.om-l button{height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--em);background:none;color:var(--em);font:inherit;font-size:12px;line-height:1;font-weight:600;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer}'+
 '.om-l{display:flex;flex-wrap:wrap;gap:6px}.om-l a{height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--em);color:var(--em);font-size:12px;line-height:1;font-weight:600;display:inline-flex;align-items:center;gap:4px;text-decoration:none;white-space:nowrap}';
 document.head.appendChild(st)})();
@@ -4567,22 +4568,19 @@ function omNew(m){var b=omBrand(m),d=omShipDate(m),oid=addOrder({source:'shop',p
 function omParcel(o){return !meetup(o)&&(o.source==='shop'||o.pickup==='超商')}
 function omGmail(o){var s=(o.seller||orderBrand(o)||'').trim(),v=[s];if(/果/.test(s))v.push(s.replace(/果/g,'菓'));if(/菓/.test(s))v.push(s.replace(/菓/g,'果'));
   var q=o.ono?o.ono:v.filter(Boolean).map(function(x){return '"'+x+'"'}).join(' OR ');return q?'https://mail.google.com/mail/#search/'+encodeURIComponent(q):''}
-function omTrkIn(o){return o.track?'':'<label class="omq-in"><span>交貨便單號</span><input data-omtrk="'+o.id+'" placeholder="貼上單號" autocomplete="off" spellcheck="false" aria-label="交貨便單號"></label>'}
 function omDetail(o){if(!(o.ono||o.mail||o.url||o.track)){if(!omParcel(o))return '';
-    var nm=esc((o.seller||orderBrand(o)||'').trim()||'這家');
-    return '<div class="om-det"><p class="omq-no">還沒對到這筆的訂單信／出貨信，先自己查：</p><div class="om-l">'+(omGmail(o)?'<a href="'+esc(omGmail(o))+'" target="_blank" rel="noopener">✉ 信箱搜「'+nm+'」↗</a>':'')+'<a href="'+TRACK_URL+'" target="_blank" rel="noopener">🔍 7-11 查詢 ↗</a></div>'+omTrkIn(o)+'</div>'}
+    return '<div class="om-det"><p class="omq-no">還沒對到這筆的信。</p><div class="om-l"><a href="'+TRACK_URL+'" target="_blank" rel="noopener">🔍 訂單查詢 ↗</a>'+(omGmail(o)?'<a class="omq-2" href="'+esc(omGmail(o))+'" target="_blank" rel="noopener">✉ 在信箱找這筆 ↗</a>':'')+'</div></div>'}
   var src=OM.filter(function(m){return m.kind==='order'&&m.ono&&m.ono===o.ono})[0],od=src&&src.d,sent=o.sentOn,arr=o.arrived;
   function step(on,now,t){return '<div class="'+(on?'on':now?'now':'')+'"><i></i><span>'+t+'</span></div>'}
   var eta=sent?md(addDays(parseD(sent),2))+'–'+md(addDays(parseD(sent),4)):'寄出後 2–3 天';
   var tr=meetup(o)?'':'<div class="om-tr">'+step(!!od||!!o.ono,false,'訂單成立<br>'+(od?md(parseD(od)):'—'))+step(!!sent,!sent,'賣家寄出<br>'+(sent?md(parseD(sent)):'等寄出'))+step(!!arr,!!sent&&!arr,arr?'已到店<br>'+(o.arrivedOn?md(parseD(o.arrivedOn)):''):'預計到店<br>'+eta)+step(false,!!arr,'取件<br>到店 4 天內')+'</div>';
   var kv='<dl class="om-kv">'+(o.ono?'<dt>訂單編號</dt><dd>'+esc(o.ono)+'</dd>':'')+(o.track?'<dt>交貨便單號</dt><dd>'+esc(o.track)+'</dd>':'')+(o.due?'<dt>取件期限</dt><dd>'+md(parseD(o.due))+' 前</dd>':'')+(o.code?'<dt>取貨代碼</dt><dd>'+esc(o.code)+'</dd>':'')+(o.store?'<dt>取貨</dt><dd>7-11 '+esc(o.store)+'</dd>':'')+(+o.total?'<dt>'+(src&&/取貨付款/.test(src.pay)?'到店要付':'總額')+'</dt><dd>$'+o.total+'</dd>':'')+'</dl>';
-  var ln='<div class="om-l">'+(o.mail?'<a href="'+esc(o.mail)+'" target="_blank" rel="noopener">✉ 原信 ↗</a>':omGmail(o)?'<a href="'+esc(omGmail(o))+'" target="_blank" rel="noopener">✉ 信箱搜這筆 ↗</a>':'')+(o.url?'<a href="'+esc(o.url)+'" target="_blank" rel="noopener">🛒 賣貨便看貨態 ↗</a>':'')+(o.ono?'<button type="button" data-cp="'+esc(o.ono)+'">📋 複製編號</button>':'')+(o.track?'<a href="'+TRACK_URL+'" target="_blank" rel="noopener" data-cp="'+esc(o.track)+'">🔍 查貨態（複製單號）</a>':'<a href="'+TRACK_URL+'" target="_blank" rel="noopener">🔍 7-11 查詢 ↗</a>')+'</div>';
-  return '<div class="om-det">'+tr+kv+(o.track||sent?'':'<p class="omq-no">賣家還沒寄出貨通知，可以先查：</p>')+ln+(omParcel(o)?omTrkIn(o):'')+'</div>'}
-/* paste a 交貨便單號 by hand: kept on the order, 🔍 then copies it */
-document.addEventListener('change',function(e){var t=e.target;if(!t||!t.dataset||!t.dataset.omtrk)return;var o=ORDERS[t.dataset.omtrk],v=(t.value||'').replace(/\s+/g,'').toUpperCase();if(!o||!v)return;
-  snap('填交貨便單號');o.track=v;render();toast('單號 '+v+' 存好了，按 🔍 查貨態會自動複製')});
+  var no=o.track||o.ono||'';
+  var ln='<div class="om-l"><a href="'+TRACK_URL+'" target="_blank" rel="noopener"'+(no?' data-cp="'+esc(no)+'"'+(o.track?'':' data-cpk="訂單編號"'):'')+'>🔍 訂單查詢 ↗</a>'+(o.mail?'<a class="omq-2" href="'+esc(o.mail)+'" target="_blank" rel="noopener">✉ 原信 ↗</a>':omGmail(o)?'<a class="omq-2" href="'+esc(omGmail(o))+'" target="_blank" rel="noopener">✉ 在信箱找這筆 ↗</a>':'')+'</div>';
+  return '<div class="om-det">'+tr+kv+ln+'</div>'}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-cp]');if(!t)return;var v=t.dataset.cp;if(t.tagName==='BUTTON')e.stopPropagation();
-  try{navigator.clipboard.writeText(v).then(function(){toast('已複製單號 '+v+'，貼到查詢頁')},function(){toast('單號 '+v+'（自己複製一下）')})}catch(x){toast('單號 '+v)}},true);
+  var kd=t.dataset.cpk||'單號',nt=t.dataset.cpk?'（還沒出貨，查詢頁要等交貨便單號）':'，貼到查詢頁';
+  try{navigator.clipboard.writeText(v).then(function(){toast('已複製'+kd+' '+v+nt)},function(){toast(kd+' '+v+'（自己複製一下）')})}catch(x){toast(kd+' '+v)}},true);
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-oml]');if(!t)return;e.stopPropagation();
   var p=t.dataset.oml.split('|'),m=OM.filter(function(x){return x.id===p[0]})[0];if(!m)return;
   if(p[1]==='skip'){omSet(m,'skip');render();return}
@@ -5687,7 +5685,7 @@ addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[
 var FAMI_URL='https://fmec.famiport.com.tw/FP_Entrance/QueryBox';
 function omFami(o){return /^全家/.test(String(o&&o.store||''))}
 var _omDetF=omDetail;omDetail=function(o){var h=_omDetF(o);if(!h||!omFami(o))return h;
-  return h.replace('<dt>取貨</dt><dd>7-11 ','<dt>取貨</dt><dd>').replace('href="'+TRACK_URL+'"','href="'+FAMI_URL+'"').replace('🔍 查貨態（複製單號）','🔍 查全家貨態（複製單號）').replace('<dt>交貨便單號</dt>','<dt>物流編號</dt>')};
+  return h.replace('<dt>取貨</dt><dd>7-11 ','<dt>取貨</dt><dd>').replace('href="'+TRACK_URL+'"','href="'+FAMI_URL+'"').replace('🔍 訂單查詢 ↗','🔍 全家訂單查詢 ↗').replace('<dt>交貨便單號</dt>','<dt>物流編號</dt>')};
 function famiFill(){if(isoD(TODAY)>'2026-12-20')return 0;var n=0;
   Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(!o)return;if(/三明治自己來|辣三/.test(o.seller||'')&&o.arrived&&o.arrivedOn==='2026-12-02'&&o.date==='2026-12-02'){o.arrivedOn='2026-12-04';n++}if(/三明治自己來|辣三/.test(o.seller||'')&&/ACUX6DP9zmCVEC7APEKFNibPmE2d9CIjxPFObmQ/.test(o.mail||'')){o.mail='';n++}if(o.track)return;
     if(!/三明治自己來|辣三/.test(o.seller||''))return;

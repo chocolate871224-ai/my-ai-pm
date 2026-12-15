@@ -9,7 +9,7 @@
 var FAMI_URL='https://fmec.famiport.com.tw/FP_Entrance/QueryBox';
 function omFami(o){return /^全家/.test(String(o&&o.store||''))}
 var _omDetF=omDetail;omDetail=function(o){var h=_omDetF(o);if(!h||!omFami(o))return h;
-  return h.replace('<dt>取貨</dt><dd>7-11 ','<dt>取貨</dt><dd>').replace('href="'+TRACK_URL+'"','href="'+FAMI_URL+'"').replace('🔍 查貨態（複製單號）','🔍 查全家貨態（複製單號）').replace('<dt>交貨便單號</dt>','<dt>物流編號</dt>')};
+  return h.replace('<dt>取貨</dt><dd>7-11 ','<dt>取貨</dt><dd>').replace('href="'+TRACK_URL+'"','href="'+FAMI_URL+'"').replace('🔍 訂單查詢 ↗','🔍 全家訂單查詢 ↗').replace('<dt>交貨便單號</dt>','<dt>物流編號</dt>')};
 function famiFill(){if(isoD(TODAY)>'2026-12-20')return 0;var n=0;
   Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(!o)return;if(/三明治自己來|辣三/.test(o.seller||'')&&o.arrived&&o.arrivedOn==='2026-12-02'&&o.date==='2026-12-02'){o.arrivedOn='2026-12-04';n++}if(/三明治自己來|辣三/.test(o.seller||'')&&/ACUX6DP9zmCVEC7APEKFNibPmE2d9CIjxPFObmQ/.test(o.mail||'')){o.mail='';n++}if(o.track)return;
     if(!/三明治自己來|辣三/.test(o.seller||''))return;
