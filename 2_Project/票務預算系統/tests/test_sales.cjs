@@ -68,7 +68,7 @@ const fn = new Function(src + '\nreturn {saveSales, origColors_, keepStatusColor
 let lastLoad = null;
 global.loadVenue = n => (lastLoad = n, 'LOADED');
 // override loadVenue inside the module scope by re-evaluating with a stub
-const mod = new Function(src.replace(/function loadVenue\(name\) \{/, 'function loadVenue(name) { return "LOADED:" + name;') + '\nreturn {saveSales, origColors_, keepStatusColor_, saveAll, getRev, saveTags, getTags_, notForSale_};')();
+const mod = new Function(src.replace(/function loadVenue\(name\) \{/, 'function loadVenue(name) { return "LOADED:" + name;') + '\nreturn {saveSales, origColors_, keepStatusColor_, saveAll, getRev, saveTags, getTags_, notForSale_, readSales_, salesOn_};')();
 
 const eq = (a, b, msg) => { if (JSON.stringify(a) !== JSON.stringify(b)) { console.error('FAIL', msg, JSON.stringify(a), '!=', JSON.stringify(b)); process.exitCode = 1; } else console.log('ok  ', msg); };
 
@@ -103,10 +103,13 @@ mod.saveAll('票券銷售及鎖位', [[10, 3, '#4a86e8'], [10, 4, '#4a86e8']], [
 eq([tab.bg[9][2], tab.bg[9][3]], ['#2e2d36', '#4a86e8'], 'sold seat keeps status colour, free seat repriced');
 eq(mod.origColors_('票券銷售及鎖位')['10,3'], '#4a86e8', 'stored price colour updated');
 
-// 5. baseline tab: sales do not paint
+// 5. baseline tab: sales are refused there, and it never carries sales rows (planning is never blocked)
 const base = makeSheet('票價座位', 30, 30); sheets[base.name] = base; base.bg[9][1] = '#e06666';
-mod.saveSales('票價座位', [[10, 2, '已售', '', 'A', 1, 1, 5680, '']], [], '', []);
+let baseRefused = false; try { mod.saveSales('票價座位', [[10, 2, '已售', '', 'A', 1, 1, 5680, '']], [], '', []); } catch (e) { baseRefused = /規劃底稿/.test(e.message); }
+eq(baseRefused, true, 'selling on the planning tab is refused');
 eq(base.bg[9][1], '#e06666', 'baseline tab colours never change');
+eq(mod.salesOn_('票價座位'), false, 'planning tab loads without sales when a sales tab exists');
+eq(mod.salesOn_('票券銷售及鎖位'), true, 'sales tab loads its sales');
 
 // 6. every save stamps a revision for the tab it touched (used by the 20-second auto refresh)
 const r1 = mod.getRev('票券銷售及鎖位');
@@ -136,3 +139,18 @@ mod.saveTags(mod.getTags_().map(t => t.k === '媒體高台' ? { ...t, color: '#b
 eq(tab.bg[11][1], '#be123c', 'category colour change repaints its seats');
 mod.saveAll('票券銷售及鎖位', [], [[12, 2, '', '', 'A', 3, 1]]);
 eq([tab.bg[11][1], tab.bg[11][2]], ['#ffffff', '#eab308'], 'clearing the note turns the seat white again');
+
+// 8. a sold seat keeps the price it was sold at: re-saving or refunding after a price change uses the old price
+const dailyRow = p => { const v = sheets['每日售出'].val; for (let r = 1; r < v.length; r++) if (v[r][1] === '票券銷售及鎖位' && v[r][2] === p) return v[r].slice(3, 6); return null; };
+mod.saveSales('票券銷售及鎖位', [[11, 4, '已售', '', 'B', 2, 3, 1680, '']], [], '', []);
+eq(mod.readSales_('票券銷售及鎖位').find(r => r[0] === 11 && r[1] === 4), [11, 4, '已售', '', '2026-11-13', 1680], 'sales read back with the price at sale');
+mod.saveSales('票券銷售及鎖位', [[11, 4, '已售', '團購', 'B', 2, 3, 2000, '已售']], [], '', []);
+eq(mod.readSales_('票券銷售及鎖位').find(r => r[0] === 11 && r[1] === 4)[5], 1680, 're-saving a sold seat after a price change keeps the sale price');
+mod.saveSales('票券銷售及鎖位', [[11, 4, '', '', 'B', 2, 3, 2000, '已售']], [], '', []);
+eq(dailyRow(1680), [1, 1, 0], 'refund after a price change is booked at the sale price');
+eq(dailyRow(2000), null, 'no refund row at the new price');
+// 9. a held seat that is then sold is booked at the current price, as a new sale
+mod.saveSales('票券銷售及鎖位', [[11, 5, '貴賓保留', '市政府', 'B', 2, 4, 1680, '']], [], '', []);
+mod.saveSales('票券銷售及鎖位', [[11, 5, '已售', '', 'B', 2, 4, 1880, '貴賓保留']], [], '', []);
+eq(mod.readSales_('票券銷售及鎖位').find(r => r[0] === 11 && r[1] === 5).slice(2), ['已售', '', '2026-11-13', 1880], 'held seat sold at the current price');
+eq(dailyRow(1880), [1, 0, 1], 'held-then-sold seat counted as a new sale');

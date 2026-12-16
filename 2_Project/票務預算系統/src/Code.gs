@@ -262,9 +262,10 @@ function loadVenue(name) {
     notes: notes,
     rev: getRev(name),
     tags: getTags_(),
-    sales: readSales_(name),
-    daily: readDaily_(name),
-    notices: readNotices_(name),
+    // 有銷售分頁時，銷售只屬於銷售分頁：規劃底稿永遠不帶銷售資料，不會被「已售」擋住
+    sales: salesOn_(name) ? readSales_(name) : [],
+    daily: salesOn_(name) ? readDaily_(name) : [],
+    notices: salesOn_(name) ? readNotices_(name) : [],
     today: today_()
   };
 }
@@ -652,11 +653,16 @@ function rows_(sh, width) {
   return sh.getRange(2, 1, sh.getLastRow() - 1, width).getValues();
 }
 
-/** [[列, 欄, 狀態, 對象, 日期], ...] */
+/** 這個分頁能不能記銷售：有「票券銷售及鎖位」就只有它能記；沒有（單一分頁）就照舊 */
+function salesOn_(name) {
+  return name === SALE_TAB || !SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SALE_TAB);
+}
+
+/** [[列, 欄, 狀態, 對象, 日期, 票價], ...]；票價是賣出（或鎖位）當時記下的價錢 */
 function readSales_(name) {
   return rows_(sheetWith_(SALE_SHEET, SALE_HEAD, false), SALE_HEAD.length)
     .filter(function (r) { return r[0] === name && SALE_STATES.indexOf(String(r[8])) >= 0; })
-    .map(function (r) { return [Number(r[1]), Number(r[2]), String(r[8]), String(r[9] || ''), dstr_(r[10])]; });
+    .map(function (r) { return [Number(r[1]), Number(r[2]), String(r[8]), String(r[9] || ''), dstr_(r[10]), Number(r[7]) || 0]; });
 }
 /** {'列,欄': '#原本票價色'}：只有銷售分頁、而且格子被改成狀態色的座位 */
 function origColors_(name) {
@@ -731,6 +737,7 @@ function saveSales(name, changes, notices, summary, detail) {
   try {
     var seat = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
     if (!seat) throw new Error('找不到分頁「' + name + '」');
+    if (!salesOn_(name)) throw new Error('「' + name + '」是規劃底稿，銷售請到「' + SALE_TAB + '」記');
     var day = today_(), now = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy/MM/dd HH:mm:ss');
     var who = Session.getActiveUser().getEmail() || '';
 
@@ -750,18 +757,19 @@ function saveSales(name, changes, notices, summary, detail) {
       var cur = key in idx && rows[idx[key]] ? String(rows[idx[key]][8]) : '';
       if (cur === '已售' && st && st !== '已售') throw new Error(ch[4] + ' 第' + ch[5] + '排 ' + ch[6] + '號已售出，要先退票才能改');
       var had = key in idx && rows[idx[key]] ? rows[idx[key]] : null;
+      // 已售的座位記住賣出當時的票價：之後改價不影響已售票房，退票也記在原價底下
+      var soldAt = cur === '已售' && had && Number(had[7]) ? Number(had[7]) : price;
       var origColor = had && had[13] ? String(had[13]).toLowerCase() : (paintTab ? cellBg(ch[0], ch[1]) : '');
       var a1 = seat.getRange(ch[0], ch[1]).getA1Notation();
       if (paintTab) { var to = st ? STATUS_COLOR[st] : origColor; if (to) (paint[to] = paint[to] || []).push(a1); }
       if (!st) { if (key in idx) rows[idx[key]] = null; }
       else {
         var keepDate = cur === st && key in idx ? dstr_(rows[idx[key]][10]) : day;
-        var row = [name, ch[0], ch[1], a1, ch[4] || '', ch[5] || '', String(ch[6] || ''), price, st, ch[3] || '', keepDate, who, now, origColor];
+        var row = [name, ch[0], ch[1], a1, ch[4] || '', ch[5] || '', String(ch[6] || ''), st === '已售' ? soldAt : price, st, ch[3] || '', keepDate, who, now, origColor];
         if (key in idx && rows[idx[key]]) rows[idx[key]] = row; else { idx[key] = rows.length; rows.push(row); }
       }
-      var f = flow[price] = flow[price] || [0, 0];
-      if (st === '已售' && cur !== '已售') f[0]++;
-      if (cur === '已售' && st !== '已售') f[1]++;
+      if (st === '已售' && cur !== '已售') (flow[price] = flow[price] || [0, 0])[0]++;
+      if (cur === '已售' && st !== '已售') (flow[soldAt] = flow[soldAt] || [0, 0])[1]++;
     });
     rows = rows.filter(function (r) { return r; }).map(function (r) { while (r.length < SALE_HEAD.length) r.push(''); return r; });
     ss.getRange(1, 1, 1, SALE_HEAD.length).setValues([SALE_HEAD]); // 舊的分頁補上「原本顏色」欄

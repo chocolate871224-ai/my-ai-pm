@@ -3,7 +3,7 @@ function parseList(txt){
   var secs=[],cur=null,curBrand='';
   var SEC=/台北|高雄|冰箱|冷凍庫|已取|面交|取貨|已抵達|待取|到店|出貨|寄出|運送|配送|寄貨便|交貨便|宅配|超商|7-?11|全家|\d{1,2}\s*\/\s*\d{1,2}/;
   var BAGEL=/貝果|貝體|乳酪|夾心|麵包|酸種|吐司|奶酥|奶蓋|優格|肉鬆|口味|鹼水|迷你|球|司康|可頌|堡/;
-  function newSec(label,untitled){var s={label:label,status:pasteSrc.source==='shop'?'fridge':'making',home:pasteSrc.source==='shop'?here:null,date:null,rows:[],untitled:!!untitled};secs.push(s);cur=s;return s}
+  function newSec(label,untitled){var s={label:label,status:'making',home:null,date:null,rows:[],untitled:!!untitled};secs.push(s);cur=s;return s}
   function cutPrice(s){var m=s.match(/\s*(?:[@＠$＄]|NT\$?|NTD\s*)\s*(\d+)\s*元?\s*$/i)||s.match(/\s*(\d+)\s*元\s*$/);return m?{v:m[1],s:s.slice(0,m.index).trim()}:null}
   function cutQty(s){var m=s.match(/\s*[\*×xX＊]\s*([\d.]+)\s*(片|顆|根|個|入)?\s*$/)||s.match(/\s+([\d.]+)\s*(片|顆|根|個|入)\s*$/)||s.match(/(?:^|[^\d])([\d.]+)\s*(片|顆|根|個)\s*$/);
     if(!m)return null;var at=m.index+(m[0].length-m[0].replace(/^[^\d\*×xX＊\s]/,'').length);return {q:+m[1],u:m[2]||'',s:s.slice(0,at).trim()}}

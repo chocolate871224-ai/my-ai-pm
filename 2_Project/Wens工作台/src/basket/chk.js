@@ -483,7 +483,7 @@ function parseList(txt){
   var secs=[],cur=null,curBrand='';
   var SEC=/台北|高雄|冰箱|冷凍庫|已取|面交|取貨|已抵達|待取|到店|出貨|寄出|運送|配送|寄貨便|交貨便|宅配|超商|7-?11|全家|\d{1,2}\s*\/\s*\d{1,2}/;
   var BAGEL=/貝果|貝體|乳酪|夾心|麵包|酸種|吐司|奶酥|奶蓋|優格|肉鬆|口味|鹼水|迷你|球|司康|可頌|堡/;
-  function newSec(label,untitled){var s={label:label,status:pasteSrc.source==='shop'?'fridge':'making',home:pasteSrc.source==='shop'?here:null,date:null,rows:[],untitled:!!untitled};secs.push(s);cur=s;return s}
+  function newSec(label,untitled){var s={label:label,status:'making',home:null,date:null,rows:[],untitled:!!untitled};secs.push(s);cur=s;return s}
   function cutPrice(s){var m=s.match(/\s*(?:[@＠$＄]|NT\$?|NTD\s*)\s*(\d+)\s*元?\s*$/i)||s.match(/\s*(\d+)\s*元\s*$/);return m?{v:m[1],s:s.slice(0,m.index).trim()}:null}
   function cutQty(s){var m=s.match(/\s*[\*×xX＊]\s*([\d.]+)\s*(片|顆|根|個|入)?\s*$/)||s.match(/\s+([\d.]+)\s*(片|顆|根|個|入)\s*$/)||s.match(/(?:^|[^\d])([\d.]+)\s*(片|顆|根|個)\s*$/);
     if(!m)return null;var at=m.index+(m[0].length-m[0].replace(/^[^\d\*×xX＊\s]/,'').length);return {q:+m[1],u:m[2]||'',s:s.slice(0,at).trim()}}
@@ -542,7 +542,7 @@ function pasteHTML(){
       sec.rows.forEach(function(r,ri){tot++;
         h+='<div class="prow"><button type="button" class="pcat" data-pcat="'+si+':'+ri+'" title="點一下換分類" aria-label="分類：'+esc(cat(r.cat).label)+'，點一下換">'+catIco(cat(r.cat))+'<span>'+esc(cat(r.cat).label)+'</span></button>'+
            '<input data-pr="'+si+':'+ri+'" data-pk="brand" value="'+esc(r.brand)+'" placeholder="品牌" aria-label="品牌"'+(r.brand==='未填'?' class="unset"':'')+'>'+
-           '<span class="pname">'+esc(r.name)+(r.guess?' <span class="guess">?</span>':'')+'</span><span class="pq">×'+(r.qty===.5?'半':fmt(r.qty))+'</span><input class="pprice" type="number" min="0" inputmode="numeric" data-pr="'+si+':'+ri+'" data-pk="price" value="'+esc(r.price||'')+'" placeholder="單價" aria-label="'+esc(r.name)+' 單價"></div>'});
+           '<input class="pname" data-pr="'+si+':'+ri+'" data-pk="name" value="'+esc(r.name)+'" placeholder="品名" aria-label="品名"><input class="pq" type="number" min="0" step="0.5" inputmode="decimal" data-pr="'+si+':'+ri+'" data-pk="qty" value="'+(+r.qty||0)+'" aria-label="'+esc(r.name)+' 數量"><input class="pprice" type="number" min="0" inputmode="numeric" data-pr="'+si+':'+ri+'" data-pk="price" value="'+esc(r.price||'')+'" placeholder="單價" aria-label="'+esc(r.name)+' 單價"></div>'});
       h+='</div>';
     });
     if(parsed.length)h+='<label><span class="flabel">運費／其他費用（選填）</span><input type="number" min="0" data-pfee value="'+(pasteSrc.fee||'')+'" placeholder="運費多少，沒有就空著"></label><div class="fsum">'+psum()+'</div>';
@@ -1043,7 +1043,7 @@ page.addEventListener('change',function(e){
     else if(k==='order'){var oldOrd=it.order;if(v==='__new'){var so2=ORDERS[it.order]||{};it.order=addOrder({source:so2.source||'',platform:so2.platform||'',seller:so2.seller||'',date:so2.date||null,pickup:so2.pickup||'超商',plan:so2.plan||'台北',arrived:so2.arrived,arrivedOn:so2.arrivedOn})}else it.order=v;dropEmptyOrder(oldOrd)}
     else it[k]=v.trim()||it[k];
     render();return}
-  if(t.dataset.pr){var q=t.dataset.pr.split(':'),row=parsed[+q[0]].rows[+q[1]];row[t.dataset.pk]=t.value;if(t.dataset.pk==='cat')row.guess=false;render();return}
+  if(t.dataset.pr){var q=t.dataset.pr.split(':'),row=parsed[+q[0]].rows[+q[1]];var pk0=t.dataset.pk;if(pk0==='qty')row.qty=Math.max(.5,Math.round((+t.value||0)*10)/10);else if(pk0==='name')row.name=t.value.trim()||row.name;else row[pk0]=t.value;if(pk0==='cat')row.guess=false;render();return}
   if(t.hasAttribute('data-platother')){setPlat(t.dataset.scope,t.value.trim()||'其他');return}
   if(t.dataset.ok){var o=ORDERS[t.dataset.oid];if(o){snap('修改訂單');o[t.dataset.ok]=t.value||(t.dataset.ok==='date'?null:'');if(t.dataset.ok==='source')fixPick(o);if(o.pickup==='面交'){var mv=items.filter(function(x){return x.order===o.id&&x.status==='making'});if(mv.length){mv.forEach(function(x){moveTo(x,'shipping');place(x,null)});o.arrived=true;o.arrivedOn=isoD(TODAY);toast('🤝 面交 → 待取貨',true)}}render()}return}
   if(t.dataset.ck){snap('修改分類');var c=CATS[+t.dataset.ci];c[t.dataset.ck]=t.dataset.ck==='per'?Math.max(.5,+t.value||1):t.value;render();return}

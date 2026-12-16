@@ -35,10 +35,10 @@ textarea{width:100%;height:180px;border:1px solid var(--line);border-radius:10px
 <main>
   <header><h1>🥯 貝果資料庫安裝</h1><p class="lede">把工作台接上你的 Google 試算表。裝一次就好，之後打開網址就能用，所有改動都存進試算表。</p></header>
   <section class="card" style="border-color:var(--em)">
-    <h2 style="font-size:17px;line-height:24px;margin:0 0 12px">📬 12/5 更新：待辦裡的「信件追蹤」（記下每封信的時間和重點；也包含 12/4 驗證碼信的修正）（2 步，要用電腦）</h2>
+    <h2 style="font-size:17px;line-height:24px;margin:0 0 12px">📁 12/11 更新：專案管理的後台（專案存進試算表、手機電腦同步）（2 步，要用電腦）</h2>
     <ol class="steps">
-      <li><div><b>用 iamsyuanyu.chen 打開 <a href="https://script.google.com/home/projects/1Aa4KQGoqLPyQm8NDsovoOyNBB15WpHl00LNiV_fLnojhOe9pwgVSsD0j/edit">Apps Script 編輯器</a>，按下面的「複製 Code.gs」，到「程式碼.gs」全選刪掉、貼上，按 <span class="kbd">💾 儲存</span></b><small>這次不用執行 setupDesk、也不用重新授權；下一次自動看信（每 30 分鐘）後，待辦裡就會出現信件追蹤</small></div></li>
-      <li><div><b>右上 <span class="kbd">部署</span> › <span class="kbd">管理部署作業</span> › ✏️ 編輯 › 版本選 <span class="kbd">新版本</span> › <span class="kbd">部署</span></b><small>其他設定不用動，網址不會變</small></div></li>
+      <li><div><b>用 iamsyuanyu.chen 打開 <a href="https://script.google.com/home/projects/1Aa4KQGoqLPyQm8NDsovoOyNBB15WpHl00LNiV_fLnojhOe9pwgVSsD0j/edit">Apps Script 編輯器</a>，按下面的「複製 Code.gs」，到「程式碼.gs」全選刪掉、貼上，按 <span class="kbd">💾 儲存</span></b><small>確認貼上的程式裡有「getProjects」：按 Cmd+F 搜尋得到就是新版</small></div></li>
+      <li><div><b>右上 <span class="kbd">部署</span> › <span class="kbd">管理部署作業</span> › ✏️ 編輯 › 版本選 <span class="kbd">新版本</span> › <span class="kbd">部署</span></b><small>其他設定不用動，網址不會變。部署完用筆電的 Dia 打開工作台的「專案管理」，「專輯」會自動搬進試算表</small></div></li>
     </ol>
   </section>
   <section class="card"><div class="file-h"><h2>Code.gs</h2><span class="note">後台：讀寫試算表</span><button class="btn" data-copy="c1">複製 Code.gs</button></div><textarea id="c1" readonly>__CODE__</textarea></section>

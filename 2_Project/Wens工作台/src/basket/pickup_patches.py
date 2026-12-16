@@ -32,9 +32,10 @@ CSS = r"""
 .seg4.sm button{height:44px;font-size:12px}.seg4.sm button .e{font-size:16px}
 .seg2.sm button{height:34px;font-size:13px}
 .pctl .dwrap input{height:36px;width:100%}
-.psec .prow{grid-template-columns:auto 72px minmax(0,1fr) auto 64px}
+.psec .prow{grid-template-columns:auto 72px minmax(0,1fr) 52px 64px}
 .prow .pprice{height:30px}
-@media (max-width:420px){.psec .prow{grid-template-columns:auto minmax(0,1fr) auto 56px;row-gap:4px}.psec .prow .pcat{grid-column:1;grid-row:1/3;align-self:center}.psec .prow .pname{grid-column:2;grid-row:1}.psec .prow .pq{grid-column:3;grid-row:1}.psec .prow .pprice{grid-column:4;grid-row:1}.psec .prow input[data-pk="brand"]{grid-column:2/5;grid-row:2;height:28px;font-size:12px}}
+.prow input.pname,.prow input.pq{height:30px;color:var(--ink)}.prow input.pq{text-align:center}
+@media (max-width:420px){.psec .prow{grid-template-columns:auto minmax(0,1fr) 48px 56px;row-gap:4px}.psec .prow .pcat{grid-column:1;grid-row:1/3;align-self:stretch;min-height:44px}.psec .prow .pname{grid-column:2/5;grid-row:1}.psec .prow .pq{grid-column:3;grid-row:2}.psec .prow .pprice{grid-column:4;grid-row:2}.psec .prow input[data-pk="brand"]{grid-column:2;grid-row:2;height:30px;font-size:12px}}
 /* receipt v2 (11/26): bagel mark + fold creases */
 /* v7: 專業版 paste-to-split */
 #inForm .fpaste{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px dashed var(--line);border-radius:12px}
@@ -153,7 +154,7 @@ def apply(s):
             "      var sec={label:l,status:'making',home:null,date:null,rows:[]};applyTitle(sec,l);cur=sec;secs.push(sec);return;\n"
             "      var _old={label:l,status:'making',home:null,date:null,rows:[]};", s)
     s = rep("    if(!cur){cur={label:'沒有標題',status:'fridge',home:here,date:null,rows:[]};secs.push(cur)}",
-            "    if(!cur){cur={label:'沒有標題',status:pasteSrc.source==='shop'?'fridge':'making',home:pasteSrc.source==='shop'?here:null,date:null,rows:[],untitled:true};secs.push(cur)}", s)
+            "    if(!cur){cur={label:'沒有標題',status:'making',home:null,date:null,rows:[],untitled:true};secs.push(cur)}", s)
     s = rep("function parseList(txt){",
             "function applyTitle(sec,l){\n"
             "  if(/台北/.test(l)){sec.status='fridge';sec.home='台北'}\n"
@@ -218,6 +219,9 @@ def apply(s):
     s = rep("      sec.rows.forEach(function(r,ri){tot++;", "      h+=psecCtl(sec,si);\n      sec.rows.forEach(function(r,ri){tot++;", s)
     s = rep("<span class=\"pq\">×'+(r.qty===.5?'半':fmt(r.qty))+'</span></div>'});",
             "<span class=\"pq\">×'+(r.qty===.5?'半':fmt(r.qty))+'</span><input class=\"pprice\" type=\"number\" min=\"0\" inputmode=\"numeric\" data-pr=\"'+si+':'+ri+'\" data-pk=\"price\" value=\"'+esc(r.price||'')+'\" placeholder=\"單價\" aria-label=\"'+esc(r.name)+' 單價\"></div>'});", s)
+    # 12/16: name + qty editable in the preview (she could not fix a wrong read); drop the "?" guess mark
+    s = rep("'<span class=\"pname\">'+esc(r.name)+(r.guess?' <span class=\"guess\">?</span>':'')+'</span><span class=\"pq\">×'+(r.qty===.5?'半':fmt(r.qty))+'</span>",
+            "'<input class=\"pname\" data-pr=\"'+si+':'+ri+'\" data-pk=\"name\" value=\"'+esc(r.name)+'\" placeholder=\"品名\" aria-label=\"品名\"><input class=\"pq\" type=\"number\" min=\"0\" step=\"0.5\" inputmode=\"decimal\" data-pr=\"'+si+':'+ri+'\" data-pk=\"qty\" value=\"'+(+r.qty||0)+'\" aria-label=\"'+esc(r.name)+' 數量\">", s)
     s = rep("    if(parsed.length)h+='<div class=\"paste-act\">",
             "    if(parsed.length)h+='<label><span class=\"flabel\">運費／其他費用（選填）</span><input type=\"number\" min=\"0\" data-pfee value=\"'+(pasteSrc.fee||'')+'\" placeholder=\"運費多少，沒有就空著\"></label><div class=\"fsum\">'+psum()+'</div>';\n"
             "    if(parsed.length)h+='<div class=\"paste-act\">", s)

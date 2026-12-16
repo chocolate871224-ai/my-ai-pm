@@ -84,18 +84,25 @@ var bp=null,bd=null;
 function bkPt(e){var r=BK.cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
 document.addEventListener('pointerdown',function(e){
   if(!BK.cv||e.target!==BK.cv)return;var hit=Matter.Query.point(bkBodies(),bkPt(e))[0];if(!hit)return;
-  if(e.pointerType==='touch'){bp={b:hit,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,touch:1};return}
+  /* 12/12 phone: tap → sheet; hold 0.25s then drag → drag out to 吃掉／送人／換家; hold 0.65s without moving → grab the whole brand */
+  if(e.pointerType==='touch'){var tb={b:hit,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,touch:1};bp=tb;
+    tb.arm=setTimeout(function(){if(bp===tb&&!bd){tb.armed=1;BK.cv.classList.add('bk-armed');try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}},250);
+    tb.grp=setTimeout(function(){if(bp===tb&&!bd&&tb.armed){var it=byId(hit.iid),grp=bkBodies().filter(function(b){var x=byId(b.iid);return x&&x.brand===it.brand});bkStart(grp,tb.lx,tb.ly)}},650);return}
   e.preventDefault();
   bp={b:hit,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY};
   bp.timer=setTimeout(function(){if(bp&&!bd){var it=byId(hit.iid),grp=bkBodies().filter(function(b){var x=byId(b.iid);return x&&x.brand===it.brand});bkStart(grp,bp.lx,bp.ly)}},480);
 });
 document.addEventListener('pointermove',function(e){
   if(bd){bkMoveGhost(e.clientX,e.clientY);return}
-  if(bp&&bp.touch){if(Math.hypot(e.clientX-bp.x,e.clientY-bp.y)>10)bp=null;return}
+  if(bp&&bp.touch){bp.lx=e.clientX;bp.ly=e.clientY;var mv=Math.hypot(e.clientX-bp.x,e.clientY-bp.y);
+    if(!bp.armed){if(mv>10)bkTouchOff()}else if(mv>6){clearTimeout(bp.grp);bkStart([bp.b],e.clientX,e.clientY)}return}
   if(bp){bp.lx=e.clientX;bp.ly=e.clientY;if(Math.hypot(e.clientX-bp.x,e.clientY-bp.y)>6){clearTimeout(bp.timer);bkStart([bp.b],e.clientX,e.clientY)}}
 });
-document.addEventListener('pointerup',function(e){if(bp&&bp.touch){var tb=bp.b;bp=null;bkSheet(tb);return}if(bp)clearTimeout(bp.timer);if(bd)bkEnd(e.clientX,e.clientY);else if(bp){editId=bp.b.iid;delArm=false;render()}bp=null});
-document.addEventListener('pointercancel',function(){if(bp)clearTimeout(bp.timer);if(bd){bkPutBack(bd.bs);bkClean()}bp=null});
+function bkTouchOff(){if(bp&&bp.touch){clearTimeout(bp.arm);clearTimeout(bp.grp)}if(BK.cv)BK.cv.classList.remove('bk-armed');bp=null}
+/* once the finger is holding a bagel the page must not scroll */
+document.addEventListener('touchmove',function(e){if(bd||(bp&&bp.touch&&bp.armed))e.preventDefault()},{passive:false});
+document.addEventListener('pointerup',function(e){if(bp&&bp.touch&&!bd){var tb=bp.b;bkTouchOff();bkSheet(tb);return}if(bp&&bp.touch){bkTouchOff();bkEnd(e.clientX,e.clientY);return}if(bp)clearTimeout(bp.timer);if(bd)bkEnd(e.clientX,e.clientY);else if(bp){editId=bp.b.iid;delArm=false;render()}bp=null});
+document.addEventListener('pointercancel',function(){if(bp&&bp.touch&&bd)return;if(bp)clearTimeout(bp.timer);if(bp&&bp.touch){bkTouchOff();return}if(bd){bkPutBack(bd.bs);bkClean()}bp=null});
 function bkStart(bs,x,y){
   bs.forEach(function(b){Matter.Composite.remove(BK.eng.world,b)});
   bd={bs:bs,vx:0,vy:0,lx:x,ly:y,lt:performance.now()};
@@ -109,7 +116,7 @@ function bkStart(bs,x,y){
   document.body.appendChild(dock);bd.dock=dock;bkMoveGhost(x,y);
 }
 function bkMoveGhost(x,y){var s=+bd.g.dataset.s,now=performance.now(),dt=Math.max(1,now-bd.lt);bd.vx=(x-bd.lx)/dt*16;bd.vy=(y-bd.ly)/dt*16;bd.lx=x;bd.ly=y;bd.lt=now;
-  bd.g.style.transform='translate('+(x-s/2)+'px,'+(y-s/2)+'px)';var t=bkTarget(x,y);bd.dock.querySelectorAll('.bk-t').forEach(function(d){d.classList.toggle('over',d===t)})}
+  bd.g.style.transform='translate('+(x-s/2)+'px,'+(y-s/2)+'px) scale(1.12)';var t=bkTarget(x,y);bd.dock.querySelectorAll('.bk-t').forEach(function(d){d.classList.toggle('over',d===t)})}
 function bkTarget(x,y){var el=document.elementFromPoint(x,y);return el&&el.closest('[data-bkt]')}
 function bkClean(){if(bd){bd.g.remove();bd.dock.remove()}bd=null}
 function bkPutBack(bs){bs.forEach(function(b,i){Matter.Body.setPosition(b,{x:BK.R+Math.random()*(BK.W-2*BK.R),y:-BK.R*2-i*BK.R});Matter.Body.setVelocity(b,{x:0,y:0});Matter.Composite.add(BK.eng.world,b)})}
@@ -142,7 +149,7 @@ function ocardHTML(o,list,st){
   var bl=o.source==='shop'&&brandLogoSrc(o.seller||Object.keys(bs)[0]||'');var logo=bl?'<span class="oc-logo"><img class="oc-blogo" src="'+esc(bl)+'" alt=""></span>':o.platform&&PLAT[o.platform]?'<span class="oc-logo" title="'+o.platform+'">'+PLAT[o.platform].svg+'</span>':'<span class="oc-logo e">'+(SOURCE[o.source]||SOURCE['']).emoji+'</span>';
   var name=esc(o.seller||Object.keys(bs).join('、')||'未命名訂單');
   var tag=o.source?'<span class="oc-tag" style="--sc:'+srcColor(o.source)+'"><span class="l">'+esc(srcLabel(o.source))+'</span><span class="s">'+esc(SRCS[o.source]||srcLabel(o.source))+'</span></span>':'<span class="oc-tag unset">未填來源</span>';
-  var meta=st.id==='making'&&o.sentOn&&!meetup(o)?'<span class="oc-meta go">🚚 '+md(parseD(o.sentOn))+' 已寄出</span>':st.id==='making'?(o.date?(meetup(o)?'<span class="oc-meta'+(parseD(o.date)<=TODAY?' go':'')+'">'+meetLabel(o)+'</span>':shipped(o)?'<span class="oc-meta go">🚚 運送中</span>':'<span class="oc-meta">'+md(parseD(o.date))+' 出貨</span>'):'<span class="oc-meta">出貨日未填</span>'):o.due?'<span class="oc-meta go">⏰ '+md(parseD(o.due))+' 前取件</span>':'<span class="oc-meta go">'+(PICKUP[o.pickup]||'')+' '+esc(o.pickup||'')+'取件</span>';
+  var meta=st.id==='making'&&o.sentOn&&!meetup(o)?'<span class="oc-meta go">🚚 '+md(parseD(o.sentOn))+' 已寄出 · 約 '+md(addDays(parseD(o.sentOn),2))+'–'+(function(x,y){return x.getMonth()===y.getMonth()?y.getDate():md(y)})(addDays(parseD(o.sentOn),2),addDays(parseD(o.sentOn),4))+' 到</span>':st.id==='making'?(o.date?(meetup(o)?'<span class="oc-meta'+(parseD(o.date)<=TODAY?' go':'')+'">'+meetLabel(o)+'</span>':shipped(o)?'<span class="oc-meta go">🚚 運送中</span>':'<span class="oc-meta">預計 '+md(parseD(o.date))+' 出貨</span>'):'<span class="oc-meta">出貨日未填</span>'):o.due?'<span class="oc-meta go">⏰ '+md(parseD(o.due))+' 前取件</span>':'<span class="oc-meta go">'+(PICKUP[o.pickup]||'')+' '+esc(o.pickup||'')+'取件</span>';
   if(oedit===o.id)return oeditHTML(o,list,st);
   var open=oexp[o.id],acts=open?'<div class="oc-acts">'+oValid(st.id).map(function(to){return '<button type="button" class="mini" data-omv="'+o.id+'|'+st.id+'|'+to+'">'+(to==='shipping'?'📦 到店了':to==='fridge'?'🧊 放進'+here+'冷凍庫':'↩ 移回製作中')+'</button>'}).join('')+'</div>':'',rows=open?'<div class="oc-items">'+list.map(function(it){var c=cat(it.cat);return '<button type="button" class="oc-it" data-oit="'+it.id+'"><img src="'+catImg(it.cat)+'" alt=""><span class="nm">'+esc(it.name)+'</span><span class="q">'+fmt(it.qty)+' '+iu(it)+'</span></button>'}).join('')+'</div>':'';rows=(open?omDetail(o):'')+rows+acts;
   return '<div class="ocard'+(open?' open':'')+'" style="--sc:'+srcColor(o.source)+'" data-oc="'+o.id+'" data-ost="'+st.id+'" tabindex="0" role="button" aria-expanded="'+!!open+'" aria-label="'+name+'，拖到下一欄，點一下看品項"><div class="oc-top">'+logo+'<span class="oc-name">'+name+'</span>'+(o.ono||o.mail?'<span class="om-chip">✉ 已連信</span>':'')+tag+'<button type="button" class="oc-edit" data-oedit="'+o.id+'" aria-label="修改這筆訂單" title="修改">✎</button></div><div class="oc-bot"><span class="oc-minis">'+minis+'</span>'+meta+'</div>'+rows+'</div>';
@@ -157,7 +164,7 @@ function oeditHTML(o,list,st){
     '<div class="oce-r">'+(shop?logo:plat)+'<input class="oce-name" data-oid="'+id+'" data-ok="seller" value="'+esc(o.seller||'')+'" placeholder="'+(shop?'店家名稱':o.source==='group'?'團主名稱':'對方帳號')+'" aria-label="名稱">'+
       sel('source',Object.keys(SOURCE).filter(function(k){return k}).map(function(k){return [k,SOURCE[k].label]}).concat([['','未填來源']]),o.source,'來源')+'</div>'+
     '<div class="oce-r sm"><span class="e" aria-hidden="true">📅</span><input type="date" data-oid="'+id+'" data-ok="date" value="'+(o.date||'')+'" aria-label="出貨日"><span class="lb">出貨 ·</span><span class="lb">取件</span>'+sel('pickup',Object.keys(PICKUP).map(function(k){return [k,k]}),o.pickup,'取件方式')+'</div>'+
-    '<div class="oce-items">'+list.map(function(it){var c=cat(it.cat);return '<div class="oce-it"><input type="checkbox" data-osel="'+it.id+'"'+(oSel[it.id]?' checked':'')+' aria-label="選 '+esc(it.name)+'"><img src="'+catImg(it.cat)+'" alt=""><span class="nm">'+esc(it.name)+'</span><input type="number" min="0" step="0.5" inputmode="decimal" data-oq="'+it.id+'" value="'+it.qty+'" aria-label="'+esc(it.name)+' 數量"><span class="u">'+iu(it)+'</span></div>'}).join('')+'</div>'+
+    omBindHTML(o)+'<div class="oce-items">'+list.map(function(it){var c=cat(it.cat);return '<div class="oce-it"><input type="checkbox" data-osel="'+it.id+'"'+(oSel[it.id]?' checked':'')+' aria-label="選 '+esc(it.name)+'"><img src="'+catImg(it.cat)+'" alt=""><span class="nm">'+esc(it.name)+'</span><input type="number" min="0" step="0.5" inputmode="decimal" data-oq="'+it.id+'" value="'+it.qty+'" aria-label="'+esc(it.name)+' 數量"><span class="u">'+iu(it)+'</span></div>'}).join('')+'</div>'+
     '<div class="oce-foot"><button type="button" class="mini" data-osplit="'+id+'"'+(n&&n<list.length?'':' disabled')+'>✂️ 勾選的拆成新訂單</button><button type="button" class="mini oce-del'+(odelArm===id?' danger':'')+'" data-odel="'+id+'">'+(odelArm===id?'確定刪？連同 '+list.length+' 項':'🗑 刪掉這筆')+'</button><button type="button" class="btn sm primary" data-oedone>完成</button></div></div>';
 }
 var op=null,od=null;
@@ -165,10 +172,10 @@ function oMove(k,from,to,cx,cy){var e={clientX:cx,clientY:cy},its=items.filter(f
 
     if(to==='fridge'){putAway(its.map(function(x){return x.id}),here,{x:e.clientX,y:e.clientY});return}
     if(to==='shipping'){snap('到店 '+oname(ORDERS[k]||{}));its.forEach(function(x){moveTo(x,'shipping');place(x,null)});var oo=ORDERS[k];if(oo){oo.arrived=true;oo.arrivedOn=isoD(TODAY)}render();toast('📦 '+its.length+' 項 → 已抵達',true);return}
-    if(to==='making'){snap('整筆移回製作中');its.forEach(function(x){moveTo(x,'making');place(x,null)});render();toast('🏭 '+its.length+' 項 → 製作中',true);return}
+    if(to==='making'){snap('整筆移回製作中');omBack(k);its.forEach(function(x){moveTo(x,'making');place(x,null)});render();toast('🏭 '+its.length+' 項 → 製作中',true);return}
 }
 function oValid(from){return from==='making'?['shipping','fridge']:['making','fridge']}
-document.addEventListener('pointerdown',function(e){var c=e.target.closest('.ocard');if(!c||e.button>0||e.target.closest('.oc-edit,.oc-it,.oc-acts'))return;if(e.pointerType==='touch'||isPhone())return;e.preventDefault();op={el:c,k:c.dataset.oc,from:c.dataset.ost,x:e.clientX,y:e.clientY}});
+document.addEventListener('pointerdown',function(e){var c=e.target.closest('.ocard');if(!c||e.button>0||e.target.closest('.oc-edit,.oc-it,.oc-acts,.om-det'))return;if(e.pointerType==='touch'||isPhone())return;e.preventDefault();op={el:c,k:c.dataset.oc,from:c.dataset.ost,x:e.clientX,y:e.clientY}});
 document.addEventListener('pointermove',function(e){
   if(od){od.g.style.transform='translate('+(e.clientX-od.dx)+'px,'+(e.clientY-od.dy)+'px)';var z=oZone(e.clientX,e.clientY);
     document.querySelectorAll('.col[data-drop],#bkBox,[data-mtab]').forEach(function(x){x.classList.toggle('o-over',x===z||(z&&z.id==='bkBox'&&x.classList.contains('st-fridge')))});return}
@@ -261,13 +268,13 @@ document.addEventListener('click',function(e){var t;
   if(t=e.target.closest('[data-oit]')){editId=t.dataset.oit;delArm=false;render();return}
   if(e.target.closest('.oce'))return;
   if((t=e.target.closest('[data-nbo]'))&&!e.target.closest('button,input,select,label,a,textarea')){var ni=t.dataset.nbo;if(nbOpen[ni])delete nbOpen[ni];else nbOpen[ni]=1;render();return}
-  if((t=e.target.closest('.ocard'))&&!justDragged){var ok=t.dataset.oc;if(oexp[ok])delete oexp[ok];else{oexp[ok]=1;folded[ok+t.dataset.ost]=false}render();return}
+  if((t=e.target.closest('.ocard'))&&!justDragged&&!e.target.closest('.om-det')){var ok=t.dataset.oc;if(oexp[ok])delete oexp[ok];else{oexp[ok]=1;folded[ok+t.dataset.ost]=false}render();return}
   if(t=e.target.closest('[data-bk]')){var us=bkBodies();if(!us.length){toast('冷凍庫是空的');return}
     if(t.dataset.bk==='shake'){us.forEach(function(b){Matter.Body.setVelocity(b,{x:(Math.random()-.5)*12,y:-8-Math.random()*8})});return}
     var pool=[];us.forEach(function(b){pool.push(b);if(bkOld(byId(b.iid))){pool.push(b);pool.push(b)}});var b=pool[Math.floor(Math.random()*pool.length)],it=byId(b.iid);
     Matter.Body.setVelocity(b,{x:(Math.random()-.5)*4,y:-14});b.glow=performance.now()+2600;toast('🎲 今天吃：'+it.name+'（'+it.brand+'）');return}
 });
-document.addEventListener('keydown',function(e){var c=e.target.closest&&e.target.closest('.ocard');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();oexp[c.dataset.oc]=1;folded[c.dataset.oc+c.dataset.ost]=false;render()}});
+document.addEventListener('keydown',function(e){var c=e.target.closest&&e.target.closest('.ocard');if(c&&!e.target.closest('.om-det')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();oexp[c.dataset.oc]=1;folded[c.dataset.oc+c.dataset.ost]=false;render()}});
 function fitScreen(){var el=document.querySelector('.board')||document.querySelector('.nb-fit');if(!el)return;var top=el.getBoundingClientRect().top+window.scrollY;
   var de=document.documentElement,h=Math.max(280,Math.round(window.innerHeight-top-16));de.style.setProperty('--fit-h',h+'px');
   var over=de.scrollHeight-window.innerHeight;if(over>0&&h-over>=280)de.style.setProperty('--fit-h',(h-over)+'px')}
@@ -275,7 +282,7 @@ var _render=render;render=function(){_render();if(current()==='bread'){fitScreen
 var bkRT;window.addEventListener('resize',function(){clearTimeout(bkRT);bkRT=setTimeout(function(){fitScreen();if(BK.cv)bkSize()},150)});
 
 /* --- phone: tap a bagel -> action sheet (11/25) --- */
-var bkSh=null;
+var bkSh=null,bkShAt=0;
 function bkSheetClose(){if(bkSh){bkSh.remove();bkSh=null}}
 function bkSheet(b){
   bkSheetClose();var it=byId(b.iid);if(!it)return;
@@ -288,9 +295,9 @@ function bkSheet(b){
       '<div class="bk-sh-acts">'+(all?'':'<button type="button" class="eat" data-bks="eat"><span class="e">😋</span>吃掉</button>')+
       '<button type="button" data-bks="gift"><span class="e">🎁</span>送親友'+(n>1?' ×'+n:'')+'</button><button type="button" data-bks="move"><span class="e">🏠</span>移到'+other+(n>1?' ×'+n:'')+'</button></div>'+
       '<button type="button" class="bk-sh-edit" data-bks="edit">✎ 改品名、數量</button></div>'}
-  draw();document.body.appendChild(el);bkSh=el;
+  draw();document.body.appendChild(el);bkSh=el;bkShAt=Date.now();
   el.addEventListener('click',function(e){var t=e.target.closest('[data-bks]');if(!t)return;var k=t.dataset.bks;
-    if(k==='x'){bkSheetClose();return}
+    if(k==='x'){if(Date.now()-bkShAt<450)return;bkSheetClose();return}
     if(k==='one'||k==='all'){all=k==='all';draw();return}
     if(k==='edit'){bkSheetClose();editId=it.id;delArm=false;render();return}
     var bs=all?grp:[b],r=BK.cv.getBoundingClientRect(),x=r.left+b.position.x,y=r.top+b.position.y;
@@ -364,33 +371,72 @@ if(!(window.google&&google.script&&google.script.run))OM=[ /* preview only: the 
 '.om-tr .now i{background:repeating-linear-gradient(90deg,var(--em) 0 6px,transparent 6px 10px);outline:1px solid var(--em);outline-offset:-1px}'+
 '.om-tr span{font-size:11px;line-height:15px;color:var(--muted)}.om-tr .on span,.om-tr .now span{color:var(--ink);font-weight:600}'+
 '.om-kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:0;font-size:13px;line-height:20px}.om-kv dt{color:var(--muted)}.om-kv dd{margin:0;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}'+
+'.omq-no{margin:0;font-size:13px;line-height:20px;color:var(--muted)}'+
+'@media(max-width:720px){.om-l a,.om-l button{height:36px!important}}'+
+'.om-l a.omq-2{border-color:var(--line);color:var(--muted)}'+
+'.om-l button{height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--em);background:none;color:var(--em);font:inherit;font-size:12px;line-height:1;font-weight:600;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer}'+
 '.om-l{display:flex;flex-wrap:wrap;gap:6px}.om-l a{height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--em);color:var(--em);font-size:12px;line-height:1;font-weight:600;display:inline-flex;align-items:center;gap:4px;text-decoration:none;white-space:nowrap}';
 document.head.appendChild(st)})();
 function omItems(m){try{return JSON.parse(m.items||'[]')||[]}catch(e){return []}}
 function omKnownBrands(){var b={};items.forEach(function(it){if(it.brand&&it.brand!=='未填')b[it.brand]=1});return Object.keys(b).filter(function(k){return k.length>=2})}
-function omBrand(m){var s=m.shop||'',hit=omKnownBrands().filter(function(b){return s.indexOf(b)>=0}).sort(function(a,b){return b.length-a.length})[0];return hit||s}
+/* 12/15: 菓/果 and case/spaces don't break a match; a shop named like 「🥯貝果」 falls back to the brand found first in the item names */
+function omNorm(x){return String(x||'').replace(/菓/g,'果').replace(/\s+/g,'').toLowerCase()}
+function omBrand(m){var s=omNorm(m.shop),kb=omKnownBrands(),hit=kb.filter(function(b){return s.indexOf(omNorm(b))>=0}).sort(function(a,b){return b.length-a.length})[0];
+  if(!hit){var t=omNorm(omItems(m).map(function(x){return x.n}).join(' '));hit=kb.filter(function(b){return t.indexOf(omNorm(b))>=0}).sort(function(a,b){return t.indexOf(omNorm(a))-t.indexOf(omNorm(b))})[0]}
+  return hit||m.shop||''}
 function orderBrand(o){if(o.seller)return o.seller;var b=items.filter(function(it){return it.order===o.id})[0];return b?b.brand:''}
 /* existing orders that look like this mail: same brand, no mail linked yet, not finished */
-function omMatches(m){var b=omBrand(m);return Object.keys(ORDERS).map(function(k){return ORDERS[k]}).filter(function(o){return !o.ono&&orderBrand(o)===b&&items.some(function(it){return it.order===o.id&&it.status!=='done'})})}
+function omMatches(m){var b=omNorm(omBrand(m));return Object.keys(ORDERS).map(function(k){return ORDERS[k]}).filter(function(o){return !o.ono&&omNorm(orderBrand(o))===b&&items.some(function(it){return it.order===o.id&&it.status!=='done'})})}
 function omShipDate(m){var d='';omItems(m).some(function(x){var r=/(\d{1,2})\/(\d{1,2})出貨/.exec(x.n);if(r){d=TODAY.getFullYear()+'-'+pad(+r[1])+'-'+pad(+r[2]);return true}});return d}
 function omCleanName(n){return n.replace(/^\d{1,2}\/\d{1,2}出貨\S*\s*/,'').replace(/^\d+[_．.、]\s*/,'').replace(/[＊*]\s*切片/,'（切片）').trim()}
 function omIsBread(n){return !/紙箱|提袋|包裝|運費|保冷|袋子|加購/.test(n)}
 /* shipping mails fill in 寄出日 and 交貨便單號 on the order they belong to */
 var omDone=null;
 /* shipping mails fill in 寄出日 / 交貨便單號; 已送達 mails move the order to 待取貨 with the pick-up deadline */
-function omShopOrder(m){var s=(m.shop||'').trim();if(!s)return '';
-  var c=Object.keys(ORDERS).filter(function(k){var o=ORDERS[k];return (o.seller||'').trim()===s&&!o.arrived&&!(o.ono&&m.ono&&o.ono!==m.ono)&&!(o.date&&m.d&&omDays(m.d,o.date)<-2)});
+/* 12/15: a ship mail often carries only the store name; the order mail with the same number tells which brands are in it */
+function omShopOrder(m){var sib=m.ono?OM.filter(function(x){return x!==m&&x.ono===m.ono&&x.kind==='order'}):[],all=[m].concat(sib);
+  if(sib.some(function(x){return x.st==='ask'||x.st==='skip'}))return [];/* she undid / rejected its order mail: don't guess a card by name */
+  var txt=omNorm(all.map(function(x){return (x.shop||'')+' '+(x.kind==='order'?omItems(x).map(function(y){return y.n}).join(' '):'')}).join(' '));if(!txt)return [];
+  var keys=all.map(function(x){return omNorm(omBrand(x))}).filter(Boolean);
   function omDays(a,b){return Math.round((Date.parse(a)-Date.parse(b))/864e5)}
-  c.sort(function(a,b){return (ORDERS[a].date||'')<(ORDERS[b].date||'')?-1:1});return c[0]||''}
+  /* one combined parcel (e.g. a group buyer's 「手夫+yolan」) reaches the oldest open card of each brand in it */
+  var best={};Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if((o.arrived&&!items.some(function(x){return x.order===k&&x.status==='making'}))||(o.ono&&m.ono&&o.ono!==m.ono)||(o.date&&m.d&&omDays(m.d,o.date)<-14))return;
+    var cb=[o.seller].concat(items.filter(function(it){return it.order===k}).map(function(it){return it.brand})).map(omNorm).filter(function(x,i,a){return x&&a.indexOf(x)===i});
+    cb.forEach(function(b){if(keys.indexOf(b)<0&&!(b.length>=2&&txt.indexOf(b)>=0))return;if(!best[b]||(o.date||'')<(ORDERS[best[b]].date||''))best[b]=k})});
+  var ex=Object.keys(best).filter(function(b){return keys.indexOf(b)>=0});if(ex.length)best=ex.reduce(function(r,b){r[b]=best[b];return r},{});
+  return Object.keys(best).map(function(b){return best[b]}).filter(function(k,i,a){return a.indexOf(k)===i})}
 function omApply(){if(omDone===OM)return;omDone=OM;OM.forEach(function(m){if(m.kind!=='ship'&&m.kind!=='arrive')return;
-  var hit=m.ono?Object.keys(ORDERS).filter(function(k){return ORDERS[k].ono===m.ono}):[];if(!hit.length){var so=omShopOrder(m);if(so)hit=[so]}
-  hit.forEach(function(k){var o=ORDERS[k];
-  if(m.kind==='ship'&&!o.track){o.track=m.track;o.sentOn=m.sent}
-  if(m.kind==='arrive'&&m.arr&&o.arrived&&o.arrivedOn!==m.arr&&!(o.date&&m.arr<o.date))o.arrivedOn=m.arr;/* 12/4: the arrival mail is the real 到店日, even if the card was moved by hand earlier */if(m.kind==='arrive'&&!o.code){o.code=m.code;o.due=m.due;if(!o.arrived){o.arrived=true;o.arrivedOn=m.arr||isoD(TODAY);items.forEach(function(it){if(it.order===o.id&&it.status==='making')it.status='shipping'})}}})})}
+  var hit=m.ono?Object.keys(ORDERS).filter(function(k){return ORDERS[k].ono===m.ono}):[];if(!hit.length)hit=omShopOrder(m);else if(m.kind==='arrive'&&m.st!=='skip')omShopOrder(m).forEach(function(k){if(hit.indexOf(k)<0)hit.push(k)});/* 12/16: one parcel can hold several shops' cards (手夫+yolan) */
+  var one=hit.length===1;hit.forEach(function(k){var o=ORDERS[k];
+  if(m.ono&&!o.ono){o.ono=m.ono;var om=OM.filter(function(x){return x.ono===m.ono&&x.kind==='order'})[0];if(om){if(!o.mail)o.mail=om.link;if(!o.url)o.url=om.url;if(one&&!o.total)o.total=om.total;if(!o.store)o.store=om.store}}
+  if(m.kind==='ship'&&!o.track)o.track=m.track;if(m.kind==='ship'&&!o.sentOn&&m.sent)o.sentOn=m.sent;if(m.kind==='ship'&&o.sentOn&&o.date!==o.sentOn)o.date=o.sentOn
+  if(m.kind==='arrive'&&m.arr&&o.arrived&&o.arrivedOn!==m.arr&&!(o.date&&m.arr<o.date))o.arrivedOn=m.arr;/* 12/4: the arrival mail is the real 到店日, even if the card was moved by hand earlier */if(m.kind==='arrive'&&(m.code||m.arr)&&m.st!=='skip'&&!(o.date&&m.arr&&m.arr<o.date)){if(!o.code){o.code=m.code;o.due=m.due}var grp=omGroup(o.id),mv=items.filter(function(it){return grp.indexOf(it.order)>=0&&it.status==='making'});grp.forEach(function(g){var go=ORDERS[g];if(go&&!go.arrived){go.arrived=true;go.arrivedOn=m.arr||isoD(TODAY)}});mv.forEach(function(it){it.status='shipping'});/* 12/16: a merged card (併單) is one box - every order in it arrives together */if(mv.length)omArr.push({oid:o.id,mid:m.id,ids:mv.map(function(x){return x.id}),nm:mv.map(function(x){return x.brand}).filter(function(b,i,l){return b&&b!=='未填'&&l.indexOf(b)===i}).join('＋')})}})});
+  /* 12/16: only a real arrival notice (到店日 or 取貨代碼) moves it; a planned ship date never does. Save so every device knows */
+  if(omArr.length)setTimeout(scheduleSave,0)}
+function omArrToast(){if(!omArr.length)return;var ar=omArr;omArr=[];omArrU=ar;
+  toast('📦 '+ar.map(function(a){return a.nm||oname(ORDERS[a.oid]||{})||'這筆'}).join('、')+' 到店了，已移到已抵達',false,'<button type="button" data-omarr="1">復原</button>')}
+var omArr=[],omArrU=[];
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-omarr]');if(!t)return;e.stopPropagation();
+  var ar=omArrU;omArrU=[];if(!ar.length)return;
+  ar.forEach(function(a){var o=ORDERS[a.oid];if(!o)return;var grp=omGroup(a.oid);items.forEach(function(x){if(a.ids.indexOf(x.id)>=0&&grp.indexOf(x.order)>=0&&x.status==='shipping')x.status='making'});
+    grp.forEach(function(g){var go=ORDERS[g];if(go){go.arrived=false;go.arrivedOn=null}});o.code='';o.due='';var m=OM.filter(function(y){return y.id===a.mid})[0];if(m)omSet(m,'skip')});/* the mail is set aside (saved), so it never moves it again */
+  render();scheduleSave();if(toastEl)toastEl.hidden=true;toast('已移回製作中')},true);
 function omSet(m,st){m.st=st;if(window.google&&google.script&&google.script.run)google.script.run.withFailureHandler(function(){toast('訂單信狀態沒存到，等一下再試')}).setOrderMail(m.id+'|'+st)}
 function omLink(o,m){o.ono=m.ono;o.mail=m.link;o.url=m.url;o.total=m.total;o.store=m.store;if(!(+o.fee)&&m.fee)o.fee=m.fee;if(!o.source)o.source='shop';if(!o.seller)o.seller=omBrand(m);omDone=null;omApply()}
-function omStrip(){omApply();
-  var list=OM.filter(function(m){return m.st==='new'&&(m.kind==='order'||m.kind==='cancel')});if(!list.length)return '';
+/* 12/15: order mails link themselves when exactly one open card of that brand fits; a second copy of a linked number just closes */
+function omAuto(){OM.forEach(function(m){if(m.kind!=='order'||m.st!=='new')return;
+  if(m.ono&&Object.keys(ORDERS).some(function(k){return ORDERS[k].ono===m.ono})){omSet(m,'linked');return}
+  var kb=omKnownBrands(),it=omNorm(omItems(m).map(function(y){return y.n}).join(' '));if(kb.filter(function(b){return it.indexOf(omNorm(b))>=0}).length>1)return;/* a parcel of several brands: ask */
+  var mt=omMatches(m).filter(function(o){return !meetup(o)&&!(o.date&&m.d&&Math.abs((Date.parse(m.d)-Date.parse(o.date))/864e5)>21)});if(mt.length!==1)return;
+  var o=mt[0],b=omBrand(m);omUndo[m.id]={oid:o.id,prev:JSON.stringify(o),items:JSON.stringify(items.filter(function(x){return x.order===o.id}))};omLink(o,m);omSet(m,'linked');setTimeout(scheduleSave,0);
+  toast('🔗 '+b+'的訂購信自動接上這筆訂單',false,'<button type="button" data-omauto="'+esc(m.id)+'">復原</button>')})}
+var omUndo={};
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-omauto]');if(!t)return;e.stopPropagation();
+  var id=t.dataset.omauto,u=omUndo[id],m=OM.filter(function(x){return x.id===id})[0];if(!u)return;delete omUndo[id];
+  ORDERS[u.oid]=JSON.parse(u.prev);var back={};JSON.parse(u.items).forEach(function(x){back[x.id]=x});items=items.map(function(x){return back[x.id]||x});
+  if(m)omSet(m,'ask');omDone=null;render();scheduleSave();if(toastEl)toastEl.hidden=true;toast('已復原，這封信改成問你')},true);
+function omStrip(){omAuto();omApply();
+  var list=OM.filter(function(m){return (m.st==='new'||m.st==='ask')&&(m.kind==='order'||m.kind==='cancel')});if(!list.length)return '';
   return list.map(function(m){var b=omBrand(m);
     if(m.kind==='cancel')return '<div class="om-sug"><div class="om-h"><span class="e">📭</span>'+esc(b)+' 有一筆訂單取消了<small>'+esc(m.d)+'</small></div><p>取消單號 '+esc(m.ono)+'。如果貝果頁有這筆訂單，記得刪掉。</p><div class="om-b">'+(m.link?'<a class="mini" href="'+esc(m.link)+'" target="_blank" rel="noopener">✉ 看原信</a>':'')+'<button type="button" class="mini" data-oml="'+m.id+'|skip">知道了</button></div></div>';
     var its=omItems(m).filter(function(x){return omIsBread(x.n)}),mt=omMatches(m)[0];
@@ -403,19 +449,50 @@ function omNew(m){var b=omBrand(m),d=omShipDate(m),oid=addOrder({source:'shop',p
   omItems(m).filter(function(x){return omIsBread(x.n)}).forEach(function(x){var nm=omCleanName(x.n),sl=/切片|酸種/.test(x.n),g=sl?{cat:'slice',guess:false}:guessCat(nm,'',null);
     items.push({id:nid('i'),name:nm,qty:x.q,cat:g.cat,unit:g.cat==='slice'?'顆':'',guess:g.guess,brand:b,status:'making',order:oid,home:null,price:x.p})});
   omLink(ORDERS[oid],m);return oid}
-function omDetail(o){if(!(o.ono||o.mail||o.url||o.track))return '';
+/* 12/15: a parcel order always gets a way to check it, even when no mail matched (or the mail was deleted) */
+function omParcel(o){return !meetup(o)&&(o.source==='shop'||o.pickup==='超商')}
+function omGmail(o){var s=(o.seller||orderBrand(o)||'').trim(),v=[s];if(/果/.test(s))v.push(s.replace(/果/g,'菓'));if(/菓/.test(s))v.push(s.replace(/菓/g,'果'));
+  var q=o.ono?o.ono:v.filter(Boolean).map(function(x){return '"'+x+'"'}).join(' OR ');return q?'https://mail.google.com/mail/#search/'+encodeURIComponent(q):''}
+function omDetail(o){if(!(o.ono||o.mail||o.url||o.track)){if(!omParcel(o))return '';
+    return '<div class="om-det"><p class="omq-no">還沒對到這筆的信。</p><div class="om-l"><a href="'+TRACK_URL+'" target="_blank" rel="noopener">🔍 訂單查詢 ↗</a>'+(omGmail(o)?'<a class="omq-2" href="'+esc(omGmail(o))+'" target="_blank" rel="noopener">✉ 在信箱找這筆 ↗</a>':'')+'</div></div>'}
   var src=OM.filter(function(m){return m.kind==='order'&&m.ono&&m.ono===o.ono})[0],od=src&&src.d,sent=o.sentOn,arr=o.arrived;
   function step(on,now,t){return '<div class="'+(on?'on':now?'now':'')+'"><i></i><span>'+t+'</span></div>'}
   var eta=sent?md(addDays(parseD(sent),2))+'–'+md(addDays(parseD(sent),4)):'寄出後 2–3 天';
   var tr=meetup(o)?'':'<div class="om-tr">'+step(!!od||!!o.ono,false,'訂單成立<br>'+(od?md(parseD(od)):'—'))+step(!!sent,!sent,'賣家寄出<br>'+(sent?md(parseD(sent)):'等寄出'))+step(!!arr,!!sent&&!arr,arr?'已到店<br>'+(o.arrivedOn?md(parseD(o.arrivedOn)):''):'預計到店<br>'+eta)+step(false,!!arr,'取件<br>到店 4 天內')+'</div>';
   var kv='<dl class="om-kv">'+(o.ono?'<dt>訂單編號</dt><dd>'+esc(o.ono)+'</dd>':'')+(o.track?'<dt>交貨便單號</dt><dd>'+esc(o.track)+'</dd>':'')+(o.due?'<dt>取件期限</dt><dd>'+md(parseD(o.due))+' 前</dd>':'')+(o.code?'<dt>取貨代碼</dt><dd>'+esc(o.code)+'</dd>':'')+(o.store?'<dt>取貨</dt><dd>7-11 '+esc(o.store)+'</dd>':'')+(+o.total?'<dt>'+(src&&/取貨付款/.test(src.pay)?'到店要付':'總額')+'</dt><dd>$'+o.total+'</dd>':'')+'</dl>';
-  var ln='<div class="om-l">'+(o.mail?'<a href="'+esc(o.mail)+'" target="_blank" rel="noopener">✉ 看原信 ↗</a>':'')+(o.url?'<a href="'+esc(o.url)+'" target="_blank" rel="noopener">🛒 賣貨便訂單 ↗</a>':'')+(o.track?'<a href="'+TRACK_URL+'" target="_blank" rel="noopener" data-cp="'+esc(o.track)+'">🔍 查貨態（複製單號）</a>':'')+'</div>';
+  var no=o.track||o.ono||'';
+  var ln='<div class="om-l"><a href="'+TRACK_URL+'" target="_blank" rel="noopener"'+(no?' data-cp="'+esc(no)+'"'+(o.track?'':' data-cpk="訂單編號"'):'')+'>🔍 訂單查詢 ↗</a>'+(o.mail?'<a class="omq-2" href="'+esc(o.mail)+'" target="_blank" rel="noopener">✉ 原信 ↗</a>':omGmail(o)?'<a class="omq-2" href="'+esc(omGmail(o))+'" target="_blank" rel="noopener">✉ 在信箱找這筆 ↗</a>':'')+'</div>';
   return '<div class="om-det">'+tr+kv+ln+'</div>'}
-document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-cp]');if(!t)return;var v=t.dataset.cp;
-  try{navigator.clipboard.writeText(v).then(function(){toast('已複製單號 '+v+'，貼到查詢頁')},function(){toast('單號 '+v+'（自己複製一下）')})}catch(x){toast('單號 '+v)}},true);
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-cp]');if(!t)return;var v=t.dataset.cp;if(t.tagName==='BUTTON')e.stopPropagation();
+  var kd=t.dataset.cpk||'單號',nt=t.dataset.cpk?'（還沒出貨，查詢頁要等交貨便單號）':'，貼到查詢頁';
+  try{navigator.clipboard.writeText(v).then(function(){toast('已複製'+kd+' '+v+nt)},function(){toast(kd+' '+v+'（自己複製一下）')})}catch(x){toast(kd+' '+v)}},true);
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-oml]');if(!t)return;e.stopPropagation();
   var p=t.dataset.oml.split('|'),m=OM.filter(function(x){return x.id===p[0]})[0];if(!m)return;
   if(p[1]==='skip'){omSet(m,'skip');render();return}
   if(p[1]==='link'){var o=ORDERS[p[2]];if(!o)return;snap('連信 '+omBrand(m));omLink(o,m);omSet(m,'linked');render();toast('🔗 '+omBrand(m)+' 這筆訂單連上信件了');return}
   if(p[1]==='new'){snap('從信建訂單 '+omBrand(m));omNew(m);omSet(m,'linked');render();toast('📬 '+omBrand(m)+' 的訂單建好了');return}
 },true);
+
+/* 12/13 bind an order to its mail by hand: type the 賣貨便 order number, or pick one of the order mails nothing is linked to yet */
+function omFree(){var used={};Object.keys(ORDERS).forEach(function(k){if(ORDERS[k].ono)used[ORDERS[k].ono]=1});
+  return OM.filter(function(m){return m.kind==='order'&&m.ono&&!used[m.ono]&&m.st!=='skip'}).sort(function(a,b){return a.d<b.d?1:-1}).filter(function(m,i,a){return a.findIndex(function(x){return x.ono===m.ono})===i}).slice(0,6)}
+function omBindHTML(o){var id=o.id,fr=omFree();
+  return '<div class="oce-r sm om-bind"><span class="e" aria-hidden="true">🔗</span><input data-oid="'+id+'" data-ok="ono" value="'+esc(o.ono||'')+'" placeholder="訂單編號（CM 開頭）" aria-label="訂單編號" autocomplete="off" spellcheck="false">'+(o.ono?'<span class="om-chip">✉ 已連信</span>':'')+'</div>'+
+    (o.ono||!fr.length?'':'<div class="om-pick"><span class="lb">或選這筆訂單的信</span>'+fr.map(function(m){var t=m.total?' · $'+m.total:'';return '<button type="button" class="om-pk" data-oml="'+m.id+'|link|'+id+'"><b>✉ '+esc(md(parseD(m.d)))+' '+esc(omBrand(m))+'</b><small>'+esc(m.ono)+t+'</small></button>'}).join('')+'</div>')}
+/* typing the number: link the order mail with that number, and pick up its shipping / arrival mails */
+document.addEventListener('change',function(e){var t=e.target;if(!t||!t.dataset||t.dataset.ok!=='ono')return;var o=ORDERS[t.dataset.oid];if(!o)return;
+  o.ono=(t.value||'').trim().toUpperCase();var m=o.ono&&OM.filter(function(x){return x.kind==='order'&&x.ono===o.ono})[0];
+  if(m){omLink(o,m);omSet(m,'linked');toast('🔗 '+omBrand(m)+' 這筆訂單連上信件了')}else{omDone=null;omApply();if(o.ono)toast(OM.some(function(x){return x.ono===o.ono})?'🔗 用這個編號接上出貨／到店通知了':'編號存好了，之後同編號的信會自動接上')}
+  render()});
+(function(){var st=document.createElement('style');st.textContent=
+'.om-bind input{flex:1 1 auto;min-width:0;font-variant-numeric:tabular-nums}'+
+'.om-pick{display:flex;flex-direction:column;gap:6px;padding:2px 0 4px}.om-pick .lb{font-size:12px;color:var(--muted)}'+
+'.om-pk{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:44px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);text-align:left;cursor:pointer;font:inherit}'+
+'.om-pk b{font-size:13px;font-weight:600;overflow-wrap:anywhere}.om-pk small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.om-pk:hover{border-color:var(--em)}';
+document.head.appendChild(st)})();
+
+/* 12/16: she moved it back to 製作中 by hand: its arrival mails never move it again */
+function omBack(k){omGroup(k).forEach(function(g){var o=ORDERS[g];if(!o)return;o.arrived=false;o.arrivedOn=null;OM.forEach(function(m){if(m.kind==='arrive'&&m.st!=='skip'&&o.ono&&m.ono===o.ono)omSet(m,'skip')})})}
+
+/* 12/16: the orders shown as one card (併單 root + every order joined to it) */
+function omGroup(id){if(typeof mgRoot!=='function')return [id];var r=mgRoot(id);return Object.keys(ORDERS).filter(function(k){return k===r||mgRoot(k)===r})}

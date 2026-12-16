@@ -30,8 +30,7 @@ GAS_HEAD = (
 DEMO_TITLE = '<title>高雄巨蛋票區規劃</title>'
 GAS_TITLE = '<title>Ticket &amp; Seat</title>'
 DEMO_ONLY = ('const MOCK=', 'const BUDGET=')  # demo data lines, not needed inside Apps Script
-DEFAULT_NOTE = ('Code.gs 和 Index.html 兩個檔案都要整份換掉。Code.gs 全選刪掉後貼上，開頭是 <code>/**</code>。'
-                '存檔後到「管理部署作業」› 鉛筆 › 版本選「新版本」›「部署」。')
+DEFAULT_NOTE = '兩個檔案都要整份換掉，照 ① ② ③ 的順序做。'
 
 
 def main():

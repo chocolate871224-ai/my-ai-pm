@@ -18,21 +18,38 @@ button:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
 .ok{color:var(--good);font-weight:700;font-size:14px}
 textarea{width:100%;height:120px;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px ui-monospace,Menlo,monospace;background:var(--bg);color:var(--fg);resize:vertical}
 ol{margin:0;padding-left:20px;color:var(--fg)}
+a.go{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:12px 22px;font-weight:700;font-size:15px;text-decoration:none;background:var(--pop);color:var(--pop-ink)}
+a.go.alt{background:var(--card);color:var(--accent);border:1px solid var(--line)}
+a.go:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13px}
 </style>
 <div class="wrap">
   <div><h1>複製程式碼</h1><p>按按鈕複製，再到 Apps Script 全選、刪除、貼上。</p></div>
+  <div class="row">
+    <a class="go" href="https://script.google.com/home/projects/1ymoqWSls-Yr7zXU5-f8y5CPrVTFvXKVQ41lptj6DHNVBcxi8nHLA6EbR/edit" target="_blank" rel="noopener">開 Apps Script 編輯器 ↗</a>
+    <a class="go alt" href="https://script.google.com/macros/s/AKfycbxiynBz0M4MGeVSllNRAGiBMw4-qPpHbvwBgV6kXvYB-JvpUQbhjpiYMx4Ih0y4WYg7/exec" target="_blank" rel="noopener">部署後開正式網址 ↗</a>
+  </div>
+  <p>{{NOTE}}</p>
   <div class="card">
-    <h2>Index.html <span class="tag">這次要重貼的</span></h2>
-    <ol><li>按下面「複製 Index.html」</li><li>Apps Script 左邊點「Index.html」，點進內容，按 <code>Ctrl+A</code>（Mac 是 <code>⌘A</code>）全選，按刪除</li><li>按 <code>Ctrl+V</code>（Mac 是 <code>⌘V</code>）貼上，第一行應該是 <code>&lt;!DOCTYPE html&gt;</code></li><li>按儲存，再到「管理部署作業」› 鉛筆 ›「新版本」›「部署」</li></ol>
+    <h2>① 程式碼.gs <span class="tag">要整份換掉</span></h2>
+    <ol><li>按下面「複製 程式碼.gs」</li><li>Apps Script 左邊點「<b>程式碼.gs</b>」，確認上方分頁標題是「程式碼.gs」</li><li>點進內容，按 <code>Ctrl+A</code>（Mac 是 <code>⌘A</code>）全選，按刪除</li><li>按 <code>Ctrl+V</code>（Mac 是 <code>⌘V</code>）貼上，第一行應該是 <code>/**</code></li><li>按儲存（<code>Ctrl+S</code>／<code>⌘S</code>）</li></ol>
+    <div class="row"><button id="b2">複製 程式碼.gs</button><span class="ok" id="m2"></span></div>
+    <textarea id="t2" readonly aria-label="程式碼.gs 內容"></textarea>
+  </div>
+  <div class="card">
+    <h2>② Index.html <span class="tag">要整份換掉</span></h2>
+    <ol><li>按下面「複製 Index.html」</li><li>Apps Script 左邊點「<b>Index.html</b>」，確認上方分頁標題是「Index.html」</li><li>點進內容，按 <code>Ctrl+A</code>（Mac 是 <code>⌘A</code>）全選，按刪除</li><li>按 <code>Ctrl+V</code>（Mac 是 <code>⌘V</code>）貼上，第一行應該是 <code>&lt;!DOCTYPE html&gt;</code></li><li>按儲存（<code>Ctrl+S</code>／<code>⌘S</code>）</li></ol>
     <div class="row"><button id="b1">複製 Index.html</button><span class="ok" id="m1"></span></div>
     <textarea id="t1" readonly aria-label="Index.html 內容"></textarea>
   </div>
   <div class="card">
-    <h2>Code.gs（程式碼.gs） <span class="tag">這次要重貼的</span></h2>
-    <p>{{NOTE}}</p>
-    <div class="row"><button id="b2">複製 Code.gs</button><span class="ok" id="m2"></span></div>
-    <textarea id="t2" readonly aria-label="Code.gs 內容"></textarea>
+    <h2>③ 部署</h2>
+    <ol><li>兩個檔案都存好後，右上「部署」›「管理部署作業」</li><li>按鉛筆 › 版本選「建立新版本」›「部署」</li><li>按最上面「部署後開正式網址 ↗」檢查</li></ol>
+  </div>
+  <div class="card">
+    <h2>貼錯檔案怎麼辦</h2>
+    <p>例如把 Index.html 的內容貼進了程式碼.gs：第一行不是該有的樣子就是貼錯了。</p>
+    <ol><li><b>還沒存檔</b>：按 <code>Ctrl+Z</code>（Mac 是 <code>⌘Z</code>）復原，再照步驟貼對的那份</li><li><b>已經存檔</b>：沒關係，兩份正確內容都在這頁。把貼錯的那個檔案照 ① 或 ② 再全選、刪除、貼一次就好</li><li><b>還沒部署</b>前貼錯不會影響正在用的網頁，部署前確認兩個檔案的第一行都對就好</li></ol>
   </div>
 </div>
 <script>
