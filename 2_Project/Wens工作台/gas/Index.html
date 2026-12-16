@@ -4839,7 +4839,8 @@ function hmNext(evs){var now=new Date(),rk=isoD(hmRvDay()),done=TD.filter(functi
   return {k:'下一步',say:'先把「'+t.t+'」做掉',why:(di?(di.cls==='late'?'已經'+di.txt:di.txt==='今天'?'今天到期':di.txt+'到期'):'沒有期限')+gap,a:[['完成','data-hmdone="'+t.id+'"'],c.length>1?['換一件','data-hmskip']:null].filter(Boolean),tid:t.id}}
 
 function hmRemind(evs){var out=[],tk=isoD(TODAY),tm=isoD(addDays(TODAY,1));
-  try{Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(!o.arrived||!liveItems(k).length)return;
+  try{var hmPar={};Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(!o.arrived||!liveItems(k).length)return;
+    var pks=[typeof mgRoot==='function'?'g'+mgRoot(k):'g'+k,o.code?'c'+o.code:'',o.ono?'n'+o.ono:''].filter(Boolean);if(pks.some(function(x){return hmPar[x]}))return;pks.forEach(function(x){hmPar[x]=1});
     var p=(o.due||'').split('-');out.push({ic:'📦',hot:true,t:'貝果到店了'+(p.length===3?'，'+(+p[1])+'/'+(+p[2])+' 前要取':'，記得去取'),s:(o.store?o.store+' · ':'')+(o.code?'取貨代碼 '+o.code:oname(o)),act:o.code?'<button type="button" class="hm-go" data-cp="'+esc(o.code)+'">複製代碼</button>':'<button type="button" class="hm-go" data-hmgo="bread">看訂單</button>'})})}catch(_){}
   try{var fs=sum(items.filter(function(it){return it.status==='fridge'&&it.home===here}));if(mode!=='loading'&&fs<=5){var end=addDays(TODAY,Math.max(0,Math.floor(fs)-1));
     out.push({ic:'🥯',t:fs<1?here+'冷凍庫空了':here+'冷凍庫夠吃到 '+md(end),s:fs<1?'可以訂下一批了':'剩 '+fmt(spaceSum(items.filter(function(it){return it.status==='fridge'&&it.home===here})))+' 顆，可以訂下一批了',act:'<button type="button" class="hm-go" data-hmgo="bread">看冷凍庫</button>'})}}catch(_){}
@@ -4892,7 +4893,7 @@ function homePage(){deskInit();
   var now=new Date(),sch='<section class="hm-box hm-sch"><div class="hm-h"><h2>📅 今天行程</h2><button type="button" class="hm-more" data-hmgo="calendar">看本週 ›</button></div>';
   if(!evs)sch+='<p class="hm-sub">讀取行程中…</p>';
   else{var all=evs.ev.filter(function(e){return e.all}),tm=evs.ev.filter(function(e){return !e.all}),bread=[];
-    try{Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(!o.arrived&&liveItems(k).length&&isoD(arrivalOf(o))===tk)bread.push('🥯 '+oname(o)+' 到貨')})}catch(_){}
+    try{var hmG={};Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k],g=typeof mgRoot==='function'?mgRoot(k):k;if(!o.arrived&&liveItems(k).length&&isoD(arrivalOf(o))===tk&&!hmG[g]){hmG[g]=1;bread.push('🥯 '+oname(ORDERS[g]||o)+' 到貨')}})}catch(_){}
     if(all.length||bread.length)sch+='<div class="hm-all">'+all.map(function(e){return '<span>'+esc(e.t)+'</span>'}).join('')+bread.map(function(b){return '<span class="b">'+esc(b)+'</span>'}).join('')+'</div>';
     var put=false;tm.forEach(function(e){var st=hmMin(e),past=st<now;if(!past&&!put){sch+='<div class="hm-now"><span>現在</span><i></i></div>';put=true}
       var lc=e.loc&&!/^https?:/i.test(e.loc)?e.loc:'';sch+='<div class="hm-ev'+(past?' past':'')+'"><span class="hm-tm">'+e.s.slice(11,16)+'</span><div class="hm-eb k-'+esc(e.k)+'"><span>'+esc(e.t)+'</span>'+(lc?'<small>'+esc(lc)+'</small>':'')+'</div></div>'});
