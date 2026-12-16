@@ -15,6 +15,8 @@ function oaMoney(n) { return '$' + Math.round(n).toLocaleString() }
 var _oaCard = ocardHTML; ocardHTML = function (o, list, st) {
   var h = _oaCard(o, list, st); if (!o || o.id === 'none' || oedit === o.id) return h;
   var s = oaSum(o, list); if (!s) return h;
+  /* 12/16: the same amount only once on a card - when the open card already shows it as 到店要付／總額 in the 貨態 block, skip the bottom-row total and the 共 line */
+  if (oexp[o.id] && (h.indexOf('<dd>$' + s.tot + '</dd>') >= 0 || h.indexOf('<dd>' + oaMoney(s.tot) + '</dd>') >= 0)) return h;
   // folded and open: the total at the end of the bottom row
   h = h.replace(/(<div class="oc-bot">[\s\S]*?)(<\/div>)/, function (m, a, b) { return a + '<span class="oa-tot" aria-label="金額 ' + s.tot + ' 元">' + oaMoney(s.tot) + '</span>' + b });
   if (!oexp[o.id]) return h;
