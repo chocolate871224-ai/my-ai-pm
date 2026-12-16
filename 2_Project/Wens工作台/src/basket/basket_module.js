@@ -410,7 +410,17 @@ function omApply(){if(omDone===OM)return;omDone=OM;OM.forEach(function(m){if(m.k
   var one=hit.length===1;hit.forEach(function(k){var o=ORDERS[k];
   if(m.ono&&!o.ono){o.ono=m.ono;var om=OM.filter(function(x){return x.ono===m.ono&&x.kind==='order'})[0];if(om){if(!o.mail)o.mail=om.link;if(!o.url)o.url=om.url;if(one&&!o.total)o.total=om.total;if(!o.store)o.store=om.store}}
   if(m.kind==='ship'&&!o.track)o.track=m.track;if(m.kind==='ship'&&!o.sentOn&&m.sent)o.sentOn=m.sent;if(m.kind==='ship'&&o.sentOn&&o.date!==o.sentOn)o.date=o.sentOn
-  if(m.kind==='arrive'&&m.arr&&o.arrived&&o.arrivedOn!==m.arr&&!(o.date&&m.arr<o.date))o.arrivedOn=m.arr;/* 12/4: the arrival mail is the real 到店日, even if the card was moved by hand earlier */if(m.kind==='arrive'&&!o.code){o.code=m.code;o.due=m.due;if(!o.arrived){o.arrived=true;o.arrivedOn=m.arr||isoD(TODAY);items.forEach(function(it){if(it.order===o.id&&it.status==='making')it.status='shipping'})}}})})}
+  if(m.kind==='arrive'&&m.arr&&o.arrived&&o.arrivedOn!==m.arr&&!(o.date&&m.arr<o.date))o.arrivedOn=m.arr;/* 12/4: the arrival mail is the real 到店日, even if the card was moved by hand earlier */if(m.kind==='arrive'&&!o.code&&(m.code||m.arr)&&m.st!=='skip'&&!(o.date&&m.arr&&m.arr<o.date)){o.code=m.code;o.due=m.due;if(!o.arrived){var mv=items.filter(function(it){return it.order===o.id&&it.status==='making'});o.arrived=true;o.arrivedOn=m.arr||isoD(TODAY);mv.forEach(function(it){it.status='shipping'});if(mv.length)omArr.push({oid:o.id,mid:m.id,ids:mv.map(function(x){return x.id})})}}})});
+  /* 12/16: only a real arrival notice (到店日 or 取貨代碼) moves it; a planned ship date never does. Save so every device knows */
+  if(omArr.length)setTimeout(scheduleSave,0)}
+function omArrToast(){if(!omArr.length)return;var ar=omArr;omArr=[];omArrU=ar;
+  toast('📦 '+ar.map(function(a){return oname(ORDERS[a.oid]||{})||'這筆'}).join('、')+' 到店了，已移到已抵達',false,'<button type="button" data-omarr="1">復原</button>')}
+var omArr=[],omArrU=[];
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-omarr]');if(!t)return;e.stopPropagation();
+  var ar=omArrU;omArrU=[];if(!ar.length)return;
+  ar.forEach(function(a){var o=ORDERS[a.oid];if(!o)return;items.forEach(function(x){if(a.ids.indexOf(x.id)>=0&&x.order===a.oid&&x.status==='shipping')x.status='making'});
+    o.arrived=false;o.arrivedOn=null;o.code='';o.due='';var m=OM.filter(function(y){return y.id===a.mid})[0];if(m)omSet(m,'skip')});/* the mail is set aside (saved), so it never moves it again */
+  render();scheduleSave();if(toastEl)toastEl.hidden=true;toast('已移回製作中')},true);
 function omSet(m,st){m.st=st;if(window.google&&google.script&&google.script.run)google.script.run.withFailureHandler(function(){toast('訂單信狀態沒存到，等一下再試')}).setOrderMail(m.id+'|'+st)}
 function omLink(o,m){o.ono=m.ono;o.mail=m.link;o.url=m.url;o.total=m.total;o.store=m.store;if(!(+o.fee)&&m.fee)o.fee=m.fee;if(!o.source)o.source='shop';if(!o.seller)o.seller=omBrand(m);omDone=null;omApply()}
 /* 12/15: order mails link themselves when exactly one open card of that brand fits; a second copy of a linked number just closes */

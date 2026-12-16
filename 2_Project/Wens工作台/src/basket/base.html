@@ -1066,7 +1066,7 @@ function shipped(o){return !!(o&&o.date&&!meetup(o)&&parseD(o.date)<=TODAY)}
 function meetLabel(o){var d=parseD(o.date),t=isoD(d)===isoD(TODAY);return '🤝 '+(t?'今天面交':md(d)+' 面交')}
 function cloneOrder(o,arrived){return addOrder({source:o.source||'',platform:o.platform||'',seller:o.seller||'',date:o.date||null,pickup:o.pickup||'超商',plan:o.plan||'台北',arrived:!!arrived,arrivedOn:arrived?(o.arrivedOn||isoD(TODAY)):null})}
 /* one order = one stage: 已抵達 items mark the order arrived; if an order has items in both columns, the minority side moves to a copy of the order */
-function syncOrders(){
+function syncOrders(){if(mode!=='loading'&&mode!=='slow'){omAuto();omApply();omArrToast()}/* 12/16: mails first, so every page counts an arrived order under 待取貨 */
   Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k],mk=[],sh=[];items.forEach(function(it){if(it.order!==k)return;if(it.status==='making')mk.push(it);else if(it.status==='shipping')sh.push(it)});
     if(mk.length&&sh.length){if(o.arrived){var n=cloneOrder(o,false);mk.forEach(function(it){it.order=n})}else{var n2=cloneOrder(o,true);sh.forEach(function(it){it.order=n2})}}
     else if(sh.length&&!o.arrived){o.arrived=true;o.arrivedOn=o.arrivedOn||isoD(TODAY)}
