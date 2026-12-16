@@ -5308,7 +5308,8 @@ var _mgCard=ocardHTML;ocardHTML=function(o,list,st){var h=_mgCard(o,list,st);if(
   // swap the single 貨態 + item list for one block per parcel
   var old=omDetail(o)+'<div class="oc-items">'+list.map(mgItemRow).join('')+'</div>';
   // 12/3 she wants one item list, not split per parcel: each parcel's 貨態 stacked on top, then all items together
-  var blocks=here.map(function(x){return omDetail(x)}).filter(Boolean).map(function(d){return '<section class="mg-par">'+d+'</section>'}).join('')+
+  var seen={},pk=[];here.forEach(function(x){var d=omDetail(x);if(!d)return;var k=x.ono||x.track||x.id;if(seen[k]===undefined){seen[k]=pk.length;pk.push(d)}else if(d.length>pk[seen[k]].length)pk[seen[k]]=d});
+  var blocks=pk.map(function(d){return '<section class="mg-par">'+d+'</section>'}).join('')+
     '<div class="oc-items">'+list.map(mgItemRow).join('')+'</div>';
   if(h.indexOf(old)>=0)h=h.replace(old,blocks);else h=h.slice(0,-6)+blocks+'</div>';
   var row='<div class="mg-row"><div class="mg-info">運費只算一次</div><button type="button" class="mini mg-btn" data-mgopen="'+o.id+'|'+st.id+'"><span class="e" aria-hidden="true">🔗</span> 併單</button>'+
