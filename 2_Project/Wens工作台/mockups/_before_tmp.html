@@ -4535,16 +4535,16 @@ function omApply(){if(omDone===OM)return;omDone=OM;OM.forEach(function(m){if(m.k
   var one=hit.length===1;hit.forEach(function(k){var o=ORDERS[k];
   if(m.ono&&!o.ono){o.ono=m.ono;var om=OM.filter(function(x){return x.ono===m.ono&&x.kind==='order'})[0];if(om){if(!o.mail)o.mail=om.link;if(!o.url)o.url=om.url;if(one&&!o.total)o.total=om.total;if(!o.store)o.store=om.store}}
   if(m.kind==='ship'&&!o.track)o.track=m.track;if(m.kind==='ship'&&!o.sentOn&&m.sent)o.sentOn=m.sent;if(m.kind==='ship'&&o.sentOn&&o.date!==o.sentOn)o.date=o.sentOn
-  if(m.kind==='arrive'&&m.arr&&o.arrived&&o.arrivedOn!==m.arr&&!(o.date&&m.arr<o.date))o.arrivedOn=m.arr;/* 12/4: the arrival mail is the real 到店日, even if the card was moved by hand earlier */if(m.kind==='arrive'&&(m.code||m.arr)&&m.st!=='skip'&&!(o.date&&m.arr&&m.arr<o.date)){if(!o.code){o.code=m.code;o.due=m.due}var mv=items.filter(function(it){return it.order===o.id&&it.status==='making'});if(!o.arrived){o.arrived=true;o.arrivedOn=m.arr||isoD(TODAY)}mv.forEach(function(it){it.status='shipping'});if(mv.length)omArr.push({oid:o.id,mid:m.id,ids:mv.map(function(x){return x.id})})}})});
+  if(m.kind==='arrive'&&m.arr&&o.arrived&&o.arrivedOn!==m.arr&&!(o.date&&m.arr<o.date))o.arrivedOn=m.arr;/* 12/4: the arrival mail is the real 到店日, even if the card was moved by hand earlier */if(m.kind==='arrive'&&(m.code||m.arr)&&m.st!=='skip'&&!(o.date&&m.arr&&m.arr<o.date)){if(!o.code){o.code=m.code;o.due=m.due}var grp=omGroup(o.id),mv=items.filter(function(it){return grp.indexOf(it.order)>=0&&it.status==='making'});grp.forEach(function(g){var go=ORDERS[g];if(go&&!go.arrived){go.arrived=true;go.arrivedOn=m.arr||isoD(TODAY)}});mv.forEach(function(it){it.status='shipping'});/* 12/16: a merged card (併單) is one box - every order in it arrives together */if(mv.length)omArr.push({oid:o.id,mid:m.id,ids:mv.map(function(x){return x.id}),nm:mv.map(function(x){return x.brand}).filter(function(b,i,l){return b&&b!=='未填'&&l.indexOf(b)===i}).join('＋')})}})});
   /* 12/16: only a real arrival notice (到店日 or 取貨代碼) moves it; a planned ship date never does. Save so every device knows */
   if(omArr.length)setTimeout(scheduleSave,0)}
 function omArrToast(){if(!omArr.length)return;var ar=omArr;omArr=[];omArrU=ar;
-  toast('📦 '+ar.map(function(a){return oname(ORDERS[a.oid]||{})||'這筆'}).join('、')+' 到店了，已移到待取貨',false,'<button type="button" data-omarr="1">復原</button>')}
+  toast('📦 '+ar.map(function(a){return a.nm||oname(ORDERS[a.oid]||{})||'這筆'}).join('、')+' 到店了，已移到待取貨',false,'<button type="button" data-omarr="1">復原</button>')}
 var omArr=[],omArrU=[];
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-omarr]');if(!t)return;e.stopPropagation();
   var ar=omArrU;omArrU=[];if(!ar.length)return;
-  ar.forEach(function(a){var o=ORDERS[a.oid];if(!o)return;items.forEach(function(x){if(a.ids.indexOf(x.id)>=0&&x.order===a.oid&&x.status==='shipping')x.status='making'});
-    o.arrived=false;o.arrivedOn=null;o.code='';o.due='';var m=OM.filter(function(y){return y.id===a.mid})[0];if(m)omSet(m,'skip')});/* the mail is set aside (saved), so it never moves it again */
+  ar.forEach(function(a){var o=ORDERS[a.oid];if(!o)return;var grp=omGroup(a.oid);items.forEach(function(x){if(a.ids.indexOf(x.id)>=0&&grp.indexOf(x.order)>=0&&x.status==='shipping')x.status='making'});
+    grp.forEach(function(g){var go=ORDERS[g];if(go){go.arrived=false;go.arrivedOn=null}});o.code='';o.due='';var m=OM.filter(function(y){return y.id===a.mid})[0];if(m)omSet(m,'skip')});/* the mail is set aside (saved), so it never moves it again */
   render();scheduleSave();if(toastEl)toastEl.hidden=true;toast('已移回製作中')},true);
 function omSet(m,st){m.st=st;if(window.google&&google.script&&google.script.run)google.script.run.withFailureHandler(function(){toast('訂單信狀態沒存到，等一下再試')}).setOrderMail(m.id+'|'+st)}
 function omLink(o,m){o.ono=m.ono;o.mail=m.link;o.url=m.url;o.total=m.total;o.store=m.store;if(!(+o.fee)&&m.fee)o.fee=m.fee;if(!o.source)o.source='shop';if(!o.seller)o.seller=omBrand(m);omDone=null;omApply()}
@@ -4617,7 +4617,10 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||!t.dataset|
 document.head.appendChild(st)})();
 
 /* 12/16: she moved it back to 製作中 by hand: its arrival mails never move it again */
-function omBack(k){var o=ORDERS[k];if(!o)return;o.arrived=false;o.arrivedOn=null;OM.forEach(function(m){if(m.kind==='arrive'&&m.st!=='skip'&&o.ono&&m.ono===o.ono)omSet(m,'skip')})}
+function omBack(k){omGroup(k).forEach(function(g){var o=ORDERS[g];if(!o)return;o.arrived=false;o.arrivedOn=null;OM.forEach(function(m){if(m.kind==='arrive'&&m.st!=='skip'&&o.ono&&m.ono===o.ono)omSet(m,'skip')})})}
+
+/* 12/16: the orders shown as one card (併單 root + every order joined to it) */
+function omGroup(id){if(typeof mgRoot!=='function')return [id];var r=mgRoot(id);return Object.keys(ORDERS).filter(function(k){return k===r||mgRoot(k)===r})}
 
 /* ===== v3: delete order, custom sources, priced receipt + image, brand logos, hover info ===== */
 var odelArm=null, srcEdit=null, srcDelArm=null, showBrands=false, BRANDS={}, BLOGO={};
