@@ -4525,13 +4525,13 @@ function omShopOrder(m){var sib=m.ono?OM.filter(function(x){return x!==m&&x.ono=
   var keys=all.map(function(x){return omNorm(omBrand(x))}).filter(Boolean);
   function omDays(a,b){return Math.round((Date.parse(a)-Date.parse(b))/864e5)}
   /* one combined parcel (e.g. a group buyer's 「手夫+yolan」) reaches the oldest open card of each brand in it */
-  var best={};Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(o.arrived||(o.ono&&m.ono&&o.ono!==m.ono)||(o.date&&m.d&&omDays(m.d,o.date)<-14))return;
+  var best={};Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if((o.arrived&&!items.some(function(x){return x.order===k&&x.status==='making'}))||(o.ono&&m.ono&&o.ono!==m.ono)||(o.date&&m.d&&omDays(m.d,o.date)<-14))return;
     var cb=[o.seller].concat(items.filter(function(it){return it.order===k}).map(function(it){return it.brand})).map(omNorm).filter(function(x,i,a){return x&&a.indexOf(x)===i});
     cb.forEach(function(b){if(keys.indexOf(b)<0&&!(b.length>=2&&txt.indexOf(b)>=0))return;if(!best[b]||(o.date||'')<(ORDERS[best[b]].date||''))best[b]=k})});
   var ex=Object.keys(best).filter(function(b){return keys.indexOf(b)>=0});if(ex.length)best=ex.reduce(function(r,b){r[b]=best[b];return r},{});
   return Object.keys(best).map(function(b){return best[b]}).filter(function(k,i,a){return a.indexOf(k)===i})}
 function omApply(){if(omDone===OM)return;omDone=OM;OM.forEach(function(m){if(m.kind!=='ship'&&m.kind!=='arrive')return;
-  var hit=m.ono?Object.keys(ORDERS).filter(function(k){return ORDERS[k].ono===m.ono}):[];if(!hit.length)hit=omShopOrder(m);
+  var hit=m.ono?Object.keys(ORDERS).filter(function(k){return ORDERS[k].ono===m.ono}):[];if(!hit.length)hit=omShopOrder(m);else if(m.kind==='arrive'&&m.st!=='skip')omShopOrder(m).forEach(function(k){if(hit.indexOf(k)<0)hit.push(k)});/* 12/16: one parcel can hold several shops' cards (手夫+yolan) */
   var one=hit.length===1;hit.forEach(function(k){var o=ORDERS[k];
   if(m.ono&&!o.ono){o.ono=m.ono;var om=OM.filter(function(x){return x.ono===m.ono&&x.kind==='order'})[0];if(om){if(!o.mail)o.mail=om.link;if(!o.url)o.url=om.url;if(one&&!o.total)o.total=om.total;if(!o.store)o.store=om.store}}
   if(m.kind==='ship'&&!o.track)o.track=m.track;if(m.kind==='ship'&&!o.sentOn&&m.sent)o.sentOn=m.sent;if(m.kind==='ship'&&o.sentOn&&o.date!==o.sentOn)o.date=o.sentOn
