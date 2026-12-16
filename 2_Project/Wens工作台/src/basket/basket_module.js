@@ -172,7 +172,7 @@ function oMove(k,from,to,cx,cy){var e={clientX:cx,clientY:cy},its=items.filter(f
 
     if(to==='fridge'){putAway(its.map(function(x){return x.id}),here,{x:e.clientX,y:e.clientY});return}
     if(to==='shipping'){snap('到店 '+oname(ORDERS[k]||{}));its.forEach(function(x){moveTo(x,'shipping');place(x,null)});var oo=ORDERS[k];if(oo){oo.arrived=true;oo.arrivedOn=isoD(TODAY)}render();toast('📦 '+its.length+' 項 → 已抵達',true);return}
-    if(to==='making'){snap('整筆移回製作中');its.forEach(function(x){moveTo(x,'making');place(x,null)});render();toast('🏭 '+its.length+' 項 → 製作中',true);return}
+    if(to==='making'){snap('整筆移回製作中');omBack(k);its.forEach(function(x){moveTo(x,'making');place(x,null)});render();toast('🏭 '+its.length+' 項 → 製作中',true);return}
 }
 function oValid(from){return from==='making'?['shipping','fridge']:['making','fridge']}
 document.addEventListener('pointerdown',function(e){var c=e.target.closest('.ocard');if(!c||e.button>0||e.target.closest('.oc-edit,.oc-it,.oc-acts,.om-det'))return;if(e.pointerType==='touch'||isPhone())return;e.preventDefault();op={el:c,k:c.dataset.oc,from:c.dataset.ost,x:e.clientX,y:e.clientY}});
@@ -410,7 +410,7 @@ function omApply(){if(omDone===OM)return;omDone=OM;OM.forEach(function(m){if(m.k
   var one=hit.length===1;hit.forEach(function(k){var o=ORDERS[k];
   if(m.ono&&!o.ono){o.ono=m.ono;var om=OM.filter(function(x){return x.ono===m.ono&&x.kind==='order'})[0];if(om){if(!o.mail)o.mail=om.link;if(!o.url)o.url=om.url;if(one&&!o.total)o.total=om.total;if(!o.store)o.store=om.store}}
   if(m.kind==='ship'&&!o.track)o.track=m.track;if(m.kind==='ship'&&!o.sentOn&&m.sent)o.sentOn=m.sent;if(m.kind==='ship'&&o.sentOn&&o.date!==o.sentOn)o.date=o.sentOn
-  if(m.kind==='arrive'&&m.arr&&o.arrived&&o.arrivedOn!==m.arr&&!(o.date&&m.arr<o.date))o.arrivedOn=m.arr;/* 12/4: the arrival mail is the real 到店日, even if the card was moved by hand earlier */if(m.kind==='arrive'&&!o.code&&(m.code||m.arr)&&m.st!=='skip'&&!(o.date&&m.arr&&m.arr<o.date)){o.code=m.code;o.due=m.due;if(!o.arrived){var mv=items.filter(function(it){return it.order===o.id&&it.status==='making'});o.arrived=true;o.arrivedOn=m.arr||isoD(TODAY);mv.forEach(function(it){it.status='shipping'});if(mv.length)omArr.push({oid:o.id,mid:m.id,ids:mv.map(function(x){return x.id})})}}})});
+  if(m.kind==='arrive'&&m.arr&&o.arrived&&o.arrivedOn!==m.arr&&!(o.date&&m.arr<o.date))o.arrivedOn=m.arr;/* 12/4: the arrival mail is the real 到店日, even if the card was moved by hand earlier */if(m.kind==='arrive'&&(m.code||m.arr)&&m.st!=='skip'&&!(o.date&&m.arr&&m.arr<o.date)){if(!o.code){o.code=m.code;o.due=m.due}var mv=items.filter(function(it){return it.order===o.id&&it.status==='making'});if(!o.arrived){o.arrived=true;o.arrivedOn=m.arr||isoD(TODAY)}mv.forEach(function(it){it.status='shipping'});if(mv.length)omArr.push({oid:o.id,mid:m.id,ids:mv.map(function(x){return x.id})})}})});
   /* 12/16: only a real arrival notice (到店日 or 取貨代碼) moves it; a planned ship date never does. Save so every device knows */
   if(omArr.length)setTimeout(scheduleSave,0)}
 function omArrToast(){if(!omArr.length)return;var ar=omArr;omArr=[];omArrU=ar;
@@ -490,3 +490,6 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||!t.dataset|
 '.om-pk{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:44px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);text-align:left;cursor:pointer;font:inherit}'+
 '.om-pk b{font-size:13px;font-weight:600;overflow-wrap:anywhere}.om-pk small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.om-pk:hover{border-color:var(--em)}';
 document.head.appendChild(st)})();
+
+/* 12/16: she moved it back to 製作中 by hand: its arrival mails never move it again */
+function omBack(k){var o=ORDERS[k];if(!o)return;o.arrived=false;o.arrivedOn=null;OM.forEach(function(m){if(m.kind==='arrive'&&m.st!=='skip'&&o.ono&&m.ono===o.ono)omSet(m,'skip')})}
