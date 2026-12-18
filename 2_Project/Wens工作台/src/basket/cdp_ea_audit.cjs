@@ -28,6 +28,8 @@ setTimeout(() => { console.log('TIMEOUT'); process.exit(2) }, 300000).unref();
     if (pg === 'worklog+open') { await ev(`(()=>{document.querySelectorAll('[data-dlday]').forEach((b,i)=>{if(i<3)b.click()});return 1})()`); await sleep(400); }
     if (pg === 'worklog+write') { await ev(`(()=>{document.querySelector('.dl-ph [data-dlw]').click();return 1})()`); await sleep(400); }
     await sleep(1200); // let open/reveal animations (wk_fold scaleY .6→1) finish before measuring
+    // 12/18 the preview's import pops a transient toast (auto-linked order mail, with 復原) that sits over the bottom bar; it fades by itself, so drop it before measuring the page
+    await ev(`document.querySelectorAll('.toast').forEach(t=>t.remove());1`);
     const r = JSON.parse(await ev(AUDIT)); r.page = '#' + pg; out.push(r);
     console.log(r.page, r.width, r.issues.length ? JSON.stringify(r.issues) : 'ok');
   }
