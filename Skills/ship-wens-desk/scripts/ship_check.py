@@ -25,7 +25,9 @@ TESTS = ['test_gas.cjs', 'test_cal.cjs', 'test_cal_dedupe.cjs', 'test_cal_share.
          # 12/16 her real cases (need the preview server 8765 + headless Chrome 9333): parcel shown once, merged arrival move, quick-add edits
          'review/dup_scan.cjs', 'review/mgdup_test.cjs', 'review/omarr_test.cjs', 'review/pedit_test.cjs',
          # 12/18 個人 + Date = one ✨Wendy box, Date events purple
-         'review/datemerge_test.cjs']
+         'review/datemerge_test.cjs',
+         # 12/19 公司專案 redesign: stages, Soundvision/Rider logs, no-jump adds, undo, laptop scroll lock
+         'review/pjco_test.cjs']
 MANUAL = ['reread_messages', 'real_date', 'real_data', 'dogfood', 'every_control', 'phone', 'desktop', 'light', 'dark']
 
 ap = argparse.ArgumentParser()

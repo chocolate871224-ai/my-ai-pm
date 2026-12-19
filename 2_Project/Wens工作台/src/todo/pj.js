@@ -125,15 +125,18 @@ function pjDetail(p){var id=p.id,ph=pjPhone(),v=pjVis(p),nx=pjNext(p),tds=pjTodo
     '<div class="pj-facts"><div><small>下個期限</small>'+nxH+'</div><div><small>預算</small><label class="pj-budl">$ <input data-pjf="bud" inputmode="numeric" value="'+(+p.bud?pjMoney(p.bud):'')+'" placeholder="0" aria-label="預算"></label>'+
       (+p.bud?'<button type="button" class="pj-pay'+(p.paid?' y':'')+'" data-pjpaid>'+(p.paid?'✓ 已收':'未收・點一下改已收')+'</button>':'')+'</div></div>'+
     sec('📝','Brief／重點筆記','','<textarea class="pj-brief" data-pjf="brief" rows="5" placeholder="對方要求、重點、禁忌…">'+esc(p.brief||'')+'</textarea>')+
-    sec('✅','待辦',tds.length?(tds.filter(function(t){return !t.done}).length+' / '+tds.length):'','<ul class="pj-ul">'+tds.map(function(t){return '<li class="'+(t.done?'done':'')+'"><button type="button" class="pj-box'+(t.done?' on':'')+'" data-pjtd="'+esc(t.id)+'" aria-label="'+(t.done?'改回沒做':'完成')+'：'+esc(t.t)+'"></button><span class="pj-tt">'+esc(t.t)+'</span></li>'}).join('')+'</ul>'+
+    pjMore(p,sec,tds)+
+    '<div class="pj-end"><button type="button" class="btn" data-pjdone>'+(p.done?'移回進行中':'✓ 標記完成')+'</button><button type="button" class="btn pj-rm" data-pjdel>刪除專案</button></div></div>'}
+/* 12/19 待辦・連結・檔案・訊息 shared by the personal folder and the company folder (pjc.js) */
+function pjMore(p,sec,tds){var id=p.id;
+  return sec('✅','待辦',tds.length?(tds.filter(function(t){return !t.done}).length+' / '+tds.length):'','<ul class="pj-ul">'+tds.map(function(t){return '<li class="'+(t.done?'done':'')+'"><button type="button" class="pj-box'+(t.done?' on':'')+'" data-pjtd="'+esc(t.id)+'" aria-label="'+(t.done?'改回沒做':'完成')+'：'+esc(t.t)+'"></button><span class="pj-tt">'+esc(t.t)+'</span></li>'}).join('')+'</ul>'+
       '<div class="pj-in"><input data-pjtdin placeholder="新增待辦（也會出現在待辦清單）"><button type="button" class="pj-btn" data-pjtdadd>加入</button></div>')+
     sec('🔗','連結',p.links.length||'','<ul class="pj-ul pj-files">'+p.links.map(function(l,i){return '<li><span class="pj-fi">🔗</span><a class="pj-fn" href="'+esc(l.u)+'" target="_blank" rel="noopener"><b>'+esc(l.n)+'</b><small>'+esc(pjHost(l.u))+'</small></a><button type="button" class="pj-del" data-pjldel="'+i+'" aria-label="刪除連結">✕</button></li>'}).join('')+'</ul>'+
       '<div class="pj-in pj-in2"><input data-pjln placeholder="名稱"><input data-pjlu placeholder="貼上網址" inputmode="url"><button type="button" class="pj-btn" data-pjladd>加入</button></div>')+
     sec('📁','檔案',p.files.length||'','<ul class="pj-ul pj-files">'+p.files.map(function(f,i){var ext=(String(f.n).split('.').pop()||'').toUpperCase().slice(0,4);return '<li><span class="pj-fi pj-ft">'+esc(ext||'檔')+'</span><a class="pj-fn" href="'+esc(f.u)+'" target="_blank" rel="noopener"><b>'+esc(f.n)+'</b><small>'+pjMD(f.at)+(f.sz?' · '+(f.sz>1048576?(f.sz/1048576).toFixed(1)+' MB':Math.max(1,Math.round(f.sz/1024))+' KB'):'')+'</small></a><button type="button" class="pj-del" data-pjfldel="'+i+'" aria-label="從專案移除（雲端硬碟的檔案保留）">✕</button></li>'}).join('')+'</ul>'+
       '<button type="button" class="pj-up" data-pjup'+(pjUp[id]?' disabled':'')+'>'+(pjUp[id]?'上傳中：'+esc(pjUp[id])+'…':'＋ 上傳檔案（PDF／PPT／圖片）')+'</button><p class="pj-upn">存到你的 Google 雲端硬碟「Wen\'s 工作台 · 專案檔案」，手機、電腦都打得開</p>')+
     sec('💬','訊息',p.msg.length||'','<div class="pj-in"><input data-pjmin placeholder="記一則訊息（自動記下日期時間）"><button type="button" class="pj-btn" data-pjmadd>記下</button></div><ul class="pj-msg">'+
-      p.msg.map(function(m,i){return '<li><small>'+pjStamp(m.at)+'</small><button type="button" class="pj-del" data-pjmdel="'+i+'" aria-label="刪除訊息">✕</button><p>'+esc(m.t)+'</p></li>'}).join('')+'</ul>')+
-    '<div class="pj-end"><button type="button" class="btn" data-pjdone>'+(p.done?'移回進行中':'✓ 標記完成')+'</button><button type="button" class="btn pj-rm" data-pjdel>刪除專案</button></div></div>'}
+      p.msg.map(function(m,i){return '<li><small>'+pjStamp(m.at)+'</small><button type="button" class="pj-del" data-pjmdel="'+i+'" aria-label="刪除訊息">✕</button><p>'+esc(m.t)+'</p></li>'}).join('')+'</ul>')}
 function pjPage(){if(!pjSt||(pjSt==='ok'&&Date.now()-pjLoadAt>60000&&!pjBusyInput()))pjLoad();
   var gas=hasGas(),all=PJ.list,inK=all.filter(function(p){return p.k===pjK}),act=inK.filter(function(p){return !p.done}),dn=inK.filter(function(p){return p.done}),
     open=pjOpen&&pjFind(pjOpen);

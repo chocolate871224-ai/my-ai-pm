@@ -2729,6 +2729,117 @@ textarea.pj-tln{resize:none;line-height:1.35;height:auto;font-family:inherit;ove
   .pj2-cur{display:block}
 }
 
+  :root{--pc-ok:#1a7a50;--pc-okbg:#dff3e8;--pc-no:#b3261e;--pc-nobg:#fbe3e1;--pc-warn:#9c5414;--pc-warnbg:#fbeedd;--pc-wait:#2f6db3;--pc-flash:#f4fbd0;
+    --pc-p:#fbf1e3;--pc-p-ink:#8a4a10;--pc-r:#efe8fb;--pc-r-ink:#5d2ea3;--pc-d:#e3f1ea;--pc-d-ink:#1f6b48}
+  :root[data-theme="dark"]{--pc-ok:#5fcf98;--pc-okbg:#173327;--pc-no:#f2938b;--pc-nobg:#3b1d1b;--pc-warn:#e3a061;--pc-warnbg:#3a2a18;--pc-wait:#7fb0ea;--pc-flash:#2c3514;
+    --pc-p:#2a2117;--pc-p-ink:#efb878;--pc-r:#231c30;--pc-r-ink:#c9a8f5;--pc-d:#16271f;--pc-d-ink:#7fd6a8}
+  .pc-in{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-height:40px;min-width:0;width:100%;box-sizing:border-box}
+  .pc-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 12px}
+  .pc-tools .homeseg button{padding:0 14px;white-space:nowrap}
+  .pc-srch{flex:1;min-width:180px;position:relative}.pc-srch::before{content:"🔍";position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:13px;opacity:.6}
+  .pc-srch .pc-in{padding-left:34px;border-radius:999px}
+  .pc-sort{width:auto;border-radius:999px;font-size:13px}
+  .pc-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+  .pc-tabs button{border:2px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:16px;padding:8px 12px;text-align:left;font:inherit;font-size:17px;font-weight:800;min-height:54px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .pc-tabs i{margin-left:auto;font-style:normal;font-size:13px;font-weight:700;border-radius:999px;padding:0 9px;background:var(--bg)}
+  .pc-tabs .p[aria-pressed="true"],.pc-stage .p[aria-pressed="true"]{background:var(--pc-p);border-color:var(--pc-p-ink);color:var(--pc-p-ink)}
+  .pc-tabs .r[aria-pressed="true"],.pc-stage .r[aria-pressed="true"]{background:var(--pc-r);border-color:var(--pc-r-ink);color:var(--pc-r-ink)}
+  .pc-tabs .d[aria-pressed="true"],.pc-stage .d[aria-pressed="true"]{background:var(--pc-d);border-color:var(--pc-d-ink);color:var(--pc-d-ink)}
+  .pc-new{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:1.5px dashed var(--line);background:var(--sheet);color:var(--ink);border-radius:14px;padding:10px;font:inherit;font-weight:700;margin-bottom:8px;min-height:48px}
+  .pc-new b{background:var(--hl);color:var(--hl-ink);border-radius:8px;width:24px;height:24px;display:grid;place-items:center}
+  .pc-list{display:flex;flex-direction:column;gap:10px}
+  .pc-row{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:8px 10px 8px 14px;display:flex;align-items:center;gap:10px}
+  .pc-row.sel,.pc-card.sel{border-color:var(--em);box-shadow:0 0 0 1px var(--em)}
+  .pc-rn{font:inherit;font-weight:700;border:0;background:none;color:var(--ink);padding:0;text-align:left;min-height:36px;white-space:nowrap}
+  .pc-meta{color:var(--muted);font-size:13px;white-space:nowrap}
+  .pc-st{flex:1;min-width:0;display:flex;align-items:center;gap:4px;font-size:14px}.pc-st.wide{margin-top:6px}
+  .pc-go{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;white-space:nowrap;min-height:36px}
+  .pc-ib{width:40px;height:40px;flex:none;border:0;background:none;border-radius:10px;display:inline-grid;place-items:center;font:inherit;font-size:16px;color:var(--muted);padding:0;cursor:pointer}
+  .pc-ib:hover{background:var(--bg)}.pc-ib.ok{background:var(--hl);color:var(--hl-ink);font-weight:800}.pc-ib.bd{border:1px solid var(--line);background:var(--surface)}
+  .pc-card{background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer}
+  .pc-ch{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.pc-ch b{font-size:16px}
+  .pc-dd{margin-left:auto;font-size:13px;font-weight:600;white-space:nowrap}.pc-dd.soon{color:var(--pc-warn)}
+  .pc-lines{display:grid;gap:8px;margin-top:10px}
+  .pc-ln{display:grid;grid-template-columns:7.4em 1fr;gap:8px;align-items:start}
+  .pc-k{color:var(--muted);font-size:13px;padding-top:2px;white-space:nowrap}
+  .pc-v{font-size:15px;font-weight:600}.pc-v small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+  .pc-late{color:var(--pc-warn)}.pc-ok{color:var(--pc-ok)}
+  .pc-flash{animation:pcfl 1.6s ease-out}
+  @keyframes pcfl{0%,35%{background:var(--pc-flash)}100%{background:transparent}}
+  .pc-card.pc-flash,.pc-row.pc-flash{animation:pcflc 1.8s ease-out}
+  @keyframes pcflc{0%,40%{box-shadow:0 0 0 3px var(--hl)}100%{box-shadow:none}}
+  .pc-fh{display:flex;align-items:center;gap:6px;padding-top:18px}.pc-fh b{font-size:20px;flex:1}
+  .pj-drawer .pc-fh{position:sticky;top:0;background:var(--sheet);z-index:2;padding-bottom:6px}
+  .pc-stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 4px}.pc-stage.two{grid-template-columns:1fr 1fr}
+  .pc-stage button{border:1.5px solid var(--line);background:var(--surface);color:var(--muted);border-radius:12px;min-height:40px;font:inherit;font-size:14px;font-weight:700}
+  .pc-lbl{display:block;font-size:12px;color:var(--muted);margin-top:10px}
+  .pc-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:13px;color:var(--muted);margin:10px 0 4px}.pc-facts b{color:var(--ink);font-weight:500}
+  .pc-ff{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-top:10px}
+  .pc-ff label{display:grid;gap:3px}.pc-ff small{font-size:12px;color:var(--muted)}.pc-ff .w2{grid-column:1/-1}
+  .pc-rng{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center}
+  .pc-btns{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}
+  .pc-sec{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+  .pc-sec h3{margin:0;font-size:14px;color:var(--muted);font-weight:600}
+  .pc-sh{display:flex;align-items:center;gap:8px}
+  .pc-ver{margin-left:auto;display:flex;align-items:center;gap:2px;font-size:13px;color:var(--muted)}.pc-ver b{color:var(--ink);min-width:2em;text-align:center}.pc-ver .pc-ib{width:36px;height:36px}
+  .pc-now{font-size:18px;font-weight:700;margin:4px 0 10px;line-height:1.35}.pc-now small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:2px}
+  .pc-now.sm{font-size:16px;display:flex;align-items:center;gap:4px}
+  .pc-trk{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:2px 0 12px;padding:0}
+  .pc-trk li{position:relative}
+  .pc-trk li::before{content:"";position:absolute;top:11px;left:-50%;right:50%;height:2px;background:var(--line)}
+  .pc-trk li:first-child::before{display:none}
+  .pc-trk li.done::before,.pc-trk li.cur::before,.pc-trk li.fin::before{background:var(--pc-ok)}
+  .pc-trk button{position:relative;width:100%;border:0;background:none;padding:0 2px;min-height:48px;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:12px;color:var(--muted);line-height:1.25;cursor:pointer}
+  .pc-trk button i{width:22px;height:22px;border-radius:50%;background:var(--sheet);border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;box-sizing:border-box}
+  .pc-trk li.done button i,.pc-trk li.fin button i{background:var(--pc-ok);border-color:var(--pc-ok);color:#fff}
+  .pc-trk li.done button i::after,.pc-trk li.fin button i::after{content:"✓"}
+  .pc-trk li.cur button{color:var(--ink);font-weight:700}.pc-trk li.fin button{color:var(--pc-ok);font-weight:700}
+  .pc-trk li.cur button i{border-color:var(--em);box-shadow:0 0 0 4px color-mix(in srgb,var(--em) 22%,transparent)}
+  .pc-trk li.cur button i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--em)}
+  .pc-res{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;background:var(--bg)}
+  .pc-res>div:first-child{font-size:13px;color:var(--muted);margin-bottom:8px}.pc-res b{color:var(--ink)}
+  .pc-res .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pc-res .two button{border-radius:12px;min-height:46px;font:inherit;font-size:15px;font-weight:800;border:1.5px solid}
+  .pc-res .yes{background:var(--pc-okbg);color:var(--pc-ok);border-color:var(--pc-ok)}.pc-res .no{background:var(--pc-nobg);color:var(--pc-no);border-color:var(--pc-no)}
+  .pc-nxt{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:13px;color:var(--muted)}
+  .pc-nxt button,.pc-pri{border:0;background:var(--hl);color:var(--hl-ink);font:inherit;font-weight:700;border-radius:10px;padding:0 14px;min-height:40px;font-size:14px;white-space:nowrap}
+  .pc-lf{display:grid;grid-template-columns:auto 1fr auto;gap:6px;margin-bottom:10px}.pc-lf.rd{grid-template-columns:auto auto 1fr auto}
+  .pc-lf select{width:auto}
+  .pc-tl{list-style:none;margin:0;padding:0;font-size:13px}
+  .pc-tl li{display:grid;grid-template-columns:3.2em 1fr auto;gap:8px;align-items:center;border-bottom:1px dashed var(--line);border-radius:6px}
+  .pc-tl li:last-child{border-bottom:0}.pc-tl .d{color:var(--muted)}
+  .pc-who{margin-right:4px}.pc-who.us{color:var(--em)}.pc-who.them{color:var(--pc-wait)}
+  .pc-ops{display:flex}
+  .pc-tl li.ed{grid-template-columns:9.5em 7em 1fr;padding:6px 0}.pc-tl li.ed .pc-btns{grid-column:1/-1;margin-top:0}
+  .pc-qw{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;font-size:14px;border-bottom:1px dashed var(--line);border-radius:6px}
+  .pc-qw .c{color:var(--muted);font-size:13px;white-space:nowrap}
+  .pc-tag{border-radius:6px;padding:0 6px;font-size:12px;font-weight:600;background:var(--pc-warnbg);color:var(--pc-warn);white-space:nowrap}.pc-tag.me{background:var(--bg);color:var(--muted)}
+  .pc-qf{display:grid;grid-template-columns:1fr auto 6.5em auto;gap:6px;margin-top:8px}.pc-qf select{width:auto}
+  .pc-ck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+  .pc-ck button{display:flex;align-items:center;gap:4px;border:0;background:none;color:var(--ink);text-align:left;font:inherit;font-size:14px;padding:0;min-height:40px;cursor:pointer}
+  .pc-box{width:40px;height:40px;display:grid;place-items:center;flex:none}
+  .pc-box i{width:22px;height:22px;border:2px solid var(--muted);border-radius:6px;display:grid;place-items:center;font-style:normal;font-size:13px;line-height:1;box-sizing:border-box}
+  .pc-ck button[aria-checked="true"] .pc-box i{background:var(--em);border-color:var(--em);color:var(--em-ink)}
+  .pc-ck button[aria-checked="true"] .pc-box i::after{content:"✓"}
+  .pc-ck button[aria-checked="true"] span:last-child{color:var(--muted);text-decoration:line-through}
+  .pc-det summary{cursor:pointer;font-size:14px;font-weight:600;list-style:none;display:flex;gap:8px;align-items:center;min-height:40px}
+  .pc-det summary::-webkit-details-marker{display:none}.pc-det summary span{margin-left:auto;font-weight:400;color:var(--muted);font-size:13px}
+  .pc-amt{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;margin:6px 0}.pc-amt small{font-size:13px;color:var(--muted)}
+  .pc-scrim{position:fixed;inset:0;background:rgba(20,20,30,.35);z-index:60;animation:pcfade .25s ease-out}
+  .pc-sheet{position:fixed;left:8px;right:8px;bottom:8px;z-index:61;background:var(--sheet);border-radius:22px;padding:10px 18px 18px;max-height:88vh;overflow:auto;box-shadow:0 -8px 30px rgba(0,0,0,.18);animation:pcup .32s cubic-bezier(.2,.8,.2,1)}
+  .pc-sheet .pc-fh{padding-top:0}
+  .pc-grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 8px}
+  @keyframes pcup{from{transform:translateY(105%)}to{transform:none}}
+  @keyframes pcfade{from{opacity:0}to{opacity:1}}
+  html:has(.pj-drawer){overflow:hidden}
+  @media(max-width:720px){
+    .pc-row{flex-wrap:wrap;row-gap:0}.pc-rn{order:1}.pc-row .pc-meta{order:2;flex-basis:100%;margin-top:-4px}.pc-row .pc-st{order:3;flex:1 1 0}.pc-go{order:4}
+    .pc-ln{grid-template-columns:1fr;gap:0}.pc-k{font-size:12px;padding:0}
+    .pc-dd{margin-left:0}.pc-facts,.pc-ff{grid-template-columns:1fr}.pc-tabs button{font-size:15px;padding:6px 10px}
+    .pc-qf{grid-template-columns:1fr 1fr}.pc-qf input:first-child{grid-column:1/-1}.pc-qf select{width:100%}
+    .pc-lf,.pc-lf.rd{grid-template-columns:1fr 1fr}.pc-lf select{width:100%}.pc-lf input{grid-column:1/-1}.pc-lf .pc-pri{grid-column:1/-1}
+    .pc-tl li.ed{grid-template-columns:1fr 1fr}.pc-tl li.ed .tx{grid-column:1/-1}.pc-sort{flex:1}}
+
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -7172,15 +7283,17 @@ function pjDetail(p){var id=p.id,ph=pjPhone(),v=pjVis(p),nx=pjNext(p),tds=pjTodo
     '<div class="pj-facts"><div><small>下個期限</small>'+nxH+'</div><div><small>預算</small><label class="pj-budl">$ <input data-pjf="bud" inputmode="numeric" value="'+(+p.bud?pjMoney(p.bud):'')+'" placeholder="0" aria-label="預算"></label>'+
       (+p.bud?'<button type="button" class="pj-pay'+(p.paid?' y':'')+'" data-pjpaid>'+(p.paid?'✓ 已收':'未收・點一下改已收')+'</button>':'')+'</div></div>'+
     sec('📝','Brief／重點筆記','','<textarea class="pj-brief" data-pjf="brief" rows="5" placeholder="對方要求、重點、禁忌…">'+esc(p.brief||'')+'</textarea>')+
-    sec('✅','待辦',tds.length?(tds.filter(function(t){return !t.done}).length+' / '+tds.length):'','<ul class="pj-ul">'+tds.map(function(t){return '<li class="'+(t.done?'done':'')+'"><button type="button" class="pj-box'+(t.done?' on':'')+'" data-pjtd="'+esc(t.id)+'" aria-label="'+(t.done?'改回沒做':'完成')+'：'+esc(t.t)+'"></button><span class="pj-tt">'+esc(t.t)+'</span></li>'}).join('')+'</ul>'+
+    pjMore(p,sec,tds)+
+    '<div class="pj-end"><button type="button" class="btn" data-pjdone>'+(p.done?'移回進行中':'✓ 標記完成')+'</button><button type="button" class="btn pj-rm" data-pjdel>刪除專案</button></div></div>'}
+function pjMore(p,sec,tds){var id=p.id;
+  return sec('✅','待辦',tds.length?(tds.filter(function(t){return !t.done}).length+' / '+tds.length):'','<ul class="pj-ul">'+tds.map(function(t){return '<li class="'+(t.done?'done':'')+'"><button type="button" class="pj-box'+(t.done?' on':'')+'" data-pjtd="'+esc(t.id)+'" aria-label="'+(t.done?'改回沒做':'完成')+'：'+esc(t.t)+'"></button><span class="pj-tt">'+esc(t.t)+'</span></li>'}).join('')+'</ul>'+
       '<div class="pj-in"><input data-pjtdin placeholder="新增待辦（也會出現在待辦清單）"><button type="button" class="pj-btn" data-pjtdadd>加入</button></div>')+
     sec('🔗','連結',p.links.length||'','<ul class="pj-ul pj-files">'+p.links.map(function(l,i){return '<li><span class="pj-fi">🔗</span><a class="pj-fn" href="'+esc(l.u)+'" target="_blank" rel="noopener"><b>'+esc(l.n)+'</b><small>'+esc(pjHost(l.u))+'</small></a><button type="button" class="pj-del" data-pjldel="'+i+'" aria-label="刪除連結">✕</button></li>'}).join('')+'</ul>'+
       '<div class="pj-in pj-in2"><input data-pjln placeholder="名稱"><input data-pjlu placeholder="貼上網址" inputmode="url"><button type="button" class="pj-btn" data-pjladd>加入</button></div>')+
     sec('📁','檔案',p.files.length||'','<ul class="pj-ul pj-files">'+p.files.map(function(f,i){var ext=(String(f.n).split('.').pop()||'').toUpperCase().slice(0,4);return '<li><span class="pj-fi pj-ft">'+esc(ext||'檔')+'</span><a class="pj-fn" href="'+esc(f.u)+'" target="_blank" rel="noopener"><b>'+esc(f.n)+'</b><small>'+pjMD(f.at)+(f.sz?' · '+(f.sz>1048576?(f.sz/1048576).toFixed(1)+' MB':Math.max(1,Math.round(f.sz/1024))+' KB'):'')+'</small></a><button type="button" class="pj-del" data-pjfldel="'+i+'" aria-label="從專案移除（雲端硬碟的檔案保留）">✕</button></li>'}).join('')+'</ul>'+
       '<button type="button" class="pj-up" data-pjup'+(pjUp[id]?' disabled':'')+'>'+(pjUp[id]?'上傳中：'+esc(pjUp[id])+'…':'＋ 上傳檔案（PDF／PPT／圖片）')+'</button><p class="pj-upn">存到你的 Google 雲端硬碟「Wen\'s 工作台 · 專案檔案」，手機、電腦都打得開</p>')+
     sec('💬','訊息',p.msg.length||'','<div class="pj-in"><input data-pjmin placeholder="記一則訊息（自動記下日期時間）"><button type="button" class="pj-btn" data-pjmadd>記下</button></div><ul class="pj-msg">'+
-      p.msg.map(function(m,i){return '<li><small>'+pjStamp(m.at)+'</small><button type="button" class="pj-del" data-pjmdel="'+i+'" aria-label="刪除訊息">✕</button><p>'+esc(m.t)+'</p></li>'}).join('')+'</ul>')+
-    '<div class="pj-end"><button type="button" class="btn" data-pjdone>'+(p.done?'移回進行中':'✓ 標記完成')+'</button><button type="button" class="btn pj-rm" data-pjdel>刪除專案</button></div></div>'}
+      p.msg.map(function(m,i){return '<li><small>'+pjStamp(m.at)+'</small><button type="button" class="pj-del" data-pjmdel="'+i+'" aria-label="刪除訊息">✕</button><p>'+esc(m.t)+'</p></li>'}).join('')+'</ul>')}
 function pjPage(){if(!pjSt||(pjSt==='ok'&&Date.now()-pjLoadAt>60000&&!pjBusyInput()))pjLoad();
   var gas=hasGas(),all=PJ.list,inK=all.filter(function(p){return p.k===pjK}),act=inK.filter(function(p){return !p.done}),dn=inK.filter(function(p){return p.done}),
     open=pjOpen&&pjFind(pjOpen);
@@ -7303,6 +7416,185 @@ function pjFitTa(){[].forEach.call(document.querySelectorAll('textarea.pj-tln'),
 var _pjRender2=pjRender;pjRender=function(){var r=_pjRender2.apply(this,arguments);pjFitTa();return r};
 document.addEventListener('input',function(e){if(e.target&&e.target.matches&&e.target.matches('textarea.pj-tln'))pjFitTa()});
 (function(){var q=0;new MutationObserver(function(){if(q)return;q=1;requestAnimationFrame(function(){q=0;if(document.querySelector('textarea.pj-tln'))pjFitTa()})}).observe(document.body,{childList:true,subtree:true})})();
+
+var PC_STAGES=[['pend','洽談中','p'],['run','執行中','r'],['close','結案中','d']],PC_NAME={pend:'洽談中',run:'執行中',close:'結案中'};
+var PC_SV=['3D 建模','音場模擬','主辦確認','修改','核可','平面圖'],PC_SVNOW={0:'3D 建模中',1:'音場模擬中',2:'主辦確認中',3:'修改中'};
+var PC_WHO={sv:['我方送審','主辦回覆','3D 建模','音場模擬'],rd:['我方送審','主辦回覆']};
+var PC_GO=['電力配置圖','進場人數＋名單','進場時間','車號','便當數量','外縣市住宿（總機訂房）'];
+var PC_CL=['報價單提供','議價','報價單給會計','藍單','發票開立','已收款'];
+var PC_QC=['額外購買','外租','主辦另提','追加'],PC_CN='一二三四五六七八九十';
+var pcTab=(function(){try{return localStorage.getItem('pcTab')||'run'}catch(e){return 'run'}})(),pcSort='near',pcQ='',pcEdit=null,pcNew=false,pcNewSt='pend',pcFlash=null,pcFlashP=null;
+function pcIso(d){return /^\d{4}-\d{2}-\d{2}$/.test(d||'')?d:''}
+function pcShow(p){var a=pjMD(p.ss),b=pjMD(p.se);return a?(b&&b!==a?a+'–'+b:a):''}
+function pcFix(p){if(p.k!=='co')return p;
+  if(!p.ph)p.ph=p.done?'close':'run';
+  if(p.v==null)p.v='';if(p.code==null)p.code='';if(p.note==null)p.note='';if(p.amt==null)p.amt='';
+  p.go=pcIso(p.go);p.ss=pcIso(p.ss);p.se=pcIso(p.se)||p.ss;
+  if(p.memo==null){var m=[];if(p.what)m.push('合作內容：'+p.what);if(p.brief)m.push(p.brief);p.memo=m.join('\n')}
+  if(!p.sv)p.sv={st:0,ver:1,log:[]};if(!p.rd)p.rd={log:[],wait:'我方整理中',item:''};
+  if(!p.q)p.q=[];if(!p.g6)p.g6=[0,0,0,0,0,0];if(!p.c6)p.c6=[0,0,0,0,0,0];
+  if(p.cv!==2){if(p.st&&p.st.some(function(x){return !x.end&&x.d})){p.oldSt=p.st.filter(function(x){return !x.end&&x.d});
+      p.oldSt.forEach(function(x){var d=pcIso(x.d);if(!d)return;if(!p.go&&/進場/.test(x.n||''))p.go=d;if(!p.ss&&/演出/.test(x.n||'')){p.ss=d;p.se=d}})}p.cv=2}
+  pcSt(p);return p}
+function pcSt(p){var st=[];if(p.go)st.push({id:'go',n:'進場',ty:'🚚',d:p.go});
+  if(p.ss){var a=parseD(p.ss),b=parseD(p.se||p.ss),n=0;while(a<=b&&n<14){st.push({id:'show'+n,n:n?'演出 Day'+(n+1):'演出',ty:'🎤',d:isoD(a)});a=addDays(a,1);n++}}
+  (p.oldSt||[]).forEach(function(x){if(pcIso(x.d)&&!/進場|演出/.test(x.n||'')&&!st.some(function(y){return y.id===x.id}))st.push({id:x.id,n:x.n,ty:x.ty||'📌',d:x.d,fk:x.fk})});
+  st.push({id:'end',n:'結案',ty:'✓',end:1});p.st=st;p.s=0}
+var _pcFixP=pjFixP;pjFixP=function(p){return pcFix(_pcFixP(p))};
+function pcLast(l){return l[l.length-1]}
+function pcSince(l){return l.length?Math.max(0,-pjDays(pcLast(l)[0])):0}
+function pcDay(d){return '<span class="'+(d>=3?'pc-late':'')+'">第 '+(d+1)+' 天</span>'}
+function pcRdVer(p){return p.rd.log.filter(function(x){return x[1]==='我方送審'}).length}
+function pcSvNow(p){var s=p.sv;
+  if(s.st===5)return {t:'<span class="pc-ok">✓ v'+s.ver+' 核可 · 平面圖已完成</span>',sub:''};
+  if(s.st===4)return {t:'<span class="pc-ok">✓ v'+s.ver+' 核可</span>',sub:'平面圖製作中'};
+  return {t:'v'+s.ver+' · '+PC_SVNOW[s.st]+(s.log.length?'（'+pcDay(pcSince(s.log))+'）':''),sub:''}}
+function pcRdNow(p){var r=p.rd,n=pcRdVer(p);
+  if(!r.wait)return {t:'<span class="pc-ok">✓ 全部確認</span>',sub:''};
+  var t=(n?'第'+(PC_CN[n-1]||n)+'版，':'')+esc(r.wait)+(r.log.length?'（'+pcDay(pcSince(r.log))+'）':''),sub=[];
+  if(r.item)sub.push('待確認：'+esc(r.item));if(p.sv.st<4)sub.push('喇叭數量待 Soundvision 核可');return {t:t,sub:sub.join(' · ')}}
+function pcClNow(p){var n=p.c6.filter(Boolean).length,i=p.c6.indexOf(0);return {t:n===6?'<span class="pc-ok">✓ 行政流程完成</span>':n+'/6',sub:i>=0?'下一步：'+PC_CL[i]:''}}
+function pcWait(p){if(p.ph!=='run')return -1;return Math.max(p.sv.st<4?pcSince(p.sv.log):-1,p.rd.wait?pcSince(p.rd.log):-1)}
+function pcLn(k,o){return '<div class="pc-ln"><span class="pc-k">'+k+'</span><span class="pc-v">'+o.t+(o.sub?'<small>'+o.sub+'</small>':'')+'</span></div>'}
+function pcMatch(p){if(!pcQ)return true;return ((p.n||'')+' '+(p.cl||'')+' '+(p.v||'')+' '+(p.code||'')).toLowerCase().indexOf(pcQ.toLowerCase())>=0}
+function pcCard(p){var g=p.go?pjDays(p.go):null,L=p.ph==='close'?pcLn('🧾 結案流程',pcClNow(p)):pcLn('🔊 Soundvision',pcSvNow(p))+pcLn('🎛 器材清單',pcRdNow(p))+pcLn('🚚 進場前',{t:p.g6.filter(Boolean).length+'/6',sub:''});
+  return '<article class="pc-card'+(pjOpen===p.id&&!pjPhone()?' sel':'')+(pcFlashP===p.id?' pc-flash':'')+'" data-pjo="'+p.id+'" tabindex="0"><div class="pc-ch"><b>'+esc(p.n||'（未命名）')+'</b><span class="pc-meta">'+esc([p.v,pcShow(p)].filter(Boolean).join(' · '))+'</span>'+
+    (p.ph==='run'&&g!==null?'<span class="pc-dd'+(g<=21?' soon':'')+'">'+(g>=0?'距進場 '+g+' 天':'進場已過 '+(-g)+' 天')+'</span>':'')+'</div><div class="pc-lines">'+L+'</div></article>'}
+function pcNoteEd(p){return '<input class="pc-in" data-pcnv value="'+esc(p.note)+'" aria-label="目前狀況"><button type="button" class="pc-ib" data-pcncancel aria-label="取消">✕</button><button type="button" class="pc-ib ok" data-pcnsave="'+p.id+'" aria-label="存">✓</button>'}
+function pcRow(p){var ed=pcEdit&&pcEdit.note===p.id&&pjOpen!==p.id;
+  return '<div class="pc-row'+(pjOpen===p.id&&!pjPhone()?' sel':'')+(pcFlashP===p.id?' pc-flash':'')+'" data-pcrow="'+p.id+'"><button type="button" class="pc-rn" data-pjo="'+p.id+'">'+esc(p.n||'（未命名）')+'</button><span class="pc-meta">'+esc([p.v,pcShow(p)].filter(Boolean).join(' · '))+'</span>'+
+    '<span class="pc-st">'+(ed?pcNoteEd(p):'<span>'+esc(p.note||'')+'</span><button type="button" class="pc-ib" data-pcne="'+p.id+'" aria-label="修改狀況">✏️</button>')+'</span>'+
+    '<button type="button" class="pc-go" data-pcstage="run" data-pcid="'+p.id+'">轉執行中</button></div>'}
+function pcTl(sec,l){if(!l.length)return '';
+  return '<ul class="pc-tl">'+l.map(function(x,i){return [x,i]}).reverse().map(function(a){var x=a[0],i=a[1];
+    if(pcEdit&&pcEdit.sec===sec&&pcEdit.i===i)return '<li class="ed"><input class="pc-in" data-pced="d" type="date" value="'+esc(x[0])+'" aria-label="日期"><select class="pc-in" data-pced="w" aria-label="誰">'+PC_WHO[sec].concat(PC_WHO[sec].indexOf(x[1])<0?[x[1]]:[]).map(function(w){return '<option'+(w===x[1]?' selected':'')+'>'+esc(w)+'</option>'}).join('')+'</select><input class="pc-in tx" data-pced="t" value="'+esc(x[2])+'" aria-label="內容"><span class="pc-btns"><button type="button" class="pc-ib" data-pcecancel aria-label="取消">✕</button><button type="button" class="pc-ib ok" data-pcesave aria-label="存">✓</button></span></li>';
+    return '<li class="'+(pcFlash===sec+':'+i?'pc-flash':'')+'"><span class="d">'+pjMD(x[0])+'</span><span><b class="pc-who'+(x[1]==='我方送審'?' us':x[1]==='主辦回覆'?' them':'')+'">'+esc(x[1])+'</b>'+esc(x[2])+'</span><span class="pc-ops"><button type="button" class="pc-ib" data-pcte="'+sec+':'+i+'" aria-label="修改">✏️</button><button type="button" class="pc-ib" data-pctd="'+sec+':'+i+'" aria-label="刪除">🗑</button></span></li>'}).join('')+'</ul>'}
+function pcLogF(sec,ph){return '<div class="pc-lf'+(sec==='rd'?' rd':'')+'"><select class="pc-in" data-pclw="'+sec+'" aria-label="誰">'+PC_WHO[sec].map(function(w){return '<option>'+w+'</option>'}).join('')+'</select>'+
+  (sec==='rd'?'<select class="pc-in" data-pcrs aria-label="目前狀態"><option>主辦確認中</option><option>我方整理中</option><option value="">全部確認</option></select>':'')+
+  '<input class="pc-in" data-pcln="'+sec+'" placeholder="'+ph+'"><button type="button" class="pc-pri" data-pclog="'+sec+'">記一筆</button></div>'}
+function pcStageSeg(p){return '<div class="pc-stage" role="group" aria-label="階段">'+PC_STAGES.map(function(s){return '<button type="button" class="'+s[2]+'" data-pcstage="'+s[0]+'" data-pcid="'+p.id+'" aria-pressed="'+(p.ph===s[0])+'">'+s[1]+'</button>'}).join('')+'</div>'}
+function pcForm(p){var n=!p;p=p||{n:'',cl:'',v:'',ss:'',se:'',go:'',code:'',note:'',ph:pcNewSt};
+  function f(k,l,v,t,c){return '<label'+(c?' class="'+c+'"':'')+'><small>'+l+'</small><input class="pc-in" data-pcff="'+k+'" type="'+(t||'text')+'" value="'+esc(v)+'"></label>'}
+  return '<div class="pc-ff">'+f('n','案名',p.n,'','w2')+f('cl','客戶',p.cl)+f('v','場地',p.v)+
+    '<label class="w2"><small>演出日</small><span class="pc-rng"><input class="pc-in" data-pcff="ss" type="date" value="'+esc(p.ss)+'" aria-label="演出開始"><span>到</span><input class="pc-in" data-pcff="se" type="date" value="'+esc(p.se)+'" aria-label="演出結束"></span></label>'+
+    f('go','進場日',p.go,'date')+f('code','案號',p.code)+(n||p.ph==='pend'?f('note','目前狀況',p.note,'','w2'):'')+'</div>'+
+    '<div class="pc-btns"><button type="button" class="pc-ib bd" data-pcfcancel aria-label="取消">✕</button><button type="button" class="pc-ib ok" data-pcfsave aria-label="'+(n?'建立':'存')+'">✓</button></div>'}
+function pcNewHTML(){return '<div class="pc-fh"><b>建立專案</b><button type="button" class="pc-ib bd" data-pcx aria-label="關閉">✕</button></div><small class="pc-lbl">放在哪個階段</small><div class="pc-stage two" role="group" aria-label="階段">'+
+  PC_STAGES.slice(0,2).map(function(s){return '<button type="button" class="'+s[2]+'" data-pcnst="'+s[0]+'" aria-pressed="'+(pcNewSt===s[0])+'">'+s[1]+'</button>'}).join('')+'</div>'+pcForm(null)}
+function pcChecks(arr,key,names){return '<div class="pc-ck">'+names.map(function(n,i){return '<button type="button" role="checkbox" aria-checked="'+!!arr[i]+'" data-'+key+'="'+i+'"><span class="pc-box" aria-hidden="true"><i></i></span><span>'+n+'</span></button>'}).join('')+'</div>'}
+function pcClose(p,open){return '<details class="pc-det" data-pcdet'+(open||p._clo?' open':'')+'><summary>🧾 結案流程<span>'+p.c6.filter(Boolean).length+'/6</span></summary><label class="pc-amt"><small>含稅承接金額</small><input class="pc-in" data-pcamt inputmode="numeric" placeholder="$" value="'+(+p.amt?pjMoney(p.amt):'')+'"></label>'+pcChecks(p.c6,'pccl',PC_CL)+'</details>'}
+function pcDetail(p){var ph=pjPhone(),s,o,tds=pjTodos(p).slice().sort(function(a,b){return (a.done?1:0)-(b.done?1:0)});
+  var sec=function(ico,t,n,body){return '<section class="pj-sec"><div class="pj-sh"><span>'+ico+' '+t+(n!==''?' <small>'+n+'</small>':'')+'</span></div>'+body+'</section>'};
+  var h=(ph?'<button type="button" class="pj-back" data-pjclose>‹ 專案管理</button>':'')+'<div class="pc-fh"><b class="pc-title">'+esc(p.n||'（未命名）')+'</b>'+(pcEdit==='facts'?'':'<button type="button" class="pc-ib bd" data-pcfedit aria-label="編輯基本資料">✏️</button>')+(ph?'':'<button type="button" class="pc-ib bd" data-pjclose aria-label="關閉">✕</button>')+'</div>'+pcStageSeg(p);
+  if(pcEdit==='facts')h+=pcForm(p);
+  else h+='<div class="pc-facts"><span>客戶 <b>'+esc(p.cl||'—')+'</b></span><span>場地 <b>'+esc(p.v||'—')+'</b></span><span>演出 <b>'+(pcShow(p)||'—')+'</b></span><span>進場 <b>'+(pjMD(p.go)||'—')+'</b>'+(p.go?'（'+pjLeft(pjDays(p.go))+'）':'')+'</span><span>案號 <b>'+esc(p.code||'—')+'</b></span></div>';
+  if(p.ph==='pend'){h+='<div class="pc-sec"><h3>目前狀況</h3>'+(pcEdit&&pcEdit.note===p.id?'<div class="pc-st wide">'+pcNoteEd(p)+'</div>':'<div class="pc-now sm">'+esc(p.note||'（還沒寫）')+'<button type="button" class="pc-ib" data-pcne="'+p.id+'" aria-label="修改狀況">✏️</button></div>')+'</div>'}
+  else{
+    if(p.ph==='close')h+='<div class="pc-sec">'+pcClose(p,true)+'</div>';
+    s=p.sv;o=pcSvNow(p);
+    h+='<div class="pc-sec"><div class="pc-sh"><h3>🔊 Soundvision 進度</h3><span class="pc-ver">版本<button type="button" class="pc-ib" data-pcvd aria-label="版本減一">－</button><b>v'+s.ver+'</b><button type="button" class="pc-ib" data-pcvu aria-label="版本加一">＋</button></span></div><div class="pc-now">'+o.t+(o.sub?'<small>'+o.sub+'</small>':'')+'</div>'+
+      '<ol class="pc-trk" aria-label="步驟，點一站可調整">'+PC_SV.map(function(n,i){var c=i<s.st?'done':i===s.st?(i===5?'fin':'cur'):'';return '<li class="'+c+'"><button type="button" data-pcsvst="'+i+'" aria-pressed="'+(i===s.st)+'"><i></i>'+(i===5&&s.st===5?'平面圖已完成':n)+'</button></li>'}).join('')+'</ol>';
+    if(s.st===2)h+='<div class="pc-res"><div><b>v'+s.ver+'</b> 主辦回覆</div><div class="two"><button type="button" class="yes" data-pcsv="ok">✓ 核可</button><button type="button" class="no" data-pcsv="back">✕ 退回</button></div></div>';
+    var N={0:['建模完成','交給音場模擬'],1:['送審 v'+s.ver,'交主辦確認'],3:['送審 v'+s.ver,'修改完成後'],4:['✓ 平面圖完成','']}[s.st];
+    if(N)h+='<div class="pc-nxt"><button type="button" data-pcsv="'+(s.st===4?'plan':s.st===3?'send':'next')+'">'+N[0]+'</button><span>'+N[1]+'</span></div>';
+    h+=pcLogF('sv','一句話，例如：收到平面圖')+pcTl('sv',s.log)+'</div>';
+    o=pcRdNow(p);
+    h+='<div class="pc-sec"><h3>🎛 器材清單（Rider）確認進度</h3><div class="pc-now">'+o.t+(o.sub?'<small>'+o.sub+'</small>':'')+'</div>'+pcLogF('rd','一句話，例如：控台改 Quantum338')+pcTl('rd',p.rd.log)+'</div>';
+    h+='<div class="pc-sec"><h3>📌 補充提醒</h3>'+p.q.map(function(x,i){return '<div class="pc-qw'+(pcFlash==='q:'+i?' pc-flash':'')+'"><span class="pc-tag'+(x[1]==='追加'?' me':'')+'">'+esc(x[1])+'</span><span>'+esc(x[0])+'</span><span class="c">'+(+x[2]?'$'+pjMoney(x[2]):'')+'</span><button type="button" class="pc-ib" data-pcqd="'+i+'" aria-label="刪除">🗑</button></div>'}).join('')+
+      '<div class="pc-qf"><input class="pc-in" data-pcqn placeholder="品項"><select class="pc-in" data-pcqc aria-label="類別">'+PC_QC.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select><input class="pc-in" data-pcqp inputmode="numeric" placeholder="費用"><button type="button" class="pc-pri" data-pcqa>加入</button></div></div>';
+    h+='<div class="pc-sec"><h3>🚚 進場前 · '+p.g6.filter(Boolean).length+'/6</h3>'+pcChecks(p.g6,'pcg',PC_GO)+'</div>';
+    if(p.ph!=='close')h+='<div class="pc-sec">'+pcClose(p,false)+'</div>';
+  }
+  h+=sec('📝','備註','','<textarea class="pj-brief" data-pcmemo rows="4" placeholder="合作內容、重點、禁忌…">'+esc(p.memo||'')+'</textarea>')+pjMore(p,sec,tds)+
+    '<div class="pj-end"><button type="button" class="btn pj-rm" data-pjdel>刪除專案</button></div>';
+  return '<div class="pj-d pc-d">'+h+'</div>'}
+function pcPage(){if(!pjSt||(pjSt==='ok'&&Date.now()-pjLoadAt>60000&&!pjBusyInput()))pjLoad();
+  var gas=hasGas(),all=PJ.list,co=all.filter(function(p){return p.k==='co'}).map(pcFix),open=pjOpen&&pjFind(pjOpen);
+  if(open&&open.k!=='co')open=null;
+  if(open&&pjPhone())return pcDetail(open);
+  var cmp={near:function(a,b){return (a.go||'9999')<(b.go||'9999')?-1:(a.go||'9999')>(b.go||'9999')?1:0},far:function(a,b){return (a.go||'')<(b.go||'')?1:(a.go||'')>(b.go||'')?-1:0},wait:function(a,b){return pcWait(b)-pcWait(a)||((a.go||'9999')<(b.go||'9999')?-1:1)}}[pcSort];
+  var cnt={};PC_STAGES.forEach(function(s){cnt[s[0]]=co.filter(function(p){return p.ph===s[0]&&pcMatch(p)}).length});
+  var L=co.filter(function(p){return p.ph===pcTab&&pcMatch(p)}).sort(cmp);
+  var h='<header class="ph"><div class="head"><div><h1 class="title"><span class="emo" aria-hidden="true">💼</span>專案管理</h1></div></div></header>';
+  if(gas&&pjSt==='local')h+='<div class="card note pj-warn"><span aria-hidden="true">⚠️</span><span><b>讀不到試算表的專案</b>：'+esc(String(pjErr).slice(0,120))+'<br>專案先存在這台裝置，沒有不見。</span></div>';
+  h+='<div class="pc-tools"><div class="homeseg" role="group" aria-label="公司或個人">'+[['co','🏢 公司'],['me','🙋 個人']].map(function(k){return '<button type="button" data-pjk="'+k[0]+'" aria-pressed="'+(pjK===k[0])+'">'+k[1]+'</button>'}).join('')+'</div>'+
+    '<label class="pc-srch"><input class="pc-in" data-pcq type="search" placeholder="搜尋案名、客戶、場地、案號" value="'+esc(pcQ)+'" aria-label="搜尋"></label>'+
+    '<select class="pc-in pc-sort" data-pcsort aria-label="排序">'+[['near','進場日：近到遠'],['far','進場日：遠到近'],['wait','等待天數：多到少']].map(function(o){return '<option value="'+o[0]+'"'+(pcSort===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></div>'+
+    '<div class="pc-tabs" role="tablist">'+PC_STAGES.map(function(s){return '<button type="button" class="'+s[2]+'" data-pctab="'+s[0]+'" aria-pressed="'+(pcTab===s[0])+'"># '+s[1]+'<i>'+cnt[s[0]]+'</i></button>'}).join('')+'</div>';
+  if(pcTab==='pend')h+='<button type="button" class="pc-new" data-pcnew><b>＋</b>建立專案</button>';
+  if(gas&&(pjSt==='loading'||(pjSt==='desk'&&!pjDeskRows))&&!all.length)h+='<div class="card note">讀取專案中…</div>';
+  else if(!L.length)h+='<div class="pj-empty">'+(pcQ?'沒有符合的案子':'還沒有'+PC_NAME[pcTab]+'的案子')+'</div>';
+  else h+='<div class="pc-list">'+L.map(pcTab==='pend'?pcRow:pcCard).join('')+'</div>';
+  if(open)h+='<div class="pj-dim" data-pjclose></div><aside class="pj-drawer" aria-label="專案資料夾">'+pcDetail(open)+'</aside>';
+  else if(pcNew)h+=pjPhone()?'<div class="pc-scrim" data-pcx></div><div class="pc-sheet" role="dialog" aria-label="建立專案"><div class="pc-grab"></div>'+pcNewHTML()+'</div>':'<div class="pj-dim" data-pcx></div><aside class="pj-drawer pc-newd" aria-label="建立專案">'+pcNewHTML()+'</aside>';
+  return h}
+PAGES.projects=function(){return pjK==='co'?pcPage():pjPage()};
+function pcRender(focus){try{localStorage.setItem('pcTab',pcTab)}catch(x){}var y=scrollY,dr=document.querySelector('.pj-drawer'),dy=dr?dr.scrollTop:0;render();scrollTo(0,y);dr=document.querySelector('.pj-drawer');if(dr)dr.scrollTop=dy;
+  if(pcFlashP){var r=document.querySelector('[data-pcrow="'+pcFlashP+'"],.pc-card[data-pjo="'+pcFlashP+'"]');if(r&&r.scrollIntoView)r.scrollIntoView({block:'nearest'})}
+  if(focus){var f=document.querySelector(focus);if(f){f.focus();if(f.setSelectionRange&&f.type==='search')f.setSelectionRange(f.value.length,f.value.length)}}
+  pcFlash=null;pcFlashP=null}
+function pcDo(p,msg,fn){var was=pjSnap(p);fn();pcEdit=null;pjTouch(p);pcRender();pjToastU(msg,function(){pjRestore(was)})}
+function pcVal(sel){var e=document.querySelector(sel);return e?e.value.trim():''}
+function pcToday(){return isoD(TODAY)}
+function pcSvLog(p,x){p.sv.log.push(x);pcFlash='sv:'+(p.sv.log.length-1)}
+document.addEventListener('click',function(e){if(current()!=='projects'||pjK!=='co')return;
+  var b=e.target.closest('button,[data-pcx]');if(!b||!document.body.contains(b))return;var d=b.dataset,p=pjOpen&&pjFind(pjOpen);
+  if(d.pctab){pcTab=d.pctab;try{localStorage.setItem('pcTab',pcTab)}catch(x){}render();return}
+  if(d.pcnew!==undefined){pcNew=true;pcNewSt='pend';pjOpen=null;if(typeof toastEl!=='undefined'&&toastEl)toastEl.hidden=true;pcRender();var i0=!pjPhone()&&document.querySelector('[data-pcff="n"]');if(i0)i0.focus();return}
+  if(d.pcx!==undefined){pcNew=false;pcRender();return}
+  if(d.pcnst){pcNewSt=d.pcnst;document.querySelectorAll('[data-pcnst]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});return}
+  if(d.pcfcancel!==undefined){if(pcNew)pcNew=false;pcEdit=null;pcRender();return}
+  if(d.pcfsave!==undefined){var nm=pcVal('[data-pcff="n"]');if(!nm){toast('請填案名',false);return}
+    var ss=pcVal('[data-pcff="ss"]'),se=pcVal('[data-pcff="se"]')||ss;if(ss&&se<ss)se=ss;
+    var F={n:nm,cl:pcVal('[data-pcff="cl"]'),v:pcVal('[data-pcff="v"]'),ss:ss,se:se,go:pcVal('[data-pcff="go"]'),code:pcVal('[data-pcff="code"]')};
+    if(pcNew){var np=pjFixP({id:pjId('p'),k:'co',ph:pcNewSt,cv:2,n:F.n,cl:F.cl,v:F.v,ss:F.ss,se:F.se,go:F.go,code:F.code,note:pcVal('[data-pcff="note"]'),memo:'',created:isoD(TODAY)});
+      PJ.list.unshift(np);pcNew=false;pcTab=np.ph;pcFlashP=np.id;pjTouch(np);pcRender();pjToastU('已建立「'+np.n+'」，放在'+PC_NAME[np.ph],function(){PJ.list=PJ.list.filter(function(x){return x.id!==np.id});pjGone.push(np.id);pjSave();pcRender()});return}
+    if(!p)return;var nmOld=p.n;
+    pcDo(p,'已更新基本資料，行程日曆跟著改',function(){Object.keys(F).forEach(function(k){p[k]=F[k]});if(p.ph==='pend')p.note=pcVal('[data-pcff="note"]');pcSt(p)});
+    if(nmOld!==p.n){TD.forEach(function(x){if(x.src==='pj:'+p.id)x.sub='📁 '+p.n});deskSave()}return}
+  if(d.pcstage){var sp=pjFind(d.pcid),ns=d.pcstage;if(!sp||sp.ph===ns)return;var inF=pjOpen===sp.id;
+    pcDo(sp,'「'+sp.n+'」移到'+PC_NAME[ns],function(){sp.ph=ns;pcTab=ns;pcFlashP=sp.id;if(ns==='close')sp._clo=1});
+    if(!inF&&ns==='run'){pjOpenP(sp.id);render()}return}
+  if(d.pcne){pcEdit={note:d.pcne};pcRender('[data-pcnv]');return}
+  if(d.pcncancel!==undefined){pcEdit=null;pcRender();return}
+  if(d.pcnsave){var q2=pjFind(d.pcnsave),nv=pcVal('[data-pcnv]');if(q2)pcDo(q2,'已更新狀況',function(){q2.note=nv});return}
+  if(d.pcecancel!==undefined){pcEdit=null;pcRender();return}
+  if(d.pcesave!==undefined&&p&&pcEdit&&pcEdit.sec){var L=pcEdit.sec==='sv'?p.sv.log:p.rd.log,ix=pcEdit.i,a=[pcVal('[data-pced="d"]')||L[ix][0],pcVal('[data-pced="w"]'),pcVal('[data-pced="t"]')],sc=pcEdit.sec;
+    pcDo(p,'已修改',function(){L[ix]=a;pcFlash=sc+':'+ix});return}
+  if(!p||p.k!=='co')return;
+  if(d.pcfedit!==undefined){pcEdit='facts';pcRender();return}
+  if(d.pcte){var z=d.pcte.split(':');pcEdit={sec:z[0],i:+z[1]};pcRender('[data-pced="t"]');return}
+  if(d.pctd){var y=d.pctd.split(':'),LL=y[0]==='sv'?p.sv.log:p.rd.log;pcDo(p,'已刪除一筆紀錄',function(){LL.splice(+y[1],1)});return}
+  if(d.pcsvst){var k=+d.pcsvst;if(k===p.sv.st)return;pcDo(p,'步驟調到「'+PC_SV[k]+'」',function(){p.sv.st=k});return}
+  if(d.pcvu!==undefined){pcDo(p,'版本改為 v'+(p.sv.ver+1),function(){p.sv.ver++});return}
+  if(d.pcvd!==undefined){if(p.sv.ver<=1)return;pcDo(p,'版本改為 v'+(p.sv.ver-1),function(){p.sv.ver--});return}
+  var sv=d.pcsv,t0=pcToday();
+  if(sv==='next'){pcDo(p,'已記下',function(){p.sv.st++;pcSvLog(p,p.sv.st===1?[t0,'3D 建模','建模完成']:[t0,'我方送審','Soundvision v'+p.sv.ver])});return}
+  if(sv==='send'){pcDo(p,'已記下',function(){p.sv.st=2;pcSvLog(p,[t0,'我方送審','Soundvision v'+p.sv.ver])});return}
+  if(sv==='ok'){pcDo(p,'已記下：v'+p.sv.ver+' 核可',function(){p.sv.st=4;pcSvLog(p,[t0,'主辦回覆','核可 v'+p.sv.ver])});return}
+  if(sv==='back'){pcDo(p,'已記下：v'+p.sv.ver+' 退回',function(){p.sv.ver++;p.sv.st=3;pcSvLog(p,[t0,'主辦回覆','退回，修改 v'+p.sv.ver])});return}
+  if(sv==='plan'){pcDo(p,'已記下：平面圖已完成',function(){p.sv.st=5;pcSvLog(p,[t0,'我方送審','平面圖完成'])});return}
+  if(d.pclog==='sv'){var sw=pcVal('[data-pclw="sv"]'),sn=pcVal('[data-pcln="sv"]');if(!sn){var i1=document.querySelector('[data-pcln="sv"]');if(i1)i1.focus();return}pcDo(p,'已記下',function(){pcSvLog(p,[t0,sw,sn])});return}
+  if(d.pclog==='rd'){var w=pcVal('[data-pclw="rd"]'),n=pcVal('[data-pcln="rd"]'),rs=document.querySelector('[data-pcrs]').value;
+    pcDo(p,'已記下',function(){if(w==='我方送審')n='第'+(PC_CN[pcRdVer(p)]||(pcRdVer(p)+1))+'版'+(n?'：'+n:'');else n=n||'回覆';p.rd.log.push([t0,w,n]);p.rd.wait=rs;p.rd.item='';pcFlash='rd:'+(p.rd.log.length-1)});return}
+  if(d.pcqa!==undefined){var qn=pcVal('[data-pcqn]');if(!qn){var i2=document.querySelector('[data-pcqn]');if(i2)i2.focus();return}var qc=pcVal('[data-pcqc]'),qp=pcVal('[data-pcqp]').replace(/[^\d]/g,'');
+    pcDo(p,'已加入補充提醒',function(){p.q.push([qn,qc,qp?+qp:0]);pcFlash='q:'+(p.q.length-1)});return}
+  if(d.pcqd){var qi=+d.pcqd,qq=p.q[qi];pcDo(p,'已刪除「'+qq[0]+'」',function(){p.q.splice(qi,1)});return}
+  if(d.pcg){var gi=+d.pcg;p.g6[gi]=p.g6[gi]?0:1;pjTouch(p);pcRender();return}
+  if(d.pccl){var ci=+d.pccl;p.c6[ci]=p.c6[ci]?0:1;p._clo=1;pjTouch(p);pcRender();return}
+});
+document.addEventListener('input',function(e){if(current()!=='projects'||pjK!=='co')return;var t=e.target,d=t.dataset,p=pjOpen&&pjFind(pjOpen);
+  if(d.pcq!==undefined){if(e.isComposing)return;pcQ=t.value;pcRender('[data-pcq]');return}
+  if(!p||p.k!=='co')return;
+  if(d.pcmemo!==undefined){p.memo=t.value;pjTouch(p);return}
+  if(d.pcamt!==undefined){var v=t.value.replace(/[^\d]/g,'');p.amt=v?+v:'';pjTouch(p);return}});
+document.addEventListener('compositionend',function(e){if(current()==='projects'&&e.target.dataset&&e.target.dataset.pcq!==undefined){pcQ=e.target.value;pcRender('[data-pcq]')}});
+document.addEventListener('change',function(e){if(current()!=='projects'||pjK!=='co')return;var t=e.target;
+  if(t.dataset.pcsort!==undefined){pcSort=t.value;pcRender();return}
+  if(t.dataset.pcamt!==undefined){var p=pjOpen&&pjFind(pjOpen);if(p&&+p.amt)t.value=pjMoney(p.amt)}});
+document.addEventListener('toggle',function(e){var t=e.target;if(t.dataset&&t.dataset.pcdet!==undefined){var p=pjOpen&&pjFind(pjOpen);if(p)p._clo=t.open?1:0}},true);
+document.addEventListener('keydown',function(e){if(current()!=='projects'||pjK!=='co'||e.key!=='Escape')return;if(pcNew){pcNew=false;pcRender()}else if(pcEdit){pcEdit=null;pcRender()}},true);
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-pjo],[data-pjclose]')){pcEdit=null;pcNew=false}},true);
 
 addEventListener('keydown', function (e) { if (e.key === 'Tab') document.documentElement.classList.add('kbd') }, true);
 addEventListener('pointerdown', function () { document.documentElement.classList.remove('kbd') }, true);
