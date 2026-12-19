@@ -1,0 +1,6 @@
+{"name":"專案管理 公司版（12/19 新版）","hash":"#projects","sizes":[[390,844]],"themes":["light"],"steps":[
+{"js":"location.hash='#projects';1","wait":1200},
+{"shot":"co"},
+{"js":"JSON.stringify([document.querySelector('main.canvas')&&document.querySelector('main.canvas').innerText.slice(0,1500)])"},
+{"js":"window.scrollTo(0,700);1","wait":300},{"shot":"co2"}
+]}
