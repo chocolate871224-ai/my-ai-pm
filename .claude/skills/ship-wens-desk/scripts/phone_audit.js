@@ -29,7 +29,9 @@
   if(document.documentElement.scrollWidth>W+1)add('horizontal_scroll',null,document.documentElement.scrollWidth+'>'+W);
   leaves().forEach(function(el){var r=el.getBoundingClientRect(),t=(el.innerText||'').trim();
     if(r.right<=0||r.left>=W)return; /* fully off-screen = closed drawer, fine */
-    if(r.right>W+1||r.left<-1)add('cut_off_edge',el);
+    /* a row made to be swiped sideways (12/20 to-do filters on one line) is cut on purpose; its own box must still fit the page */
+    for(var q=el.parentElement,sw=false;q&&q!==document.body;q=q.parentElement){if(/auto|scroll/.test(getComputedStyle(q).overflowX)&&q.scrollWidth>q.clientWidth+1){sw=q.getBoundingClientRect().right<=W+1;break}}
+    if(!sw&&(r.right>W+1||r.left<-1))add('cut_off_edge',el);
     if(t.length>=2&&r.width<30&&r.height>2.5*parseFloat(getComputedStyle(el).lineHeight||20))add('squeezed_vertical',el)});
   // 5. tap targets too small on a phone
   document.querySelectorAll('button,a[href],[role=button],input[type=checkbox],input[type=radio]').forEach(function(el){if(!vis(el))return;var r=el.getBoundingClientRect();if(r.right<=0||r.left>=W)return;

@@ -969,8 +969,8 @@ a.grow2:hover .ggo{background:var(--em);border-color:var(--em);color:var(--em-in
 <script>
 (function(){
 var TODAY=new Date();TODAY.setHours(0,0,0,0);
-var NAV1=[['today','今天','i-home'],['todo','待辦清單','i-todo'],['calendar','行程日曆','i-cal'],['live','演出售票','i-tix'],['projects','案件進度','i-proj'],['worklog','工作日誌','i-log'],['reading','待閱讀','i-read'],['ideas','靈感筆記','i-idea']];
-var NAV2=[['spending','我的消費','i-spend'],['bread','麵包貝果','i-bread']];
+var NAV1=[['today','今天','i-home'],['todo','待辦清單','i-todo'],['calendar','行程日曆','i-cal'],['live','演出售票','i-tix'],['projects','案件進度','i-proj'],['worklog','工作日誌','i-log'],['reading','待閱讀','i-read']];
+var NAV2=[['bread','麵包貝果','i-bread']];
 
 /* ---------- bread data: Wendy's real list ---------- */
 // categories are editable (管理分類). per = how many units make one serving (one day).
@@ -1607,11 +1607,13 @@ function calDrop(r){if(!r||!r.cals)return r;var gone={};r.cals=r.cals.filter(fun
   if(me){me.label='✨Wendy';r.cals.forEach(function(c){if(c.k!=='me'&&!liveOf(c)&&/^x/.test(c.k)&&/^[^a-z0-9]*date[^a-z0-9]*$/i.test(c.label||'')){dk[c.k]=1;nd++}});
     if(nd){r.cals=r.cals.filter(function(c){return !dk[c.k]});r.events.forEach(function(e){if(dk[e.k])e.k='me'})}}
   return r}
+/* 12/20 the current month is kept on the device, so the next opening shows it at once */
+function calPut(k,r){calCache[k]=calDrop(r);if(k===TODAY.getFullYear()+'-'+(TODAY.getMonth()+1))try{localStorage.setItem('wd_cal',JSON.stringify({k:k,r:calCache[k]}))}catch(_){}}
 function calLoadYM(y,m){var k=y+'-'+m;if(!hasGas()||calBusy[k]||calCache[k])return;calBusy[k]=1;
-  google.script.run.withSuccessHandler(function(r){calBusy[k]=0;calCache[k]=calDrop(r);if(current()==='calendar'||current()==='today'||current()==='live')render()})
+  google.script.run.withSuccessHandler(function(r){calBusy[k]=0;calPut(k,r);if(current()==='calendar'||current()==='today'||current()==='live')render()})
     .withFailureHandler(function(){calBusy[k]=0}).getEvents(y,m)}
 function calLoad(force){var k=calKey();if(!hasGas()||calBusy[k]||(calCache[k]&&!force))return;calBusy[k]=1;
-  google.script.run.withSuccessHandler(function(r){calBusy[k]=0;calCache[k]=calDrop(r);calErr='';if(current()==='calendar')render()})
+  google.script.run.withSuccessHandler(function(r){calBusy[k]=0;calPut(k,r);calErr='';if(current()==='calendar')render()})
     .withFailureHandler(function(e){calBusy[k]=0;calErr=String(e&&e.message||e);if(current()==='calendar')render()}).getEvents(calY,calM)}
 function calSample(){return calDrop(calSample0())}
 function calSample0(){var y=calY,m=pad(calM);function d(n,t,k,tm){var day=y+'-'+m+'-'+pad(n);return {t:t,s:day+'T'+(tm||'00:00'),e:day+'T'+(tm||'23:59'),all:!tm,k:k}}
@@ -1745,18 +1747,6 @@ var PAGES={
    '<div class="chips"><button class="chip" aria-pressed="true" type="button">全部 <span class="n">4</span></button><button class="chip" aria-pressed="false" type="button">工具 <span class="n">2</span></button><button class="chip" aria-pressed="false" type="button">求職 <span class="n">1</span></button><button class="chip" aria-pressed="false" type="button">麵包 <span class="n">1</span></button></div>'+
    '<div class="rows">'+R.map(function(r){return '<div class="row'+(r[3]?' done':'')+'"><span class="box'+(r[3]?' on':'')+'" title="已讀"></span><div class="grow"><div>'+r[0]+'</div><div class="sub">'+r[1]+'</div></div><span class="tag t-plain">'+r[2]+'</span></div>'}).join('')+'</div>'+
    '<p class="note">也可以把連結丟給 Claude，說「存到待閱讀」，會自動分類。</p>';
- },
- ideas:function(){
-  var I=[['沖繩',['想住北谷一晚','查美麗海水族館票']],['求職',['作品集加 LINE 小助理案例','準備英文自介']],['工作台',['麵包吃完提醒','消費月報寄到信箱']]];
-  return sampleHead('Memo','靈感筆記','用主題分類的筆記。','＋ 新增主題')+
-   '<div class="ideas">'+I.map(function(t){return '<div class="card idea"><h3>'+t[0]+'</h3><ul>'+t[1].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>'}).join('')+'</div>';
- },
- spending:function(){
-  var C=[['麵包貝果',3280],['餐飲',5420],['交通',1260],['購物',2890],['其他',640]],max=5420;
-  return sampleHead('Spending','我的消費','記日期、品項、金額、分類；麵包會自動算進來。','＋ 記一筆')+
-   '<section class="stats">'+stat('11 月花費','13,490','元','到 11/19',1)+stat('Q4 花費','38,920','元','10–12 月')+stat('月平均','12,640','元','2026 年')+stat('麵包貝果','3,280','元','佔本月 24%')+'</section>'+
-   '<div class="two"><div class="card"><h2 style="margin-bottom:12px">分類</h2><div class="bars">'+C.map(function(c){return '<div class="bar"><span>'+c[0]+'</span><span><i style="width:'+(c[1]/max*100)+'%"></i></span><span>'+c[1].toLocaleString()+'</span></div>'}).join('')+'</div></div>'+
-   '<div class="rows">'+[['11/19','ICF 貝果＋酸種','麵包貝果',620],['11/18','捷運儲值','交通',500],['11/17','雙日 貝果','麵包貝果',480],['11/16','午餐','餐飲',180]].map(function(r){return '<div class="row"><span class="note" style="width:40px">'+r[0]+'</span><div class="grow"><div>'+r[1]+'</div><div class="sub">'+r[2]+'</div></div><span style="font-variant-numeric:tabular-nums">'+r[3]+'</span></div>'}).join('')+'</div></div>';
  }
 };
 

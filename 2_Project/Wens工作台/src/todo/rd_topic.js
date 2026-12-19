@@ -52,7 +52,7 @@ readPage=function(){deskInit();
   if(deskSt==='ok'||deskSt==='local')rBackfill();
   var tops=rtTopics();
   h+='<div class="rt-new"><input data-rtnew placeholder="新增一個主題，例如：穿搭" aria-label="新增主題" enterkeyhint="done" maxlength="20" autocomplete="off"><button type="button" class="btn primary" data-rtnewb>新增</button></div>';
-  h+=tops.length?'<div class="rt-cards">'+tops.map(rtCard).join('')+'</div>':'<div class="card note">還沒有主題。先在上面新增一個（例如「穿搭」「求職」），再把連結貼進去。</div>';
+  h+=tops.length?'<div class="rt-cards">'+tops.map(rtCard).join('')+'</div>':'<div class="card note">還沒有主題。先按右上角的 ＋ 新增一個（例如「穿搭」「求職」），再把連結貼進去。</div>';
   return h+'<p class="note rt-hint">點框框＝讀完 · 點一篇看補充資訊、寫筆記 · 點主題名稱可以改名</p>'};
 PAGES.reading=readPage;
 /* ---- 補充資訊 panel (same sheet as 待辦細節: bottom on the phone, right on desktop) ---- */

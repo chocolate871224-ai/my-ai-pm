@@ -1,0 +1,114 @@
+/* 12/20 (approved 12/19): one tab format everywhere + floating right panel + the phone's own dark mode */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pc-ok:#5fcf98;--pc-okbg:#173327;--pc-no:#f2938b;--pc-nobg:#3b1d1b;--pc-warn:#e3a061;--pc-warnbg:#3a2a18;--pc-wait:#7fb0ea;--pc-flash:#2c3514;
+  --pc-p:#2a2117;--pc-p-ink:#efb878;--pc-r:#231c30;--pc-r-ink:#c9a8f5;--pc-d:#16271f;--pc-d-ink:#7fd6a8}}
+:root .glass>button[aria-pressed="true"],:root .glass>button[aria-selected="true"],
+:root:not([data-theme="light"]) .glass>button[aria-pressed="true"],:root:not([data-theme="light"]) .glass>button[aria-selected="true"]{color:var(--ink)!important}
+/* stage tabs = the same switch as 冷凍庫／待取貨／製作中 */
+.pc-tabs.uni,.pc-stage.uni{display:flex!important;gap:0!important;background:var(--gl-track)!important;margin:0 0 12px}
+.pc-tabs.uni>button,.pc-stage.uni>button{flex:1;min-width:0;min-height:0!important;height:36px!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 8px!important;border:0!important;background:transparent!important;font-size:13px!important;white-space:nowrap}
+.pc-stage.uni>button{height:28px!important}
+.pc-tabs.uni i{margin:0;font-size:12px;font-weight:600;line-height:20px;padding:0 8px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:inherit}
+.pc-tabs.uni>.p::before{content:"🤝"}.pc-tabs.uni>.r::before{content:"🎚️"}.pc-tabs.uni>.d::before{content:"📦"}
+.pc-tabs.uni>button::before{font-size:14px}
+/* search + sort: same grey, same height as the switch beside them */
+.pc-tools .pc-in{background:var(--gl-track)!important;border:0!important;min-height:36px!important;height:36px;border-radius:999px!important;font-size:13px!important}
+.pc-tools .homeseg.glass>button{height:28px!important}
+@media (max-width:720px){.pc-tools .pc-in{height:40px;min-height:40px!important}.pc-tools .homeseg.glass>button{height:32px!important}}
+/* laptop: the right panel floats like the side panel (same radius, edge and shadow) */
+@media (min-width:721px) and (not ((pointer:coarse) and (max-height:520px))){
+  .app>.canvas{padding:12px 12px 12px 8px!important}
+  .app>.canvas>.sheet{background:var(--sheet);border:0;border-radius:22px;min-height:calc(100dvh - 80px)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--shell) 80%,transparent),0 10px 32px rgba(0,0,0,.08)}
+}
+/* laptop: the content follows the window width, no fixed cap */
+@media (min-width:721px){
+  .wrap,.wrap.wide{max-width:none!important}
+  .tpage,.wday,.wkf,.dl-day,.mt-sec,.dl-wf.inline{max-width:none!important}
+  .pc-list{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));align-items:start}
+}
+@media (min-width:721px){.rt-cards{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))!important}}
+
+/* ---- all pages: one header = icon + name + one main button on the right ---- */
+.ph .eyebrow,.ph .lede,#savestate:not(:has(.warnc)){display:none!important}
+.ph .head{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px!important}
+.ph .head>div:first-child{display:flex;align-items:center;gap:12px;flex:1 1 auto;min-width:0}
+.ph .title,.hm-hello h1{margin:0}
+.ux-add{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:var(--ux-go,#d4f53c);color:#1b1f16;font:inherit;font-size:20px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;margin:0 0 0 auto}
+.ux-add svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ux-add[aria-expanded="true"] svg{transform:rotate(45deg)}.ux-add svg{transition:transform .2s}
+.ux-add:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+.hm-hello{flex-direction:row!important;align-items:center;gap:12px!important}
+.hm-hello h1{order:1}.hm-hello small{order:2;margin-left:auto}.hm-hello .emo{margin-right:12px}
+/* square ＋ buttons inside forms */
+.ux-sq{width:40px!important;min-width:40px!important;height:40px!important;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;font-size:18px!important;border-radius:12px!important}
+/* ---- one switch format: 本週／本月, 開賣／演出, 不排時間…, stages ---- */
+.calv.homeseg,.tdm.homeseg,.gseg.homeseg{display:inline-flex;gap:0!important;background:var(--gl-track)!important;overflow:visible;max-width:100%}
+.calv.homeseg>button,.tdm.homeseg>button,.gseg.homeseg>button{border:0!important;background:transparent!important;box-shadow:none!important;display:inline-flex;align-items:center;justify-content:center}
+.tdm.homeseg{display:flex;order:2}.tdm.homeseg>button{flex:1}
+.glass.glass.glass>button{height:32px!important;font-size:13px!important;padding:0 12px!important}
+/* ---- to-do: the form opens with ＋, one row of filters ---- */
+.ux-form-shut .tadd{display:none!important}
+.tadd{padding:12px;border-radius:16px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.tadd [data-tnew]{height:40px!important;border-radius:12px}
+.sg-row button{border:0;border-radius:999px;height:36px;background:var(--gl-track)}.sg-row button[aria-pressed="true"]{background:var(--ink)}
+.tchips{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding:2px 0}.tchips::-webkit-scrollbar{display:none}.tchips .chip{flex:none;height:36px}
+.ux-form-shut .rt-new{display:none!important}
+.ux-ic{min-width:40px!important;width:auto;flex:0 0 auto!important;display:inline-flex!important;align-items:center;justify-content:center;text-align:center;text-decoration:none!important;font-size:16px!important;border-radius:12px!important}
+.calform .ux-ic{flex:0 0 44px!important;height:40px}
+.tdm.homeseg{border:0}
+/* ---- tickets: days without a show fold into one line ---- */
+.ux-none{display:none}
+@media (max-width:720px){
+  .ux-none{display:flex;width:100%;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;text-align:left}
+  .ux-none b{color:var(--ink);font-weight:600}.ux-none i{margin-left:auto;font-style:normal;transition:transform .2s}.ux-none[aria-expanded="true"] i{transform:rotate(90deg)}
+  .wkd.ux-shut{display:none!important}
+}
+/* bagel page: the three tools in Chinese, on both devices */
+html.phone .ph:has(.btabs) .hbtns a.btn::after{content:"資料庫"!important}
+html.phone .ph:has(.btabs) .hbtns .btn[data-act="brands"]::after{content:"店家"!important}
+html.phone .ph:has(.btabs) .hbtns .btn[data-act="paste"]::after{content:"貼上清單"!important}
+html.phone .ph:has(.btabs) .hbtns .btn{flex:1 1 0!important}
+.ph:has(.btabs[aria-label="麵包貝果分頁"]) .hbtns{order:3}
+@media (min-width:721px){.ph:has(.btabs[aria-label="麵包貝果分頁"]) .hbtns{margin-left:auto}.ph:has(.btabs[aria-label="麵包貝果分頁"]) .ux-add{order:4;margin-left:0}.tadd{max-width:none}}
+/* ---- phone ---- */
+@media (max-width:720px){
+  .ph .title,.hm-hello h1{font-size:24px!important;line-height:32px!important}
+  .ph .title .emo,.hm-hello .emo{width:40px!important;height:40px!important;font-size:22px!important}
+  .ph .head{flex-wrap:wrap!important}
+  .ph{padding-bottom:16px!important}.ph .head>div:first-child{width:auto!important}
+  .canvas .sheet,.canvas .sheet:has(.btabs){padding-top:16px!important}
+  .wrap{gap:16px!important}
+  .ph .btabs.tt{order:5;flex:1 1 100%;margin:0!important}
+  .tsum{display:none}
+  /* tap sizes: 36 to see, 44 to touch */
+  .glass.glass.glass>button{height:36px!important}
+  .pc-tabs.uni>button{height:36px!important}.pc-stage.uni>button{height:36px!important}
+  .pc-tools .pc-in{height:44px!important;min-height:44px!important}
+  .sheet .btn.sm,.sheet .mini,.sheet .hm-go,.sheet .hm-more,.sheet .chip,.sheet .tedit,.sheet .tdone-tg{min-height:36px!important;height:auto;min-width:36px}
+  .sheet .hm-more{display:inline-flex;align-items:center;padding:0 4px}
+  .sheet .btn.sm{min-width:40px}
+  .sheet button.box,.sheet .ck{width:24px!important;height:24px!important}.sheet .ck::before{content:"";position:absolute;inset:-11px}
+  .sheet .rt-name{min-height:36px}
+  .calv.homeseg{order:3;width:100%}.calv.homeseg>button{flex:1}
+  /* bottom bar with names */
+  .tabbar{height:60px!important;border-radius:30px!important;padding:4px!important;gap:0!important}
+  .tabbar a{width:62px!important;height:52px!important;border-radius:26px!important;flex-direction:column;gap:3px;font-size:11px;line-height:13px;text-decoration:none;font-weight:600}
+  .tabbar .thumb{width:62px!important;height:52px!important;border-radius:26px!important}.tabbar.moving .thumb{width:74px!important}
+  .sheet{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
+  .toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
+  .pc-lb>.h{display:none}
+}
+/* bagel title row on the phone: icon + name + switch + ＋ in one line */
+html.phone .ph .head>div:first-child:has(>.btabs[aria-label="麵包貝果分頁"]){flex:1 1 0!important;gap:6px!important;width:auto!important}
+html.phone .ph .head>div:first-child:has(>.btabs[aria-label="麵包貝果分頁"])>.title{font-size:20px!important}
+html.phone .ph .head>div:first-child:has(>.btabs[aria-label="麵包貝果分頁"])>.title .emo{width:30px!important;height:30px!important;font-size:19px!important;margin-right:6px;background:none}
+html.phone .ph .btabs[aria-label="麵包貝果分頁"]>button{padding:0 10px!important}
+
+/* two parcels in one reminder: each keeps its own pickup code button */
+.ux-par{display:flex;align-items:center;gap:8px;margin-top:6px}.ux-par small{flex:1;min-width:0}.ux-par .hm-go{flex:none}
+/* a merged reminder: the icon lines up with its title */
+.hm-ri:has(.ux-par){align-items:flex-start}
+@media (max-width:720px){
+  html,body{background:var(--page)!important}   /* short pages: no second shade under the page in 夜晚 */
+  html.phone .ph.ph:not(:has(.btabs[aria-label="麵包貝果分頁"])) .head .title .emo{width:40px!important;height:40px!important;font-size:22px!important;transform:none!important;scale:none!important;zoom:1!important}
+  html.phone .ph.ph .head .title{margin:0!important}
+}

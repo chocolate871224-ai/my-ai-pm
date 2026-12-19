@@ -160,9 +160,9 @@ function dlDayHTML(iso, i) {
     (inl ? '<div class="dl-blk dl-wide">' + dlWriter(true) + '</div>' : (D.rv ? '<div class="dl-blk">' + dlReview(D) + '</div>' : '') + '<div class="dl-blk">' + dlThanks(D) + '</div>') + '</div></div></section>';
 }
 function dlPage() {
-  deskInit(); if (deskSt === 'loading' || deskSt === 'err') return deskWait('Daily log', '📝', 'Daily log');
+  deskInit(); if (deskSt === 'loading' || deskSt === 'err') return deskWait('回顧日記', '📝', '回顧日記');
   dlAutoSync();
-  var h = '<header class="ph dl-ph"><div class="head"><h1 class="title"><span class="emo" aria-hidden="true">📝</span><span class="dl-tt">Daily log<small>每日紀錄</small></span></h1>' +
+  var h = '<header class="ph dl-ph"><div class="head"><h1 class="title"><span class="emo" aria-hidden="true">📝</span><span class="dl-tt">回顧日記</span></h1>' +
     '<div class="wl-btns"><button type="button" class="btn primary" data-dlw="' + isoD(hmRvDay()) + '">🌙 寫今天</button></div></div></header>';
   var dates = dlDates(), lastW = '', thisW = wlWeekKey(isoD(TODAY)), n = 0, fake = dates.map(function (d) { return {d: d}; });
   dates.forEach(function (iso) {
@@ -267,9 +267,9 @@ document.addEventListener('keydown', function (e) {
   else if (e.key === 'Escape' && DL_W) { DL_W = null; render(); }
 });
 
-/* the page is called Daily log everywhere it is named */
+/* 12/20 her name: 回顧日記 (was Daily log); the page is called this everywhere it is named */
 (function () {
-  NAV1.forEach(function (n) { if (n[0] === 'worklog') n[1] = 'Daily log'; });
-  document.querySelectorAll('.tabbar a[data-p="worklog"]').forEach(function (a) { a.setAttribute('aria-label', 'Daily log'); });
-  document.querySelectorAll('.nav-item[data-p="worklog"] .nav-t').forEach(function (s) { s.innerHTML = 'Daily log <small class="dl-navs">每日紀錄</small>'; });
+  NAV1.forEach(function (n) { if (n[0] === 'worklog') n[1] = '回顧日記'; });
+  document.querySelectorAll('.tabbar a[data-p="worklog"]').forEach(function (a) { a.setAttribute('aria-label', '回顧日記'); });
+  document.querySelectorAll('.nav-item[data-p="worklog"] .nav-t').forEach(function (s) { s.innerHTML = '回顧日記'; });
 })();

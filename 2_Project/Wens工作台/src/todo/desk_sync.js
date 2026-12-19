@@ -30,7 +30,13 @@ function dsSplit(reads) { var rd = [], pj = [], del = []; (reads || []).forEach(
 function dsDelIds(rows) { var o = {}; rows.forEach(function (x) { o[String(x.id).slice(5)] = 1 }); return o }
 function dsNoDel(todos, del) { var g = dsDelIds(del); return (todos || []).filter(function (t) { return !g[t.id] }) }
 function dsSnapBase(r) { var sp = dsSplit(r.reads); dsBase = {todos: dsCopy(dsNoDel(r.todos, sp.del)), wl: dsWlRows(r.worklog), reads: r.reads ? dsCopy(sp.rd) : null, pj: dsCopy(sp.pj), del: dsCopy(sp.del)} }
-var _dsGot = deskGot; deskGot = function (r) { dsSnapBase(r); var sp = dsSplit(r.reads), r2 = {};
+var _dsGot = deskGot; deskGot = function (r) {
+  if (dsEarly && Array.isArray(r.todos) && Array.isArray(r.worklog)) { dsEarly = 0;   /* she edited while the last copy was showing: merge, never overwrite her edit */
+    var sp0 = dsSplit(r.reads); rdOld = !r.reads; MAILS = r.mails || []; deskMeta = r.meta || {}; deskSt = 'ok'; deskErr = '';
+    if (dsBase) dsBase.pj = dsCopy(sp0.pj); if (r.reads && typeof pjFromDesk === 'function') pjFromDesk(sp0.pj); dsRun(); render(); return }
+  var held = typeof pjSt !== 'undefined' && pjSt === 'desk' && (pjDirty || pjBusyInput()), oldPj = dsBase && dsBase.pj;
+  dsSnapBase(r); if (held) dsBase.pj = oldPj || [];   /* this page keeps its own projects for now, so its base must stay the old one too (else another device's new project looks deleted) */
+  var sp = dsSplit(r.reads), r2 = {};
   for (var k in r) r2[k] = r[k]; if (r.reads) r2.reads = sp.rd; r2.todos = dsNoDel(r.todos, sp.del); _dsGot(r2);
   if (r2.todos.length !== (r.todos || []).length) deskSave();   /* something wrote a deleted to-do back: clean the sheet again */
   if (typeof pjFromDesk !== 'function') return;
@@ -51,12 +57,14 @@ function dsRun() {
     var mineW = dsDays(wlFlat()), srvW = dsDays(dsWlRows(r.worklog)), baseW = dsDays(b.wl);
     var W = []; dsMerge(baseW, mineW, srvW, function (x) { return x.d }).forEach(function (day) { W = W.concat(day.rows) });
     var R = !rdOld && r.reads ? dsMerge(b.reads || [], RD, sv.rd, function (x) { return x.id }) : null;
-    var pjOn = typeof pjSt !== 'undefined' && pjSt === 'desk', P = R ? (pjOn ? dsMerge(b.pj || [], pjDeskMine(), sv.pj, function (x) { return x.id }) : sv.pj) : null;
+    var pjOn = typeof pjSt !== 'undefined' && pjSt === 'desk', pjSent = pjOn ? pjDeskMine() : [], P = R ? (pjOn ? dsMerge(b.pj || [], pjSent, sv.pj, function (x) { return x.id }) : sv.pj) : null;
     var seen = {}; [b.todos, TD, r.todos || [], T].forEach(function (a) { a.forEach(function (x) { seen[x.id] = 1 }) });
     var o = {todos: T, worklog: W, seen: Object.keys(seen)}; if (R) o.reads = R.concat(P, D);
     google.script.run.withSuccessHandler(function () {
       dsBusy = 0; var nr = {todos: T, mails: r.mails, worklog: W, reads: R || RD, meta: r.meta};
-      if (P) { if (pjOn && pjRev === pjr) { pjDirty = 0; pjFromDesk(P, true) } dsSnapBase({todos: T, worklog: W, reads: R.concat(P, D)}) }
+      if (P) { var took = !pjOn || pjRev === pjr; if (pjOn && took) { pjDirty = 0; pjFromDesk(P, true) } else if (!pjOn && typeof pjDeskRows !== 'undefined') pjDeskRows = P;
+        dsSnapBase({todos: T, worklog: W, reads: R.concat(P, D)});
+        if (!took) { var mineIds = {}; pjSent.forEach(function (x) { mineIds[x.id] = 1 }); dsBase.pj = dsBase.pj.filter(function (x) { return mineIds[x.id] }) } }
       var changed = JSON.stringify(T) !== JSON.stringify(TD) || JSON.stringify(W) !== JSON.stringify(wlFlat()) || (R && JSON.stringify(R) !== JSON.stringify(RD));
       if (!P) dsSnapBase(nr);
       if (changed && !dsTyping()) { TD = T; WL = wlGroup(W); if (R) RD = R; MAILS = r.mails || MAILS; try { localStorage.setItem('wd_desk', JSON.stringify(nr)) } catch (e) {} render() }
@@ -64,9 +72,14 @@ function dsRun() {
     }).withFailureHandler(fail).saveDesk(JSON.stringify(o));
   }).withFailureHandler(fail).getDesk();
 }
-deskSave = function () { if (deskSt !== 'ok') return; clearTimeout(deskT); if (typeof dxSeen === 'function') dxSeen(); deskT = setTimeout(dsRun, 500) };
+var dsEarly = 0;
+deskSave = function () { if (deskSt === 'cache') { dsEarly = 1; return } if (deskSt !== 'ok') return; clearTimeout(deskT); if (typeof dxSeen === 'function') dxSeen(); deskT = setTimeout(dsRun, 500) };
 /* coming back to the page (switching app / tab / device wake) → read the sheet again */
 function dsReload() { if (deskSt !== 'ok' || dsBusy || dsTyping() || document.visibilityState !== 'visible') return;
   google.script.run.withSuccessHandler(function (r) { if (r && Array.isArray(r.todos) && Array.isArray(r.worklog) && !dsBusy && !dsTyping()) deskGot(r) }).getDesk() }
 document.addEventListener('visibilitychange', dsReload); window.addEventListener('focus', dsReload);
 setInterval(dsReload, 120000);
+
+/* the last copy on the device is the base until the sheet answers */
+var _dsInit = deskInit; deskInit = function () { var was = deskSt; _dsInit.apply(this, arguments);
+  if (deskSt === 'cache' && was !== 'cache') dsBase = {todos: dsCopy(TD), wl: dsWlRows(wlFlat()), reads: dsCopy(RD), pj: [], del: []} };

@@ -37,6 +37,7 @@
       document.documentElement.animate({clipPath: [circ(g, 0), circ(g, g.r)], opacity: [.55, 1]}, {duration: DUR, easing: EASE, pseudoElement: '::view-transition-new(root)'});
     }).catch(function () {});
   };
+  themeSet.now = _thSet;   /* no animation: used when the other device's choice comes in */
   try { window.themeSet = themeSet } catch (_) {}
   if (!(window.google && google.script)) window.__thOverlay = overlay;
 })();

@@ -45,7 +45,7 @@ function pjFromDesk(rows,force){pjDeskRows=rows;if(pjSt!=='desk')return;if(pjDir
   var list=[],flows=null;pjRaw={};
   rows.forEach(function(r){var d=null;try{d=JSON.parse(r.note||'null')}catch(e){d=null}if(!d)return;
     if(r.id==='_pj:_flows'){flows=d;pjRaw._flows={raw:r.note,fix:JSON.stringify(d)}}else{var f=pjFixP(d);list.push(f);pjRaw[f.id]={raw:r.note,fix:JSON.stringify(f)}}});
-  var L=pjLS(),add=[];
+  var L=pjLS(),add=[];try{if(rows.length&&!localStorage.getItem('wd_pj'))L=null}catch(e){}   /* the built-in copy only fills an empty sheet; never brings a deleted project back */
   if(L&&L.local){var have={};list.forEach(function(p){have[p.id]=1});add=(L.list||[]).filter(function(p){return !have[p.id]}).map(pjFixP);if(!flows&&L.flows)flows=L.flows}
   PJ.list=list.concat(add);PJ.flows=flows||PJ.flows||pjDefFlows();
   if(add.length||!rows.length){pjSave();if(add.length)toast('📁 這台裝置先存的 '+add.length+' 個專案已存進試算表',false)}else pjKeep(false);
