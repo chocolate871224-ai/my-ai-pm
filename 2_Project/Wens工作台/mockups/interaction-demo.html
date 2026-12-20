@@ -4109,7 +4109,12 @@ function meShow(){var nm=ME.name||(ME.email?ME.email.split('@')[0]:'Wendy'),ini=
   var top=document.querySelector('.top .avatar');if(top){top.innerHTML=ME.photo?'<img src="'+ME.photo+'" alt="">':esc(ini.toUpperCase());top.setAttribute('aria-label',nm)}
   var a=document.getElementById('meName');if(a)a.textContent=nm;var b=document.getElementById('meMail');if(b)b.textContent=ME.email?ME.email.split('@')[0]:''}
 function meKeep(){try{localStorage.setItem('wd_profile',JSON.stringify(ME))}catch(_){}}
-function meLoad(){meShow();if(window.google&&google.script&&google.script.run)google.script.run.withSuccessHandler(function(r){if(r){ME=r;meKeep();meShow()}}).getProfile()}
+/* 12/20 the name card is one for both devices: getProfile is kept per Google account, and she opens the desk with two accounts */
+var meGot=false;
+function meShared(){try{var m=JSON.parse(localStorage.getItem('wd_me')||'null');return m&&m.at?m:null}catch(_){return null}}
+function meShareSet(m){try{localStorage.setItem('wd_me',JSON.stringify({name:m.name||'',photo:m.photo||'',at:m.at}))}catch(_){}}
+function meUse(r){var m=meShared();if(m){r.name=m.name;r.photo=m.photo}return r}
+function meLoad(){meShow();if(window.google&&google.script&&google.script.run)google.script.run.withSuccessHandler(function(r){meGot=true;if(r){ME=meUse(r);meKeep();meShow()}if(typeof uxMeSync==='function')uxMeSync()}).getProfile()}
 function meShrink(file,cb){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var S=96,c=document.createElement('canvas');c.width=S;c.height=S;var x=c.getContext('2d'),m=Math.min(im.width,im.height);
   x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);var q=.85,u=c.toDataURL('image/jpeg',q);while(u.length>8000&&q>.4){q-=.1;u=c.toDataURL('image/jpeg',q)}cb(u)};im.onerror=function(){toast('這張照片讀不了，換一張試試')};im.src=fr.result};fr.readAsDataURL(file)}
 function meSheet(){var d=document.createElement('div');d.className='me-sheet';var photo=ME.photo,nm=ME.name||'';
@@ -4120,8 +4125,8 @@ function meSheet(){var d=document.createElement('div');d.className='me-sheet';va
   draw();document.body.appendChild(d);
   d.addEventListener('click',function(e){if(e.target.closest('[data-mx]')){d.remove();return}
     if(e.target.closest('[data-mrm]')){photo='';draw();return}
-    if(e.target.closest('[data-msave]')){ME.name=nm.trim();ME.photo=photo;meKeep();meShow();d.remove();toast('名片存好了');
-      if(window.google&&google.script&&google.script.run)google.script.run.withSuccessHandler(function(r){if(r){ME=r;meKeep();meShow()}}).withFailureHandler(function(er){toast('⚠ '+((er&&er.message)||'沒存到雲端，等一下再試'))}).saveProfile(JSON.stringify({name:ME.name,photo:ME.photo}))}})}
+    if(e.target.closest('[data-msave]')){ME.name=nm.trim();ME.photo=photo;meShareSet({name:ME.name,photo:ME.photo,at:Date.now()});if(typeof uxMePush==='function')uxMePush();meKeep();meShow();d.remove();toast('名片存好了');
+      if(window.google&&google.script&&google.script.run)google.script.run.withSuccessHandler(function(r){if(r){ME=meUse(r);meKeep();meShow()}}).withFailureHandler(function(er){toast('⚠ '+((er&&er.message)||'沒存到雲端，等一下再試'))}).saveProfile(JSON.stringify({name:ME.name,photo:ME.photo}))}})}
 document.getElementById('meCard').addEventListener('click',function(){toggle(false);meSheet()});
 meLoad();
 function rsKey(el){return el.tagName+'.'+el.className+'|'+(el.getAttribute('aria-label')||'')+'|'+(el.parentElement&&el.parentElement.className||'')}
@@ -8520,12 +8525,20 @@ function uxThKeep(at){try{localStorage.setItem('wd_theme_at',String(at))}catch(e
 function uxThOwn(){try{var t=localStorage.getItem('wd_theme');return t==='light'||t==='dark'?t:''}catch(e){return ''}}
 function uxThRow(rows){var ui=null;(rows||[]).forEach(function(r){if(r.id==='_pj:_flows')try{ui=JSON.parse(r.note||'null').ui}catch(e){}});return ui&&/^(light|dark)$/.test(ui.theme)?ui:null}
 function uxThPush(){var t=uxThOwn();if(!t||deskSt!=='ok'||!pjDeskRows||rdOld)return;   /* only after the sheet's own rows are in, never from an old copy */
-  if(!pjSt)pjLoad();if(pjSt!=='desk'||!PJ.flows)return;PJ.flows.ui={theme:t,at:uxThAt()};pjSave()}
+  if(!pjSt)pjLoad();if(pjSt!=='desk'||!PJ.flows)return;PJ.flows.ui=Object.assign({},PJ.flows.ui,{theme:t,at:uxThAt()});pjSave()}
 function uxThSync(rows){var ui=uxThRow(rows),at=uxThAt(),own=uxThOwn();
   if(ui&&+ui.at>at){uxThKeep(ui.at);if(ui.theme!==themeNow()||own!==ui.theme)themeSet.now(ui.theme);return}
   if(own&&!at){at=Date.now();uxThKeep(at)}                       /* a choice made before 12/20 becomes the shared one */
   if(own&&(!ui||at>+ui.at))setTimeout(uxThPush,0)}
-var _uxPjD=pjFromDesk;pjFromDesk=function(rows){_uxPjD.apply(this,arguments);uxThSync(rows)};
+var _uxPjD=pjFromDesk;pjFromDesk=function(rows){_uxPjD.apply(this,arguments);uxThSync(rows);uxMeSync()};
+/* name card (name + photo): same row, newest save wins. Before anyone saves again, the first card that has a photo becomes the shared one */
+function uxMeRow(){var m=null;(pjDeskRows||[]).forEach(function(r){if(r.id==='_pj:_flows')try{m=JSON.parse(r.note||'null').ui.me}catch(e){}});return m&&m.at?m:null}
+function uxMePush(){var m=meShared();if(!m||deskSt!=='ok'||!pjDeskRows||rdOld)return;
+  if(!pjSt)pjLoad();if(pjSt!=='desk'||!PJ.flows)return;PJ.flows.ui=Object.assign({},PJ.flows.ui,{me:m});pjSave()}
+function uxMeSync(){if(deskSt!=='ok'||!pjDeskRows)return;var sh=uxMeRow(),loc=meShared(),rank;
+  if(!loc){if(!meGot&&!(sh&&sh.at>=1))return;rank=ME.photo?1:ME.name?.5:0;if(rank>(sh?sh.at:0)){loc={name:ME.name,photo:ME.photo,at:rank};meShareSet(loc)}}
+  if(sh&&(!loc||sh.at>loc.at)){var was=ME.name;meShareSet(sh);ME=meUse(ME);meKeep();meShow();if(was!==ME.name&&current()==='today')render();return}
+  if(loc&&(!sh||loc.at>sh.at))setTimeout(uxMePush,0)}
 var _uxTh=themeSet,_uxThNow=themeSet.now;themeSet=function(t){_uxTh(t);try{localStorage.setItem('wd_theme',t)}catch(e){}uxThKeep(Date.now());uxThPush()};themeSet.now=_uxThNow;
 /* ===== opening the page: last loaded calendar shows at once, the fresh copy replaces it (to-dos, diary, bagels, projects already do this) ===== */
 (function(){if(!hasGas())return;var k=TODAY.getFullYear()+'-'+(TODAY.getMonth()+1),c=null;try{c=JSON.parse(localStorage.getItem('wd_cal')||'null')}catch(e){}

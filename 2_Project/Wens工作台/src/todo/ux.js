@@ -56,12 +56,20 @@ function uxThKeep(at){try{localStorage.setItem('wd_theme_at',String(at))}catch(e
 function uxThOwn(){try{var t=localStorage.getItem('wd_theme');return t==='light'||t==='dark'?t:''}catch(e){return ''}}
 function uxThRow(rows){var ui=null;(rows||[]).forEach(function(r){if(r.id==='_pj:_flows')try{ui=JSON.parse(r.note||'null').ui}catch(e){}});return ui&&/^(light|dark)$/.test(ui.theme)?ui:null}
 function uxThPush(){var t=uxThOwn();if(!t||deskSt!=='ok'||!pjDeskRows||rdOld)return;   /* only after the sheet's own rows are in, never from an old copy */
-  if(!pjSt)pjLoad();if(pjSt!=='desk'||!PJ.flows)return;PJ.flows.ui={theme:t,at:uxThAt()};pjSave()}
+  if(!pjSt)pjLoad();if(pjSt!=='desk'||!PJ.flows)return;PJ.flows.ui=Object.assign({},PJ.flows.ui,{theme:t,at:uxThAt()});pjSave()}
 function uxThSync(rows){var ui=uxThRow(rows),at=uxThAt(),own=uxThOwn();
   if(ui&&+ui.at>at){uxThKeep(ui.at);if(ui.theme!==themeNow()||own!==ui.theme)themeSet.now(ui.theme);return}
   if(own&&!at){at=Date.now();uxThKeep(at)}                       /* a choice made before 12/20 becomes the shared one */
   if(own&&(!ui||at>+ui.at))setTimeout(uxThPush,0)}
-var _uxPjD=pjFromDesk;pjFromDesk=function(rows){_uxPjD.apply(this,arguments);uxThSync(rows)};
+var _uxPjD=pjFromDesk;pjFromDesk=function(rows){_uxPjD.apply(this,arguments);uxThSync(rows);uxMeSync()};
+/* name card (name + photo): same row, newest save wins. Before anyone saves again, the first card that has a photo becomes the shared one */
+function uxMeRow(){var m=null;(pjDeskRows||[]).forEach(function(r){if(r.id==='_pj:_flows')try{m=JSON.parse(r.note||'null').ui.me}catch(e){}});return m&&m.at?m:null}
+function uxMePush(){var m=meShared();if(!m||deskSt!=='ok'||!pjDeskRows||rdOld)return;
+  if(!pjSt)pjLoad();if(pjSt!=='desk'||!PJ.flows)return;PJ.flows.ui=Object.assign({},PJ.flows.ui,{me:m});pjSave()}
+function uxMeSync(){if(deskSt!=='ok'||!pjDeskRows)return;var sh=uxMeRow(),loc=meShared(),rank;
+  if(!loc){if(!meGot&&!(sh&&sh.at>=1))return;rank=ME.photo?1:ME.name?.5:0;if(rank>(sh?sh.at:0)){loc={name:ME.name,photo:ME.photo,at:rank};meShareSet(loc)}}
+  if(sh&&(!loc||sh.at>loc.at)){var was=ME.name;meShareSet(sh);ME=meUse(ME);meKeep();meShow();if(was!==ME.name&&current()==='today')render();return}
+  if(loc&&(!sh||loc.at>sh.at))setTimeout(uxMePush,0)}
 var _uxTh=themeSet,_uxThNow=themeSet.now;themeSet=function(t){_uxTh(t);try{localStorage.setItem('wd_theme',t)}catch(e){}uxThKeep(Date.now());uxThPush()};themeSet.now=_uxThNow;
 /* ===== opening the page: last loaded calendar shows at once, the fresh copy replaces it (to-dos, diary, bagels, projects already do this) ===== */
 (function(){if(!hasGas())return;var k=TODAY.getFullYear()+'-'+(TODAY.getMonth()+1),c=null;try{c=JSON.parse(localStorage.getItem('wd_cal')||'null')}catch(e){}
