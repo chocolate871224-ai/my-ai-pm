@@ -26,8 +26,8 @@ TESTS = ['test_gas.cjs', 'test_cal.cjs', 'test_cal_dedupe.cjs', 'test_cal_share.
          'review/dup_scan.cjs', 'review/mgdup_test.cjs', 'review/omarr_test.cjs', 'review/pedit_test.cjs',
          # 12/18 個人 + Date = one ✨Wendy box, Date events purple
          'review/datemerge_test.cjs',
-         # 12/19 公司專案 redesign: stages, Soundvision/Rider logs, no-jump adds, undo, laptop scroll lock
-         'review/pjco_test.cjs',
+         # 12/22 公司專案 = one table (replaces the 12/19 stage page and its pjco_test); diary without timeline; writing boxes grow, 16px
+         'review/pjt_test.cjs',
          # 12/20 one format on every page, shared 白天／夜晚, last data first, no lost edits (runs the release file itself)
          'review/ux_test.cjs', 'review/sync_test.cjs']
 MANUAL = ['reread_messages', 'real_date', 'real_data', 'dogfood', 'every_control', 'phone', 'desktop', 'light', 'dark']

@@ -1,0 +1,4 @@
+/* 12/22 writing boxes: 16px (no iPhone zoom), grow with the text instead of scrolling inside */
+#dlNote,#rvNote,.dl-gi input{font-size:16px!important;line-height:1.7}
+#dlNote,#rvNote{min-height:150px!important;resize:none!important;overflow:hidden!important;box-sizing:border-box}
+@media (max-width:720px){.rv #rvNote{height:auto;min-height:150px!important}}

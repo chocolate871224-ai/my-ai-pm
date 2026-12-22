@@ -156,12 +156,12 @@ function dlDayHTML(iso, i) {
     '<svg class="dl-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 8 4.5 4.5L14.5 8"/></svg></button>';
   if (!open) return h + '</section>';
   var inl = DL_W && DL_W.d === iso && !dlPhone();
-  return h + '<div class="dl-body"><div class="dl-grid"><div class="dl-blk">' + dlTimeline(D) + '</div><div class="dl-blk">' + dlWork(D) + '</div>' +
+  return h + '<div class="dl-body"><div class="dl-grid"><div class="dl-blk">' + dlWork(D) + '</div>' +
     (inl ? '<div class="dl-blk dl-wide">' + dlWriter(true) + '</div>' : (D.rv ? '<div class="dl-blk">' + dlReview(D) + '</div>' : '') + '<div class="dl-blk">' + dlThanks(D) + '</div>') + '</div></div></section>';
 }
 function dlPage() {
   deskInit(); if (deskSt === 'loading' || deskSt === 'err') return deskWait('回顧日記', '📝', '回顧日記');
-  dlAutoSync();
+  /* 12/22 the automatic timeline is gone (she found it inaccurate): no calendar / sent-mail pull from this page */
   var h = '<header class="ph dl-ph"><div class="head"><h1 class="title"><span class="emo" aria-hidden="true">📝</span><span class="dl-tt">回顧日記</span></h1>' +
     '<div class="wl-btns"><button type="button" class="btn primary" data-dlw="' + isoD(hmRvDay()) + '">🌙 寫今天</button></div></div></header>';
   var dates = dlDates(), lastW = '', thisW = wlWeekKey(isoD(TODAY)), n = 0, fake = dates.map(function (d) { return {d: d}; });
@@ -181,7 +181,7 @@ function dlPage() {
   });
   if (lastW) h += '</div></div></div>';
   if (!dates.length) h += '<p class="note">還沒有寫過復盤。按右上的「🌙 寫今天」，寫好那天就會出現在這裡。</p>';
-  return h + '<p class="note">時間軸自己來：📅 行事曆　✉️ 寄出的信　☑️ 待辦打勾　📦 包裹　🔖 待閱讀。以前沒有時間的放在「整天」。工作日誌的那一行點一下可以改。</p>';
+  return h + '<p class="note">工作日誌的那一行點一下可以改。</p>';
 }
 PAGES.worklog = dlPage;
 

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>專案頁簡化＋回顧日記 示意圖</title>
+<style>
+:root{--page:#f8f8f8;--sheet:#fff;--ink:#1f2421;--muted:#66706a;--line:#e6e9e7;--track:#eeefee;--soon:#9c5414;
+  --sans:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+[data-theme=dark]{--page:#1a1b1a;--sheet:#222322;--ink:#e7ece8;--muted:#9aa59e;--line:#2e3330;--track:#2c2e2c;--soon:#e3a061}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);background:#dcdedc;color:var(--ink)}
+body[data-theme=dark]{background:#0d0e0d}
+.top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 16px;background:rgba(240,241,240,.92);backdrop-filter:blur(8px);border-bottom:1px solid #d0d3d0;color:#1f2421}
+.top h1{font-size:15px;margin:0 8px 0 0}
+.seg{display:inline-flex;background:#e4e6e4;border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;border-radius:999px;height:28px;padding:0 12px;font:inherit;font-size:13px;color:#555;cursor:pointer}
+.seg button.on{background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.hint{font-size:12px;color:#666;flex-basis:100%}
+.stage{display:flex;justify-content:center;padding:24px 12px 60px}
+.dev{background:var(--page);color:var(--ink);overflow:hidden;position:relative;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+.dev.phone{width:390px;height:844px;border-radius:40px;border:10px solid #111}
+.dev.laptop{width:1160px;height:760px;border-radius:14px;border:8px solid #2a2a2a}
+.scroll{height:100%;overflow:auto}
+.ph-head{display:flex;align-items:center;gap:8px;padding:52px 16px 12px}
+.lp-head{display:flex;align-items:center;gap:10px;padding:22px 24px 14px}
+h2{font-size:22px;margin:0;flex:1;letter-spacing:.5px}
+.plus{width:36px;height:36px;border-radius:50%;border:0;background:var(--ink);color:var(--page);font-size:20px;line-height:36px;cursor:pointer;flex:none}
+/* the table */
+.tw{margin:0 12px 110px;background:var(--sheet);border-radius:16px;box-shadow:0 0 0 1px var(--line);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;font-size:12px;color:var(--muted);padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.45}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}
+td.n{font-weight:600;white-space:nowrap}
+td.d{white-space:nowrap;font-variant-numeric:tabular-nums}
+td.d.soon{color:var(--soon);font-weight:600}
+td.v{white-space:nowrap}
+td.s{word-break:break-all}
+td.s:empty::after{content:"—";color:var(--muted)}
+.phone th:first-child,.phone td:first-child{padding-left:12px}
+.phone td.d small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.stk{display:grid;gap:6px}.stk label{display:grid;grid-template-columns:40px 1fr;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.stk input{height:34px}
+tr.sel td{background:var(--track)}
+.scrim{position:absolute;inset:0;background:rgba(20,20,20,.32);z-index:5}
+.sh{position:absolute;left:8px;right:8px;bottom:8px;max-height:88%;overflow:auto;background:var(--sheet);border-radius:26px;z-index:6;padding:14px 16px 20px;box-shadow:0 -6px 30px rgba(0,0,0,.2)}
+.sh.up{animation:shUp .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes shUp{from{transform:translateY(100%)}to{transform:none}}
+.laptop .sh{left:auto;right:14px;top:14px;bottom:14px;width:360px;max-height:none}
+.laptop .sh.up{animation:shIn .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes shIn{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.laptop .scrim{background:transparent}
+.main.withpanel{margin-right:388px}
+.sh-h{display:flex;align-items:center;gap:6px;margin-bottom:8px}.sh-h b{flex:1;font-size:18px}
+.sh .ic{background:var(--track)}.sh .ic.go{background:var(--ink)}
+.fl{display:grid;grid-template-columns:36px 1fr;align-items:center;gap:10px;margin-top:8px}.fl span{font-size:12px;color:var(--muted)}
+.fl.note{grid-template-columns:1fr;gap:6px;margin-top:12px}
+.fl input,.fl textarea{width:100%;border:0;border-radius:12px;background:var(--track);padding:11px 12px;font:inherit;font-size:16px;line-height:1.6;color:var(--ink)}
+.fl textarea{resize:none;overflow:hidden;display:block}
+.fl input{height:46px}
+.fl textarea.st{min-height:46px}
+.fl textarea.nt{min-height:160px}
+.toast{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--page);border-radius:999px;padding:8px 16px;font-size:13px;z-index:9;display:flex;gap:12px;white-space:nowrap}
+.toast button{border:0;background:transparent;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
+
+.ic{width:32px;height:32px;border-radius:50%;border:0;background:var(--sheet);color:var(--ink);font-size:14px;cursor:pointer;margin-left:6px}
+.ic.go{background:var(--ink);color:var(--page)}
+.laptop .tw{margin:0 24px 24px}
+.laptop table{font-size:14px}
+.laptop th,.laptop td{padding:12px 16px}
+.bar{position:absolute;left:12px;right:12px;bottom:14px;height:62px;border-radius:24px;background:var(--sheet);box-shadow:0 6px 24px rgba(0,0,0,.14),0 0 0 1px var(--line);display:flex;justify-content:space-around;align-items:center;font-size:11px;color:var(--muted)}
+.bar span{display:flex;flex-direction:column;align-items:center;gap:2px}
+.bar span.on{color:var(--ink);font-weight:600}
+.bar span i{font-style:normal;font-size:20px}
+.lp{display:flex;height:100%}
+.side{width:200px;background:var(--sheet);margin:12px 0 12px 12px;border-radius:22px;padding:18px 12px;font-size:14px;box-shadow:0 0 0 1px var(--line)}
+.side div{padding:9px 12px;border-radius:12px;color:var(--muted);margin-bottom:2px}
+.side div.on{background:var(--track);color:var(--ink);font-weight:600}
+.main{flex:1;margin:12px;background:var(--sheet);border-radius:22px;overflow:auto;box-shadow:0 0 0 1px var(--line)}
+.main .tw{box-shadow:0 0 0 1px var(--line)}
+/* diary */
+.dy{padding:0 12px 110px}
+.day{background:var(--sheet);border-radius:18px;box-shadow:0 0 0 1px var(--line);padding:14px 16px;margin-bottom:10px}
+.day .h{display:flex;gap:8px;font-size:15px;font-weight:600}.day .h span{flex:1}
+.blk{margin-top:14px}.blk h4{margin:0 0 6px;font-size:14px}
+.blk p,.blk li{font-size:14px;line-height:1.7;margin:0}.blk ul{margin:0;padding-left:18px}
+.gone{border:1px dashed var(--soon);border-radius:12px;padding:8px 10px;font-size:12px;color:var(--soon);margin-top:12px;text-decoration:line-through;opacity:.8}
+.laptop .dy{padding:0 24px 30px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:600px){.stage{padding:0 0 40px}.dev.phone{width:100%;height:calc(100dvh - 120px);border:0;border-radius:0}.dev.laptop{zoom:.33}.top h1{font-size:13px;flex-basis:100%}}
+/* typing test */
+.ty{padding:0 16px 120px}
+.ty .sw{display:flex;background:var(--track);border-radius:999px;padding:3px;margin:0 0 16px}
+.ty .sw button{flex:1;border:0;background:transparent;height:34px;border-radius:999px;font:inherit;font-size:14px;color:var(--muted)}
+.ty .sw button.on{background:var(--sheet);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.ty .box{background:var(--sheet);border-radius:18px;box-shadow:0 0 0 1px var(--line);padding:14px 16px;margin-bottom:12px}
+.ty h4{margin:0 0 8px;font-size:15px}
+.ty textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--page);display:block}
+.ty .old{font-size:15px;line-height:1.7;resize:vertical}
+.ty .old.bg{height:68px}
+.ty .new{font-size:16px;line-height:1.7;min-height:150px;resize:none;overflow:hidden}
+.ty .tip{font-size:12px;color:var(--muted);margin-top:6px}
+.ty .ob{width:100%;height:46px;border:0;border-radius:14px;background:var(--ink);color:var(--page);font:inherit;font-size:15px}
+.fx .scrim,.fx .sh{position:fixed}
+.fx .sh{max-width:520px;margin:0 auto}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>專案頁簡化＋回顧日記 示意圖</h1>
+  <div class="seg" id="sDev"><button data-v="phone" class="on">手機</button><button data-v="laptop">筆電</button></div>
+  <div class="seg" id="sPage"><button data-v="pj" class="on">專案管理</button><button data-v="dl">回顧日記</button><button data-v="ty">打字測試</button></div>
+  <div class="seg" id="sTh"><button data-v="light" class="on">白天</button><button data-v="dark">夜晚</button></div>
+  <div class="hint" id="hint"></div>
+</div>
+<div class="stage"><div class="dev phone" id="dev"></div></div>
+<div class="fx" id="fx"></div>
+<script>
+const TODAY=new Date('2026-12-22T12:00:00+08:00');
+let P=[
+ ['NCT','1/2','台北小巨蛋','回單來了，我們確認中',''],
+ ['JXJ','1/8–1/10','台北小巨蛋','音響數量待確認',''],
+ ['樂童','1/16–17','北流','強哥ok',''],
+ ['李泰民演唱會','2/5 進・2/9','台北小巨蛋','等我們回覆，SV進行中',''],
+ ['IU','2/13–14','世運','IU已經回覆韓方',''],
+ ['JY Park','2/26 進・2/27','TICC','結束後翻台給超心動',''],
+ ['超心動','2/28','TICC','JY Park 結束後翻台',''],
+ ['TXT','3/5–7','高雄巨蛋','需求單來了，我們確認中',''],
+ ['NCT WISH','3/30 進・4/5','台北小巨蛋','','']];
+let dev='phone',page='pj',th='light',ed=-1,undo=null,anim=false;
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function soon(d){const m=d.match(/(\d+)\/(\d+)/);if(!m)return false;const t=new Date((+m[1]<6?2027:2026)+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0')+'T00:00:00+08:00');return (t-TODAY)/864e5<=21}
+function table(){const ph=dev==='phone',L=['專案','日期','場地','狀態'];
+ const head=ph?'<th>專案</th><th>日期・場地</th><th>狀態</th>':L.map(x=>`<th>${x}</th>`).join('');
+ return `<div class="tw"><table><thead><tr>${head}</tr></thead><tbody>${P.map((r,i)=>
+ `<tr data-i="${i}" class="${i===ed?'sel':''}"><td class="n">${esc(r[0])||'<span style="color:var(--muted)">新專案</span>'}</td>${ph?`<td class="d${soon(r[1])?' soon':''}">${esc(r[1])}<small>${esc(r[2])}</small></td>`:`<td class="d${soon(r[1])?' soon':''}">${esc(r[1])}</td><td class="v">${esc(r[2])}</td>`}<td class="s">${esc(r[3])}</td></tr>`).join('')}</tbody></table></div>`}
+function sheet(){if(ed<0)return'';const r=P[ed],L=['專案','日期','場地','狀態'];
+ return `<div class="scrim" data-ok></div><div class="sh${anim?' up':''}"><div class="sh-h"><b>${esc(r[0])||'新專案'}</b><button class="ic" data-del title="刪除">🗑</button><button class="ic go" data-ok title="完成">✓</button></div>
+ ${L.map((x,k)=>k===3?`<label class="fl"><span>${x}</span><textarea class="st ag" rows="1" data-k="3" placeholder="例如 需求單來了，我們確認中">${esc(r[3])}</textarea></label>`:`<label class="fl"><span>${x}</span><input data-k="${k}" value="${esc(r[k])}" placeholder="${['例如 TXT','例如 3/5–7、2/26 進・2/27','例如 台北小巨蛋'][k]}"></label>`).join('')}
+ <label class="fl note"><span>備註</span><textarea class="nt ag" data-k="4" placeholder="只有點開才看得到，表格上不顯示">${esc(r[4])}</textarea></label></div>`}
+function bar(on){return `<div class="bar">${[['☑️','待辦'],['📅','日曆'],['🏠','今天'],['📝','日記','dl'],['💼','專案','pj']].map(b=>`<span class="${b[2]===on?'on':''}"><i>${b[0]}</i>${b[1]}</span>`).join('')}</div>`}
+function side(on){return `<div class="side">${['🏠 今天','☑️ 待辦','📅 行程日曆',['📝 回顧日記','dl'],'🥯 貝果',['💼 專案管理','pj'],'🎫 演出售票','📚 待閱讀'].map(x=>{const[t,k]=Array.isArray(x)?x:[x];return `<div class="${k===on?'on':''}">${t}</div>`}).join('')}</div>`}
+function pjPage(){const head=`<h2>💼 專案管理</h2><button class="plus" data-add title="新增">＋</button>`;
+ if(dev==='phone')return `<div class="scroll"><div class="ph-head">${head}</div>${table()}</div>${bar('pj')}${sheet()}${toastH()}`;
+ return `<div class="lp">${side('pj')}<div class="main${ed>=0?' withpanel':''}"><div class="lp-head">${head}</div>${table()}</div>${sheet()}</div>${toastH()}`}
+function toastH(){return undo?`<div class="toast">已刪除<button data-undo>復原</button></div>`:''}
+function dlPage(){
+ const days=[['12/22（二）・示意內容','🫶🏻',['把 7 個公司專案建進工作台'],'今天把回單順序整理清楚。',['回家路上沒下雨','排程排得剛好','晚餐很好吃']],['12/21（一）','🙂‍↔️',['專案頁簡化的方向討論'],'',['','','']]];
+ const card=(d,i)=>`<div class="day"><div class="h"><span>${d[0]}</span>${d[1]}</div>${i===0?'<div class="gone">🕒 時間軸（自動）── 拿掉</div>':''}
+  <div class="blk"><h4>💼 工作日誌</h4><ul>${d[2].map(x=>`<li>✓ ${x}</li>`).join('')}</ul></div>
+  <div class="blk"><h4>🌙 復盤</h4><p>${d[3]||'<span style="color:var(--muted)">還沒寫</span>'}</p></div>
+  <div class="blk"><h4>🙏 感恩日記</h4><ul>${d[4].map(x=>`<li>${x||'<span style="color:var(--muted)">—</span>'}</li>`).join('')}</ul></div></div>`;
+ const body=`<div class="dy">${days.map(card).join('')}</div>`;
+ if(dev==='phone')return `<div class="scroll"><div class="ph-head"><h2>📝 回顧日記</h2><button class="plus">＋</button></div>${body}</div>${bar('dl')}`;
+ return `<div class="lp">${side('dl')}<div class="main"><div class="lp-head"><h2>📝 回顧日記</h2><button class="plus">＋</button></div>${body}</div></div>`}
+const HINT={ty:'請用 iPhone 打開這頁試打：切「改前／改後」，在三個框裡打很多行，看字會不會被鍵盤擋住、框會不會跟著變大。',pj:'點任一列：手機從下面滑上來、筆電從右邊出來，可以改四欄和寫備註（備註不出現在表格）。改完按 ✓ 或點旁邊空白收起；右上 ＋ 加一列。',dl:'打開某一天只剩：工作日誌、復盤、感恩。虛線那條是要拿掉的時間軸，正式版不會出現。'};
+function render(){document.body.dataset.theme=th;document.documentElement.dataset.theme=th;const d=$('#dev');d.className='dev '+dev;d.innerHTML=page==='pj'?pjPage():page==='ty'?tyPage():dlPage();$('#fx').innerHTML=page==='ty'&&tyOpen?tySheet():'';grow();$('#hint').textContent=HINT[page];
+ const f=d.querySelector('.sh input');if(f&&!f.value)f.focus();anim=false}
+function seg(id,f){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(x=>x.classList.toggle('on',x===b));f(b.dataset.v);render()}}
+seg('#sDev',v=>dev=v);seg('#sPage',v=>{page=v;ed=-1});seg('#sTh',v=>th=v);
+function done(){if(ed>=0&&!P[ed].some(Boolean))P.splice(ed,1);ed=-1}
+let ut;function flash(){clearTimeout(ut);ut=setTimeout(()=>{undo=null;render()},5000)}
+$('#dev').addEventListener('click',e=>{const t=e.target;
+ const r=t.closest('tr[data-i]');if(r){const i=+r.dataset.i;anim=ed<0;done();ed=Math.min(i,P.length-1);render();return}
+ if(t.closest('[data-add]')){done();P.unshift(['','','','','']);ed=0;anim=true;render();return}
+ if(t.closest('[data-undo]')){if(undo)P=JSON.parse(undo);undo=null;render();return}
+ if(t.closest('[data-ok]')){done();render();return}
+ if(t.closest('[data-del]')){undo=JSON.stringify(P);P.splice(ed,1);ed=-1;render();flash();return}});
+$('#dev').addEventListener('input',e=>{const t=e.target;if(t.dataset.k===undefined||ed<0)return;P[ed][+t.dataset.k]=t.value;const tr=document.querySelector(`tr[data-i="${ed}"]`);if(tr&&+t.dataset.k<4){const tb=document.createElement('tbody');const keep=ed;tb.innerHTML=table().match(new RegExp(`<tr data-i="${keep}"[\\s\\S]*?</tr>`))[0];tr.replaceWith(tb.firstElementChild)}});
+let tyNew=true,tyOpen=false;
+const TXT=['','',''];
+function tyPage(){const c=tyNew?'new ag':'old';return `<div class="scroll"><div class="ph-head"><h2>⌨️ 打字測試</h2></div><div class="ty">
+ <div class="sw"><button data-ty="0" class="${tyNew?'':'on'}">改前</button><button data-ty="1" class="${tyNew?'on':''}">改後</button></div>
+ <div class="box"><h4>🌙 回顧日記・復盤</h4><textarea class="${c}" rows="4" data-t="0" placeholder="寫幾句，或留空">${esc(TXT[0])}</textarea></div>
+ <div class="box"><h4>🥯 貝果・我的筆記</h4><textarea class="${c}${tyNew?'':' bg'}" data-t="1" placeholder="記下吃起來的口感…">${esc(TXT[1])}</textarea></div>
+ <div class="box"><h4>💼 專案・備註（底部面板）</h4><button class="ob" data-tyo>打開面板</button></div>
+ <div class="tip">改後：字放大到 16（點進去畫面不會自己放大）、框跟著字變高、打字的那一行會一直停在鍵盤上面。</div></div></div>`}
+function tySheet(){const c=tyNew?'nt ag':'';return `<div class="scrim" data-tyx></div><div class="sh"><div class="sh-h"><b>JXJ</b><button class="ic go" data-tyx>✓</button></div>
+ <label class="fl"><span>狀態</span>${tyNew?'<textarea class="st ag" rows="1" data-t="3">音響數量待確認</textarea>':'<input value="音響數量待確認" style="font-size:15px;height:40px">'}</label>
+ <label class="fl note"><span>備註</span><textarea class="${c}" data-t="2" ${tyNew?'':'style="height:96px;font-size:15px;resize:vertical"'} placeholder="打很多行試試看">${esc(TXT[2])}</textarea></label></div>`}
+/* the fix: grow with the text, keep the typing line above the keyboard, keep sheets above the keyboard */
+function fit(t){t.style.height='auto';t.style.height=t.scrollHeight+'px'}
+function grow(){document.querySelectorAll('textarea.ag').forEach(fit)}
+function keep(t){const vv=window.visualViewport;if(!vv||!t.classList.contains('ag'))return;
+  const r=t.getBoundingClientRect(),cs=getComputedStyle(t),lh=parseFloat(cs.lineHeight)||26;
+  const caret=t.selectionEnd>=t.value.length-1?r.bottom-parseFloat(cs.paddingBottom):Math.min(r.bottom,r.top+lh*2);
+  const vis=vv.offsetTop+vv.height-16;if(caret<=vis)return;
+  const box=t.closest('.sh')||t.closest('.scroll')||document.scrollingElement;box.scrollTop+=caret-vis}
+function kb(){const vv=window.visualViewport;if(!vv)return;const k=Math.max(0,innerHeight-vv.height-vv.offsetTop);
+  document.querySelectorAll('.fx .sh').forEach(s=>{s.style.bottom=(8+k)+'px';s.style.maxHeight=(vv.height-24)+'px'});
+  const a=document.activeElement;if(a&&a.tagName==='TEXTAREA')keep(a)}
+if(window.visualViewport){visualViewport.addEventListener('resize',kb);visualViewport.addEventListener('scroll',kb)}
+document.addEventListener('input',e=>{const t=e.target;if(t.tagName!=='TEXTAREA')return;if(t.dataset.t!==undefined)TXT[+t.dataset.t]=t.value;if(t.classList.contains('ag')){fit(t);keep(t)}});
+document.addEventListener('focusin',e=>{const t=e.target;if(t.tagName==='TEXTAREA')setTimeout(()=>{kb();keep(t)},300)});
+document.addEventListener('click',e=>{const t=e.target;
+ const b=t.closest('[data-ty]');if(b){tyNew=b.dataset.ty==='1';render();return}
+ if(t.closest('[data-tyo]')){tyOpen=true;render();setTimeout(kb,0);return}
+ if(t.closest('[data-tyx]')){tyOpen=false;render()}});
+render();
+</script>
+</body>
+</html>
