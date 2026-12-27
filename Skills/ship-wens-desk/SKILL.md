@@ -5,7 +5,8 @@ description: >
   改完用今天的真實日期把改到的頁面每個按鈕點一遍、手機／電腦、白天／夜晚都看過，寫檢查紀錄，
   才上傳到雲端硬碟。上傳時有 PreToolUse 攔截（ship_gate.py），沒有當次紀錄會被擋下。
   Trigger whenever work touches Wen's 工作台 / 2_Project/Wens工作台 / 99_TEMP/basket / 99_TEMP/todo
-  / 99_TEMP/cal / build_gas.py, or the user says 工作台、貝果頁、行程日曆、演出售票、待閱讀、主頁、上線、更新網頁.
+  / 99_TEMP/cal / build_gas.py, or the user says 工作台、貝果頁、行程日曆、演出售票、待閱讀、主頁、上線、更新網頁、
+  版面、破版、手機版、RWD、斷點. Holds her RWD 驗收清單 and 請檢查斷點的指令 for any layout change.
 ---
 
 # ship-wens-desk
@@ -110,7 +111,7 @@ python3 -I 99_TEMP/build_gas.py
 - 「可以點的區域」看的是能點到的範圍，不是畫出來的大小：外觀小的按鈕可以用 `::before` 把點擊範圍撐到 44px（偽元素一個只做一件事，見 3d）。
 - 回報時把這 7 條逐條寫「✓／✗＋量到的數字」。
 
-### 3a. 重跑情境＋量版面
+### 3a-2. 重跑情境＋量版面
 
 改到的頁面如果在 `Skills/review-desk-ui/scenarios/` 有情境，就全部重跑一次：
 
@@ -147,10 +148,12 @@ python3 -I 99_TEMP/build_gas.py
 
 ### 3c. 手機自動檢查（phone_audit.js，必做，沒過擋上傳）
 
-在 390 寬、放了真實資料的預覽裡，對**六個手機分頁**（`#today #todo #calendar #worklog #bread #spending`）各跑一次 `scripts/phone_audit.js`：
-- 先 `cp Skills/ship-wens-desk/scripts/phone_audit.js 2_Project/Wens工作台/mockups/_phone_audit.js`。
-- 在框頁裡跑：`f.contentWindow.eval(await fetch('_phone_audit.js').then(r=>r.text()))`。
-- 把六筆結果存成 JSON 陣列（例如 `99_TEMP/phone-audit.json`），交給 `ship_check.py --audit`。
+在 390 寬、放了真實資料的預覽裡，對每個手機分頁跑 `scripts/phone_audit.js`。一行跑完（要先開預覽伺服器 8765＋headless Chrome 9333）：
+
+`node 99_TEMP/basket/cdp_ea_audit.cjs dark today,todo,calendar,live,worklog,bread,bread+ea,reading,projects`
+
+- 它把結果寫進 `99_TEMP/phone-audit.json`，交給 `ship_check.py --audit`。
+- 新增或刪掉分頁時，這串頁面清單要一起改（12/20 刪掉我的消費後，舊清單還寫著 `#spending`）。
 - 任何一頁有問題、少一頁、或不是手機寬度跑的，都寫不出紀錄，也就上傳不了。
 
 它抓的就是她抓過的 bug：
@@ -259,11 +262,11 @@ python3 -I Skills/ship-wens-desk/scripts/ship_check.py \
    - 示意圖差異、內部修正、測試數字不寫進內文；待決定的事放最後一行。
 7. **「你現在要做的」第一項就寫「手機、筆電都先重新整理」**，不要放最後。我打不開她登入後的線上工作台，線上驗證只能靠她重新整理後看，不准說得像我已經在線上看過。12/16 她沒重新整理，以為沒改，罵「你為什麼不自己點開檢查」。
    - 也不准答應改不到的事，例如「幫你把那 5 顆移回製作中」：她線上的資料我動不了。做得到的才說。
-7. 回報時說清楚：
+8. 回報時說清楚：
    - 改了什麼。
    - 實際點過什麼。
    - 她要做什麼。例如後台改了要貼 Code.gs、部署新版本，附上步驟頁 https://claude.ai/artifact/5WomcPtQdgTsf9GKV5tLBF。
-8. **後台（Code.gs）有改的話，步驟頁也要更新**：跑 `python3 -I 99_TEMP/copy_page.py`，再用 `publish_files` 把 `2_Project/Wens工作台/gas/copy-page.html` 以 index.html 發到步驟頁（slug `248df24c-6121-492b-bbd8-e825896a7db6`）。12/6 我叫她貼新的 Code.gs，步驟頁卻還是 12/5 的舊版。
+9. **後台（Code.gs）有改的話，步驟頁也要更新**：跑 `python3 -I 99_TEMP/copy_page.py`，再用 `publish_files` 把 `2_Project/Wens工作台/gas/copy-page.html` 以 index.html 發到步驟頁（slug `248df24c-6121-492b-bbd8-e825896a7db6`）。12/6 我叫她貼新的 Code.gs，步驟頁卻還是 12/5 的舊版。
 
 ## 攔截怎麼運作
 
