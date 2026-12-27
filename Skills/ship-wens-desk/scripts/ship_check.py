@@ -28,6 +28,8 @@ TESTS = ['test_gas.cjs', 'test_cal.cjs', 'test_cal_dedupe.cjs', 'test_cal_share.
          'review/datemerge_test.cjs',
          # 12/22 公司專案 = one table (replaces the 12/19 stage page and its pjco_test); diary without timeline; writing boxes grow, 16px
          'review/pjt_test.cjs',
+         # 12/27 no ! badge on old bagels in the freezer drawing (she does not want it)
+         'review/noexcl_test.cjs',
          # 12/20 one format on every page, shared 白天／夜晚, last data first, no lost edits (runs the release file itself)
          'review/ux_test.cjs', 'review/sync_test.cjs']
 MANUAL = ['reread_messages', 'real_date', 'real_data', 'dogfood', 'every_control', 'phone', 'desktop', 'light', 'dark']

@@ -4251,7 +4251,6 @@ function bkDraw(c,b,dx,dy,now){
   c.save();c.shadowColor='rgba(60,30,0,.22)';c.shadowBlur=6;c.shadowOffsetY=3;if(im&&im.complete&&im.naturalWidth)c.drawImage(im,x-w/2,y-w/2,w,w);c.restore();
   var br=Math.max(8,R*.27),bi=brandImg(it.brand);if(bi&&bi.complete&&bi.naturalWidth){var cx=x+w*.32,cy=y+w*.3;c.save();c.beginPath();c.arc(cx,cy,br,0,7);c.fillStyle='#fff';c.fill();c.clip();c.drawImage(bi,cx-br,cy-br,br*2,br*2);c.restore();c.beginPath();c.arc(cx,cy,br,0,7);c.lineWidth=1.5;c.strokeStyle=BK.col.sheet;c.stroke()}else if(it.brand)bkDot(c,x+w*.32,y+w*.3,br,'hsl('+brandHue(it.brand)+' 55% 50%)',Array.from(it.brand)[0]);
   if(b.frac<1)bkDot(c,x-w*.32,y-w*.3,br*.9,BK.col.em,FRAC_TXT[String(b.frac)]||'½',BK.col.sheet);
-  if(bkOld(it))bkDot(c,x+w*.32,y-w*.3,br*.8,BK.col.warn,'!');
 }
 function bkFrame(now){
   if(now-BK.colAt>400){var cs=getComputedStyle(document.documentElement);BK.col={em:cs.getPropertyValue('--em').trim(),em2:cs.getPropertyValue('--em2').trim(),sheet:cs.getPropertyValue('--sheet').trim(),warn:cs.getPropertyValue('--tag-warn').trim()||'#e3a061',muted:cs.getPropertyValue('--muted').trim(),line:cs.getPropertyValue('--line').trim(),bad:'#d64545'};BK.colAt=now}
