@@ -69,7 +69,7 @@ function bkFrame(now){
     c.fillStyle=over?BK.col.bad:BK.col.muted;c.font='600 11px -apple-system,"PingFang TC",sans-serif';c.textAlign='right';c.textBaseline='bottom';c.fillText(CAP+' 顆滿',W-10,ly-3);
     /* idle float + springy hover (scale up, lean toward the cursor); hovered one drawn on top */
     var hov=(typeof tipBody!=='undefined')?tipBody:null,all=bkBodies(),list=hov&&all.indexOf(hov)>=0?all.filter(function(b){return b!==hov}).concat([hov]):all;
-    list.forEach(function(b){var it=byId(b.iid),dx=(!reduceMotion&&bkOld(it))?Math.sin(now/45+b.id)*1.3:0,dy=0;
+    list.forEach(function(b){var it=byId(b.iid),dx=0,dy=0;
       if(!reduceMotion){dy+=Math.sin(now/950+b.id*1.9)*2.2;dx+=Math.cos(now/1300+b.id*1.3)*1.2}
       var on=b===hov,ts=on?1.16:1,ta=on?Math.max(-.28,Math.min(.28,((BK.mx||b.position.x)-b.position.x)/R*.14)):0;
       if(b.as==null){b.as=1;b.av=0;b.aa=0;b.ar=0}
