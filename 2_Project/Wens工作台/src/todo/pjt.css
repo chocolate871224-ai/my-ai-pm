@@ -1,22 +1,24 @@
 /* 12/22 company projects table (pjt.js) */
 .pt-top{margin:0 0 12px}
 .pt-wrap{background:var(--sheet);border-radius:16px;box-shadow:0 0 0 1px var(--line);overflow:hidden}
-.pt{width:100%;border-collapse:collapse;font-size:14px}
-.pt th{text-align:left;font-weight:500;font-size:12px;color:var(--muted);padding:10px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
-.pt td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.45;color:var(--ink)}
-.pt tbody tr:last-child td{border-bottom:0}
-.pt tbody tr{cursor:pointer}
-.pt tbody tr:hover td{background:color-mix(in srgb,var(--ink) 3%,transparent)}
-.pt tr.sel td{background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.pt-n{font-weight:600;white-space:nowrap}
-.pt-d{white-space:nowrap;font-variant-numeric:tabular-nums}
+.pt-wrap{container-type:inline-size}
+.pt-row{display:grid;grid-template-columns:170px minmax(0,1fr);gap:0 16px;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px;line-height:1.45;color:var(--ink)}
+.pt-row:last-child{border-bottom:0}
+.pt-row:hover{background:color-mix(in srgb,var(--ink) 3%,transparent)}
+.pt-row.sel{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.pt-row:focus-visible{outline:2px solid color-mix(in srgb,var(--ink) 30%,transparent);outline-offset:-2px}
+.pt-h{min-width:0}
+.pt-n{display:block;font-weight:600;overflow-wrap:anywhere}
+.pt-d{font-size:13px;font-variant-numeric:tabular-nums}
 .pt-d.soon{color:var(--tag-warn,#9c5414);font-weight:600}
-.pt-d small{display:block;font-size:12px;color:var(--muted);font-weight:400}
-.pt-v{white-space:nowrap}
-.pt-s{word-break:break-word}
-.pt-s:empty::after{content:"—";color:var(--muted)}
+.pt-v{display:block;font-size:12px;color:var(--muted)}
+.pt-its{display:grid;grid-template-columns:64px minmax(0,1fr);gap:3px 10px;align-content:start}
+.pt-k{font-size:12px;color:var(--muted);padding-top:2px;overflow-wrap:anywhere}
+.pt-x{overflow-wrap:anywhere}
+.pt-x.ok{color:var(--tag-sheet,#1a7a50)}
 .pt-mute{color:var(--muted);font-weight:400}
-@media (max-width:720px){.pt{font-size:13px}.pt th,.pt td{padding:10px 8px}.pt th:first-child,.pt td:first-child{padding-left:12px}.pt td.pt-s{padding-right:12px}}
+/* breakpoint from the list's own width (not the screen): name column 170 + gap 16 + label 64 + gap 10 + text 180 + padding 32 = 472 */
+@container (max-width:472px){.pt-row{grid-template-columns:minmax(0,1fr);padding:12px}.pt-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-bottom:4px}.pt-n{display:inline}.pt-v{display:inline}}
 /* the editing sheet: phone from the bottom, laptop floating on the right */
 .pt-scrim{position:fixed;inset:0;background:var(--scrim,rgba(20,20,20,.3));z-index:60}
 .pt-sheet{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 40px);overflow:auto;background:var(--sheet);color:var(--ink);border-radius:26px;z-index:61;padding:14px 16px 20px;box-shadow:0 -6px 30px rgba(0,0,0,.2)}
@@ -37,6 +39,13 @@
 .pt-f input{height:46px}
 .pt-f textarea{resize:none;overflow:hidden;display:block;min-height:46px}
 .pt-f input:focus,.pt-f textarea:focus{outline:2px solid color-mix(in srgb,var(--ink) 25%,transparent);outline-offset:0}
+.pt-cap{font-size:12px;color:var(--muted);margin:14px 0 2px}
+.pt-it{display:grid;grid-template-columns:88px minmax(0,1fr) 44px;gap:6px;align-items:start;margin-top:6px}
+.pt-it input,.pt-it textarea{width:100%;box-sizing:border-box;border:0;border-radius:12px;background:color-mix(in srgb,var(--ink) 6%,transparent);padding:11px 10px;font:inherit;font-size:16px;line-height:1.6;color:var(--ink)}
+.pt-it input{height:46px}
+.pt-it textarea{resize:none;overflow:hidden;display:block;min-height:46px}
+.pt-it .pt-ic{width:44px;height:46px;background:transparent}
+.pt-plus{margin-top:8px;width:44px;height:44px;font-size:20px}
 .pt-memo{grid-template-columns:minmax(0,1fr);gap:6px;margin-top:14px}
 .pt-memo textarea{min-height:160px}
 .pt-bad{margin:6px 0 0 46px;font-size:12px;color:var(--tag-warn,#9c5414)}

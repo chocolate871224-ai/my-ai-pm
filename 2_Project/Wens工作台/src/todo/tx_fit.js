@@ -3,7 +3,7 @@
    - boxes: diary 復盤 (#dlNote), bagel 我的筆記 (#rvNote), project 狀態 / 備註 (.pt-f textarea)
    - 16px text in these boxes so iPhone does not zoom the page when she taps in
    - bottom sheets that hold the box sit on top of the keyboard (visualViewport) */
-var TX_SEL = '#dlNote,#rvNote,.pt-f textarea';
+var TX_SEL = '#dlNote,#rvNote,.pt-f textarea,.pt-it textarea';
 function txFit(t) { if (!t || t.tagName !== 'TEXTAREA') return; t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
 function txFitAll() { document.querySelectorAll(TX_SEL).forEach(txFit); }
 function txSheet(t) { return t && t.closest && t.closest('.pt-sheet,.dl-sheet,.rv'); }
